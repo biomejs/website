@@ -75,6 +75,11 @@ const BIOME_DEFAULT_CONFIGURATION = {
 		},
 		experimentalFullSupportEnabled: false,
 	},
+	markdown: {
+		formatter: {
+			proseWrap: "preserve",
+		},
+	},
 } satisfies Configuration;
 
 export function createBiomeConfiguration(
@@ -170,6 +175,7 @@ export function createBiomeConfiguration(
 		markdown: {
 			formatter: {
 				enabled: true,
+				proseWrap: settings.proseWrap,
 			},
 		},
 		yaml: {
@@ -248,11 +254,7 @@ export function getOnlyRules(
 function createLintRulesConfiguration(lintRule: LintRule): Rules {
 	switch (lintRule) {
 		case LINT_RULES.preset.recommended:
-			return {
-				nursery: {
-					preset: "none",
-				},
-			};
+			return { preset: "recommended" };
 		case LINT_RULES.preset.all:
 			return { preset: "all" };
 		case LINT_RULES.preset.none:
