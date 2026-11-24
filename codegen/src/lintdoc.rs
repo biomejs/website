@@ -40,6 +40,7 @@ use biome_ruledoc_utils::{
     parse_rule_options,
 };
 use biome_string_case::Case;
+use biome_yaml_syntax::YamlLanguage;
 use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, LinkType, Parser, Tag, TagEnd};
 use std::collections::{HashMap, HashSet};
 use std::error::Error;
@@ -89,6 +90,7 @@ enum SupportedLanguages {
     Json,
     Html,
     Markdown,
+    Yaml,
 }
 
 impl SupportedLanguages {
@@ -101,6 +103,7 @@ impl SupportedLanguages {
             SupportedLanguages::Json => biome_json_analyze::visit_registry(&mut visitor),
             SupportedLanguages::Html => biome_html_analyze::visit_registry(&mut visitor),
             SupportedLanguages::Markdown => biome_markdown_analyze::visit_registry(&mut visitor),
+            SupportedLanguages::Yaml => biome_yaml_analyze::visit_registry(&mut visitor),
         };
         visitor
     }
@@ -113,6 +116,7 @@ impl SupportedLanguages {
             SupportedLanguages::Json => root.join("json"),
             SupportedLanguages::Html => root.join("html"),
             SupportedLanguages::Markdown => root.join("markdown"),
+            SupportedLanguages::Yaml => root.join("yaml"),
         }
     }
 
@@ -124,6 +128,7 @@ impl SupportedLanguages {
             SupportedLanguages::Json => "JSON",
             SupportedLanguages::Html => "HTML",
             SupportedLanguages::Markdown => "Markdown",
+            SupportedLanguages::Yaml => "YAML",
         }
     }
 
@@ -135,6 +140,7 @@ impl SupportedLanguages {
             SupportedLanguages::Json => "json",
             SupportedLanguages::Html => "html",
             SupportedLanguages::Markdown => "markdown",
+            SupportedLanguages::Yaml => "yaml",
         }
     }
 }
@@ -276,6 +282,21 @@ impl RegistryVisitor<MarkdownLanguage> for RulesVisitor {
     }
 }
 
+impl RegistryVisitor<YamlLanguage> for RulesVisitor {
+    fn record_category<C: GroupCategory<Language = YamlLanguage>>(&mut self) {
+        if matches!(C::CATEGORY, RuleCategory::Lint | RuleCategory::Action) {
+            C::record_groups(self);
+        }
+    }
+
+    fn record_rule<R>(&mut self)
+    where
+        R: Rule<Query: Queryable<Language = YamlLanguage, Output: Clone>> + 'static,
+    {
+        self.push_rule::<R, <R::Query as Queryable>::Language>()
+    }
+}
+
 pub fn generate_rule_docs() -> Result<()> {
     let linter_root = project_root().join("src/content/docs/en/linter");
     let actions_root = project_root().join("src/content/docs/en/assist");
@@ -285,6 +306,7 @@ pub fn generate_rule_docs() -> Result<()> {
     generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Graphql)?;
     generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Html)?;
     generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Markdown)?;
+    generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Yaml)?;
 
     generate_domains()?;
     generate_number_of_rules_and_actions()?;
@@ -300,6 +322,7 @@ fn generate_number_of_rules_and_actions() -> Result<()> {
     biome_graphql_analyze::visit_registry(&mut visitor);
     biome_html_analyze::visit_registry(&mut visitor);
     biome_markdown_analyze::visit_registry(&mut visitor);
+    biome_yaml_analyze::visit_registry(&mut visitor);
 
     let RulesVisitor { actions, lints } = visitor;
     let number_of_rules = lints.number_of_rules.len();
@@ -393,6 +416,7 @@ fn generate_rule_pages() -> Result<()> {
     biome_graphql_analyze::visit_registry(&mut visitor);
     biome_html_analyze::visit_registry(&mut visitor);
     biome_markdown_analyze::visit_registry(&mut visitor);
+    biome_yaml_analyze::visit_registry(&mut visitor);
 
     let RulesVisitor { actions, lints } = visitor;
 
@@ -984,8 +1008,10 @@ fn generate_rule_content(rule_content: RuleContent) -> Result<Vec<u8>> {
     if !meta.domains.is_empty() {
         writeln!(content, "- This rule belongs to the following domains:")?;
         for domain in meta.domains {
-            let domain = markup_to_string(&markup!({ domain }).to_owned());
-            writeln!(content, "  - [`{domain}`](/linter/domains#{domain})")?;
+            let domain = domain.as_str();
+            // Heading anchors on the domains page are lowercase slugs.
+            let anchor = domain.to_ascii_lowercase();
+            writeln!(content, "  - [`{domain}`](/linter/domains#{anchor})")?;
         }
     }
 
@@ -1088,6 +1114,7 @@ fn rule_crate_name(language: &str) -> &str {
         "json" | "jsonc" => "biome_json_analyze",
         "graphql" => "biome_graphql_analyze",
         "md" => "biome_markdown_analyze",
+        "yml" | "yaml" => "biome_yaml_analyze",
         _ => unimplemented!("Language not implemented {language}"),
     }
 }
@@ -1444,7 +1471,7 @@ fn write_documentation(
             }
 
             Event::Code(text) => {
-                write!(content, "`{text}`")?;
+                write!(content, "{}", inline_code(&text))?;
             }
             Event::Start(ref link_tag @ Tag::Link { link_type, .. }) => {
                 start_link_tag = Some(link_tag.clone());
@@ -1633,6 +1660,7 @@ pub(crate) fn to_website_language(language: &str) -> &'static str {
         "graphql" => "graphql",
         "html" => "html",
         "md" => "markdown",
+        "yml" | "yaml" => "yaml",
         _ => {
             panic!("Language {language} isn't supported.")
         }
@@ -1647,6 +1675,7 @@ fn to_language_title(language: &str) -> &'static str {
         "graphql" => "GraphQL",
         "html" => "HTML",
         "md" => "Markdown",
+        "yml" | "yaml" => "YAML",
         _ => {
             panic!("Language {language} isn't supported.")
         }
@@ -1661,6 +1690,7 @@ fn to_language_selector_label(language: &str) -> &'static str {
         "graphql" => "GraphQL",
         "html" => "HTML",
         "md" => "Markdown",
+        "yml" | "yaml" => "YAML",
         _ => {
             panic!("Language {language} isn't supported.")
         }
@@ -1673,12 +1703,32 @@ fn events_to_text(events: Vec<Event>) -> String {
     for event in events {
         match event {
             Event::Text(text) => buffer.push_str(&text),
-            Event::Code(text) => buffer.push_str(format!("`{text}`").as_str()),
+            Event::Code(text) => buffer.push_str(&inline_code(&text)),
             _ => {}
         }
     }
 
     buffer
+}
+
+/// Wraps `text` in a Markdown code span.
+///
+/// The delimiter has one more backtick than the most consecutive backticks in
+/// `text`, so backticks inside the code don't close the span early.
+fn inline_code(text: &str) -> String {
+    let max_consecutive_backticks = text
+        .split(|c| c != '`')
+        .map(str::len)
+        .max()
+        .unwrap_or_default();
+    let fence = "`".repeat(max_consecutive_backticks + 1);
+    let padding = if text.starts_with('`') || text.ends_with('`') {
+        " "
+    } else {
+        ""
+    };
+
+    format!("{fence}{padding}{text}{padding}{fence}")
 }
 
 fn extract_summary_from_rule(content: &str) -> String {
@@ -1766,4 +1816,28 @@ fn is_main_heading(heading: HeadingLevel) -> bool {
         heading,
         HeadingLevel::H1 | HeadingLevel::H2 | HeadingLevel::H3 | HeadingLevel::H4
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::inline_code;
+
+    #[test]
+    fn inline_code_without_backticks() {
+        assert_eq!(inline_code("foo"), "`foo`");
+    }
+
+    #[test]
+    fn inline_code_with_backticks() {
+        assert_eq!(
+            inline_code(":class=\"`header ${theme}`\""),
+            "``:class=\"`header ${theme}`\"``"
+        );
+        assert_eq!(inline_code("a``b"), "```a``b```");
+    }
+
+    #[test]
+    fn inline_code_with_edge_backticks() {
+        assert_eq!(inline_code("`foo`"), "`` `foo` ``");
+    }
 }

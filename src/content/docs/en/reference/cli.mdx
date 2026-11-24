@@ -25,7 +25,7 @@ The Biome CLI can be run with your project's package manager or as a [standalone
 		yarn exec biome check .
 		```
 	</TabItem>
-	<TabItem label="Native binary">
+	<TabItem label="standalone" icon="seti:shell">
 		```shell
 		biome check .
 		```
@@ -49,10 +49,15 @@ Run `biome --help` to list all available commands, or add `--help` after a comma
   * [`biome format`](#biome-format)
   * [`biome ci`](#biome-ci)
   * [`biome init`](#biome-init)
+  * [`biome inspect`](#biome-inspect)
+  * [`biome inspect plugins`](#biome-inspect-plugins)
+  * [`biome inspect config`](#biome-inspect-config)
+  * [`biome inspect file`](#biome-inspect-file)
   * [`biome lsp-proxy`](#biome-lsp-proxy)
   * [`biome migrate`](#biome-migrate)
   * [`biome migrate prettier`](#biome-migrate-prettier)
   * [`biome migrate eslint`](#biome-migrate-eslint)
+  * [`biome migrate stylelint`](#biome-migrate-stylelint)
   * [`biome search`](#biome-search)
   * [`biome explain`](#biome-explain)
   * [`biome clean`](#biome-clean)
@@ -440,6 +445,83 @@ Creates a default Biome configuration file in the current working directory.
 
 Creates `biome.jsonc` instead of `biome.json`.
 
+## `biome inspect`
+
+Inspects Biome state without modifying files.
+
+This command also accepts [global flags](#global-flags) and requires one of the following subcommands.
+
+<h3>Subcommands</h3>
+
+#### `biome inspect plugins`
+
+Lists the plugin rules enabled by the configuration, grouped by plugin.
+
+Each rule shows whether the configuration lists it directly or through a preset. Rules that apply only to some files are listed separately with their `includes` globs. Biome locates the plugin files but doesn't compile or run them, so this command doesn't report syntax errors or runtime failures.
+
+##### Flags
+
+###### `--path=PATH`
+
+Lists only the rules that apply to `PATH`, based on `overrides` and plugin `includes`. Nested configuration files and ignore files are not considered.
+
+```shell
+biome inspect plugins --path=src/app.ts
+```
+
+#### `biome inspect config`
+
+Shows the final, resolved configuration, including `extends` and matching `overrides`.
+
+Without `KEY`, this command prints the entire configuration. Provide a dotted configuration key to inspect a specific value or object.
+
+```shell
+biome inspect config
+biome inspect config formatter.lineWidth
+biome inspect config linter.rules.suspicious.noDebugger
+biome inspect config plugins.1
+```
+
+##### Arguments
+
+###### `KEY`
+
+An optional dotted configuration key, such as `formatter.lineWidth`. Use a number to access an array item.
+
+##### Flags
+
+###### `--path=PATH`
+
+Evaluates matching overrides for `PATH`.
+
+```shell
+biome inspect config --path=src/app.test.ts
+```
+
+#### `biome inspect file`
+
+Provides development information about a file. By default, it prints the concrete syntax tree (CST).
+
+`PATH` is required and must point to the file to inspect.
+
+```shell
+biome inspect file path/to/file.ts
+```
+
+##### Flags
+
+###### `--ast`
+
+Prints the abstract syntax tree (AST).
+
+###### `--ir`
+
+Prints the formatter intermediate representation (IR), if supported.
+
+###### `--semantic`
+
+Prints the semantic information for the file, if available.
+
 ## `biome lsp-proxy`
 
 Ensures that the Biome daemon server is running, then forwards Language Server Protocol messages between the daemon server and standard input and output.
@@ -448,7 +530,7 @@ This command also accepts the relevant [shared flags](#shared-flags).
 
 ## `biome migrate`
 
-Previews configuration updates required by breaking changes. The `prettier` and `eslint` subcommands instead import settings from those tools.
+Previews configuration updates required by breaking changes. The `prettier`, `eslint`, and `stylelint` subcommands instead import settings from those tools.
 
 By default, this command displays the proposed changes without modifying files. Use `--write` to apply them.
 
@@ -477,6 +559,22 @@ The `eslint` subcommand accepts these additional flags:
 ###### `--include-inspired`
 
 Includes Biome rules inspired by ESLint rules in the migration.
+
+###### `--include-nursery`
+
+Includes nursery rules in the migration.
+
+#### `biome migrate stylelint`
+
+Imports a Stylelint configuration and ignore settings from the current working directory into the Biome configuration.
+
+The `stylelint` subcommand accepts these additional flags:
+
+##### Flags
+
+###### `--include-inspired`
+
+Includes Biome rules inspired by Stylelint rules in the migration.
 
 ###### `--include-nursery`
 

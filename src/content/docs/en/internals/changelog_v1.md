@@ -320,6 +320,7 @@ Contributed by @sepruko
   Contributed by @ematipico
 
 - Fixed [#4076](https://github.com/biomejs/biome/issues/4076), where a media query wasn't correctly formatted:
+
   ```diff
   .class {
   -  @media (1024px <= width <=1280px) {
@@ -328,6 +329,7 @@ Contributed by @sepruko
      }
   }
   ```
+
   Contributed by @blaze-d83
 
 ### JavaScript API
@@ -608,7 +610,7 @@ Contributed by @sepruko
 
 - The `--verbose` flag now reports the list of files that were evaluated, and the list of files that were fixed. The \*
   *evaluated
-  ** files are the those files that can be handled by Biome, files that are ignored, don't have an extension or have an extension that Biome can't evaluate are excluded by this list. The
+  \*\* files are the those files that can be handled by Biome, files that are ignored, don't have an extension or have an extension that Biome can't evaluate are excluded by this list. The
   **fixed\*\* files are those files that were handled by Biome and
   *changed\*. Files that stays the same after the process are excluded from this list.
 
@@ -1397,16 +1399,13 @@ The following JavaScript rules are promoted:
   `import '.'` and `import './.'`. Contributed by @minht11
 - Fix [useDateNow](https://biomejs.dev/linter/rules/use-date-now/) false positive when new Date object has arguments
   `new Date(0).getTime()`. Contributed by @minht11.
-- The [
-  `noUnmatchableAnbSelector`](https://biomejs.dev/linter/rules/no-unmatchable-anb-selector/) rule is now able to catch unmatchable
+- The [`noUnmatchableAnbSelector`](https://biomejs.dev/linter/rules/no-unmatchable-anb-selector/) rule is now able to catch unmatchable
   `an+b` selectors like `0n+0` or `-0n+0`. Contributed by @Sec-ant.
-- The [
-  `useHookAtTopLevel`](https://biomejs.dev/linter/rules/use-hook-at-top-level/) rule now recognizes properties named as hooks like
+- The [`useHookAtTopLevel`](https://biomejs.dev/linter/rules/use-hook-at-top-level/) rule now recognizes properties named as hooks like
   `foo.useFoo()`. Contributed by @ksnyder9801
 - Fix [#3092](https://github.com/biomejs/biome/issues/3092), prevent warning for
   `Custom properties (--*)`. Contributed by @chansuke
-- Fix a false positive in the [
-  `useLiteralKeys`](https://biomejs.dev/linter/rules/use-literal-keys/) rule. ([#3160](https://github.com/biomejs/biome/issues/3160))
+- Fix a false positive in the [`useLiteralKeys`](https://biomejs.dev/linter/rules/use-literal-keys/) rule. ([#3160](https://github.com/biomejs/biome/issues/3160))
 
   This rule now ignores the following kind of computed member name:
 
@@ -1984,14 +1983,14 @@ New rules are incubated in the nursery group. Once stable, we promote them to a 
 ```jsx
 // valid
 [].map((item) => {
-  return (
-    <>{item.condition ? <div key={item.id} /> : <div key={item.id}>foo</div>}</>
-  );
+	return (
+		<>{item.condition ? <div key={item.id} /> : <div key={item.id}>foo</div>}</>
+	);
 });
 
 // invalid
 [].map((item) => {
-  return <>{item.condition ? <div /> : <div>foo</div>}</>;
+	return <>{item.condition ? <div /> : <div>foo</div>}</>;
 });
 ```
 
@@ -2001,12 +2000,12 @@ New rules are incubated in the nursery group. Once stable, we promote them to a 
 ```js
 // now valid
 z.object({})
-  .describe("")
-  .describe("")
-  .describe("")
-  .describe("")
-  .describe("")
-  .describe("");
+	.describe("")
+	.describe("")
+	.describe("")
+	.describe("")
+	.describe("")
+	.describe("");
 ```
 
 - `noEmptyBlockStatements` no longer reports empty constructors using typescript parameter properties. [#3005](https://github.com/biomejs/biome/issues/3005) Contributed by @dyc3
@@ -2350,9 +2349,11 @@ z.object({})
   `useImportType` rule ([#2473](https://github.com/biomejs/biome/issues/2473)).Contributed by @arendjr
 - Fix [#2460](https://github.com/biomejs/biome/issues/2460), where the rule
   `noUselessFragments` was crashing the linter in some cases. Now cases like these are correctly handled:
+
   ```jsx
   callFunction(<>{bar}</>);
   ```
+
   Contributed by @ematipico
 - Fix [#2366](https://github.com/biomejs/biome/issues/2366), where
   `noDuplicateJsonKeys` incorrectly computed the kes to highlight. Contributed by @ematipico
@@ -2390,11 +2391,13 @@ z.object({})
 
 - Biome now can handle
   `.vue` files with [generic components](https://vuejs.org/api/sfc-script-setup#generics) ([#2456](https://github.com/biomejs/biome/issues/2456)).
+
   ```vue
   <script generic="T extends Record<string, any>" lang="ts" setup>
   //...
   </script>
   ```
+
   Contributed by @Sec-ant
 
 #### Enhancements
@@ -2643,7 +2646,7 @@ z.object({})
 
 - Biome extension is now able to parse the JSX syntax in files that associated with the
   `javascript` [language identifier](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocumentItem). This is an ad hoc fix, because [in the React world,
-  `.js` files are allowed to include JSX syntax](https://github.com/facebook/create-react-app/issues/87#issuecomment-234627904), and these files are often associated with the
+`.js` files are allowed to include JSX syntax](https://github.com/facebook/create-react-app/issues/87#issuecomment-234627904), and these files are often associated with the
   `javascript` language identifier in most of the editors. Plus, [some editor extensions](https://github.com/michaelgmcd/vscode-language-babel/blob/8b3a472748ad07c99dc022b66795c9eb46be4ccb/package.json#L63-L80) will also associate
   `.jsx` files with the
   `javascript` language identifier. Relative links: [discussion](https://github.com/biomejs/biome/discussions/838#discussioncomment-9047539), [#2085](https://github.com/biomejs/biome/issues/2085). Contributed by @Sec-ant
@@ -2684,8 +2687,7 @@ New rules are incubated in the nursery group. Once stable, we promote them to a 
 
   Contributed by @Conaclos and @arendjr
 
-- Implement [#2043](https://github.com/biomejs/biome/issues/2043): The React rule [
-  `useExhaustiveDependencies`](https://biomejs.dev/linter/rules/use-exhaustive-dependencies/) is now also compatible with Preact hooks imported from
+- Implement [#2043](https://github.com/biomejs/biome/issues/2043): The React rule [`useExhaustiveDependencies`](https://biomejs.dev/linter/rules/use-exhaustive-dependencies/) is now also compatible with Preact hooks imported from
   `preact/hooks` or `preact/compat`. Contributed by @arendjr
 
 - Add rule [noFlatMapIdentity](https://biomejs.dev/linter/rules/no-flat-map-identity) to disallow unnecessary callback use on
@@ -3074,8 +3076,7 @@ New rules are incubated in the nursery group. Once stable, we promote them to a 
 
 - Fix [#1931](https://github.com/biomejs/biome/issues/1931). Built-in React hooks such as
   `useEffect()` can now be validated by the
-  [
-  `useExhaustiveDependendies`](https://biomejs.dev/linter/rules/use-exhaustive-dependencies/), even when they're not being imported from the React library. To do so, simply configure them like any other user-provided hooks.
+  [`useExhaustiveDependendies`](https://biomejs.dev/linter/rules/use-exhaustive-dependencies/), even when they're not being imported from the React library. To do so, simply configure them like any other user-provided hooks.
 
   Contributed by @arendjr
 
@@ -3993,7 +3994,6 @@ now ignores code action on component props when the fragment is empty. Contribut
 
 Fix [#1483](https://github.com/biomejs/biome/issues/1483). [useConsistentArrayType](https://biomejs.dev/linter/rules/use-consistent-array-type)
 now correctly handles its option. Contributed by @Conaclos
-
 -
 
 Fix [#1502](https://github.com/biomejs/biome/issues/1502). [useArrowFunction](https://biomejs.dev/linter/rules/use-arrow-function)
@@ -4038,6 +4038,7 @@ Biome now scores 97% compatibility with Prettier and features more than 180 lint
   `biome ci` command is now able to print [GitHub Workflow Commands](https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions)
   when there are diagnostics in our code. Contributed by @nikeee This **might
   ** require setting the proper permissions on your GitHub action:
+
   ```yaml
   permissions:
     pull-requests: write
@@ -4052,11 +4053,13 @@ Biome now scores 97% compatibility with Prettier and features more than 180 lint
 - Introduced a new command called
   `biome explain`, which has the capability to display documentation for lint rules. Contributed by @kalleep
 - You can use the command `biome explain` to print the documentation of lint rules. Contributed by @kalleep
+
   ```shell
   biome explain noDebugger
   biome explain useAltText
   ```
 - You can use the command `biome explain` to print the directory where daemon logs are stored. Contributed by @ematipico
+
   ```shell
   biome explain daemon-logs
   ```
@@ -4067,8 +4070,7 @@ Biome now scores 97% compatibility with Prettier and features more than 180 lint
 - Fix [#1247](https://github.com/biomejs/biome/issues/1247), Biome now prints a **warning
   ** diagnostic if it encounters files that can't handle. Contributed by @ematipico
 
-  You can ignore unknown file types using the [
-  `files.ignoreUnknown`](https://biomejs.dev/reference/configuration/#filesignoreunknown) configuration in `biome.json`:
+  You can ignore unknown file types using the [`files.ignoreUnknown`](https://biomejs.dev/reference/configuration/#filesignoreunknown) configuration in `biome.json`:
 
   ```jsonc
   {
@@ -4089,8 +4091,7 @@ Biome now scores 97% compatibility with Prettier and features more than 180 lint
 
 - Fix [#1117](https://github.com/biomejs/biome/issues/1117) by correctly respecting the matching. Contributed by @ematipico
 
-- Fix [#691](https://github.com/biomejs/biome/issues/691) and [#1190](https://github.com/biomejs/biome/issues/1190), by correctly apply the configuration when computing [
-  `overrides` configuration](https://biomejs.dev/reference/configuration/#overrides). Contributed by @ematipico
+- Fix [#691](https://github.com/biomejs/biome/issues/691) and [#1190](https://github.com/biomejs/biome/issues/1190), by correctly apply the configuration when computing [`overrides` configuration](https://biomejs.dev/reference/configuration/#overrides). Contributed by @ematipico
 
 ### Configuration
 
@@ -4340,7 +4341,7 @@ The following code is no longer reported:
 export default function (a: boolean): boolean;
 export default function (a: number): number;
 export default function (a: number | boolean): number | boolean {
-  return a;
+	return a;
 }
 ```
 
@@ -4355,9 +4356,9 @@ The following code is no longer reported:
 let outer = false;
 
 const Component = ({}) => {
-  useEffect(() => {
-    outer = true;
-  }, []);
+	useEffect(() => {
+		outer = true;
+	}, []);
 };
 ```
 
@@ -4409,12 +4410,10 @@ f<void>();
 
 Fix [#728](https://github.com/biomejs/biome/issues/728). [useSingleVarDeclarator](https://biomejs.dev/linter/rules/use-single-var-declarator)
 no longer outputs invalid code. Contributed by @Conaclos
-
 -
 
 Fix [#1167](https://github.com/biomejs/biome/issues/1167). [useValidAriaProps](https://biomejs.dev/linter/rules/use-valid-aria-props)
 no longer reports `aria-atomic` as invalid. Contributed by @unvalley
-
 -
 
 Fix [#1192](https://github.com/biomejs/biome/issues/1192). [useTemplate](https://biomejs.dev/linter/rules/use-template/)
@@ -4471,7 +4470,6 @@ now correctly detects early returns before the calls to the hook.
 
 Fix [#578](https://github.com/biomejs/biome/issues/578). [useExhaustiveDependencies](https://biomejs.dev/linter/rules/use-exhaustive-dependencies)
 now correctly recognizes hooks namespaced under the `React` namespace. Contributed by @XiNiHa
-
 -
 
 Fix [#910](https://github.com/biomejs/biome/issues/910). [noSvgWithoutTitle](https://biomejs.dev/linter/rules/no-svg-without-title)
@@ -4636,16 +4634,13 @@ no longer reports missing dependencies for React hooks without dependency array.
 
 #### New features
 
-- Add the configuration [
-  `formatter.lineFeed`](https://biomejs.dev/reference/configuration/#formatterlineending). It allows changing the type of line endings. Contributed by @SuperchupuDev
+- Add the configuration [`formatter.lineFeed`](https://biomejs.dev/reference/configuration/#formatterlineending). It allows changing the type of line endings. Contributed by @SuperchupuDev
 
-- Add the configuration [
-  `javascript.formatter.bracketSameLine`](https://biomejs.dev/reference/configuration/#formatterbracketsameline). It allows controlling whether ending
+- Add the configuration [`javascript.formatter.bracketSameLine`](https://biomejs.dev/reference/configuration/#formatterbracketsameline). It allows controlling whether ending
   `>` of a multi-line
   _JSX_ element should be on the last attribute line or not. [#627](https://github.com/biomejs/biome/issues/627). Contributed by @faultyserver
 
-- Add the configuration [
-  `javascript.formatter.bracketSpacing`](https://biomejs.dev/reference/configuration/#formatterbracketspacing). It allows controlling whether spaces are inserted around the brackets of object literals. [#627](https://github.com/biomejs/biome/issues/627). Contributed by @faultyserver
+- Add the configuration [`javascript.formatter.bracketSpacing`](https://biomejs.dev/reference/configuration/#formatterbracketspacing). It allows controlling whether spaces are inserted around the brackets of object literals. [#627](https://github.com/biomejs/biome/issues/627). Contributed by @faultyserver
 
 #### Bug fixes
 
@@ -4731,7 +4726,6 @@ now correctly removes the entire line where the unused `import` is. Contributed 
 
 Fix [#727](https://github.com/biomejs/biome/issues/727). [noInferrableTypes](https://biomejs.dev/linter/rules/no-inferrable-types)
 now correctly keeps type annotations when the initialization expression is `null`. Contributed by @Conaclos
-
 -
 
 Fix [#784](https://github.com/biomejs/biome/issues/784), [noSvgWithoutTitle](https://biomejs.dev/linter/rules/no-svg-without-title)
@@ -4897,7 +4891,7 @@ fixes false-positives to `aria-label` and reports svg's role attribute is implic
   `check --apply-unsafe`.
 
 - Import sorting now handles Bun imports `bun:<name>`, absolute path imports `/<path>`, and [Node's subpath imports
-  `#<name>`](https://nodejs.org/api/packages.html#subpath-imports). See [our documentation](https://biomejs.dev/analyzer/) for more details. Contributed by @Conaclos
+`#<name>`](https://nodejs.org/api/packages.html#subpath-imports). See [our documentation](https://biomejs.dev/analyzer/) for more details. Contributed by @Conaclos
 
 ### CLI
 
@@ -5151,17 +5145,14 @@ rule. The rule enforces the non-interactive ARIA roles are not assigned to inter
 
 Fix [#294](https://github.com/biomejs/biome/issues/294). [noConfusingVoidType](https://biomejs.dev/linter/rules/no-confusing-void-type/)
 no longer reports false positives for return types. Contributed by @b4s36t4
-
 -
 
 Fix [#313](https://github.com/biomejs/biome/issues/313). [noRedundantUseStrict](https://biomejs.dev/linter/rules/no-redundant-use-strict/)
 now keeps leading comments.
-
 -
 
 Fix [#383](https://github.com/biomejs/biome/issues/383). [noMultipleSpacesInRegularExpressionLiterals](https://biomejs.dev/linter/rules/no-multiple-spaces-in-regular-expression-literals)
 now provides correct code fixes when consecutive spaces are followed by a quantifier. Contributed by @Conaclos
-
 -
 
 Fix [#397](https://github.com/biomejs/biome/issues/397). [useNumericLiterals](https://biomejs.dev/linter/rules/use-numeric-literals)

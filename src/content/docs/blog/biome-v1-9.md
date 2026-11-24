@@ -190,10 +190,10 @@ We updated the JavaScript formatter to match [Prettier v3.3](https://github.com/
 
 ```js
 // Input
-foo ? bar ?? foo : baz;
+foo ? (bar ?? foo) : baz;
 
 // Biome 1.8.3 and Prettier 3.3.2
-foo ? bar ?? foo : baz;
+foo ? (bar ?? foo) : baz;
 
 // Biome 1.9 and Prettier 3.3.3
 foo ? (bar ?? foo) : baz;

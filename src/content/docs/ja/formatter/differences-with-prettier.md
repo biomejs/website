@@ -38,7 +38,6 @@ const obj = {
 };
 ```
 
-
 ## Prettierは計算プロパティでの代入で一貫性のない挙動を示します
 
 PrettierとBiomeは、特に条件文などで代入式を括弧で囲みます。
@@ -121,7 +120,6 @@ a.?.b!
 (a.?.b!)
 a.?.b!
 ```
-
 
 ## Prettierは無効な構文をフォーマットします
 
@@ -278,7 +276,6 @@ class C {
 ```
 
 差分
-
 
 ```ts title="example.js" del={2} add={3}
 class C {

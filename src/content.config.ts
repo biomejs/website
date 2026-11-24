@@ -27,6 +27,12 @@ export const collections = {
 				logo: image(),
 				url: z.url(),
 				featured: z.boolean(),
+				// Official vector logo; preferred over `logo` when present
+				logoSvg: image().optional(),
+				// Variant of `logoSvg` for dark mode
+				logoSvgDark: image().optional(),
+				// Invert a single-colour `logoSvg` in dark mode when no dark variant exists
+				logoSvgInvertDark: z.boolean().optional(),
 			});
 		},
 	}),
@@ -37,6 +43,19 @@ export const collections = {
 				type: z.enum(["core", "maintainer"]),
 			}),
 		loader: file("src/content/team.json"),
+	}),
+	plugins: defineCollection({
+		schema: () =>
+			z.object({
+				// name of the npm package
+				id: z.string(),
+				metadata: z.object({
+					repository: z.url().optional(),
+					website: z.url().optional(),
+					description: z.string().max(500),
+				}),
+			}),
+		loader: file("src/content/plugins.json"),
 	}),
 	changelogs: defineCollection({
 		loader: changelogsLoader([
@@ -69,6 +88,15 @@ export const collections = {
 				"users.featured.description": z.string().optional(),
 				"users.title": z.string().optional(),
 				"users.description": z.string().optional(),
+				"home.video.label": z.string().optional(),
+				"home.video.play": z.string().optional(),
+				"home.video.pause": z.string().optional(),
+				"home.video.fullscreen": z.string().optional(),
+				"home.sponsors.description": z.string().optional(),
+				"home.sponsors.cta": z.string().optional(),
+				"home.sponsors.platinum": z.string().optional(),
+				"home.sponsors.gold": z.string().optional(),
+				"home.sponsors.hostedBy": z.string().optional(),
 			}),
 		}),
 	}),

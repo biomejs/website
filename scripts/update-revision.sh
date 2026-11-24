@@ -10,13 +10,6 @@ if [ "$#" -ne 1 ]; then
 fi
 
 new_rev=$1
-short_rev=$(echo $new_rev | cut -c 1-7)
-
-# Update the @biomejs/wasm-web dependency in package.json
-jq ".devDependencies[\"@biomejs/wasm-web\"] = \"https://pkg.pr.new/@biomejs/wasm-web@$short_rev\"" package.json > package.json.tmp && mv package.json.tmp package.json
-
-# Install dependencies
-pnpm install --no-frozen-lockfile
 
 # Identify all top-level biome crates
 biome_crates=$(
@@ -25,14 +18,20 @@ biome_crates=$(
     | awk '{print $1}'
 )
 
-# Update each biome crate to point to the new revision
+# Cargo ignores the lockfile of git dependencies, so start from Biome's own
+# Cargo.lock at the new revision. Cargo keeps the entries we still need and
+# resolves only what is missing, which keeps us on the versions Biome uses.
+curl --fail --silent --show-error --location \
+  --output Cargo.lock \
+  "https://raw.githubusercontent.com/biomejs/biome/$new_rev/Cargo.lock"
+
+# Point each biome crate to the new revision
 if [ -n "$biome_crates" ]; then
   # shellcheck disable=SC2086
-  set -- $biome_crates
   cargo add \
     --git https://github.com/biomejs/biome.git \
     --rev "$new_rev" \
-    "$@"
+    $biome_crates
 fi
 
 # Update the biome-revision file

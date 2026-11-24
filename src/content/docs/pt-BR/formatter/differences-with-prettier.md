@@ -185,7 +185,7 @@ class Read {
 
 Diferença
 
-```ts title="example.ts" del={3, 8, 13, 19} ins={4, 9, 14, 20}
+````ts title="example.ts" del={3, 8, 13, 19} ins={4, 9, 14, 20}
 // Múltiplos modificadores de acessibilidade
 class Foo {
   private a = 1;
@@ -215,7 +215,7 @@ Entrada
 
 ```js title="example.js"
 (a?.b) = c;
-```
+````
 
 Diferença
 

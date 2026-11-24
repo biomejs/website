@@ -1,10 +1,9 @@
-import { unified } from "@astrojs/markdown-remark";
+import { satteri } from "@astrojs/markdown-satteri";
 import netlify from "@astrojs/netlify";
 import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import type { AstroIntegration } from "astro";
 import { defineConfig, fontProviders } from "astro/config";
-import rehypeSlug from "rehype-slug";
 import starlightBlog from "starlight-blog";
 import starlightChangelogs, {
 	makeChangelogsSidebarLinks,
@@ -19,6 +18,20 @@ import { version as prettierVersion } from "./node_modules/prettier/package.json
 	type: "json",
 };
 import redirects from "./redirects.js";
+import gritqlGrammar from "./src/grammars/gritql.tmLanguage.json" with {
+	type: "json",
+};
+
+const gritqlLanguage = {
+	...gritqlGrammar,
+	name: "gritql",
+	displayName: "GritQL",
+	aliases: ["grit"],
+	// The grammar embeds `source.js` in foreign function bodies. This has to be
+	// lazy: Expressive Code only loads `embeddedLangsLazy` alongside the
+	// grammar, while `embeddedLangs` must already be loaded.
+	embeddedLangsLazy: ["javascript"],
+};
 
 /**
  * `@astrojs/compiler-binding` only ships a native Node entry point, but
@@ -76,6 +89,11 @@ const plugins = [
 				name: "Nicolas Hedger",
 				picture: "https://avatars.githubusercontent.com/u/649677?s=25&v=4",
 				url: "https://bsky.app/profile/hedger.ch",
+			},
+			netail: {
+				name: "Maikel van Dort",
+				picture: "https://avatars.githubusercontent.com/u/11695769?s=25&v=4",
+				url: "https://bsky.app/profile/netail.dev",
 			},
 			team: {
 				name: "Biome Core Team, Biome Maintainers",
@@ -166,11 +184,11 @@ export default defineConfig({
 			plugins,
 			expressiveCode: {
 				shiki: {
+					langs: [gritqlLanguage],
 					langAlias: {
 						block: "txt",
 						cjs: "javascript",
 						editorconfig: "ini",
-						grit: "txt",
 						"js,expect_diagnostic": "javascript",
 						svg: "html",
 						"ts,expect_diagnostic": "typescript",
@@ -257,8 +275,8 @@ export default defineConfig({
 							link: "/installation/install-biome",
 						},
 						{
-							label: "Migrate from ESLint & Prettier",
-							link: "/installation/migrate-eslint-prettier",
+							label: "Migrate from other tools",
+							link: "/installation/migrate-from-other-tools",
 							translations: {
 								es: "Migrar de ESLint & Prettier",
 								fr: "Migrer depuis ESLint & Prettier",
@@ -329,6 +347,14 @@ export default defineConfig({
 								"pt-BR": "Usando o Biome em projetos grandes",
 								uk: "Використання Biome в великих проектах",
 								ru: "Применение Biome в крупных проектах",
+							},
+						},
+						{
+							label: "Publish packages",
+							link: "/guides/publish-packages",
+							badge: {
+								text: "new",
+								variant: "success",
 							},
 						},
 					],
@@ -445,11 +471,20 @@ export default defineConfig({
 								{
 									label: "Plugins",
 									link: "/linter/plugins",
+									badge: "updated",
 									translations: {
 										ja: "プラグイン",
 										"zh-CN": "插件系统",
 										pl: "Wtyczki",
 										ru: "Плагины",
+									},
+								},
+								{
+									label: "Community plugins",
+									link: "/community-plugins",
+									badge: {
+										text: "new",
+										variant: "success",
 									},
 								},
 								{
@@ -558,15 +593,22 @@ export default defineConfig({
 										ru: "Источники правил HTML",
 									},
 								},
-								// TODO: uncomment when we officially ship markdown lint rules
-								// {
-								// 	label: "Markdown Rules",
-								// 	link: "/linter/markdown/rules",
-								// },
-								// {
-								// 	label: "Markdown Rules sources",
-								// 	link: "/linter/markdown/sources",
-								// },
+								{
+									label: "Markdown Rules",
+									link: "/linter/markdown/rules",
+								},
+								{
+									label: "Markdown Rules sources",
+									link: "/linter/markdown/sources",
+								},
+								{
+									label: "YAML Rules",
+									link: "/linter/yaml/rules",
+								},
+								{
+									label: "YAML Rules sources",
+									link: "/linter/yaml/sources",
+								},
 							],
 							translations: {
 								"zh-CN": "检查器",
@@ -691,6 +733,22 @@ export default defineConfig({
 										pl: "Źródła akcji HTML",
 										ru: "Источники действий HTML",
 									},
+								},
+								{
+									label: "Markdown Actions",
+									link: "/assist/markdown/actions",
+								},
+								{
+									label: "Markdown Actions sources",
+									link: "/assist/markdown/sources",
+								},
+								{
+									label: "YAML Actions",
+									link: "/assist/yaml/actions",
+								},
+								{
+									label: "YAML Actions sources",
+									link: "/assist/yaml/sources",
 								},
 							],
 							translations: {
@@ -1048,14 +1106,12 @@ export default defineConfig({
 	},
 
 	markdown: {
-		processor: unified({
-			rehypePlugins: [rehypeSlug],
-		}),
+		processor: satteri(),
 		syntaxHighlight: "shiki",
 		shikiConfig: {
+			langs: [gritqlLanguage],
 			langAlias: {
 				cjs: "javascript",
-				grit: "txt",
 				cts: "javascript",
 				block: "txt",
 			},

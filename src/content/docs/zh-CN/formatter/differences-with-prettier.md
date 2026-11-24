@@ -36,7 +36,6 @@ const obj = {
 };
 ```
 
-
 ## Prettier 在计算键中的赋值行为不一致
 
 Prettier 和 Biome 将一些赋值表达式括在括号之间，特别是在条件语句中。
@@ -93,7 +92,6 @@ class C {
 <T = unknown>() => {};
 ```
 
-
 ## Prettier 对括号中的非空断言可选链的行为不一致
 
 在 _TypeScript_ 中，非空断言操作符 `!` 允许断言一个值是非空的。
@@ -124,7 +122,6 @@ a.?.b!
 (a.?.b)!
 a.?.b!
 ```
-
 
 ## Prettier 格式化无效语法
 
@@ -282,7 +279,6 @@ class C {
 ```
 
 区别
-
 
 ```ts title="example.js" del={2} add={3}
 class C {

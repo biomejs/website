@@ -53,11 +53,8 @@ Here is an example of a plugin that reports on all usages of `Object.assign()`:
 
 ```grit
 `$fn($args)` where {
-    $fn <: `Object.assign`,
-    register_diagnostic(
-        span = $fn,
-        message = "Prefer object spread instead of `Object.assign()`"
-    )
+	$fn <: `Object.assign`,
+	register_diagnostic(span=$fn, message="Prefer object spread instead of `Object.assign()`")
 }
 ```
 
@@ -119,14 +116,16 @@ Biome has featured some rules from `typescript-eslint` for a while now, but we c
 
 This is about to change. With Biome 2.0, we're introducing a first version of the [`noFloatingPromises`](https://next.biomejs.dev/linter/rules/no-floating-promises) rule, one of the most-requested rules that relies on type information. In fairness, we should not consider it more than a proof-of-concept right now, because there are some notable limitations to its capabilities:
 
-* It doesn't understand complex types yet.
-* It cannot do type inference yet.
-* It can currently only analyse types that occur in the same file.
+- It doesn't understand complex types yet.
+- It cannot do type inference yet.
+- It can currently only analyse types that occur in the same file.
 
 Still, its capabilities are sufficient to catch some of the low-hanging fruit. Consider this small snippet:
 
 ```js title="example.js"
-async function returnsPromise() { /* ... */ }
+async function returnsPromise() {
+	/* ... */
+}
 
 returnsPromise().then(() => {});
 ```
@@ -153,7 +152,7 @@ As you can guess, we intend to expand this rule's capabilities over time. And wi
 
 In Biome 1.x, our Import Organizer had several limitations:
 
-* Groups of imports or exports would be considered separate _chunks_, meaning they would be sorted independently. This meant the following **didn't work** as expected:
+- Groups of imports or exports would be considered separate _chunks_, meaning they would be sorted independently. This meant the following **didn't work** as expected:
 
   ```js title="example.js"
   import { lib2 } from "library2";
@@ -181,7 +180,7 @@ In Biome 1.x, our Import Organizer had several limitations:
   import { util } from "./utils.js";
   ```
 
-* Separate imports from the same module wouldn't be merged. Consider the following example:
+- Separate imports from the same module wouldn't be merged. Consider the following example:
 
   ```js title="example.js"
   import { util1 } from "./utils.js";
@@ -194,7 +193,7 @@ In Biome 1.x, our Import Organizer had several limitations:
   import { util1, util2 } from "./utils.js";
   ```
 
-* No custom ordering could be configured. Maybe you didn't really like the default approach of ordering by "distance" from the source file that you're importing from. Maybe you wanted to organise like this:
+- No custom ordering could be configured. Maybe you didn't really like the default approach of ordering by "distance" from the source file that you're importing from. Maybe you wanted to organise like this:
 
   ```js title="organizer_v2.js"
   import { open } from "node:fs";
