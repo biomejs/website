@@ -1,21 +1,25 @@
 ---
 title: Zed extension
-description: Notes about the Biome's Zed extension
+description: Supported settings of the Biome extension for Zed.
 ---
 
-## Installation
+Biome's official [Zed extension] adds formatting, linting, and code fixes to Zed. This page covers how the extension finds Biome and every setting it accepts.
 
-Requires Zed >= **v0.131.0**.
+To install the extension and set up formatting and fixes on save, see [Set up your editor](/configuration/editors#zed).
 
-This extension is available in the extensions view inside the Zed editor. Open `zed: extensions` and search for _Biome_. It runs the Biome binary under the hood and checks for Biome installations in the following order:
+[Zed extension]: https://github.com/biomejs/biome-zed
 
-1. Path specified in Zed's configuration, for example like this:
-  ```json title='.zed/settings.json'
+## Biome binary
+
+The extension requires Zed **v0.131.0** or later. It runs the Biome binary and looks for a Biome installation in the following order:
+
+1. The path specified in Zed's configuration, for example:
+  ```json5 title=".zed/settings.json"
   {
     "lsp": {
       "biome": {
        "binary": {
-          "path": "/var/biome-2.2.3/bin/biome",
+          "path": "/path/to/biome",
           "arguments": [
             "lsp-proxy"
          ]
@@ -24,18 +28,25 @@ This extension is available in the extensions view inside the Zed editor. Open `
     }
   }
   ```
-2. Locally installed Biome via `package.json`
-3. System-wide installed Biome in `PATH`
+2. Biome installed locally through `package.json`.
+3. Biome installed system-wide in `PATH`.
 
-If neither exists, it will ask Zed to install Biome using `npm` and use that.
+If none of them exists, the extension asks Zed to install Biome with `npm` and uses that installation.
 
-## Configuration
+## Settings
+
+Set the following settings under `lsp.biome.settings` in your Zed settings.
+
+:::note[Project and user settings]
+You can add these settings to Zed project settings (`.zed/settings.json`) at the root of your project folder, or to Zed user settings (`~/.config/zed/settings.json`), which apply to all projects by default.
+:::
 
 ### `config_path`
 
-By default, the configuration file is required to be in the **root of the workspace**.
+**Type:** `string`<br />
+**Default:** `null`
 
-Otherwise, it can be configured through the lsp settings:
+Path to a custom configuration file. If unset, Biome uses the default configuration file.
 
 ```json5 title=".zed/settings.json"
 {
@@ -51,9 +62,10 @@ Otherwise, it can be configured through the lsp settings:
 
 ### `require_config_file`
 
-It enables Biome only if the project contains a configuration file:
+**Type:** `boolean`<br />
+**Default:** `false`
 
-> Default: `false`
+Requires a configuration file before the extension enables Biome. When set to `true`, the extension enables Biome only if a `biome.json` file is present in the project.
 
 ```json5 title=".zed/settings.json"
 {
@@ -69,9 +81,12 @@ It enables Biome only if the project contains a configuration file:
 
 ### `inline_config`
 
-An inline version of the Biome configuration. The options of this configuration will override the options coming from any `biome.json` file read from disk (or the defaults).
+**Type:** `object`<br />
+**Default:** `null`
 
-For example, let's say your project enables the rule `noConsole` with `error` severity:
+An inline Biome configuration. Its options override the options from any `biome.json` file read from disk, or the defaults.
+
+For example, your project enables the rule `noConsole` with `error` severity:
 
 ```json title="biome.json"
 {
@@ -85,9 +100,9 @@ For example, let's say your project enables the rule `noConsole` with `error` se
 }
 ```
 
-However, during local development, you want to disable this rule because it's useful and you don't want to see red squiggles. In your `inline_config`, you would write something like the following:
+During local development, you want to disable this rule because it is noisy and you do not want to see red squiggles. Turn it off in `inline_config`:
 
-```json title=".zed/settings.json"
+```json5 title=".zed/settings.json"
 {
   "lsp": {
     "biome": {
@@ -109,100 +124,26 @@ However, during local development, you want to disable this rule because it's us
 
 ### `goto_definition`
 
-Enables the [Go-to definition](/editors/introduction#go_to_definition) feature in the editor.
+**Type:** `boolean`<br />
+**Default:** `false`
 
-> Default: `false`
-
-```json title=".zed/settings.json"
-{
-  "lsp": {
-    "biome": {
-      "settings": {
-        "goto_definition": false
-      }
-    }
-  }
-}
-```
-
-## Formatting
-
-To use the language server as a formatter, specify biome as your formatter in the settings:
-
-```json5 title=".zed/settings.json"
-{
-  "languages": {
-    "Astro": { "formatter": { "language_server": { "name": "biome" } } },
-    "CSS": { "formatter": { "language_server": { "name": "biome" } } },
-    "GraphQL": { "formatter": { "language_server": { "name": "biome" } } },
-    "HTML": { "formatter": { "language_server": { "name": "biome" } } },
-    "JSON": { "formatter": { "language_server": { "name": "biome" } } },
-    "JSONC": { "formatter": { "language_server": { "name": "biome" } } },
-    "JSX": { "formatter": { "language_server": { "name": "biome" } } },
-    "JavaScript": { "formatter": { "language_server": { "name": "biome" } } },
-    "Svelte": { "formatter": { "language_server": { "name": "biome" } } },
-    "TSX": { "formatter": { "language_server": { "name": "biome" } } },
-    "TypeScript": { "formatter": { "language_server": { "name": "biome" } } },
-    "Vue.js": { "formatter": { "language_server": { "name": "biome" } } },
-  }
-}
-```
-
-See [Language Support](/internals/language-support) for more information.
-
-### Enable biome only when biome.json is present
+Enables the [go-to definition](/reference/language-server#go_to_definition) feature in the editor.
 
 ```json5 title=".zed/settings.json"
 {
   "lsp": {
     "biome": {
       "settings": {
-        "require_config_file": true
+        "goto_definition": true
       }
     }
   }
 }
 ```
 
-### Run code actions on format:
+## Disable Biome for a language
 
-```json5 title=".zed/settings.json"
-{
-  "languages": {
-    "JavaScript": {
-      "formatter": { "language_server": { "name": "biome" } },
-      "code_actions_on_format": {
-        "source.fixAll.biome": true,
-        "source.organizeImports.biome": true
-      }
-    },
-    "TypeScript": {
-      "formatter": { "language_server": { "name": "biome" } },
-      "code_actions_on_format": {
-        "source.fixAll.biome": true,
-        "source.organizeImports.biome": true
-      }
-    },
-    "TSX": {
-      "formatter": { "language_server": { "name": "biome" } },
-      "code_actions_on_format": {
-        "source.fixAll.biome": true,
-        "source.organizeImports.biome": true
-      }
-    }
-  }
-}
-```
-
-If you want to apply [unsafe fixes](/linter/#unsafe-fixes) on save, you must make the [code fix of the rule safe](/linter/#configure-the-code-fix).
-
-### Project-based configuration
-
-You can include these settings in Zed Project Settings (`.zed/settings.json`) at the root of your project folder or as Zed User Settings (`~/.config/zed/settings.json`) which will apply to all projects by default.
-
-#### Disable biome for a particular project
-
-You can exclude biome for a given language (e.g. GraphQL) on project with:
+To exclude Biome for a given language (for example, GraphQL) in a project, add `!biome` to its language servers:
 
 ```json5 title=".zed/settings.json"
 {
@@ -214,8 +155,6 @@ You can exclude biome for a given language (e.g. GraphQL) on project with:
 }
 ```
 
-### Global Settings
+## Avoid global settings
 
-It is not recommended to add `biome` to top-level `language_servers`, `formatter` or `code_actions_on_format` keys in your Zed `settings.json`. Specifying biome as `language_server` or `formatter` globally may break functionality for languages that biome does not support (Rust, Python, etc).  See [language support](/internals/language-support) for a complete list of supported languages.
-
-This documentation previously recommended global settings; please switch your Zed settings to explicitly configure biome on a per language basis.
+Do not add `biome` to the top-level `language_servers`, `formatter`, or `code_actions_on_format` keys in your Zed `settings.json`. Setting Biome globally can break languages that Biome does not support, such as Rust or Python. Configure it per language instead, for the [languages Biome supports](/introduction/language-support).
