@@ -1,0 +1,332 @@
+---
+title: Biome v2へのアップグレード
+description: Biome v2へのアップグレード方法を学ぶ
+---
+import PackageManagerCommand from "@/components/PackageManagerCommand.astro";
+import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
+import EditorSettings from "@/components/EditorSettings.astro";
+import {FileTree, Steps} from '@astrojs/starlight/components';
+
+
+Biome v1を使っているプロジェクトをv2にアップグレードしたい場合、このガイドに必要な情報がすべて載っています。
+
+## CLIでアップグレードする
+
+<Steps>
+    <ol>
+        <li>
+
+            パッケージマネージャーまたはスタンドアロンインストーラーで、Biomeのバージョン `2.0.6` をインストールします：
+            <PackageManagerCommand
+                npm={["install --save-dev --save-exact @biomejs/biome@2.0.6"]}
+                pnpm={["add --save-dev --save-exact @biomejs/biome@2.0.6"]}
+                yarn={["add --dev --exact @biomejs/biome@2.0.6"]}
+                bun={["add --dev --exact @biomejs/biome@2.0.6"]}
+                deno={["add --dev npm:@biomejs/biome@2.0.6"]}
+                standalone={"curl -fsSL https://biomejs.dev/install | bash -s -- --version 2.0.6"}
+                standaloneWindows={'$env:BIOME_VERSION = "2.0.6"; irm https://biomejs.dev/install.ps1 | iex'} />
+        </li>
+        <li>
+
+            `migrate` コマンドを実行して設定を更新します：
+            <PackageManagerBiomeCommand command="migrate --write" />
+        </li>
+        <li>
+            これで完了です！ `migrate` コマンドが、起こりうる[破壊的変更](#breaking-changes)を*緩和*できるように設定を更新してくれたはずです。ただし、コマンドの出力は確認してください。場合によっては手作業が必要になることがあり、その際はmigrateコマンドがその箇所を指摘してくれます。
+        </li>
+    </ol>
+</Steps>
+
+
+
+## 破壊的変更
+
+プロジェクトとチームは破壊的変更の数を減らすよう努めていますが、v2には説明する価値のあるいくつかの破壊が含まれています。このセクションでは、特に関連の深いものを順に取り上げ、破壊的変更の理由と、該当する場合は解決方法を説明します。
+
+### Rome関連の機能はもうサポートされません
+
+旧Romeプロジェクトに関連するすべての機能は、もうサポートされません。それらの機能にまだ依存している場合は、プロジェクトをアップグレードする必要があります：
+- `rome.json` を `biome.json` にリネームします。
+- `// rome-ignore` を `// biome-ignore` にリネームします。
+- `ROME_BINARY` を `BIOME_BINARY` にリネームします。
+- 抑制コメントの形式 `// biome-ignore lint(<GROUP_NAME>/<RULE_NAME>): <explanation>` はもうサポートされません。代わりに `// biome-ignore lint/<GROUP_NAME>/<RULE_NAME>: <explanation>` を使ってください。
+
+### オプション `--config-path` は削除されました
+
+CLIオプション `--config-path` は、コマンド `biome lsp-proxy` と `biome start` から削除されました。
+
+このオプションは、Biomeデーモンで開かれたすべてのワークスペースの設定パスを上書きしていたため、一部のエディターやIDEで複数のプロジェクトを開いたときに設定の不一致問題を引き起こしていました。
+
+LSP対応エディターを使っている場合は、そのエディターの設定でプロジェクトの設定パスを定義できます。
+
+<EditorSettings zed={{ name: "configuration_path", value: "\"./frontend/biome.json\""}} vsCode={{ name: "configurationPath", value: "\"./frontend/biome.json\"" }}></EditorSettings>
+
+プラグインの開発者は、`--config-path` 引数を使う代わりに `workspace/configuration` レスポンスを使うようプラグインを更新してください。BiomeのLSPはワークスペース内の設定を自動的に解決するので、カスタムの設定パスを使っている場合を除き、空のままにしておくことを推奨します。
+
+### オプション `ignore` と `include` は削除され、`includes` に置き換えられました
+
+すでに `migrate` コマンドを実行した場合は、リグレッションは起きていないはずです。この2つのフィールドが1つの新しいフィールドに統合されたのは、Biomeの旧globエンジンの実装に欠陥があり、エンジンを変更しなければ修正できないエッジケースがあったためです。残念ながら、これは破壊的変更なしには行えませんでした。
+
+以前のglobエンジンは、ユーザーが指定したglobの前にマッチャー `**/` を付加していました。つまり、glob `src/**` は常に `**/src/**` に変換され、場合によっては予期しない動作を引き起こしていました：
+
+|             | `/projectA/src/file.js`     | `src/file.js`     | `/projectB/frontend/src/file.js` |
+|-------------|-----------------------------|-------------------|----------------------------------|
+| `src/**`    | Globはパスにマッチしない | Globはパスにマッチする | Globはパスにマッチしない      |
+| `**/src/**` | Globはパスにマッチする           | Globはパスにマッチする | Globはパスにマッチする                     |
+
+見てのとおり、glob `**/src/**` は積極的*すぎ*て、たとえば `/Users/www/projectB/frontend/src/file.js` のように、マッチすべきでないパスにもマッチしてしまいます。
+
+v2からは、Biomeはglobの前に `**/` を**付加しません**。
+
+以前のglobエンジンでは、パターン `*` はパス区切り文字 `/` を含む任意の文字列にマッチしていました。
+つまり、glob `**/src/*.js` は常に `**/src/**/*.js` に変換されていました。
+v2からは、Biomeの `*` はパス区切り文字 `/` に**マッチしません**。
+
+### パスとglobは設定ファイルからの相対パスになりました
+
+v1では、設定ファイルで宣言されたglobとファイルは作業ディレクトリからの相対パスでした。この動作は、特に他のツールから移ってきた場合に、予期しない動作を引き起こすことがありました。
+
+次の例では、設定ファイルはプロジェクトのルートにあり、`check` コマンドはサブディレクトリから実行され、`src/` フォルダ内のファイルだけを解析するよう設定されています。
+
+<FileTree>
+    - biome.json
+    - src/
+        - deploy.js
+    - ui/
+        - package.json
+        - src/
+            - main.tsx
+            - utils.ts
+</FileTree>
+
+```json title="ui/package.json"
+{
+  "name": "@org/ui",
+  "publish": false,
+  "scripts": {
+    "check": "biome check"
+  }
+}
+```
+
+```json title="biome.json"
+{
+  "files": {
+    "includes": ["src/**"]
+  }
+}
+```
+
+**v1**では、`npm run check` を実行すると次のことが起こります：
+- Biomeは `ui/` の中から `biome.json` を探します
+- 設定ファイルが見つからないため、Biomeは親フォルダを探し始めます
+- Biomeは**親フォルダ**で `biome.json` を見つけます
+- *作業ディレクトリ*は `ui/` です。CLIコマンドが実行された場所だからです
+- Biomeは `src/**` の前に `ui/` を付加します
+- glob `ui/src/**` は `ui/src/main.tsx` と `ui/src/utils.ts` にマッチしますが、`src/deploy.js` にはマッチしません
+- 2つのファイルが解析されます
+
+**v2**では、`npm run check` を実行すると次のことが起こります：
+- Biomeは `ui/` の中から `biome.json` を探します
+- 設定ファイルが見つからないため、Biomeは親フォルダを探し始めます
+- Biomeは**親フォルダ**で `biome.json` を見つけます
+- glob `src/**` は `ui/src/main.tsx` と `ui/src/utils.ts` にマッチしませんが、`src/deploy.js` にマッチします
+- 1つのファイルが解析されます
+
+以前の動作に合わせるには、globを `ui/src/**` に更新する必要があります：
+
+```json title="biome.json" mark="ui/src/**" ins={3}
+{
+  "files": {
+    "includes": ["ui/src/**"]
+  }
+}
+```
+
+### リンターからオプション `all` が削除されました
+
+Biomeのごく初期のバージョンでは、リンターのすべてのルール、またはグループに属するすべてのルールを有効化する手段として `all` を導入しました。当時、Biomeのルールは少なく、メンテナとエンドユーザーの双方にとってメンテナンスコストは非常に低いものでした。深く考えず、そのまま追加しました。
+
+今ではBiomeには300以上のルールがあり、その中には*互いに競合する*ルールもあって、あるルールの違反を修正すると別のルールが発動し、その逆も起こるという、プロジェクトが違反を修正できない状況を引き起こしています。
+
+私たちは**一歩引く**ことに決め、このオプションを削除し、将来、異なる意味や設定を持つ別の形で再導入することにしました。この破壊的変更が不便を招きうることは承知しています。
+
+プロジェクトのメンテナはすでにDiscordと[GitHub](https://github.com/biomejs/biome/issues/5764)でこの話題を議論しています。会話に参加して、良い解決策を一緒に見つけていくことを歓迎します。
+
+*限定的な*回避策として、推奨ルールを有効化し、リンターのすべてのドメインを有効化できます。ただし、個別のルールを無効化することはできず、`react` と `solid` のドメインは互いに競合するルールを有効化します：
+
+```json title="biome.json"
+{
+  "linter": {
+    "domains": {
+      "next": "all",
+      "react": "all",
+      "test": "all",
+      "solid": "all",
+      "project": "all"
+    },
+    "rules": {
+      "recommended": true
+    }
+  }
+}
+```
+
+### 構文 `assert` はもうサポートされません
+
+Stage 3に到達していた `assert` 構文はもうサポートされず、`with` 構文に置き換えられました。
+
+Node.jsのすべてのLTSバージョンが新しい構文をサポートしており、すべてのブラウザエンジンとサーバーレスランタイムも同様です。
+
+```diff mark="with" mark="assert"
+-import {test} from "foo.json" assert { for: "for" }
+-export * from "mod" assert { type: "json" }
++import {test} from "foo.json" with { for: "for" }
++export * from "mod" with { type: "json" }
+```
+
+### リンターの動作が変わりました
+
+v1では、リンターは次のように動作していました：
+- 推奨ルールは、デフォルトで、errorの診断だけを出力します。
+- 非推奨ルールは手動で有効化する必要があり、重要度はユーザーが決める必要がありました。
+
+この動作方法は他のリンター（ESLint、clippy、golintなど）とは少し異なっていて、非常に限定的でした。
+
+v2では、リンターは他のリンターと同じように動作します。つまり：
+- すべてのルールに、Biomeが提案するデフォルトの重要度が関連付けられています。
+- 推奨ルールは、異なる重要度の診断を出力できます。
+- ユーザーはルールのデフォルトの重要度を利用することも、自分で重要度を選ぶこともできます。
+
+推奨ルールが常にerrorを出力することに依存していた場合、`biome migrate` コマンドがそれらのルールの重要度を `"error"` に設定します。
+
+### `style` ルールはもうerrorを出力しません
+
+過去数ヶ月の間に、推奨ルールについて多くの素晴らしいフィードバックを受けました。ユーザーにとって「推奨」のルールセットのバランスを取るのは難しいと気付きました。デフォルトをとても気に入った人もいれば、うるさすぎると感じた人もいました。
+
+v2からは、`style` グループに属するすべてのルールは、別途設定しない限りerrorを出力しません。`biome migrate` コマンドは、有効化していた場合に引き続きerrorを出力するよう設定を更新します。設定が自分の基準に合っているか確認してください。
+
+### `package.json` のデフォルトのフォーマットが変わりました
+
+Biomeは `package.json` を異なるデフォルトでフォーマットするようになりました。今では、オブジェクトと配列は幅に関係なく常に複数行にフォーマットされます：
+
+``` diff title="package.json"
+-{ "name": "project", "dependencies": { "foo": "^1.0.0" } }
++{
++ "name": "project",
++ "dependencies": {
++   "foo": "^1.0.0"
++ }
++}
+```
+
+以前のフォーマットスタイルが気に入っていた場合は、設定にオーバーライドを追加し、`expand` オプションの値として `"auto"` を使う必要があります：
+
+```json title="biome.json" ins={6}
+{
+  "overrides": [{
+    "includes": ["package.json"],
+    "json": {
+      "formatter": {
+        "expand": "auto"
+      }
+    }
+  }]
+}
+```
+
+### インポートオーガナイザーのインポートの並び替え方法が変わりました
+
+Biome v2には、多くの新機能を備えた新しいインポートオーガナイザーが搭載されています：
+
+- 並び替えのカスタマイズをサポートします。
+- `export` 文を整理します。
+- `import` 文の間の空行を無視します。
+- `import`/`export` をマージします。
+- デフォルトの並び替えが以前より一貫しています。
+
+これらの変更により、プロジェクトのインポートとエクスポートの並び順が変わる可能性があります。
+設定も、専用の `organizeImports` フィールドから[アシストアクション](/assist/)に移動しました。
+`biome migrate` は次のように設定の移動を行います：
+
+```diff title="biome.json"
+  {
+-    "organizeImports": { "enabled": true }
++    "assist": { "actions": { "source": { "organizeImports": "on" } } }
+  }
+```
+
+旧ソーターと新ソーターのデフォルトの大きな違いの1つは、`node:` プロトコルなしのNode.jsモジュールが他のインポートより前に配置されなくなったことです。
+たとえば、次のインポートはBiome 1.xではこのように並び替えられていました：
+
+```js
+import fs from "node:fs";
+import path from "path";
+import pkg from "@a/package";
+```
+
+Biome 2.0では、次のように並び替えられます：
+
+```js
+import fs from "node:fs";
+import pkg from "@a/package";
+import path from "path";
+```
+
+以前の動作に戻すには、次のようにカスタムの順序を使います：
+
+```json5 title="biome.jsonc"
+{
+    "assist": {
+        "actions": {
+            "source": {
+                "organizeImports": {
+                    "level": "on",
+                    "options": {
+                        "groups": [
+                            // Bun modules
+                            ":BUN:",
+                            // Node.js modules
+                            ":NODE:",
+                            // Modules imported with the `npm:` protocol
+                            ["npm:*", "npm:*/**"],
+                            // Modules imported with another protocol. e.g. `jsr:`
+                            ":PACKAGE_WITH_PROTOCOL:",
+                            // URLs
+                            ":URL:",
+                            // Libraries
+                            ":PACKAGE:",
+                            // Absolute paths
+                            ["/**"],
+                            // Sharp aliases
+                            ["#*", "#*/**"],
+                            // All other paths
+                            ":PATH:"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+Biome v1.xとまったく同じ動作を実現することはできない点に注意してください。
+はるかに一貫していてシンプルな、新しいデフォルトの使用を推奨します。
+
+詳しくは[インポートオーガナイザーのドキュメント](/assist/actions/organize-imports/)を読んでください。
+
+### Zed拡張機能 `v0.2.0` はv1と互換性がありません
+
+Zed拡張機能の新しいバージョンはBiome v1と互換性がありません。`--config-path` がもうサポートされていないためです。チームは
+後方互換性の維持を試みましたが、残念ながらZedは拡張機能の作者に対するデバッグ機能が非常に限られています。
+
+### VS Code拡張機能v3は完全な再起動が必要です
+
+これはBiome v2に直接関係するものではありませんが、VS Code拡張機能の新しいバージョンは
+Biome Daemonへの接続に異なる方法を使っています。拡張機能をアップグレードすると、`"source.fixAll.biome": "explicit"` を使っている場合に、保存時に**誤ったコード**になる可能性があります。
+これを修正するには、次のことが必要です：
+1. 拡張機能をアップグレードする；
+1. エディターを閉じる；
+1. 残っている可能性のある `biome` プロセスを終了する；
+1. エディターを再起動する；
