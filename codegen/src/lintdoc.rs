@@ -518,21 +518,21 @@ fn generate_group(
 
             let mut properties = String::new();
             if is_recommended {
-                properties.push_str("<Icon name=\"approve-check-circle\" size=\"1.2rem\" color=\"var(--sl-color-green-high)\" label=\"This rule is recommended\" class=\"inline-icon\" />");
+                properties.push_str("<span class='inline-icon' title=\"This rule is recommended\" ><Icon name=\"approve-check-circle\" size=\"1.2rem\" label=\"This rule is recommended\" color=\"var(--sl-color-green-high)\" /></span>");
             }
 
             match meta.fix_kind {
                 FixKind::Safe => {
-                    properties.push_str("<Icon name=\"seti:config\" label=\"The rule has a safe fix\" size=\"1.2rem\" color=\"var(--sl-color-purple-high)\" class=\"inline-icon\" />");
+                    properties.push_str("<span class='inline-icon' title='The rule has a safe fix.'><Icon name=\"seti:config\" label=\"The rule has a safe fix\" size=\"1.2rem\" color=\"var(--sl-color-blue-high)\" /></span>");
                 }
                 FixKind::Unsafe => {
-                    properties.push_str("<Icon name=\"warning\" label=\"The rule has an unsafe fix\" size=\"1.2rem\" color=\"var(--sl-color-orange-high)\" class=\"inline-icon\" />");
+                    properties.push_str("<span class='inline-icon' title=\"The rule has an unsafe fix\" ><Icon name=\"warning\" label=\"The rule has an unsafe fix\" size=\"1.2rem\" color=\"var(--sl-color-orange-high)\" /></span>");
                 }
                 FixKind::None => {}
             }
 
             if meta.version == "next" {
-                properties.push_str("<Icon name=\"moon\" label=\"This rule is not released yet\" size=\"1.2rem\" color=\"var(--sl-color-gray-3)\" class=\"inline-icon\" />");
+                properties.push_str("<span class='inline-icon' title=\"This rule is not released yet\"><Icon name=\"moon\" label=\"This rule is not released yet\" size=\"1.2rem\" color=\"var(--sl-color-purple-high)\" /></span>");
             }
 
             let summary_html = extract_summary_from_rule(meta.docs);
