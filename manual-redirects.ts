@@ -32,6 +32,25 @@ const docsRedirects: Record<string, string> = {
 	"/guides/integrate-in-vcs": "/configuration/integrate-with-vcs",
 	"/guides/big-projects": "/configuration/big-projects",
 	"/internals/language-support": "/introduction/language-support",
+	"/linter/rules-sources": "/linter/rules#rule-sources",
+	"/assist/rules-sources": "/assist/actions#action-sources",
+	// The rules and actions of every language now live on a single page each
+	...Object.fromEntries(
+		[
+			"javascript",
+			"css",
+			"json",
+			"graphql",
+			"html",
+			"markdown",
+			"yaml",
+		].flatMap((language) => [
+			[`/linter/${language}/rules`, `/linter/rules#${language}`],
+			[`/linter/${language}/sources`, "/linter/rules#rule-sources"],
+			[`/assist/${language}/actions`, `/assist/actions#${language}`],
+			[`/assist/${language}/sources`, "/assist/actions#action-sources"],
+		]),
+	),
 };
 
 const globalRedirects: Record<string, string> = {

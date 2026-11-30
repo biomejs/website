@@ -1,0 +1,189 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: "https://github.com/biomejs/website/edit/main/codegen/src/lintdoc.rs"
+
+title: Assist actions
+description: Every assist action available in Biome, grouped by language.
+localized: false
+---
+
+import { Icon } from "@astrojs/starlight/components";
+import RuleLegend from "@/components/RuleLegend.astro";
+
+This page lists every assist action in Biome, grouped by language. Select an action to see examples and its options. To learn how to enable and configure actions, see the [Assist](/guides/assist) guide.
+
+## JavaScript
+
+### `source`
+
+| Action | Description | Properties |
+| --- | --- | --- |
+| [noDuplicateClasses](/assist/actions/no-duplicate-classes/javascript) | Remove repeated CSS class names. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [organizeImports](/assist/actions/organize-imports/javascript) | Organize imports and exports in JavaScript and TypeScript files. | <Icon name="approve-check-circle" size="1.2rem" color="var(--sl-color-green-high)" label="This rule is recommended" class="inline-icon" /><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [useSortedAttributes](/assist/actions/use-sorted-attributes/javascript) | Sort JSX attributes by name. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [useSortedEnumMembers](/assist/actions/use-sorted-enum-members/javascript) | Sort the members of a string-valued TypeScript enum. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [useSortedInterfaceMembers](/assist/actions/use-sorted-interface-members/javascript) | Sort named members of a TypeScript interface. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [useSortedKeys](/assist/actions/use-sorted-keys/javascript) | Sort the properties of a JavaScript object. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+
+<RuleLegend />
+
+## CSS
+
+### `source`
+
+| Action | Description | Properties |
+| --- | --- | --- |
+| [useSortedProperties](/assist/actions/use-sorted-properties/css) | Sort CSS properties into a consistent order. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+
+<RuleLegend />
+
+## JSON
+
+### `source`
+
+| Action | Description | Properties |
+| --- | --- | --- |
+| [useSortedKeys](/assist/actions/use-sorted-keys/json) | Sort keys in a JSON object. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [useSortedPackageJson](/assist/actions/use-sorted-package-json/json) | Organize `package.json` fields according to established conventions. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+
+<RuleLegend />
+
+## GraphQL
+
+### `source`
+
+| Action | Description | Properties |
+| --- | --- | --- |
+| [useGraphqlSortedArguments](/assist/actions/use-graphql-sorted-arguments/graphql) | Sort the arguments of GraphQL fields and directives in natural order. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [useGraphqlSortedDefinitions](/assist/actions/use-graphql-sorted-definitions/graphql) | Sort the named definitions in a GraphQL document. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [useGraphqlSortedVariables](/assist/actions/use-graphql-sorted-variables/graphql) | Sort the variable definitions of GraphQL operations in natural order. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [useSortedEnumMembers](/assist/actions/use-sorted-enum-members/graphql) | Sort GraphQL enum values in natural order. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [useSortedSelectionSet](/assist/actions/use-sorted-selection-set/graphql) | Sort selections inside GraphQL operations and fragments. | <Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" class="inline-icon" /> |
+| [useSortedTypeFields](/assist/actions/use-sorted-type-fields/graphql) | Sort fields in GraphQL type definitions by name. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+
+<RuleLegend />
+
+## HTML
+
+### `source`
+
+| Action | Description | Properties |
+| --- | --- | --- |
+| [noDuplicateClasses](/assist/actions/no-duplicate-classes/html) | Remove repeated CSS class names from HTML `class` attributes. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+| [useSortedAttributes](/assist/actions/use-sorted-attributes/html) | Sort HTML attributes and framework directives into a consistent order. | <Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-purple-high)" class="inline-icon" /> |
+
+<RuleLegend />
+
+## Action sources
+
+Many Biome actions are based on rules from other tools. Use the tables below to find the Biome equivalent of a rule you already use.
+
+A rule marked as **inspired** is not a direct port of the original rule, so its behavior can differ. Biome rules might also support fewer options than the original.
+
+### Biome exclusive actions
+
+- [useSortedProperties](/assist/actions/use-sorted-properties/css)
+
+### @eslint/json
+
+| @eslint/json rule | Biome action |
+| --- | --- |
+| [sort-keys](https://github.com/eslint/json/blob/main/docs/rules/sort-keys.md) | [useSortedKeys](/assist/actions/use-sorted-keys/json) |
+
+### @html-eslint/eslint-plugin
+
+| @html-eslint/eslint-plugin rule | Biome action |
+| --- | --- |
+| [sort-attrs](https://html-eslint.org/docs/rules/sort-attrs) | [useSortedAttributes](/assist/actions/use-sorted-attributes/html) (inspired) |
+
+### ESLint
+
+| ESLint rule | Biome action |
+| --- | --- |
+| [no-duplicate-imports](https://eslint.org/docs/latest/rules/no-duplicate-imports) | [organizeImports](/assist/actions/organize-imports/javascript) (inspired) |
+| [sort-imports](https://eslint.org/docs/latest/rules/sort-imports) | [organizeImports](/assist/actions/organize-imports/javascript) (inspired) |
+| [sort-keys](https://eslint.org/docs/latest/rules/sort-keys) | [useSortedKeys](/assist/actions/use-sorted-keys/javascript) (inspired) |
+
+### GraphQL-ESLint
+
+| GraphQL-ESLint rule | Biome action |
+| --- | --- |
+| [alphabetize](https://the-guild.dev/graphql/eslint/rules/alphabetize) | [useGraphqlSortedArguments](/assist/actions/use-graphql-sorted-arguments/graphql) (inspired) |
+
+### Sherif
+
+| Sherif rule | Biome action |
+| --- | --- |
+| [unordered-dependencies](https://github.com/QuiiBz/sherif#unordered-dependencies) | [useSortedPackageJson](/assist/actions/use-sorted-package-json/json) (inspired) |
+
+### eslint-plugin-astro
+
+| eslint-plugin-astro rule | Biome action |
+| --- | --- |
+| [sort-attributes](https://ota-meshi.github.io/eslint-plugin-astro/rules/sort-attributes) | [useSortedAttributes](/assist/actions/use-sorted-attributes/html) (inspired) |
+
+### eslint-plugin-better-tailwindcss
+
+| eslint-plugin-better-tailwindcss rule | Biome action |
+| --- | --- |
+| [no-duplicate-classes](https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/main/docs/rules/no-duplicate-classes.md) | [noDuplicateClasses](/assist/actions/no-duplicate-classes/javascript) (inspired) |
+
+### eslint-plugin-import
+
+| eslint-plugin-import rule | Biome action |
+| --- | --- |
+| [order](https://github.com/import-js/eslint-plugin-import/blob/main/docs/rules/order.md) | [organizeImports](/assist/actions/organize-imports/javascript) (inspired) |
+
+### eslint-plugin-package-json
+
+| eslint-plugin-package-json rule | Biome action |
+| --- | --- |
+| [sort-collections](https://eslint-plugin-package-json.dev/rules/sort-collections) | [useSortedPackageJson](/assist/actions/use-sorted-package-json/json) (inspired) |
+
+### eslint-plugin-package-json-dependencies
+
+| eslint-plugin-package-json-dependencies rule | Biome action |
+| --- | --- |
+| [alphabetically-sorted-dependencies](https://github.com/idan-at/eslint-plugin-package-json-dependencies/blob/master/docs/rules/alphabetically-sorted-dependencies.md) | [useSortedPackageJson](/assist/actions/use-sorted-package-json/json) (inspired) |
+
+### eslint-plugin-perfectionist
+
+| eslint-plugin-perfectionist rule | Biome action |
+| --- | --- |
+| [sort-enums](https://perfectionist.dev/rules/sort-enums) | [useSortedEnumMembers](/assist/actions/use-sorted-enum-members/javascript) (inspired) |
+| [sort-interfaces](https://perfectionist.dev/rules/sort-interfaces) | [useSortedInterfaceMembers](/assist/actions/use-sorted-interface-members/javascript) (inspired) |
+| [sort-objects](https://perfectionist.dev/rules/sort-objects) | [useSortedKeys](/assist/actions/use-sorted-keys/javascript) (inspired) |
+
+### eslint-plugin-react
+
+| eslint-plugin-react rule | Biome action |
+| --- | --- |
+| [jsx-sort-props](https://github.com/jsx-eslint/eslint-plugin-react/blob/master/docs/rules/jsx-sort-props.md) | [useSortedAttributes](/assist/actions/use-sorted-attributes/javascript) |
+
+### eslint-plugin-svelte
+
+| eslint-plugin-svelte rule | Biome action |
+| --- | --- |
+| [sort-attributes](https://sveltejs.github.io/eslint-plugin-svelte/rules/sort-attributes/) | [useSortedAttributes](/assist/actions/use-sorted-attributes/html) (inspired) |
+
+### eslint-plugin-typescript-sort-keys
+
+| eslint-plugin-typescript-sort-keys rule | Biome action |
+| --- | --- |
+| [interface](https://github.com/infctr/eslint-plugin-typescript-sort-keys/blob/master/docs/rules/interface.md) | [useSortedInterfaceMembers](/assist/actions/use-sorted-interface-members/javascript) (inspired) |
+| [string-enum](https://github.com/infctr/eslint-plugin-typescript-sort-keys/blob/master/docs/rules/string-enum.md) | [useSortedEnumMembers](/assist/actions/use-sorted-enum-members/javascript) (inspired) |
+
+### eslint-plugin-vue
+
+| eslint-plugin-vue rule | Biome action |
+| --- | --- |
+| [attributes-order](https://eslint.vuejs.org/rules/attributes-order) | [useSortedAttributes](/assist/actions/use-sorted-attributes/html) (inspired) |
+
+### sort-package-json
+
+| sort-package-json rule | Biome action |
+| --- | --- |
+| [sort-package-json](https://github.com/keithamus/sort-package-json) | [useSortedPackageJson](/assist/actions/use-sorted-package-json/json) |
+
+Missing a rule? Help us by [contributing](https://github.com/biomejs/biome/blob/main/CONTRIBUTING.md) to the [analyzer](https://github.com/biomejs/biome/blob/main/crates/biome_analyze/CONTRIBUTING.md) or create a rule suggestion [here](https://github.com/biomejs/biome/discussions/categories/rule-suggestion).

@@ -11,15 +11,12 @@ use biome_analyze::{
     RuleMetadata, RuleSourceKind,
 };
 use biome_configuration::Configuration;
-use biome_console::fmt::Termcolor;
 use biome_console::{
-    Markup, MarkupBuf,
+    Markup,
     fmt::{Formatter, HTML},
-    markup,
 };
 use biome_css_syntax::CssLanguage;
 use biome_diagnostics::Severity;
-use biome_diagnostics::termcolor::NoColor;
 use biome_formatter::{Expand, LineWidth};
 use biome_graphql_syntax::GraphqlLanguage;
 use biome_html_syntax::HtmlLanguage;
@@ -93,6 +90,17 @@ enum SupportedLanguages {
     Yaml,
 }
 
+/// Languages listed on the index pages of rules and actions, in display order
+const INDEX_PAGE_LANGUAGES: [SupportedLanguages; 7] = [
+    SupportedLanguages::Js,
+    SupportedLanguages::Css,
+    SupportedLanguages::Json,
+    SupportedLanguages::Graphql,
+    SupportedLanguages::Html,
+    SupportedLanguages::Markdown,
+    SupportedLanguages::Yaml,
+];
+
 impl SupportedLanguages {
     fn to_visitor(&self) -> RulesVisitor {
         let mut visitor = RulesVisitor::default();
@@ -106,18 +114,6 @@ impl SupportedLanguages {
             SupportedLanguages::Yaml => biome_yaml_analyze::visit_registry(&mut visitor),
         };
         visitor
-    }
-
-    fn as_language_path(&self, root: &Path) -> PathBuf {
-        match self {
-            SupportedLanguages::Js => root.join("javascript"),
-            SupportedLanguages::Css => root.join("css"),
-            SupportedLanguages::Graphql => root.join("graphql"),
-            SupportedLanguages::Json => root.join("json"),
-            SupportedLanguages::Html => root.join("html"),
-            SupportedLanguages::Markdown => root.join("markdown"),
-            SupportedLanguages::Yaml => root.join("yaml"),
-        }
     }
 
     const fn as_prefix(&self) -> &str {
@@ -298,19 +294,18 @@ impl RegistryVisitor<YamlLanguage> for RulesVisitor {
 }
 
 pub fn generate_rule_docs() -> Result<()> {
-    let linter_root = project_root().join("src/content/docs/en/linter");
-    let actions_root = project_root().join("src/content/docs/en/assist");
-    generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Js)?;
-    generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Json)?;
-    generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Css)?;
-    generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Graphql)?;
-    generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Html)?;
-    generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Markdown)?;
-    generate_language_rule_docs(&linter_root, &actions_root, SupportedLanguages::Yaml)?;
-
     generate_domains()?;
     generate_number_of_rules_and_actions()?;
     generate_rule_pages()?;
+    // The index pages live in the folders of the rule pages, which `generate_rule_pages` clears
+    generate_index_page(
+        RuleCategory::Lint,
+        project_root().join("src/content/docs/en/linter/rules/index.mdx"),
+    )?;
+    generate_index_page(
+        RuleCategory::Action,
+        project_root().join("src/content/docs/en/assist/actions/index.mdx"),
+    )?;
     Ok(())
 }
 
@@ -342,67 +337,6 @@ fn generate_number_of_rules_and_actions() -> Result<()> {
         project_root().join("src/components/generated/assist/NumberOfRules.astro"),
         number_of_actions_buffer,
     )?;
-
-    Ok(())
-}
-
-fn generate_language_rule_docs(
-    linter_root: &Path,
-    actions_root: &Path,
-    supported_languages: SupportedLanguages,
-) -> Result<()> {
-    let visitor = supported_languages.to_visitor();
-    let linter_root = supported_languages.as_language_path(linter_root);
-    let actions_root = supported_languages.as_language_path(actions_root);
-
-    if linter_root.exists()
-        && let Err(err) = fs::remove_dir_all(&linter_root)
-    {
-        let is_not_found = err
-            .source()
-            .and_then(|err| err.downcast_ref::<io::Error>())
-            .is_some_and(|err| matches!(err.kind(), io::ErrorKind::NotFound));
-
-        if !is_not_found {
-            return Err(err.into());
-        }
-    }
-    fs::create_dir_all(&linter_root)?;
-
-    if actions_root.exists()
-        && let Err(err) = fs::remove_dir_all(&actions_root)
-    {
-        let is_not_found = err
-            .source()
-            .and_then(|err| err.downcast_ref::<io::Error>())
-            .is_some_and(|err| matches!(err.kind(), io::ErrorKind::NotFound));
-
-        if !is_not_found {
-            return Err(err.into());
-        }
-    }
-    fs::create_dir_all(&actions_root)?;
-
-    let RulesVisitor { actions, lints } = visitor;
-    let lint_sources = linter_root.join("sources.mdx");
-    let actions_sources = actions_root.join("sources.mdx");
-    generate_language_page(
-        RuleCategory::Lint,
-        lints.clone(),
-        linter_root.join("rules.mdx"),
-        &supported_languages,
-    )?;
-    generate_language_page(
-        RuleCategory::Action,
-        actions.clone(),
-        actions_root.join("actions.mdx"),
-        &supported_languages,
-    )?;
-
-    let rule_sources_buffer = generate_rule_sources(lints.groups.clone(), RuleCategory::Lint)?;
-    fs::write(lint_sources, rule_sources_buffer)?;
-    let rule_sources_buffer = generate_rule_sources(actions.groups.clone(), RuleCategory::Action)?;
-    fs::write(actions_sources, rule_sources_buffer)?;
 
     Ok(())
 }
@@ -488,84 +422,67 @@ fn generate_rule_pages() -> Result<()> {
     Ok(())
 }
 
-/// It generates the summary page for each language, which present the rules that belong to this language
-fn generate_language_page(
-    rule_category: RuleCategory,
-    rules: Rules,
-    index_page: PathBuf,
-    language_prefix: &SupportedLanguages,
-) -> Result<()> {
-    let website_language = language_prefix.as_website_language();
-    let language_prefix = language_prefix.as_prefix();
-    let mut recommended_rules = String::new();
-
-    let Rules { groups, .. } = rules;
-
-    let title = match rule_category {
-        RuleCategory::Lint => "Rules",
-        RuleCategory::Action => "Actions",
+/// Generates the page that lists the rules (or actions) of every language, followed by their sources
+fn generate_index_page(rule_category: RuleCategory, index_page: PathBuf) -> Result<()> {
+    let (title, description, intro) = match rule_category {
+        RuleCategory::Lint => (
+            "Lint rules",
+            "Every lint rule available in Biome, grouped by language.",
+            "This page lists every lint rule in Biome, grouped by language and then by [group](/guides/linter#rule-groups). Select a rule to see examples and its options. To learn how to enable, disable, and configure rules, see the [Linter](/guides/linter) guide.",
+        ),
+        RuleCategory::Action => (
+            "Assist actions",
+            "Every assist action available in Biome, grouped by language.",
+            "This page lists every assist action in Biome, grouped by language. Select an action to see examples and its options. To learn how to enable and configure actions, see the [Assist](/guides/assist) guide.",
+        ),
         _ => unimplemented!(""),
     };
 
-    let description = match rule_category {
-        RuleCategory::Lint => "List of available lint rules",
-        RuleCategory::Action => "List of available lint actions",
-        _ => unimplemented!(""),
-    };
-
-    let path_prefix = match rule_category {
-        RuleCategory::Lint => "linter",
-        RuleCategory::Action => "assist",
-        _ => unimplemented!(""),
-    };
-
-    // Content of the index page
     let mut index = Vec::new();
-    let mut reference_buffer = Vec::new();
     writeln!(index, "---")?;
     add_codegen_disclaimer_frontmatter(&mut index, CodegenEditUrl::Url(LINTDOC_EDIT_URL))?;
-    writeln!(index, "title: {language_prefix} {title}")?;
-    writeln!(index, "description: {description} for {language_prefix}")?;
+    writeln!(index, "title: {title}")?;
+    writeln!(index, "description: {description}")?;
     writeln!(index, "localized: false")?;
     writeln!(index, "---")?;
     writeln!(index)?;
-
-    write!(
-        index,
-        r#"
-import {{ Icon }} from "@astrojs/starlight/components";
-
-Below the list of rules supported by Biome, divided by group. Here's a legend of the emojis:
-- The icon <span class='inline-icon' title="This rule is recommended"><Icon name="approve-check-circle" label="This rule is recommended" /></span> indicates that the rule is part of the recommended rules.
-- The icon <span class='inline-icon' title="This rule has a safe fix"><Icon name="seti:config" label="The rule has a safe fix" /></span> indicates that the rule provides a code action (fix) that is **safe** to apply.
-- The icon <span class='inline-icon' title="This rule has an unsafe fix"><Icon name="warning" label="The rule has an unsafe fix" /></span> indicates that the rule provides a code action (fix) that is **unsafe** to apply.
-- The icon <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" /></span> indicates that the rule has been implemented and scheduled for the next release.
-"#
-    )?;
-
     writeln!(
-        reference_buffer,
-        "<!-- this file is auto generated, use `pnpm codegen:all` to update it -->"
+        index,
+        r#"import {{ Icon }} from "@astrojs/starlight/components";"#
     )?;
-    for (group, rules) in &groups {
-        generate_group(
-            group,
-            rules,
-            &mut index,
-            &mut recommended_rules,
-            path_prefix,
-            rule_category,
-            website_language,
-        )?;
+    writeln!(
+        index,
+        r#"import RuleLegend from "@/components/RuleLegend.astro";"#
+    )?;
+    writeln!(index)?;
+    writeln!(index, "{intro}")?;
+
+    let mut groups_by_language = Vec::new();
+    for language in &INDEX_PAGE_LANGUAGES {
+        let RulesVisitor { actions, lints } = language.to_visitor();
+        let Rules { groups, .. } = match rule_category {
+            RuleCategory::Lint => lints,
+            RuleCategory::Action => actions,
+            _ => unimplemented!(""),
+        };
+        if groups.is_empty() {
+            continue;
+        }
+
+        writeln!(index, "\n## {}", language.as_prefix())?;
+        for (group, rules) in &groups {
+            generate_group(
+                group,
+                rules,
+                &mut index,
+                rule_category,
+                language.as_website_language(),
+            )?;
+        }
+        groups_by_language.push(groups);
     }
 
-    let recommended_rules_buffer = match rule_category {
-        RuleCategory::Lint => format!("## Recommended rules \n{recommended_rules}"),
-        RuleCategory::Action => format!("## Recommended actions \n{recommended_rules}"),
-        _ => unimplemented!(""),
-    };
-
-    write!(index, "{recommended_rules_buffer}")?;
+    generate_rule_sources(&mut index, groups_by_language, rule_category)?;
 
     add_codegen_rule_suggestion(&mut index)?;
 
@@ -574,25 +491,22 @@ Below the list of rules supported by Biome, divided by group. Here's a legend of
     Ok(())
 }
 
-#[allow(clippy::too_many_arguments)]
 fn generate_group(
     group: &'static str,
     rules: &BTreeMap<&'static str, RuleToDocument>,
     content: &mut dyn io::Write,
-    recommended_rules: &mut String,
-    path_prefix: &str,
     rule_category: RuleCategory,
     website_language: &str,
 ) -> Result<()> {
     let is_nursery = group == "nursery";
-    let middle_path = match rule_category {
-        RuleCategory::Lint => "rules",
-        RuleCategory::Action => "actions",
+    let (path_prefix, middle_path, name_column) = match rule_category {
+        RuleCategory::Lint => ("linter", "rules", "Rule"),
+        RuleCategory::Action => ("assist", "actions", "Action"),
         _ => unimplemented!(""),
     };
-    writeln!(content, "\n## `{group}`")?;
+    writeln!(content, "\n### `{group}`")?;
     writeln!(content)?;
-    writeln!(content, "| Rule name | Description | Properties |")?;
+    writeln!(content, "| {name_column} | Description | Properties |")?;
     writeln!(content, "| --- | --- | --- |")?;
 
     for (rule_name, rule_to_document) in rules {
@@ -601,39 +515,24 @@ fn generate_group(
             let dashed_rule = Case::Kebab.convert(rule_name);
             let rule_href =
                 rule_page_href(path_prefix, middle_path, &dashed_rule, website_language);
-            let severity = match meta.severity {
-                Severity::Information => {
-                    "Severity: [information](/reference/diagnostics#information)".to_string()
-                }
-                Severity::Warning => {
-                    "Severity: [warning](/reference/diagnostics#warning)".to_string()
-                }
-                Severity::Error => "Severity: [error](/reference/diagnostics#error)".to_string(),
-                Severity::Hint | Severity::Fatal => {
-                    unreachable!("A rule doesn't have this severity.")
-                }
-            };
-            if is_recommended {
-                recommended_rules.push_str(&format!("- [{rule_name}]({rule_href}) ({severity})\n"));
-            }
 
             let mut properties = String::new();
             if is_recommended {
-                properties.push_str("<span class='inline-icon' title=\"This rule is recommended\" ><Icon name=\"approve-check-circle\" size=\"1.2rem\" label=\"This rule is recommended\" /></span>");
+                properties.push_str("<Icon name=\"approve-check-circle\" size=\"1.2rem\" color=\"var(--sl-color-green-high)\" label=\"This rule is recommended\" class=\"inline-icon\" />");
             }
 
             match meta.fix_kind {
                 FixKind::Safe => {
-                    properties.push_str("<span class='inline-icon' title='The rule has a safe fix.'><Icon name=\"seti:config\" label=\"The rule has a safe fix\" size=\"1.2rem\"  /></span>");
+                    properties.push_str("<Icon name=\"seti:config\" label=\"The rule has a safe fix\" size=\"1.2rem\" color=\"var(--sl-color-purple-high)\" class=\"inline-icon\" />");
                 }
                 FixKind::Unsafe => {
-                    properties.push_str("<span class='inline-icon' title=\"The rule has an unsafe fix\" ><Icon name=\"warning\" label=\"The rule has an unsafe fix\" size=\"1.2rem\" /></span>");
+                    properties.push_str("<Icon name=\"warning\" label=\"The rule has an unsafe fix\" size=\"1.2rem\" color=\"var(--sl-color-orange-high)\" class=\"inline-icon\" />");
                 }
                 FixKind::None => {}
             }
 
             if meta.version == "next" {
-                properties.push_str("<span class='inline-icon' title=\"This rule is not released yet\"><Icon name=\"moon\" label=\"This rule is not released yet\" size=\"1.2rem\" /></span>");
+                properties.push_str("<Icon name=\"moon\" label=\"This rule is not released yet\" size=\"1.2rem\" color=\"var(--sl-color-gray-3)\" class=\"inline-icon\" />");
             }
 
             let summary_html = extract_summary_from_rule(meta.docs);
@@ -645,6 +544,9 @@ fn generate_group(
             writeln!(content)?;
         }
     }
+
+    writeln!(content)?;
+    writeln!(content, "<RuleLegend />")?;
 
     Ok(())
 }
@@ -1041,10 +943,7 @@ fn generate_rule_content(rule_content: RuleContent) -> Result<Vec<u8>> {
         } else {
             format!("source.action.{rule_name}.biome",)
         };
-        writeln!(
-            content,
-            "<EditorAction includeFixAll action=\"{action}\" />",
-        )?;
+        writeln!(content, "<EditorAction action=\"{action}\" />",)?;
     }
 
     write_how_to_configure(group, rule_name, &mut content, &rule_category)?;
@@ -1640,16 +1539,6 @@ pub fn write_markup_to_string(buffer: &mut dyn io::Write, markup: Markup) -> io:
     let mut write = HTML::new(buffer).with_mdx();
     let mut fmt = Formatter::new(&mut write);
     fmt.write_markup(markup)
-}
-
-fn markup_to_string(markup: &MarkupBuf) -> String {
-    let mut buffer = Vec::new();
-    let mut write = Termcolor(NoColor::new(&mut buffer));
-    let mut fmt = Formatter::new(&mut write);
-    fmt.write_markup(markup! { {markup} })
-        .expect("to have written in the buffer");
-
-    String::from_utf8(buffer).expect("to have convert a buffer into a String")
 }
 
 pub(crate) fn to_website_language(language: &str) -> &'static str {
