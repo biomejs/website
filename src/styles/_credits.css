@@ -1,108 +1,76 @@
 @import "_variables";
 
+.credits-people-list,
 .logo-creator {
+	--card-min: 9rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
+	gap: 0.75rem;
+	margin: 1.5rem 0 0;
+	padding: 0;
+}
+
+.credits-people-list li {
+	margin: 0;
+	list-style: none;
+}
+
+.credits-people-list a,
+.logo-creator a {
 	display: flex;
-	justify-content: center;
-	align-items: center;
-	text-align: center;
+	flex-direction: column;
+	height: 100%;
+	border: 1px solid var(--sl-border);
+	border-radius: 0.75rem;
+	background-color: var(--sl-color-black);
+	overflow: hidden;
+	text-decoration: none;
+	color: var(--sl-color-white);
 
-	a {
-		border: 1px solid var(--sl-border);
-		background-color: var(--sl-color-black);
-		text-decoration: none;
-		border-radius: 12px;
+	&:hover {
+		border-color: var(--sl-color-accent);
 	}
 
-	img {
-		width: 250px;
-		height: 250px;
+	&:hover span {
+		color: var(--sl-color-text-accent);
 	}
 
-	span {
-		margin: calc(var(--unit) / 2) 0;
+	&:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 2px;
 	}
 }
 
-ul.credits-people-list {
+.credits-people-list img,
+.logo-creator img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	object-fit: cover;
+	margin: 0;
+	background-color: var(--sl-color-gray-6);
+}
+
+.credits-people-list span,
+.logo-creator span {
+	display: block;
+	padding: 0.5rem;
+	margin: 0;
+	font-size: var(--sl-text-sm);
+	font-weight: 600;
 	text-align: center;
-	margin: 32px 0 0;
-	padding: 0;
-	display: flex;
-	align-items: flex-start;
-	justify-content: center;
-	flex-wrap: wrap;
-	li {
-		margin: 0 var(--unit) var(--unit);
-		width: 220px;
-		list-style: none;
-		border: 1px solid var(--sl-border);
-		background-color: var(--sl-color-black);
-		text-decoration: none;
-		border-radius: 12px;
-		overflow: hidden;
-	}
-	img {
-		width: 220px;
-		height: 220px;
-		display: block;
-	}
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
 
-	span {
-		display: block;
-		margin: var(--unit) 0;
-	}
-
-	&.contributors {
-		li {
-			width: 57px;
-			margin: calc(var(--unit) / 4);
-		}
-		img {
-			width: 57px;
-			height: 57px;
-		}
-
-		span {
-			margin: calc(var(--unit) / 2) 0;
-		}
-	}
-
-	&.core-contributors {
-		li {
-			width: 200px;
-			margin: calc(var(--unit) / 4);
-		}
-		img {
-			width: 200px;
-			height: 200px;
-		}
-
-		span {
-			margin: calc(var(--unit) / 2) 0;
-		}
-	}
-
-	&.maintainers {
-		li {
-			width: 120px;
-			margin: calc(var(--unit) / 4);
-		}
-		img {
-			width: 120px;
-			height: 120px;
-		}
-
-		span {
-			margin: calc(var(--unit) / 2) 0;
-		}
-	}
+.credits-people-list.contributors {
+	--card-min: 3rem;
+	gap: 0.5rem;
 
 	a {
-		display: block;
-		text-decoration: none;
-
-		&:hover {
-			text-decoration: underline;
-		}
+		border: 0;
+		border-radius: 0.5rem;
+		background-color: transparent;
 	}
 }
