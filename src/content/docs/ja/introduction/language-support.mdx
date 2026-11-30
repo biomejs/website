@@ -3,33 +3,37 @@ title: 言語サポート
 description: Biomeがサポートする言語と機能。
 ---
 
-凡例：
-- ✅: 対応済み
-- 🚫: 進行中ではない
-- ⌛️: 進行中
-- 🟡: 実験的
+import LanguageSupportLegend from "@/components/LanguageSupportLegend.astro";
+import LanguageSupportStatus from "@/components/LanguageSupportStatus.astro";
 
-| 言語                                                       | パース                                          | フォーマット                                       | リント                                             | プラグインサポート                                       |
-|----------------------------------------------------------|----------------------------------------------|----------------------------------------------|-------------------------------------------------|-------------------------------------------------|
-| [JavaScript](#javascriptのサポート)                           | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| [TypeScript](#typescriptのサポート)                           | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| JSX                                                      | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| TSX                                                      | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| JSON                                                     | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| JSONC                                                    | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| HTML*                                                    | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| SVG                                                      | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| [Vue](#html拡張言語のサポート)                                    | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>     | <span aria-label="実験的" role="img">🟡</span>     |
-| [Svelte](#html拡張言語のサポート)                                 | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>     | <span aria-label="実験的" role="img">🟡</span>     |
-| [Astro](#html拡張言語のサポート)                                  | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>     | <span aria-label="実験的" role="img">🟡</span>     |
-| CSS                                                      | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="対応済み" role="img">✅️</span>    | <span aria-label="対応済み" role="img">✅</span>     |
-| SCSS                                                     | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中ではない" role="img">🚫</span> | <span aria-label="進行中ではない" role="img">🚫</span> |
-| [YAML](https://github.com/biomejs/biome/issues/2365)     | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中ではない" role="img">🚫</span> | <span aria-label="進行中ではない" role="img">🚫</span> |
-| GraphQL                                                  | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="対応済み" role="img">✅️</span>    | <span aria-label="進行中ではない" role="img">🚫</span> |
-| [Markdown](https://github.com/biomejs/biome/issues/3718) | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中ではない" role="img">🚫</span> | <span aria-label="進行中ではない" role="img">🚫</span> |
-| GritQL                                                   | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="進行中ではない" role="img">🚫</span> | <span aria-label="進行中ではない" role="img">🚫</span> |
+Biomeは、Webプロジェクトで使われる主要な言語すべてのサポートを目指しており、各言語のサポートは段階的に進められます。下の表は、各言語の現在の状況を示しています。
+
+| 言語                                          | パース                                      | フォーマット                                   | リント                                      | GritQLプラグイン                                | JavaScriptプラグイン                            |
+|---------------------------------------------------|----------------------------------------------|----------------------------------------------|----------------------------------------------|-----------------------------------------------|-----------------------------------------------|
+| [JavaScript](#javascriptのサポート)                 | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="supported" />  |
+| [TypeScript](#typescriptのサポート)                 | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="supported" />  |
+| JSX                                               | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="supported" />  |
+| TSX                                               | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="supported" />  |
+| [Google Apps Script](#google-apps-scriptのサポート) | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="supported" />  |
+| JSON                                              | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="notStarted" /> |
+| JSONC                                             | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="notStarted" /> |
+| HTML*                                             | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| SVG                                               | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| [Vue](#html拡張言語のサポート)              | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| [Svelte](#html拡張言語のサポート)           | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| [Astro](#html拡張言語のサポート)            | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| CSS                                               | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="notStarted" /> |
+| SCSS                                              | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| YAML                                              | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| GraphQL                                           | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| [Markdown](#markdownのサポート)                     | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| GritQL                                            | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="supported" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+
+<LanguageSupportLegend />
 
 *\* 現在、[明示的なオプトイン](/ja/reference/configuration/#html)が必要です。*
+
+Biomeは `.html` と `.htm` 拡張子のファイルをHTMLとして認識します。
 
 ## JavaScriptのサポート
 
@@ -51,6 +55,27 @@ BiomeはJavaScriptのテンプレートリテラル内に埋め込まれた以�
 {
   "javascript": {
     "experimentalEmbeddedSnippetsEnabled": true
+  }
+}
+```
+
+## Google Apps Scriptのサポート
+
+Biomeは拡張子 `.gs` の[Google Apps Script](https://developers.google.com/apps-script)ファイルをサポートしています。
+
+Apps ScriptはGoogleのランタイムで実行される素のJavaScriptです。モジュールシステムがないため、Biomeは `.gs` ファイルをモジュールではなく[スクリプト](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html#sec-scripts)としてパースします。トップレベルの `import` 文と `export` 文は、ランタイムと同様にパースエラーとして報告されます。
+
+Biomeは、Apps Scriptのコアが提供する組み込みサービスグローバル（`SpreadsheetApp`、`DriveApp`、`Logger` など）も認識します。その結果：
+
+- [noUndeclaredVariables](/linter/rules/no-undeclared-variables/) はこれらの名前を未宣言として報告しません。
+- [noGlobalAssign](/linter/rules/no-global-assign/) はそれらへの再代入の試みを報告します。
+
+デフォルトで認識されるのはコアの組み込みサービスだけです。プロジェクトで[高度なサービス](https://developers.google.com/apps-script/guides/services/advanced)やプロジェクト固有のグローバルを使う場合は、[`javascript.globals`](/ja/reference/configuration/#javascriptglobals) オプションで宣言してください：
+
+```json title=biome.json
+{
+  "javascript": {
+    "globals": ["MyLibrary", "BigQuery"]
   }
 }
 ```
@@ -79,9 +104,25 @@ JSONCは「コメント付きJSON」の略です。この形式は、[VS Code](h
 
 ただし、この**サポートは実験的なもの**と見なす必要があり、変更や改善の対象となります。`v2.3.0` では、この機能を可能にするアーキテクチャが導入されましたが、いくつかのフォーマットおよびリントルールは調整が必要です。
 
-特に、`v2.3.0` の時点では、Biomeは言語固有の構文（例：Svelteの制御フロー構文 `{#if } {/if}`）に対して特別なパースを行いません。これは、フォーマットが期待される結果と一致しない場合があり、リントルールが一部のケースを検出できない可能性があることを意味します。
+バージョン `v2.4.0` 以降、Biomeは言語固有の構文（例：Svelteの制御フロー構文 `{#if}{/if}`）のサポートが大幅に改善されました。Svelte 5プロジェクトの大半には十分なはずですが、新しい機能、珍しい構文、エッジケースはまだカバーされていない場合があります。
 
-埋め込み言語をまたいで動作するリントルールはまだサポートされていません。
+埋め込み言語をまたいで動作するリントルールはサポートされています（`v2.5.0` 以降はさらに改善されています）が、作業が進行中のため、誤検出を報告する場合があります。
+
+完全なサポートはまだ実験的なため、明示的に有効化する必要があります。フォーマッターもまだ実験的なため、こちらも明示的に有効化する必要があります。
+```json title=biome.json
+{
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": {
+      "enabled": true
+    }
+  }
+}
+```
+
+### Svelteのサポート
+
+Biomeの実験的なSvelteサポートはSvelte 5を対象としています。Svelte 4以前のバージョンはサポートされていません。
 
 ### HTML系言語のリント
 
@@ -109,7 +150,33 @@ JSONCは「コメント付きJSON」の略です。この形式は、[VS Code](h
 }
 ```
 
-### 異なる設定でのフォーマット
+
+## Markdownのサポート
+
+Biomeはデフォルトで[CommonMark](https://commonmark.org/)仕様と[GitHub-Flavored Markdown](https://github.github.com/gfm/)をサポートしています。
+
+Biomeはフェンス付きコードブロックの情報文字列をファイル拡張子として扱い、それに応じてブロックの内容をフォーマットします。情報文字列を認識できない場合、コードブロックは変更されません。
+
+````diff title="file.md" ins="js"
+```js
+-function name () {
+-     return "Lorem ipsum"
+-}
++function name() {
++  return "Lorem ipsum"
++}
+```
+````
+
+引用されたフェンス付きコードブロックは意図的に無視され、サポートされません。
+
+```md
+> ```js
+> const foo = "bar";
+> ```
+```
+
+## 異なる設定でのフォーマット
 
 Biomeでは、異なる言語のフォーマットを制御できます。Biomeが同じファイル内で複数の言語を処理できるようになったため、設定によっては不整合が発生する可能性が高まります。
 
