@@ -56,7 +56,7 @@ import PackageManagerCommand from "@/components/PackageManagerCommand.astro";
 }
 ```
 
-`linter.enabled: true`启用了代码检查器，`rules.recommended: true`启用了[推荐规则](/linter/)。
+`linter.enabled: true`启用了代码检查器，`rules.recommended: true`启用了[推荐规则](/guides/linter)。
 
 格式化已启用，因为配置中没有明确[禁用](/reference/configuration/#formatterenabled)`formatter.enabled: false`。
 
@@ -68,7 +68,7 @@ Biome CLI提供了许多命令和选项，因此您可以只使用您需要的�
 
 <PackageManagerBiomeCommand command="format --write <files>"/>
 
-您可以使用[`lint`](/reference/cli#biome-lint)命令和`--write`选项来对文件和目录进行代码检查并应用[安全修复](/linter#safe-fixes)：
+您可以使用[`lint`](/reference/cli#biome-lint)命令和`--write`选项来对文件和目录进行代码检查并应用[安全修复](/guides/linter#safe-fixes)：
 
 <PackageManagerBiomeCommand command="lint --write <files>"/>
 
@@ -94,8 +94,8 @@ Biome CLI提供了许多命令和选项，因此您可以只使用您需要的�
 
 成功！您现在已经准备好使用Biome了。🥳
 
-- 了解如何使用和配置[代码格式化](/formatter)
-- 了解如何使用和配置[代码检查器](/linter)
+- 了解如何使用和配置[代码格式化](/guides/formatter)
+- 了解如何使用和配置[代码检查器](/guides/linter)
 - 熟悉[CLI选项](/reference/cli)
 - 熟悉[配置选项](/reference/configuration)
 - 加入我们的[Discord社区](https://biomejs.dev/chat)
