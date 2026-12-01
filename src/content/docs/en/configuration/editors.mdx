@@ -17,9 +17,17 @@ If you are migrating from ESLint and Prettier, disable or uninstall their extens
 
 [VS Code](https://code.visualstudio.com/) is a code editor built by Microsoft. Its engine also powers other editors such as VSCodium and Cursor.
 
-Install the [Biome extension](https://marketplace.visualstudio.com/items?itemName=biomejs.biome) from the Visual Studio Marketplace, or from the [Open VSX registry](https://open-vsx.org/extension/biomejs/biome) for VSCodium, Cursor, and other derivatives.
+Install the [Biome extension](https://marketplace.visualstudio.com/items?itemName=biomejs.biome) from the Visual Studio Marketplace, or install it from your editor:
 
-### Use Biome as the formatter
+<Steps>
+  1. Open the Extensions view (View or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>X</kbd>).
+  2. Search for **Biome**.
+  3. Select **Install**.
+</Steps>
+
+VSCodium, Cursor, and other derivatives install the extension from the [Open VSX registry](https://open-vsx.org/extension/biomejs/biome) instead.
+
+### Format files with Biome
 
 To make Biome the default formatter, open a [supported file](/introduction/language-support) and:
 
@@ -74,7 +82,7 @@ To install the Biome extension:
   4. Select **Install**.
 </Steps>
 
-### Use Biome as the formatter
+### Format files with Biome
 
 To format files with Biome, set it as the formatter for each language it supports:
 
@@ -175,7 +183,7 @@ To install the plugin from disk instead:
 
 The plugin's options are on the **Biome** page of the IDE settings. To find it, search for **Biome** in the settings.
 
-### Use Biome as the formatter
+### Format files with Biome
 
 On the **Biome** settings page, select **Enable LSP-based code formatting**. The **Reformat Code** action (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or <kbd title="Option">⌥</kbd>+<kbd title="Shift">⇧</kbd>+<kbd title="Cmd">⌘</kbd>+<kbd>L</kbd> on macOS) then formats files with Biome.
 
@@ -195,7 +203,7 @@ To apply [unsafe fixes](/guides/linter#unsafe-fixes) on save, [make the code fix
 
 [Helix](https://helix-editor.com/) does not need an extension. It connects to Biome through the `biome lsp-proxy` command, which acts as a language server over standard input and output.
 
-### Use Biome as the formatter
+### Format files with Biome
 
 In your `languages.toml` file, define Biome as a language server, then add it to each language you want it to handle. Disable formatting in the other language servers of that language, so that only Biome formats it:
 

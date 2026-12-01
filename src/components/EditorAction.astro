@@ -11,20 +11,20 @@ const { action, off, includeFixAll } = Astro.props;
 const zedCode = `
 {
   "code_actions_on_format": {
-    "${action}": ${off === true ? "false" : "true"}, ${includeFixAll ? '\n    "source.fixAll.biome": true' : ""}
+    "${action}": ${off === true ? "false" : "true"}${includeFixAll ? ',\n    "source.fixAll.biome": true' : ""}
   }
 }
 `;
 const vscodeCode = `
 {
   "editor.codeActionsOnSave": {
-    "${action}": ${off === true ? '"never"' : '"explicit"'}, ${includeFixAll ? '\n    "source.fixAll.biome": "explicit"' : ""}
+    "${action}": ${off === true ? '"never"' : '"explicit"'}${includeFixAll ? ',\n    "source.fixAll.biome": "explicit"' : ""}
   }
 }
 `;
 ---
 
-<Tabs syncKey="action">
+<Tabs syncKey="editor">
 	<TabItem label="VS Code" icon="vscode">
 		<Code
 			title=".vscode/settings.json"
