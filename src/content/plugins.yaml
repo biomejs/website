@@ -1,0 +1,23 @@
+# Community plugins listed on https://biomejs.dev/guides/plugins#community-plugins
+#
+# To add your plugin, add an entry at the end of the list below, replacing `[]` if
+# the list is empty, and open a pull request. The Biome team will review and merge
+# it.
+#
+# Each entry has the following fields:
+#
+# - id: the name of the package published on npm, for example
+#   `biome-plugin-foobar` or `@org/biome-plugin-foobar`.
+# - metadata:
+#   - description: what the plugin does, in 500 characters or fewer.
+#   - website: the website of the plugin, if it has one. Must be a URL.
+#   - repository: the repository of the plugin, if it has one. Must be a URL.
+#
+# Example:
+#
+# - id: biome-plugin-foobar
+#   metadata:
+#     description: Reports calls to deprecated APIs of the foobar library.
+#     repository: https://github.com/example/biome-plugin-foobar
+
+[]

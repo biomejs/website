@@ -55,7 +55,7 @@ export const collections = {
 					description: z.string().max(500),
 				}),
 			}),
-		loader: file("src/content/plugins.json"),
+		loader: file("src/content/plugins.yaml"),
 	}),
 	changelogs: defineCollection({
 		loader: changelogsLoader([
@@ -64,7 +64,7 @@ export const collections = {
 				pagefind: false,
 				provider: "changeset",
 				title: {
-					en: "Version History",
+					en: "Changelog",
 					es: "Registro de cambios",
 					ja: "変更履歴",
 					"zh-CN": "更新日志",

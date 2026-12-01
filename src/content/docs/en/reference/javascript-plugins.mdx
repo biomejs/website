@@ -1,227 +1,44 @@
 ---
-title: Linter Plugins
-description: An overview of how to use Biome's Linter Plugins
+title: JavaScript plugin API
+description: The JavaScript API that Biome provides for writing plugins.
 ---
 
-Biome supports two forms of plugins:
-- GritQL, a powerful DSL to build small and expressive rules.
-- JavaScript, which allows you to tap into Biome's infrastructure, such as CST, semantic model, and more.
+JavaScript plugins are JavaScript or TypeScript modules that export lint rules. This page covers the API that Biome provides to them: rules, queries, diagnostics and fixes, and helpers to navigate the syntax tree. To write your first JavaScript plugin, see [Create a JavaScript plugin](/guides/plugins#create-a-javascript-plugin).
 
-## Decide the plugin format
-
-It's important you understand how the two plugin formats work so that you can make an informed decision on how
-they will impact your work, your users, and Biome itself.
-
-GritQL:
-- For Biome to enable plugins for a language, both GritQL and Biome must support it.
-- It's a DSL; you have to learn how it works. A DSL plugin can be more expressive and require way less code to write, depending on the use case.
-- Plugins run on every file, regardless of whether the content of the file matches the query.
-- Plugins use a different pipeline from the one used by Biome's Rust lint rules, and they don't have access to information such as the semantic model, file kind, etc.
-- The memory usage is minimal and can be controlled by Biome.
-
-JavaScript:
-- They can support the same languages that Biome's Rust lint rules support.
-- They are very verbose, so writing a rule for a small thing could take 10x more lines of code compared to GritQL.
-- They have access to more information, such as the file being analyzed, the semantic model, CST navigation, and more.
-- It's way easier to write a plugin that can negatively impact the performance of downstream users.
-- The memory used by the plugins can't be controlled by Biome.
-
-## GritQL plugins
-
-Biome Linter supports [GritQL](/reference/gritql/) plugins. Plugins can match
-specific code patterns, report customized diagnostics, and suggest fixable
-rewrites.
-
-Here is an example of a plugin that reports on all usages of `Object.assign()`:
-
-```grit title="plugin.grit"
-`$fn($args)` where {
-    $fn <: `Object.assign`,
-    register_diagnostic(
-        span = $fn,
-        message = "Prefer object spread instead of `Object.assign()`"
-    )
-}
-```
-
-You can put a GritQL snippet in a file anywhere in your project, but make sure
-you use the `.grit` extension. Then, you can simply enable it as a plugin with
-the following configuration:
-
-```json title="biome.json"
-{
-    "plugins": ["./path-to-plugin.grit"]
-}
-```
-
-The plugin will now be enabled on all supported files the linter runs on. You
-can see its results when running `biome lint` or `biome check`. For example:
-
-```text
-$ biome lint
-
-/packages/tailwindcss-config-analyzer/src/introspect.ts:12:17 plugin ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-  ✖ Prefer object spread instead of `Object.assign()`
-
-    10 │ function createContextFromConfig(config: Partial<Config>) {
-    11 │        return createContext(
-  > 12 │                resolveConfig(Object.assign({}, DEFAULT_CONFIG, config)),
-       │                              ^^^^^^^^^^^^^
-    13 │        );
-    14 │ }
-```
-
-You can suppress plugin diagnostics with `lint/plugin` suppression comments. See
-[plugin suppressions](/analyzer/suppressions#plugin-suppressions) for details.
-
-Plugins can also suggest code rewrites using the `=>` operator:
-
-```grit title="no-console.grit"
-`console.log($msg)` as $call where {
-    register_diagnostic(
-        span = $call,
-        message = "Use console.info instead of console.log.",
-        severity = "warn",
-        fix_kind = "safe"
-    ),
-    $call => `console.info($msg)`
-}
-```
-
-Rewrite behavior:
-
-- Without `--write`, rewrites are shown as suggestions but not applied.
-- With `--write`, Biome applies plugin rewrites marked with `fix_kind = "safe"`.
-- With `--write --unsafe`, Biome also applies unsafe plugin rewrites.
-- If `fix_kind` is omitted, the rewrite is treated as unsafe by default.
-
-### Restricting Plugins to Specific Files
-
-By default, a plugin runs on every file Biome processes. However, you can use the `includes` option to restrict files and folders where the plugin can or can't run.
-
-In the following example, the first plugin only runs on files inside
-`src/components/`. The second plugin runs on all files that have the extension `.ts` under the `src/` folder, except for files that end with `.test.ts` in the `src/` folder:
-
-```json title="biome.json"
-{
-    "plugins": [
-        {
-            "path": "./react-plugin.grit",
-            "includes": ["src/components/**"]
-        },
-        {
-            "path": "./ts-only-plugin.grit",
-            "includes": ["src/**/*.ts", "!src/**/*.test.ts"]
-        }
-    ]
-}
-```
-
-When `includes` is set, the plugin only runs on files that match at least one
-positive pattern and are not excluded by a negated pattern. Patterns follow the
-[glob syntax reference](/reference/configuration/#glob-syntax-reference).
-
-### Resolve plugins from shared configurations
-
-By default, Biome resolves plugin paths in a shared configuration from the directory containing the configuration that extends it. To load a plugin that ships with the shared configuration, set `resolutionKind` to `"config"`:
-
-```json title="biome.shared.jsonc"
-{
-  "plugins": [
-    {
-      "path": "./plugins/no-object-assign.grit",
-      "resolutionKind": "config"
-    }
-  ]
-}
-```
-
-Then extend the shared configuration:
-
-```json title="biome.json"
-{
-  "extends": ["./biome.shared.jsonc"]
-}
-```
-
-Biome resolves the plugin path from the directory containing `biome.shared.jsonc`, while `includes` globs are still resolved from the directory containing the extending configuration.
-
-See [`plugins.<ITEM>.resolutionKind`](/reference/configuration#pluginsitemresolutionkind) for the full option reference.
-
-## Target Languages
-
-A GritQL snippet always attempts to match against a given _target language_.
-If no target language is specified, JavaScript or one of its super languages is
-assumed.
-
-If you want to use a different target language, you must specify it explicitly.
-For example, here is a CSS plugin to report any selector that sets a color
-outside the allowed `.color-*` classes:
-
-```grit title="plugin.grit"
-language css;
-
-`$selector { $props }` where {
-    $props <: contains `color: $color` as $rule,
-    not $selector <: r"\.color-.*",
-    register_diagnostic(
-        span = $rule,
-        message = "Don't set explicit colors. Use `.color-*` classes instead."
-    )
-}
-```
-
-Biome currently supports JavaScript, CSS, and JSON target languages.
-
-### Plugin API
-
-In addition to Grit's
-[built-in functions](https://docs.grit.io/language/functions#built-in-functions),
-Biome currently supports one extra function:
-
-### `register_diagnostic()`
-
-Registers a diagnostic to be reported whenever the pattern matches.
-
-Supports four arguments:
-
-- `span` (required): The syntax node to attach the diagnostic to. This is
-  typically a variable that you matched within a code snippet.
-- `message` (required): The message to show with the diagnostic.
-- `severity`: The severity of the diagnostic. Allowed values are: `hint`,
-  `info`, `warn`, and `error`. By default, `error` is used.
-- `fix_kind`: Safety of an associated rewrite fix (`safe` or `unsafe`). This is
-  only relevant when the pattern also uses the rewrite operator (`=>`). By
-  default, fixes are treated as unsafe.
-
-
-## JavaScript plugins
-
-:::caution
+:::caution[Developer preview]
 JavaScript plugins are in the **Developer Preview** stage. Breaking changes can happen in patch releases, and some features are missing. Share your feedback in the [JavaScript plugins tracking issue](https://github.com/biomejs/biome/issues/11420).
 :::
 
-Biome accepts `.js` and `.ts` as file extensions. If you decide to use TypeScript to write a plugin, we strongly recommend installing the `@biomejs/runtime` package, which provides the relevant types.
+## Supported languages
 
-The plugin must export an object composed by the `defineRule` function. The object must have two fields:
-- `query`: which CST nodes to query.
-- `run`: the core logic of the lint rule. If the rule detects a violation, use the function `registerDiagnostic` to return the node to highlight, the severity of the diagnostic, and a message.
+JavaScript plugins support JavaScript, TypeScript, and their variants, such as JSX. To lint other languages, use a [GritQL plugin](/guides/plugins#lint-other-languages).
+
+## Rules
+
+### `defineRule`
+
+**Type:** `(rule: { query: Query, run: (node, ctx) => void }) => Rule`
+
+Defines a lint rule from a [`query`](#query-apis), which selects the nodes the rule inspects, and a [`run`](#run-apis) function, which Biome calls for each node that matches the query. For a `grit` query, it can also be called with a token.
+
+Export the returned rule with `export const`. The name of the export is the name of the rule, which you also use to [silence the rule](/guides/plugins#silence-a-plugin) with a suppression comment:
 
 ```ts title="plugin.ts"
-import { defineRule, ast, registerDiagnostic } from "@biomejs/runtime/plugin"
+import { ast, defineRule } from "@biomejs/runtime/plugin";
 
-export const noAssign = defineRule({
-    query: ast("JS_CALL_EXPRESSION"),
-    run(node, ctx) {
-      registerDiagnostic(node, "error", "Can't assign anything.")
-    }
-})
+export const noDebugger = defineRule({
+  query: ast("JS_DEBUGGER_STATEMENT"),
+  run(node) {
+    // Inspect the node and report diagnostics.
+  },
+});
 ```
 
-### Query APIs
+## Query APIs
 
-You use `query` to tell the plugin which nodes to inspect. You can select nodes by their syntax kind with [`ast`](#ast-query) or [`semantic`](#semantic-query), or select them by matching a GritQL pattern with [`grit`](#grit-query).
+You use `query` to tell the plugin which nodes to inspect. You can select nodes by their syntax kind with [`ast`](#ast-query), or select them by matching a GritQL pattern with [`grit`](#grit-query).
+
+### Find node names
 
 To find the syntax kind of a node, use the command [`biome inspect file`](/reference/cli#biome-inspect-file) or the playground. Each node has a name assigned by the Biome grammar, usually in all caps. For example, the name associated with the [`debugger` statement](https://biomejs.dev/playground/?lintRules=all&view=syntax&ruleDomains.project=all#code=ZABlAGIAdQBnAGcAZQByAA%3D%3D) is `JS_DEBUGGER_STATEMENT`, so you can import its interface called `JsDebuggerStatement` and use the `kind` field:
 
@@ -233,11 +50,11 @@ export const noAssign = defineRule({
 })
 ```
 
-#### `ast` query
+### `ast` query
 
-**Type**: `string | ...string`, and an optional `{ semantic?: boolean }` options object
+**Type:** `string | ...string`, and an optional `{ semantic?: boolean }` options object
 
-It accepts one name or a list of nodes to query. Pass `{ semantic: true }` as the last argument to make the **semantic model** of the current file available via [`ctx.model`](#ctxmodel).
+Selects nodes by one or more syntax kinds. Pass `{ semantic: true }` as the last argument to make the **semantic model** of the current file available via [`ctx.model`](#ctxmodel).
 
 ```ts title="plugin.ts" ins='ast'
 import { defineRule, ast, registerDiagnostic } from "@biomejs/runtime/plugin"
@@ -262,11 +79,11 @@ export const noAssign = defineRule({
 })
 ```
 
-#### `grit` query
+### `grit` query
 
-**Type**: `string`, and an optional `{ semantic?: boolean }` options object
+**Type:** `string`, and an optional `{ semantic?: boolean }` options object
 
-It accepts a [GritQL pattern](/reference/gritql/) and selects the nodes and tokens that the pattern matches, instead of selecting them by syntax kind. This is useful when matching a snippet requires inspecting the shape of several AST nodes, which would otherwise take several checks in `run`.
+Selects the nodes and tokens that a [GritQL pattern](/reference/gritql/) matches, instead of selecting them by syntax kind. This is useful when matching a snippet requires inspecting the shape of several AST nodes, which would otherwise take several checks in `run`.
 
 ```ts title="plugin.ts" ins='grit'
 import { defineRule, grit, registerDiagnostic } from "@biomejs/runtime/plugin"
@@ -279,7 +96,7 @@ export const noConsole = defineRule({
 })
 ```
 
-The pattern is executed against the analyzed file, and `run` is called once for each match. When a pattern matches a sequence of nodes, such as several sibling statements, `run` is called for each node in the sequence. The sequence must match exactly, so `` `foo(); bar()` `` doesn't match a list that also contains `baz();`:
+The pattern is executed against the analyzed file, and `run` is called once for each match. When a pattern matches a sequence of nodes, such as several sibling statements, `run` is called for each node in the sequence. The sequence must match exactly, so `` `foo(); bar()` `` does not match a list that also contains `baz();`:
 
 ```ts title="plugin.ts" ins='grit'
 export const noFooThenBar = defineRule({
@@ -290,9 +107,9 @@ export const noFooThenBar = defineRule({
 })
 ```
 
-A `grit` query can't contain a rewrite (`=>`), because the query only selects nodes and doesn't edit the source. Report violations from `run` instead. The plugin fails to load if the pattern is invalid or contains a rewrite. The pattern must target JavaScript; patterns that declare another target language are not yet supported.
+A `grit` query cannot contain a rewrite (`=>`), because the query only selects nodes and does not edit the source. Report violations from `run` instead. The plugin fails to load if the pattern is invalid or contains a rewrite. The pattern must target JavaScript; patterns that declare another target language are not supported.
 
-By default, `run` doesn't receive the semantic model. If your rule needs to inspect bindings or scopes, pass `{ semantic: true }` as the second argument to make [`ctx.model`](#ctxmodel) available, similar to a [`semantic`](#semantic-query) query:
+By default, `run` does not receive the semantic model. If your rule needs to inspect bindings or scopes, pass `{ semantic: true }` as the second argument to make [`ctx.model`](#ctxmodel) available, like an [`ast`](#ast-query) query:
 
 ```ts title="plugin.ts" ins='grit'
 export const noConsole = defineRule({
@@ -303,292 +120,382 @@ export const noConsole = defineRule({
 })
 ```
 
-:::note
-Variables captured by a Grit pattern, such as `$args` in `` `console.log($args)` ``, aren't exposed to `run` yet.
+:::note[Captured variables]
+Variables captured by a Grit pattern, such as `$args` in `` `console.log($args)` ``, are not exposed to `run`.
 :::
 
-### Run APIs
+## Run APIs
 
-The `run` function accepts two arguments:
-- The first argument is the node that matched the query. We call it `node`.
-- The second argument is of type `RuleContext`, which contains useful information. We call it `ctx`.
+The `run` function receives two arguments, called `node` and `ctx` on this page:
 
-#### `ctx.filePath`
+- `node`: the node that matched the query.
+- `ctx`: a `RuleContext` with information about the file being linted.
 
-**Type**: `string`
+### `ctx.filePath`
+
+**Type:** `string`
 
 The absolute path of the file being linted.
 
-#### `ctx.sourceType`
+### `ctx.sourceType`
 
-**Type**: `JsFileSource`
+**Type:** `JsFileSource`
 
-Information about how the file was parsed, such as whether it's JavaScript or TypeScript, whether it's a module or a script, and whether the code is embedded in another file, such as an Astro, Vue, or Svelte component.
+Information about how the file was parsed, such as whether it is JavaScript or TypeScript, whether it is a module or a script, and whether the code is embedded in another file, such as an Astro, Vue, or Svelte component.
 
-#### `ctx.model`
+### `ctx.model`
 
-**Type**: `SemanticModel`
+**Type:** `SemanticModel`
 
 Bindings and references in the original analyzed source. Only available when the query passes `{ semantic: true }`.
 
-#### `SemanticModel.binding`
+### `SemanticModel.binding`
 
-**Type**: `(reference: AnyJsIdentifierReference) => Binding | undefined`
+**Type:** `(reference: AnyJsIdentifierReference) => Binding | undefined`
 
 Resolves an identifier use to the binding it refers to, respecting shadowing. Returns `undefined` for configured globals and unresolved references.
 
-#### `SemanticModel.asBinding`
+### `SemanticModel.asBinding`
 
-**Type**: `(node: AnyJsIdentifierBinding) => Binding | undefined`
+**Type:** `(node: AnyJsIdentifierBinding) => Binding | undefined`
 
 Looks up the binding introduced by a declaration's identifier node. Returns `undefined` when the model does not track that declaration.
 
-#### `SemanticModel.allBindings`
+### `SemanticModel.allBindings`
 
-**Type**: `() => readonly Binding[]`
+**Type:** `() => readonly Binding[]`
 
 Returns all tracked bindings in the source, including nested scopes. Declarations with the same name can introduce separate bindings.
 
-#### `SemanticModel.allExportedBindings`
+### `SemanticModel.allExportedBindings`
 
-**Type**: `() => readonly Binding[]`
+**Type:** `() => readonly Binding[]`
 
 Returns the bindings marked as exported by the model, with each binding appearing once even if it has multiple export sites. Order is unspecified. Re-exports that introduce no local binding are not included.
 
-#### `SemanticModel.hasExports`
+### `SemanticModel.hasExports`
 
-**Type**: `() => boolean`
+**Type:** `() => boolean`
 
 Returns whether the model tracks at least one exported binding. This is not a check for export syntax: an empty export, a re-export without a local binding, or an exported literal can leave this value `false`.
 
-#### `SemanticModel.scopes`
+### `SemanticModel.scopes`
 
-**Type**: `() => readonly Scope[]`
+**Type:** `() => readonly Scope[]`
 
 Returns all scopes in this source, including the global scope and nested scopes.
 
-#### `SemanticModel.globalScope`
+### `SemanticModel.globalScope`
 
-**Type**: `() => Scope`
+**Type:** `() => Scope`
 
 Returns the outermost scope of this source, including for an empty file. This scope has no parent. It is unrelated to the global references returned by `allGlobalReferences()`.
 
-#### `SemanticModel.scope`
+### `SemanticModel.scope`
 
-**Type**: `(node: AnyJsAstNode) => Scope | undefined`
+**Type:** `(node: AnyJsAstNode) => Scope | undefined`
 
 Returns the most specific scope containing the node's trimmed source range. Returns `undefined` for an empty node. Use `globalScope()` to obtain a scope for an empty file.
 
-#### `SemanticModel.scopeHoistedTo`
+### `SemanticModel.scopeHoistedTo`
 
-**Type**: `(node: AnyJsAstNode) => Scope | undefined`
+**Type:** `(node: AnyJsAstNode) => Scope | undefined`
 
 Returns the scope a declaration's identifier was hoisted to, if the model records one. This can differ from the scope containing its source text.
 
-#### `SemanticModel.allGlobalReferences`
+### `SemanticModel.allGlobalReferences`
 
-**Type**: `() => readonly GlobalReference[]`
+**Type:** `() => readonly GlobalReference[]`
 
 Returns references resolved to globals configured in the supplied model. Locally shadowed names resolve to local bindings instead.
 
-#### `SemanticModel.allUnresolvedReferences`
+### `SemanticModel.allUnresolvedReferences`
 
-**Type**: `() => readonly UnresolvedReference[]`
+**Type:** `() => readonly UnresolvedReference[]`
 
 Returns references that resolve to neither a local binding nor a global configured in the supplied model.
 
-#### `SemanticModel.isGlobalReference`
+### `SemanticModel.isGlobalReference`
 
-**Type**: `(reference: AnyJsIdentifierReference) => boolean`
+**Type:** `(reference: AnyJsIdentifierReference) => boolean`
 
 Returns whether an identifier use resolves to a configured global. Returns `false` for local bindings and unresolved references.
 
-#### `SemanticModel.isUnresolvedReference`
+### `SemanticModel.isUnresolvedReference`
 
-**Type**: `(reference: AnyJsIdentifierReference) => boolean`
+**Type:** `(reference: AnyJsIdentifierReference) => boolean`
 
 Returns whether an identifier use has no local binding or configured global. A reference to a declaration later in the source can still resolve.
 
-#### `SemanticModel.isImported`
+### `SemanticModel.isImported`
 
-**Type**: `(node: AnyJsIdentifierBinding | AnyJsIdentifierReference) => boolean`
+**Type:** `(node: AnyJsIdentifierBinding | AnyJsIdentifierReference) => boolean`
 
 Returns whether a declaration is imported, or a reference resolves to an imported declaration. Returns `false` when a reference has no local binding.
 
-#### `SemanticModel.isExported`
+### `SemanticModel.isExported`
 
-**Type**: `(node: AnyJsIdentifierBinding | AnyJsIdentifierReference) => boolean`
+**Type:** `(node: AnyJsIdentifierBinding | AnyJsIdentifierReference) => boolean`
 
 Returns whether a declaration is exported, or a reference resolves to an exported declaration. Returns `false` when a reference has no local binding.
 
-#### `Binding.syntax`
+### `Binding.syntax`
 
-**Type**: `() => AnyJsIdentifierBinding`
+**Type:** `() => AnyJsIdentifierBinding`
 
 Returns the identifier node introducing this binding, rather than the enclosing declaration statement. The node can be used in diagnostics and fixes.
 
-#### `Binding.declarationKind`
+### `Binding.declarationKind`
 
-**Type**: `() => "class" | "enum" | "function" | "generic" | "hoistedValue" | "import" | "importType" | "interface" | "module" | "namespace" | "type" | "unknown" | "using" | "value"`
+**Type:** `() => "class" | "enum" | "function" | "generic" | "hoistedValue" | "import" | "importType" | "interface" | "module" | "namespace" | "type" | "unknown" | "using" | "value"`
 
 Returns the model's declaration classification, such as `"function"`, `"importType"`, or `"hoistedValue"`. This describes how the binding was declared, rather than the syntax kind of its identifier node.
 
-#### `Binding.exports`
+### `Binding.exports`
 
-**Type**: `() => readonly (AnyJsIdentifierBinding | AnyJsIdentifierReference)[]`
+**Type:** `() => readonly (AnyJsIdentifierBinding | AnyJsIdentifierReference)[]`
 
 Returns the identifier nodes at this binding's tracked export sites. A directly exported declaration yields its identifier binding; an export specifier yields the local identifier reference, not
 its exported alias. Returns an empty array for a binding with no tracked export sites.
 
-#### `Binding.exportRanges`
+### `Binding.exportRanges`
 
-**Type**: `() => readonly { readonly start: number; readonly end: number }[]`
+**Type:** `() => readonly { readonly start: number; readonly end: number }[]`
 
 Returns the model's source ranges for this binding's export sites. Offsets count UTF-8 bytes, with an inclusive start and exclusive end; they are not JavaScript string indices. Returns an empty array when no export sites are tracked.
 
-#### `Binding.scope`
+### `Binding.scope`
 
-**Type**: `() => Scope`
+**Type:** `() => Scope`
 
 Returns the scope containing the declaration's identifier in the source. For hoisted declarations, use `ctx.model.scopeHoistedTo(binding.syntax())` to inspect the destination scope instead.
 
-#### `Binding.allReferences`
+### `Binding.allReferences`
 
-**Type**: `() => readonly Reference[]`
+**Type:** `() => readonly Reference[]`
 
 Returns all references that resolve to this binding, including reads and writes. References to a different binding with the same name are excluded.
 
-#### `Binding.allReads`
+### `Binding.allReads`
 
-**Type**: `() => readonly Reference[]`
+**Type:** `() => readonly Reference[]`
 
 Returns references classified as reads by the semantic model.
 
-#### `Binding.allWrites`
+### `Binding.allWrites`
 
-**Type**: `() => readonly Reference[]`
+**Type:** `() => readonly Reference[]`
 
 Returns references classified as writes by the semantic model.
 
-#### `Binding.isImported`
+### `Binding.isImported`
 
-**Type**: `() => boolean`
+**Type:** `() => boolean`
 
 Returns whether this binding was declared by an import.
 
-#### `Binding.isExported`
+### `Binding.isExported`
 
-**Type**: `() => boolean`
+**Type:** `() => boolean`
 
 Returns whether this binding is exported from the source.
 
-#### `Reference.syntax`
+### `Reference.syntax`
 
-**Type**: `() => AnyJsIdentifierReference`
+**Type:** `() => AnyJsIdentifierReference`
 
 Returns the identifier node at the reference site. The node can be used in diagnostics and fixes.
 
-#### `Reference.binding`
+### `Reference.binding`
 
-**Type**: `() => Binding | undefined`
+**Type:** `() => Binding | undefined`
 
 Returns the binding this reference resolves to.
 
-#### `Reference.scope`
+### `Reference.scope`
 
-**Type**: `() => Scope`
+**Type:** `() => Scope`
 
 Returns the scope containing this identifier use, which can differ from the scope containing its declaration.
 
-#### `Reference.isRead`
+### `Reference.isRead`
 
-**Type**: `() => boolean`
+**Type:** `() => boolean`
 
 Returns whether the model classifies this reference as a read.
 
-#### `Reference.isWrite`
+### `Reference.isWrite`
 
-**Type**: `() => boolean`
+**Type:** `() => boolean`
 
 Returns whether the model classifies this reference as a write.
 
-#### `Scope.syntax`
+### `Scope.syntax`
 
-**Type**: `() => AnyJsAstNode`
+**Type:** `() => AnyJsAstNode`
 
 Returns the syntax node associated with this scope, such as a module, function, or block. The node can be used in diagnostics and fixes.
 
-#### `Scope.isGlobalScope`
+### `Scope.isGlobalScope`
 
-**Type**: `() => boolean`
+**Type:** `() => boolean`
 
 Returns whether this is the source's outermost scope.
 
-#### `Scope.parent`
+### `Scope.parent`
 
-**Type**: `() => Scope | undefined`
+**Type:** `() => Scope | undefined`
 
 Returns the immediately enclosing scope, or `undefined` for the global scope.
 
-#### `Scope.children`
+### `Scope.children`
 
-**Type**: `() => readonly Scope[]`
+**Type:** `() => readonly Scope[]`
 
 Returns this scope's immediate child scopes, without their descendants.
 
-#### `Scope.ancestors`
+### `Scope.ancestors`
 
-**Type**: `() => readonly Scope[]`
+**Type:** `() => readonly Scope[]`
 
 Returns this scope followed by its enclosing scopes, ending with the global scope.
 
-#### `Scope.bindings`
+### `Scope.bindings`
 
-**Type**: `() => readonly Binding[]`
+**Type:** `() => readonly Binding[]`
 
 Returns bindings declared in or hoisted to this scope. Bindings belonging to parent or child scopes are excluded.
 
-#### `Scope.getBinding`
+### `Scope.getBinding`
 
-**Type**: `(name: string) => Binding | undefined`
+**Type:** `(name: string) => Binding | undefined`
 
 Looks up a binding in this scope only; parent scopes are not searched. Returns `undefined` when the name is absent. Unicode escapes are decoded. When a TypeScript name has both type and value bindings, the value binding is preferred, falling back to the type binding if no value exists.
 
-#### `GlobalReference.syntax`
+### `GlobalReference.syntax`
 
-**Type**: `() => AnyJsIdentifierReference`
+**Type:** `() => AnyJsIdentifierReference`
 
 Returns the identifier node that uses the configured global.
 
-#### `GlobalReference.isRead`
+### `GlobalReference.isRead`
 
-**Type**: `() => boolean`
+**Type:** `() => boolean`
 
 Returns whether the model classifies this global reference as a read.
 
-#### `GlobalReference.isWrite`
+### `GlobalReference.isWrite`
 
-**Type**: `() => boolean`
+**Type:** `() => boolean`
 
 Returns whether the model classifies this global reference as a write.
 
-#### `UnresolvedReference.syntax`
+### `UnresolvedReference.syntax`
 
-**Type**: `() => AnyJsIdentifierReference`
+**Type:** `() => AnyJsIdentifierReference`
 
 Returns the identifier node whose name could not be resolved.
 
-### Kind sets
+## Diagnostics and fixes
 
-A common operation in lint rules is checking the kind of a syntax node or token. Sometimes, you want to check for multiple kinds at a time.
+### `registerDiagnostic`
+
+**Type:** `(element: JsAstNode | JsAstToken | TriviaPiece, severity: Severity, message: string, fix?: CodeFix) => void`
+
+Reports a diagnostic. Biome highlights `element` and shows `message` with the given severity: `"hint"`, `"information"`, `"warning"`, `"error"`, or `"fatal"`. Nodes and tokens are highlighted without their leading and trailing trivia. To suggest a change, pass a [`CodeFix`](#codefix) as `fix`.
+
+```ts title="plugin.ts"
+registerDiagnostic(declaration, "warning", "Use let or const instead of var.");
+```
+
+It throws a `TypeError` if `element` is a token or a trivia piece that is not part of the analyzed source, such as a token created with [`factory.token`](#factorytoken). See also [Report diagnostics on tokens and trivia](#report-diagnostics-on-tokens-and-trivia).
+
+### `CodeFix`
+
+**Type:** `{ mutation: JsMutation, message: string, kind: "safe" | "unsafe" }`
+
+A suggested edit attached to a diagnostic:
+
+- `mutation`: the [mutation](#createmutation) that holds the edits.
+- `message`: a message that describes the edit.
+- `kind`: `"safe"` or `"unsafe"`. Biome applies safe fixes with `--write`, and unsafe fixes only with `--write --unsafe`.
+
+### `createMutation`
+
+**Type:** `(node: AnyJsAstNode) => JsMutation`
+
+Creates a mutation that collects the edits of one code fix, for the source that `node` comes from. Adding edits does not change the source or the nodes you already have. To apply the edits as a fix, pass the mutation to [`registerDiagnostic`](#registerdiagnostic) as part of a [`CodeFix`](#codefix).
+
+```ts title="plugin.ts"
+const mutation = createMutation(statement);
+mutation.removeNode(statement);
+```
+
+Keep the following in mind when you build a fix:
+
+- You are responsible for making sure that the resulting code is valid. For example, removing an argument does not automatically remove its comma.
+- Replacements keep the leading and trailing comments and whitespace of the original node or token. Removals delete them along with the node or token.
+- Edits to the same node, or to a node and its children, can overwrite each other. Combine these changes into a single replacement for a predictable result.
+- Finish adding edits before you register the fix. Once registered, a mutation cannot be changed or attached to another diagnostic.
+- You can keep nodes, tokens, and unfinished mutations between `run()` calls, but report a fix only for the source the mutation was created from.
+
+### `JsMutation.replaceNode`
+
+**Type:** `(previous: AnyJsAstNode, next: AnyJsAstNode) => void`
+
+Replaces a node, keeping its leading and trailing comments and whitespace. The replacement can be an existing node or a node created by a field-update method, such as `withValueToken()`.
+
+### `JsMutation.replaceToken`
+
+**Type:** `(previous: JsAstToken, next: JsAstToken) => void`
+
+Replaces a token, keeping its leading and trailing comments and whitespace. Pass token objects, such as the ones returned by `node.token(field)`, not the strings returned by token fields.
+
+### `JsMutation.replaceElement`
+
+**Type:** `(previous: JsAstElement, next: JsAstElement) => void`
+
+Replaces a node with a node, or a token with a token, keeping the original's leading and trailing comments and whitespace. It is useful with the elements returned by `childrenWithTokens()`.
+
+### `JsMutation.removeNode`
+
+**Type:** `(node: AnyJsAstNode) => void`
+
+Removes a node and its leading and trailing comments and whitespace. Adjacent commas and other separators are not removed.
+
+### `JsMutation.removeToken`
+
+**Type:** `(token: JsAstToken) => void`
+
+Removes a token and its leading and trailing comments and whitespace. Use `node.token(field)` to get the token object rather than its text.
+
+### `JsMutation.removeElement`
+
+**Type:** `(element: JsAstElement) => void`
+
+Removes a node or a token and its leading and trailing comments and whitespace. It is useful with the elements returned by `childrenWithTokens()`.
+
+### `factory.token`
+
+**Type:** `(kind: JsTokenKind, text?: string) => JsAstToken`
+
+Creates a token to use as a replacement in a code fix. Keywords and punctuation have a fixed spelling, so you can leave out `text`. For identifiers and literals, pass the text, including the quotes of a string literal. Biome uses the text as written, without adding spaces or comments.
+
+```ts title="plugin.ts"
+const keyword = factory.token("LET_KW");
+const name = factory.token("IDENT", "newName");
+const message = factory.token("JS_STRING_LITERAL", '"hello"');
+```
+
+## Kind sets
+
+Kind sets check whether a node or token has one of several kinds. Comparing kind strings, as in the following check, costs one string comparison per kind:
 
 ```js
 if (node.kind === "JS_CALL_EXPRESSION" || node.kind === "JS_NEW_EXPRESSION") { ... }
 ```
 
-However, there is a performance cost when you check this way. It results in multiple string comparisons. To avoid most of this cost, we provide these "kind sets" APIs that can check for any number of kinds in constant time.
-
-Build each set once at module scope, then reuse it in every `run()` call:
+A kind set checks for any number of kinds in constant time. Build each set once at module scope, then reuse it in every `run()` call:
 
 ```ts title="plugin.ts" ins='nodeKinds' ins='tokenKinds' ins='.has'
 import { ast, defineRule, nodeKinds, registerDiagnostic, tokenKinds } from "@biomejs/runtime/plugin"
@@ -613,9 +520,9 @@ export const kindSets = defineRule({
 })
 ```
 
-#### `nodeKinds`
+### `nodeKinds`
 
-**Type**: `<K extends keyof JsNodeByKind>(...kinds: K[]) => NodeKindSet<K>`
+**Type:** `<K extends keyof JsNodeByKind>(...kinds: K[]) => NodeKindSet<K>`
 
 Creates a set of node kinds. It accepts the same names as [`ast`](#ast-query), such as `"JS_CALL_EXPRESSION"`. Pass each kind as a separate argument, not as an array. `nodeKinds()` with no arguments returns an empty set, which matches nothing.
 
@@ -625,35 +532,35 @@ It throws a `TypeError` for an unknown name or a token kind. For a token kind, t
 nodeKinds() received the token kind "IDENT", but it only accepts node kinds. Create a set of token kinds with tokenKinds("IDENT") instead.
 ```
 
-#### `tokenKinds`
+### `tokenKinds`
 
-**Type**: `<K extends JsAstToken["kind"]>(...kinds: K[]) => TokenKindSet<K>`
+**Type:** `<K extends JsAstToken["kind"]>(...kinds: K[]) => TokenKindSet<K>`
 
 Creates a set of token kinds. It accepts any name that `token.kind` can return, such as `"IDENT"` or `"LET_KW"`. This includes `"EOF"`, `"ERROR_TOKEN"`, and trivia kinds such as `"WHITESPACE"` and `"COMMENT"`.
 
 Like `nodeKinds`, it throws a `TypeError` if a name is unknown or is a node kind.
 
-#### `NodeKindSet.has`
+### `NodeKindSet.has`
 
-**Type**: `(element: JsAstElement | undefined) => boolean`
+**Type:** `(element: JsAstElement | undefined) => boolean`
 
 Returns whether `element` is a node whose kind is in the set. It returns `false` for tokens and for `undefined`, so you can pass optional fields and the results of `childrenWithTokens()` directly.
 
-It throws a `TypeError` for anything that isn't a node, a token, or `undefined`. That includes kind strings and `null`, so `CALLS.has("JS_CALL_EXPRESSION")` throws.
+It throws a `TypeError` for anything that is not a node, a token, or `undefined`. That includes kind strings and `null`, so `CALLS.has("JS_CALL_EXPRESSION")` throws.
 
 In TypeScript, a `true` result narrows `element` to the node types in the set. After `CALLS.has(element)`, `element` is a `JsCallExpression | JsNewExpression`.
 
-#### `TokenKindSet.has`
+### `TokenKindSet.has`
 
-**Type**: `(element: JsAstElement | undefined) => boolean`
+**Type:** `(element: JsAstElement | undefined) => boolean`
 
 Returns whether `element` is a token whose kind is in the set. It returns `false` for nodes and for `undefined`, and throws a `TypeError` for anything else.
 
 In TypeScript, a `true` result narrows `element` to a token with one of the set's kinds. After `LOOSE_EQUALITY.has(element)`, `element.kind` is `"EQ2" | "NEQ"`.
 
-#### `NodeKindSet.union`
+### `NodeKindSet.union`
 
-**Type**: `(other: NodeKindSet) => NodeKindSet`
+**Type:** `(other: NodeKindSet) => NodeKindSet`
 
 Returns a new set with the kinds of both sets. Neither set changes, so you can share a base set and extend it in several places:
 
@@ -670,13 +577,13 @@ const CALLS_AND_IMPORTS = CALLS.union(nodeKinds("JS_IMPORT_CALL_EXPRESSION"));
 set.union() received a token kind set, but this is a node kind set. Pass a set returned by nodeKinds() instead.
 ```
 
-It also throws for a kind name, an array, or anything else that isn't a node kind set, and when you pass zero or more than one argument. To add a single kind, wrap it in a set first, as in `CALLS.union(nodeKinds("JS_IMPORT_CALL_EXPRESSION"))`.
+It also throws for a kind name, an array, or anything else that is not a node kind set, and when you pass zero or more than one argument. To add a single kind, wrap it in a set first, as in `CALLS.union(nodeKinds("JS_IMPORT_CALL_EXPRESSION"))`.
 
 In TypeScript, the result's type has the kinds of both sets, so `has()` on it narrows to any of them. After `CALLS_AND_IMPORTS.has(element)`, `element` is a `JsCallExpression | JsNewExpression | JsImportCallExpression`.
 
-#### `TokenKindSet.union`
+### `TokenKindSet.union`
 
-**Type**: `(other: TokenKindSet) => TokenKindSet`
+**Type:** `(other: TokenKindSet) => TokenKindSet`
 
 Returns a new set with the kinds of both sets. Neither set changes.
 
@@ -689,11 +596,11 @@ const COMPARISON = EQUALITY.union(tokenKinds("L_ANGLE", "R_ANGLE", "LTEQ", "GTEQ
 
 `other` must be a set returned by `tokenKinds()`. Like `NodeKindSet.union`, it throws a `TypeError` for a node kind set, a kind name, an array, or the wrong number of arguments.
 
-#### `NodeKindSet` and `TokenKindSet` types
+### `NodeKindSet` and `TokenKindSet` types
 
-The two set types are separate. You can't pass a node kind set where a token kind set is expected, or the other way around. That includes `union`: TypeScript rejects `CALLS.union(LOOSE_EQUALITY)`, and it throws at runtime.
+The two set types are separate. You cannot pass a node kind set where a token kind set is expected, or the other way around. That includes `union`: TypeScript rejects `CALLS.union(LOOSE_EQUALITY)`, and it throws at runtime.
 
-Each set's type records exactly the kinds it was built with. `nodeKinds("JS_CALL_EXPRESSION", "JS_NEW_EXPRESSION")` has the type `NodeKindSet<"JS_CALL_EXPRESSION" | "JS_NEW_EXPRESSION">`, and you can't assign it to a `NodeKindSet` with any other kinds, whether fewer, more, or a plain `NodeKindSet`. A helper that accepts any set must be generic over its kinds:
+Each set's type records exactly the kinds it was built with. `nodeKinds("JS_CALL_EXPRESSION", "JS_NEW_EXPRESSION")` has the type `NodeKindSet<"JS_CALL_EXPRESSION" | "JS_NEW_EXPRESSION">`, and you cannot assign it to a `NodeKindSet` with any other kinds, whether fewer, more, or a plain `NodeKindSet`. A helper that accepts any set must be generic over its kinds:
 
 ```ts title="plugin.ts"
 import type { AnyJsAstNode, JsNodeByKind, NodeKindSet } from "@biomejs/runtime/plugin"
@@ -708,13 +615,11 @@ function countMembers<K extends keyof JsNodeByKind>(
 
 For token kind sets, use `K extends JsAstToken["kind"]` and `TokenKindSet<K>`.
 
-### Traversal APIs
+## Traversal APIs
 
-Many rules look for a few node kinds anywhere inside a node, often the whole file. You could walk the tree yourself with `children()`, but then every node in the file becomes a JavaScript object and goes through your code, even the ones you don't care about.
+`node.descendants()` and `node.walk()` find nodes of the kinds in a [node kind set](#kind-sets) anywhere inside a node. The search runs inside Biome, which creates JavaScript objects and calls your code only for matching nodes. This is much faster than walking the tree with `children()`, which turns every node into a JavaScript object.
 
-`node.descendants()` and `node.walk()` take a [node kind set](#kind-sets) and do the search inside Biome. Biome only creates JavaScript objects and calls your code for the nodes whose kind is in the set, which is much faster than a `children()` walk.
-
-Here is a typical recursive walk that collects every call in a file:
+For example, this recursive walk collects every call in a file:
 
 ```js title="plugin.js"
 import { ast, defineRule, registerDiagnostic } from "@biomejs/runtime/plugin"
@@ -756,13 +661,11 @@ export const calls = defineRule({
 })
 ```
 
-As with other kind sets, build each set once at module scope and reuse it in every `run()` call.
-
 Neither method includes or visits the node you call it on, even when its kind is in the set. There is no variant for tokens.
 
-#### `node.descendants`
+### `node.descendants`
 
-**Type**: `<K extends keyof JsNodeByKind>(kinds: NodeKindSet<K>) => readonly JsNodeByKind[K][]`
+**Type:** `<K extends keyof JsNodeByKind>(kinds: NodeKindSet<K>) => readonly JsNodeByKind[K][]`
 
 Returns a new array with the nodes inside `node` whose kind is in `kinds`, in source order. Each call creates new node objects, so calling it twice returns different objects for the same nodes.
 
@@ -774,13 +677,13 @@ The kinds argument to node.descendants() is not a node kind set. Create one with
 
 In TypeScript, the result has the node types in the set. `root.descendants(nodeKinds("JS_CALL_EXPRESSION", "JS_NEW_EXPRESSION"))` returns a `readonly (JsCallExpression | JsNewExpression)[]`.
 
-#### `node.walk`
+### `node.walk`
 
-**Type**: `<K extends keyof JsNodeByKind>(kinds: NodeKindSet<K>, enter: (node: JsNodeByKind[K]) => unknown, exit?: (node: JsNodeByKind[K]) => void) => void`
+**Type:** `<K extends keyof JsNodeByKind>(kinds: NodeKindSet<K>, enter: (node: JsNodeByKind[K]) => unknown, exit?: (node: JsNodeByKind[K]) => void) => void`
 
 Visits the nodes inside `node` whose kind is in `kinds`, in source order. Biome calls `enter(match)` before it visits the nodes inside a match, and `exit(match)` after them. `exit` receives the same object that `enter` received, and you can omit it.
 
-Use `walk()` instead of `descendants()` when you need to know how matches nest, for example to keep a stack of the enclosing functions or JSX elements. This rule reports each call along with the function it's in:
+Use `walk()` instead of `descendants()` when you need to know how matches nest, for example to keep a stack of the enclosing functions or JSX elements. This rule reports each call along with the function it is in:
 
 ```js title="plugin.js" ins='.walk'
 import { ast, defineRule, nodeKinds, registerDiagnostic } from "@biomejs/runtime/plugin"
@@ -813,20 +716,20 @@ export const enclosingFunctions = defineRule({
 })
 ```
 
-If `enter` returns exactly `false`, Biome skips the nodes inside that match and doesn't call `exit` for it. In the example above, calls inside a function named `skipped` aren't reported. Any other return value, including `undefined`, `null`, and `0`, continues the walk.
+If `enter` returns exactly `false`, Biome skips the nodes inside that match and does not call `exit` for it. In the example above, calls inside a function named `skipped` are not reported. Any other return value, including `undefined`, `null`, and `0`, continues the walk.
 
 If `enter` or `exit` throws, the walk stops and the exception propagates to your code.
 
-`kinds` follows the same rules as in `descendants()`. `walk()` also throws a `TypeError` if `enter` isn't a function, or if `exit` is given and isn't a function.
+`kinds` follows the same rules as in `descendants()`. `walk()` also throws a `TypeError` if `enter` is not a function, or if `exit` is given and is not a function.
 
 In TypeScript, `enter` and `exit` receive the node types in the set.
 
-### Trivia APIs
+## Trivia APIs
 
-Comments, whitespace, and line breaks are called _trivia_: text that doesn't affect how a program runs. In Biome, trivia is attached to individual tokens:
+Comments, whitespace, and line breaks are called _trivia_: text that does not affect how a program runs. In Biome, trivia is attached to individual tokens:
 
 - A token's **leading trivia** is everything between the previous token's trailing trivia and the token.
-- A token's **trailing trivia** is everything after the token, up to but not including the next line break. Line breaks inside a block comment don't count, so a block comment that starts on the token's line is trailing trivia even if it spans several lines.
+- A token's **trailing trivia** is everything after the token, up to but not including the next line break. Line breaks inside a block comment do not count, so a block comment that starts on the token's line is trailing trivia even if it spans several lines.
 
 This means a comment on its own line is leading trivia of the token that follows it, and a comment at the end of a line is trailing trivia of the token before it:
 
@@ -841,7 +744,7 @@ Here, `// Adds two numbers.` is leading trivia of the `export` keyword, and `// 
 
 `token.text` never includes trivia. `node.text` leaves out the trivia before the node's first token and after its last token, but keeps the trivia between its tokens. To read the trivia around a node or a token, call `leadingTrivia()` or `trailingTrivia()`. To read only the comments around a token, call `leadingComments()` or `trailingComments()`.
 
-This rule reports every `export` statement that isn't preceded by a JSDoc comment:
+This rule reports every `export` statement that is not preceded by a JSDoc comment:
 
 ```js title="plugin.js" ins='.leadingComments'
 import { ast, defineRule, registerDiagnostic } from "@biomejs/runtime/plugin"
@@ -862,33 +765,33 @@ export const requireJsdoc = defineRule({
 
 Each call returns a new array, and each piece is a new object, so calling a method twice returns different objects for the same trivia.
 
-#### `node.leadingTrivia`
+### `node.leadingTrivia`
 
-**Type**: `() => readonly TriviaPiece[]`
+**Type:** `() => readonly TriviaPiece[]`
 
 Returns a new array with the leading trivia of the first token of `node`, in source order. A node without tokens, such as an empty list, returns an empty array.
 
-#### `node.trailingTrivia`
+### `node.trailingTrivia`
 
-**Type**: `() => readonly TriviaPiece[]`
+**Type:** `() => readonly TriviaPiece[]`
 
 Returns a new array with the trailing trivia of the last token of `node`, in source order. A node without tokens returns an empty array.
 
-#### `token.leadingTrivia`
+### `token.leadingTrivia`
 
-**Type**: `() => readonly TriviaPiece[]`
+**Type:** `() => readonly TriviaPiece[]`
 
 Returns a new array with the trivia before `token`, in source order. Use it on tokens returned by `node.token(field)` or `node.childrenWithTokens()`. Tokens created with `factory.token()` have no trivia.
 
-#### `token.trailingTrivia`
+### `token.trailingTrivia`
 
-**Type**: `() => readonly TriviaPiece[]`
+**Type:** `() => readonly TriviaPiece[]`
 
 Returns a new array with the trivia after `token`, up to but not including the next line break outside a comment, in source order.
 
-#### `token.leadingComments`
+### `token.leadingComments`
 
-**Type**: `() => readonly TriviaPiece[]`
+**Type:** `() => readonly TriviaPiece[]`
 
 Returns a new array with the comments in the leading trivia of `token`, in source order. It returns the same pieces as `leadingTrivia()`, without the whitespace and line breaks. Tokens created with `factory.token()` return an empty array.
 
@@ -919,17 +822,17 @@ function f() {
 }
 ```
 
-The second comment is trailing trivia of the `;`, so it isn't in the leading comments of `const`.
+The second comment is trailing trivia of the `;`, so it is not in the leading comments of `const`.
 
-Nodes don't have `leadingComments()` or `trailingComments()`. To find the comments before or after a node, call them on one of its tokens, such as one returned by `node.token(field)`.
+Nodes do not have `leadingComments()` or `trailingComments()`. To find the comments before or after a node, call them on one of its tokens, such as one returned by `node.token(field)`.
 
-#### `token.trailingComments`
+### `token.trailingComments`
 
-**Type**: `() => readonly TriviaPiece[]`
+**Type:** `() => readonly TriviaPiece[]`
 
 Returns a new array with the comments in the trailing trivia of `token`, in source order. Tokens created with `factory.token()` return an empty array.
 
-#### `TriviaPiece`
+### `TriviaPiece`
 
 A piece of trivia has three read-only properties and one method:
 
@@ -940,9 +843,9 @@ A piece of trivia has three read-only properties and one method:
 
 Comments are classified by whether they contain a line break, not by their syntax. A `//` comment and a block comment that fits on one line are both `"singleLineComment"`, and only a block comment that spans several lines is a `"multiLineComment"`.
 
-In files with syntax errors, the text that the parser skipped isn't included in the trivia.
+In files with syntax errors, the text that the parser skipped is not included in the trivia.
 
-#### Report diagnostics on tokens and trivia
+### Report diagnostics on tokens and trivia
 
 `registerDiagnostic` also accepts a token or a trivia piece in place of a node. Biome then highlights only that token or piece, instead of the whole node. This rule highlights `TODO` comments after the semicolon of a variable statement, instead of the whole statement:
 

@@ -1,54 +1,36 @@
 ---
 title: Publish packages
-description: Learn how to publish Biome plugins and configurations as packages.
+description: Share Biome plugins and configurations across projects as npm packages.
 ---
 import { Steps } from '@astrojs/starlight/components';
 
-Biome can resolve configurations and plugins from packages installed in `node_modules/`. This allows you to publish them once and reuse them across projects.
+When several projects use the same plugins or the same configuration, you can publish them once as an npm package and install it everywhere. Your package lists the [plugin rules](#publish-plugin-rules), [rule presets](#group-rules-into-presets), and [configurations](#publish-configurations) it exports in a manifest named `biome-manifest.json` or `biome-manifest.jsonc`, and Biome loads them from `node_modules/`.
 
-For Biome v2.6 and later, publish plugins and configurations through a manifest named `biome-manifest.json` or `biome-manifest.jsonc`.
+Manifests require Biome v2.6 or later. To share a configuration with projects that use an earlier version, see [Support Biome versions before v2.6](#support-biome-versions-before-v26).
 
-A manifest can export [plugin rules](#export-a-local-lint-rule), [rule presets](#export-rule-presets), and [configurations](#export-multiple-configurations).
+:::tip[Editor support]
+Add `"$schema": "./node_modules/@biomejs/biome/manifest_schema.json"` to your manifest to get autocompletion and validation in your editor.
+:::
 
-## Publish Biome plugins
-
-Publish Biome plugins as npm packages by declaring their rules and presets in a Biome manifest.
-
-### Export a local lint rule
+## Publish plugin rules
 
 <Steps>
-  1. Create `biome-manifest.json` in the root of your package. Set the required `version` field and add an empty `plugins.rules` array:
+  1. Create `biome-manifest.json` at the root of your package. Set the required `version` field, and map the name of each rule to its file in `plugins.rules`:
 
-     ```json title="biome-manifest.json" ins="version" ins="plugins" ins="rules"
-     {
-       "version": 1,
-       "plugins": {
-         "rules": []
-       }
-     }
-     ```
-
-     :::tip
-     Optionally, add the `$schema` field with the value `./node_modules/@biomejs/biome/manifest_schema.json` to enable autocompletion and validation in editors.
-     :::
-
-  2. Add a sample rule named `useCompanyLogger` by mapping its name to the GritQL file in `plugins.rules`:
-
-     ```json title="biome-manifest.json" ins="version" ins={5}
+     ```json title="biome-manifest.json"
      {
        "version": 1,
        "plugins": {
          "rules": [
-           { "useCompanyLogger": "./rules/useCompanyLogger.grit" },
-           { "useCompanyLogger": "./rules/useCompanyLogger.ts" }
+           { "useCompanyLogger": "./rules/useCompanyLogger.grit" }
          ]
        }
      }
      ```
 
-     The `rules` array accepts objects and strings. Use an object to map a rule name to a GritQL file in your package. Use a string to re-export a rule or preset from a dependency.
+     A rule file can be a [GritQL plugin](/guides/plugins) or a [JavaScript plugin](/guides/plugins#create-a-javascript-plugin).
 
-  3. Add the manifest and rule files to the `files` field in `package.json`. Then add a `biome` entry to the `exports` field that maps to the manifest:
+  2. In `package.json`, add the manifest and the rule files to `files`, and map the `biome` entry of `exports` to the manifest:
 
      ```json title="package.json" ins="files" ins="exports"
      {
@@ -64,7 +46,7 @@ Publish Biome plugins as npm packages by declaring their rules and presets in a 
      }
      ```
 
-  4. Publish the package, then install `@org/biome-plugins` as a dependency of the consuming project. To enable a rule, add `<PACKAGE_NAME>/<RULE_NAME>` to `plugins`:
+  3. Publish the package, and install it in the project that uses the rules. Then enable a rule by adding `<PACKAGE_NAME>/<RULE_NAME>` to `plugins`:
 
      ```json title="biome.json" ins="@org/biome-plugins/useCompanyLogger"
      {
@@ -73,92 +55,78 @@ Publish Biome plugins as npm packages by declaring their rules and presets in a 
      ```
 </Steps>
 
-### Export rule presets
+## Group rules into presets
 
-Publish groups of related rules as presets by declaring them in a Biome manifest. Presets allow consumers to enable multiple rules together.
+A preset enables several rules at once. Declare presets in `plugins.presets`, each with the names of the rules it enables. This manifest defines a `recommended` and a `strict` preset:
 
-<Steps>
-  1. Add a `plugins.presets` field. This example defines `recommended` and `strict` presets:
+```json title="biome-manifest.json" ins={7-10}
+{
+  "version": 1,
+  "plugins": {
+    "rules": [
+      { "useCompanyLogger": "./rules/useCompanyLogger.grit" },
+      { "noLegacyLibrary": "./rules/noLegacyLibrary.ts" }
+    ],
+    "presets": {
+      "recommended": ["useCompanyLogger"],
+      "strict": ["useCompanyLogger", "noLegacyLibrary"]
+    }
+  }
+}
+```
 
-     ```json title="biome-manifest.json" ins="recommended" ins="strict"
-     {
-       "version": 1,
-       "plugins": {
-         "rules": [
-           { "useCompanyLogger": "./rules/useCompanyLogger.grit" },
-           { "noLegacyLibrary": "./rules/noLegacyLibrary.ts" }
-         ],
-         "presets": {
-           "recommended": ["useCompanyLogger"],
-           "strict": ["useCompanyLogger", "noLegacyLibrary"]
-         }
-       }
-     }
-     ```
+To enable a preset, add `<PACKAGE_NAME>/presets/<PRESET_NAME>` to `plugins`:
 
-  2. To enable a preset, add `<PACKAGE_NAME>/presets/<PRESET_NAME>` to `plugins`. This example enables the `recommended` preset:
+```json title="biome.json" ins="/presets/recommended"
+{
+  "plugins": ["@org/biome-plugins/presets/recommended"]
+}
+```
 
-     ```json title="biome.json" ins="/presets/recommended"
-     {
-       "plugins": ["@org/biome-plugins/presets/recommended"]
-     }
-     ```
-</Steps>
+## Re-export rules from another package
 
-### Re-export rules from another package
+Your package can also export rules and presets that come from one of its dependencies. Projects then enable them through your package name, so their configuration and suppression comments keep working if you replace the underlying rule later.
 
-You can re-export rules from dependencies through your package.
+In `plugins.rules`, an object maps a name to a file in your package, and a string re-exports a rule or a preset from a dependency. This manifest re-exports the `noExternalLinks` rule and the `minimal` preset of a hypothetical `biome-ux-plugins` package, and adds `noExternalLinks` to its own `recommended` preset:
 
-The following example uses a hypothetical `biome-ux-plugins` package and re-exports its `minimal` preset and its `noExternalLinks` rule, which is not part of that preset.
+```json title="biome-manifest.json" ins="biome-ux-plugins/noExternalLinks" ins="biome-ux-plugins/presets/minimal"
+{
+  "version": 1,
+  "plugins": {
+    "rules": [
+      "biome-ux-plugins/noExternalLinks",
+      "biome-ux-plugins/presets/minimal",
+      { "useCompanyLogger": "./rules/useCompanyLogger.grit" },
+      { "noLegacyLibrary": "./rules/noLegacyLibrary.ts" }
+    ],
+    "presets": {
+      "recommended": [
+        "useCompanyLogger",
+        "biome-ux-plugins/noExternalLinks"
+      ],
+      "strict": ["useCompanyLogger", "noLegacyLibrary"]
+    }
+  }
+}
+```
 
-<Steps>
-  1. Add `biome-ux-plugins/noExternalLinks` and `biome-ux-plugins/presets/minimal` to `rules`, then add `biome-ux-plugins/noExternalLinks` to the `recommended` preset:
+The rules of `biome-ux-plugins` are now available under `@org/biome-plugins`. This configuration enables the `recommended` preset, and `useAnimationFallback`, a rule from the re-exported `minimal` preset:
 
-     ```json title="biome-manifest.json" ins="biome-ux-plugins/noExternalLinks" ins="biome-ux-plugins/presets/minimal"
-     {
-       "version": 1,
-       "plugins": {
-         "rules": [
-           "biome-ux-plugins/noExternalLinks",
-           "biome-ux-plugins/presets/minimal",
-           { "useCompanyLogger": "./rules/useCompanyLogger.grit" },
-           { "noLegacyLibrary": "./rules/noLegacyLibrary.ts" }
-         ],
-         "presets": {
-           "recommended": [
-             "useCompanyLogger",
-             "biome-ux-plugins/noExternalLinks"
-           ],
-           "strict": ["useCompanyLogger", "noLegacyLibrary"]
-         }
-       }
-     }
-     ```
+```json title="biome.json" ins="@org/biome-plugins/useAnimationFallback"
+{
+  "plugins": [
+    "@org/biome-plugins/presets/recommended",
+    "@org/biome-plugins/useAnimationFallback"
+  ]
+}
+```
 
-  2. Consumers access re-exported rules through your package name. This keeps rule names and suppression comments stable if you replace the underlying rule.
-
-     The following configuration enables the package's `recommended` preset and `useAnimationFallback`, a rule re-exported from `biome-ux-plugins/presets/minimal`:
-
-     ```json title="biome.json" ins="@org/biome-plugins/useAnimationFallback"
-     {
-       "plugins": [
-         "@org/biome-plugins/presets/recommended",
-         "@org/biome-plugins/useAnimationFallback"
-       ]
-     }
-     ```
-</Steps>
-
-## Publish Biome configurations
-
-Publish configurations as npm packages by declaring them in a Biome manifest. To support consumers using a Biome version earlier than v2.6, use the [legacy method](#publish-and-share-a-configuration-legacy).
-
-### Export multiple configurations
+## Publish configurations
 
 <Steps>
-  1. Create `biome-manifest.json` in the root of your package. Set the required `version` field and map each configuration name to its file in `configs`:
+  1. Create `biome-manifest.json` at the root of your package. Set the required `version` field, and map the name of each configuration to its file in `configs`:
 
-     ```json title="biome-manifest.json" ins="version" ins="configs"
+     ```json title="biome-manifest.json" ins="configs"
      {
        "version": 1,
        "configs": [
@@ -168,11 +136,7 @@ Publish configurations as npm packages by declaring them in a Biome manifest. To
      }
      ```
 
-     :::tip
-     Optionally, add the `$schema` field with the value `./node_modules/@biomejs/biome/manifest_schema.json` to enable autocompletion and validation in editors.
-     :::
-
-  2. Add the manifest and configuration files to the `files` field in `package.json`. Then add a `biome` entry to the `exports` field that maps to the manifest:
+  2. In `package.json`, add the manifest and the configuration files to `files`, and map the `biome` entry of `exports` to the manifest:
 
      ```json title="package.json" ins="files" ins="exports"
      {
@@ -188,7 +152,7 @@ Publish configurations as npm packages by declaring them in a Biome manifest. To
      }
      ```
 
-  3. Publish the package, then install `@org/biome-configs` as a dependency of the consuming project. To extend a configuration, add `<PACKAGE_NAME>/configs/<CONFIG_NAME>` to `extends`:
+  3. Publish the package, and install it in the project that uses the configuration. Then extend a configuration by adding `<PACKAGE_NAME>/configs/<CONFIG_NAME>` to `extends`:
 
      ```json title="biome.json" ins="@org/biome-configs/configs/strict"
      {
@@ -197,70 +161,52 @@ Publish configurations as npm packages by declaring them in a Biome manifest. To
      ```
 </Steps>
 
- :::tip
- We strongly suggest adding the `biome-plugin` keyword to your `package.json`, this will help discovering your package:
+## Re-export configurations from another package
 
- ```json title="package.json" ins={11-13} ins="biome-plugin"
- {
-   "name": "@org/biome-configs",
-   "version": "1.0.0",
-   "files": [
-     "biome-manifest.json",
-     "configs"
-   ],
-   "exports": {
-     "biome": "./biome-manifest.json"
-   },
-   keywords: [
-     "biome-plugin"
-   ]
- }
- ```
- :::
+Like rules, configurations can come from a dependency. Projects then extend them through your package name, so their configuration keeps working if you replace the underlying configuration later.
 
+To re-export a configuration, add its path as a string to `configs`. This manifest re-exports the `nuxt` and `astro` configurations of the hypothetical `biome-ux-plugins` package:
 
-### Re-export configurations from another package
+```json title="biome-manifest.json" ins="biome-ux-plugins/configs/nuxt" ins="biome-ux-plugins/configs/astro"
+{
+  "version": 1,
+  "configs": [
+    "biome-ux-plugins/configs/nuxt",
+    "biome-ux-plugins/configs/astro",
+    { "recommended": "./configs/recommended.json" },
+    { "strict": "./configs/strict.json" }
+  ]
+}
+```
 
-You can re-export configurations from dependencies through your package.
+To extend the `nuxt` configuration, add `@org/biome-configs/configs/nuxt` to `extends`:
 
-The following example uses the same hypothetical `biome-ux-plugins` package and re-exports its `nuxt` and `astro` configurations.
+```json title="biome.json" ins="@org/biome-configs/configs/nuxt"
+{
+  "extends": ["@org/biome-configs/configs/nuxt"]
+}
+```
 
-<Steps>
-  1. Add `biome-ux-plugins/configs/nuxt` and `biome-ux-plugins/configs/astro` to `configs`:
+## Help people find your package
 
-     ```json title="biome-manifest.json" ins="biome-ux-plugins/configs/nuxt" ins="biome-ux-plugins/configs/astro"
-     {
-       "version": 1,
-       "configs": [
-         "biome-ux-plugins/configs/nuxt",
-         "biome-ux-plugins/configs/astro",
-         { "recommended": "./configs/recommended.json" },
-         { "strict": "./configs/strict.json" }
-       ]
-     }
-     ```
+Add the `biome-plugin` keyword to `package.json`, so that people can find your package when they search npm:
 
-  2. Consumers access re-exported configurations through your package name. This keeps configuration references stable if you replace the underlying configuration.
+```json title="package.json" ins={4}
+{
+  "name": "@org/biome-configs",
+  "version": "1.0.0",
+  "keywords": ["biome-plugin"]
+}
+```
 
-     In this example, the configurations from `biome-ux-plugins` are available under `@org/biome-configs`. To extend the `nuxt` configuration, add `@org/biome-configs/configs/nuxt`:
+## Support Biome versions before v2.6
 
-     ```json title="biome.json" ins="@org/biome-configs/configs/nuxt"
-     {
-       "extends": ["@org/biome-configs/configs/nuxt"]
-     }
-     ```
-</Steps>
-
-## Publish and share a configuration (legacy)
-
-:::caution
-Use this legacy method only to support consumers using a version of Biome earlier than v2.6. For Biome v2.6 or later, publish configurations with a [Biome manifest](#publish-biome-configurations).
-:::
+Biome versions before v2.6 do not read manifests, but they can extend a configuration that a package exports directly. Use this method only if your package must support those versions.
 
 <Steps>
-  1. Add a `./biome` entry to the `exports` field that maps to the shared configuration. This example publishes `@org/shared-configs/biome`:
+  1. In `package.json`, map a `./biome` entry of `exports` to the configuration file. This example exports `@org/shared-configs/biome`:
 
-     ```json title="package.json" ins={5,3}
+     ```json title="package.json" ins={4-6}
      {
        "name": "@org/shared-configs",
        "type": "module",
@@ -270,7 +216,7 @@ Use this legacy method only to support consumers using a version of Biome earlie
      }
      ```
 
-  2. Install `@org/shared-configs` in the consuming project, then add `@org/shared-configs/biome` to `extends` in `biome.json`:
+  2. Install `@org/shared-configs` in the project that uses the configuration, and add `@org/shared-configs/biome` to `extends`:
 
      ```json title="biome.json"
      {
@@ -279,10 +225,10 @@ Use this legacy method only to support consumers using a version of Biome earlie
      ```
 </Steps>
 
-Biome resolves `@org/shared-configs` from the working directory. For CLI commands, this is the directory where the command runs, usually the directory containing `package.json`. For the Biome Language Server, this is the project root.
+Biome resolves `@org/shared-configs` from the working directory. For CLI commands, this is the directory where you run the command, usually the one that contains `package.json`. For the language server, it is the project root.
 
 :::caution
-Paths that begin with `.` or end with `.json` or `.jsonc` are treated as relative paths and are not resolved from `node_modules/`.
+Biome treats paths that start with `.` or end with `.json` or `.jsonc` as relative paths, and does not look for them in `node_modules/`.
 
-For more information about the resolution algorithm, refer to the [Node.js documentation](https://nodejs.org/api/esm.html#resolution-and-loading-algorithm).
+To learn how Node.js resolves packages, see the [Node.js documentation](https://nodejs.org/api/esm.html#resolution-and-loading-algorithm).
 :::
