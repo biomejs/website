@@ -10,7 +10,7 @@ next: false
 
 banner:
     content: |
-      <a href="/blog/biome-v2-6/"><b>Biome v2.6</b></a> brings Markdown, SCSS, and YAML support, JavaScript plugins, and better Tailwind integration!
+      <a href="/blog/biome-v2-6/"><b>Biome v2.6</b></a> brings Markdown, SCSS, and YAML support, JavaScript plugins, and better Tailwind integration.
 
 hero:
   title: One toolchain for your web project
@@ -21,7 +21,7 @@ hero:
     light: "@/assets/svg/slogan-light-transparent.svg"
   actions:
     - text: Get started
-      link: /guides/getting-started/
+      link: /installation/quick-start/
       icon: right-arrow
       variant: primary
     - text: View on GitHub
@@ -65,9 +65,9 @@ import PromoVideo from "@/components/PromoVideo.astro";
 <div class="hero-code">
     <h2 class="head">Format code like Prettier, save time</h2>
 
-    **Biome is a [fast formatter](https://github.com/biomejs/biome/tree/main/benchmark#formatting)** for _JavaScript_,
+    **Biome is a [fast formatter](https://github.com/biomejs/benchmark#formatting)** for _JavaScript_,
     _TypeScript_, _JSX_, _TSX_, _JSON_, _HTML_, _CSS_, _SCSS_, _GraphQL_, _YAML_ and _Markdown_ that scores **[97% compatibility with
-    _Prettier_](https://console.algora.io/challenges/prettier)** (see [known limitations](/formatter/differences-with-prettier/#known-limitations-compared-to-prettier)), **saving CI and developer time**.
+    _Prettier_](https://console.algora.io/challenges/prettier)** (see [known limitations](/introduction/comparison-with-other-tools#formatting-differences)), **saving CI and developer time**.
 
     Biome can even **format malformed code** as you write it in [your favorite editor](/configuration/editors/).
 
@@ -87,18 +87,19 @@ import PromoVideo from "@/components/PromoVideo.astro";
                     <div>
                         <ProgressBarContainer
                             client:visible
+                            showTime={false}
                             data={[
-                                {duration: 0.41, label: "Biome", color: "MediumSeaGreen"},
-                                {duration: 14.35, label: "Prettier", color: "IndianRed"}
+                                {duration: 0.4, label: "Biome", color: "MediumSeaGreen"},
+                                {duration: 10, label: "Prettier", color: "IndianRed"}
                             ]}
                         />
                     </div>
                 </div>
                 <div class="perf-comp">
-                    <div class="comp">~35x</div>
+                    <div class="comp">~25x</div>
                     <div class="comp-des">
-                        Faster than Prettier when formatting 171,127 lines of code in 2,104 files with an Intel Core i7
-                        1270P.
+                        Faster than Prettier in the <a href="https://github.com/biomejs/benchmark#formatting">official
+                        benchmark</a>, on a MacBook Pro with an M1 chip.
                     </div>
                 </div>
             </div>
@@ -121,12 +122,12 @@ import PromoVideo from "@/components/PromoVideo.astro";
 <div class="hero-code">
     <h2 class="head">Fix problems, learn best practice</h2>
 
-    **Biome is a [performant linter](https://github.com/biomejs/biome/tree/main/benchmark#linting)** for _JavaScript_,
-    _TypeScript_, _JSX_, _JSON_, _HTML_, _CSS_, _SCSS_, _GraphQL_, _YAML_ and _Markdown_ that features **[<NumberOfRules/> rules](/linter/)** from ESLint,
-    TypeScript ESLint, and [other sources](/linter/rules-sources/).
+    **Biome is a [performant linter](https://github.com/biomejs/benchmark#linting)** for _JavaScript_,
+    _TypeScript_, _JSX_, _JSON_, _HTML_, _CSS_, _SCSS_, _GraphQL_, _YAML_ and _Markdown_ that features **[<NumberOfRules/> rules](/guides/linter)** from ESLint,
+    TypeScript ESLint, and [other sources](/linter/rules#rule-sources).
 
-    **Biome outputs detailed and contextualized diagnostics** that help you to improve your code and become a better
-    programmer!
+    **Biome outputs detailed, contextual diagnostics** that explain each problem and how to fix it, so you learn the
+    patterns behind them.
 
     <LinterExample/>
 
@@ -147,9 +148,9 @@ import PromoVideo from "@/components/PromoVideo.astro";
 <div class="hero-code">
     <h2 class="head">Everything all at once</h2>
 
-    Not only can you format and lint your code separately, you can do it **all at once with a single command**!
+    You can format and lint your code separately, or do it **all at once with a single command**.
 
-    Every tool integrates seamlessly with others to create **a cohesive toolchain** for web projects.
+    The tools share one configuration and work together as **a cohesive toolchain** for web projects.
 
     Run all tools with the `check` command:
 
@@ -173,24 +174,24 @@ import PromoVideo from "@/components/PromoVideo.astro";
             Built with Rust and an innovative architecture inspired by rust-analyzer.
         </Card>
         <Card title="Simple" icon="pencil">
-            Zero configuration needed to get started. Extensive options available for
-            when you need them.
+            Zero configuration needed to get started. When you need more control, one
+            configuration file covers every tool.
         </Card>
         <Card title="Scalable" icon="random">
-            Designed to handle codebases of any size. Focus on growing product instead
-            of your tools.
+            Designed to handle codebases of any size, so you can focus on your product
+            instead of your tools.
         </Card>
-        <Card title="Actionable & Informative" icon="information">
-            Avoid obscure error messages, when we tell you something is wrong, we tell
-            you exactly where the problem is and how to fix it.
+        <Card title="Actionable and informative" icon="information">
+            No obscure error messages. When Biome reports a problem, it shows you
+            exactly where it is and how to fix it.
         </Card>
-        <Card title="Batteries Included" icon="add-document">
-            Out of the box support for all the language features you use today. First
-            class support for TypeScript and JSX.
+        <Card title="Batteries included" icon="add-document">
+            Out-of-the-box support for all the language features you use today, and
+            first-class support for TypeScript and JSX.
         </Card>
-        <Card title="Enterprise Support" icon="phone">
-            We offer <a href="/enterprise/">commercial support</a> to organizations that
-            need it through our community of contributors.
+        <Card title="Enterprise support" icon="phone">
+            <a href="/enterprise/">Commercial support</a> is available to organizations
+            that need it, through the Biome community of contributors.
         </Card>
     </CardGrid>
 </div>
@@ -199,9 +200,9 @@ import PromoVideo from "@/components/PromoVideo.astro";
         <div class="installation-left">
             <h2 class="head">Try Biome</h2>
             <div class="installation-description">
-                Install Biome using your preferred package manager AND integrate it in your editor.
+                Install Biome with your preferred package manager and integrate it in your editor.
             </div>
-            <a class="installation-biome" href="/guides/getting-started/#installation">
+            <a class="installation-biome" href="/installation/install-biome/">
                 Install with package manager
                 <Image src={arrow} alt="arrow"/>
             </a>
@@ -225,7 +226,7 @@ import PromoVideo from "@/components/PromoVideo.astro";
     <h2 class="head">Community</h2>
     <div class="community-connect">
         <div class="community-description">
-            Powered by our open-source contributors
+            Powered by open-source contributors
         </div>
         <div class="community-links">
             <a href="https://biomejs.dev/chat" class="discord">
