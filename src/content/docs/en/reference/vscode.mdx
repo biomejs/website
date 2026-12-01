@@ -83,21 +83,7 @@ This setting replaces `biome.requireConfigFile` from the `2.x` extension, which 
 
 An inline Biome configuration. Its options override the options from any `biome.json` file read from disk, or the defaults.
 
-For example, your project enables the rule `noConsole` with `error` severity:
-
-```json title="biome.json"
-{
-  "linter": {
-    "rules": {
-      "suspicious": {
-        "noConsole": "error"
-      }
-    }
-  }
-}
-```
-
-During local development, you want to disable this rule because it is noisy and you do not want to see red squiggles. Turn it off in `inlineConfig`:
+For example, to turn off the `noConsole` rule while you develop locally, even though your `biome.json` enables it:
 
 ```json title=".vscode/settings.json"
 {
