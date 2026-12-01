@@ -8,14 +8,114 @@ import { getLatestVersion } from "@biomejs/version-utils";
 import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
 
 export const version = await getLatestVersion("stable");
+// The outputs are defined here because MDX strips the indentation of multi-line template literals in JSX attributes.
+export const eslintOutput = `{
+	"$schema": "https://biomejs.dev/schemas/${version}/schema.json",
+	"vcs": { "enabled": false, "clientKind": "git", "useIgnoreFile": false },
+	"files": { "ignoreUnknown": false },
+	"formatter": { "enabled": true, "indentStyle": "tab" },
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "none",
+			"suspicious": { "noDoubleEquals": "error", "noVar": "error" }
+		}
+	},
+	"javascript": {
+		"formatter": { "quoteStyle": "double" },
+		"globals": ["Global1"]
+	},
+	"overrides": [
+		{
+			"includes": ["tests/**"],
+			"linter": { "rules": { "suspicious": { "noDoubleEquals": "off" } } }
+		}
+	],
+	"assist": {
+		"enabled": true,
+		"actions": { "source": { "organizeImports": "on" } }
+	}
+}`;
+export const prettierOutput = `{
+	"$schema": "https://biomejs.dev/schemas/${version}/schema.json",
+	"vcs": { "enabled": false, "clientKind": "git", "useIgnoreFile": false },
+	"files": { "ignoreUnknown": false },
+	"formatter": {
+		"enabled": true,
+		"formatWithErrors": false,
+		"indentStyle": "space",
+		"indentWidth": 2,
+		"lineEnding": "lf",
+		"lineWidth": 80,
+		"attributePosition": "auto",
+		"bracketSameLine": false,
+		"bracketSpacing": true,
+		"expand": "auto",
+		"useEditorconfig": true
+	},
+	"linter": { "enabled": true, "rules": { "preset": "recommended" } },
+	"javascript": {
+		"formatter": {
+			"jsxQuoteStyle": "double",
+			"quoteProperties": "asNeeded",
+			"trailingCommas": "all",
+			"semicolons": "always",
+			"arrowParentheses": "always",
+			"bracketSameLine": false,
+			"quoteStyle": "single",
+			"attributePosition": "auto",
+			"bracketSpacing": true
+		}
+	},
+	"html": {
+		"formatter": {
+			"indentScriptAndStyle": false,
+			"selfCloseVoidElements": "always"
+		}
+	},
+	"overrides": [{ "includes": ["*.json"], "formatter": { "indentWidth": 2 } }],
+	"assist": {
+		"enabled": true,
+		"actions": { "source": { "organizeImports": "on" } }
+	}
+}`;
+export const stylelintOutput = `{
+	"$schema": "https://biomejs.dev/schemas/${version}/schema.json",
+	"vcs": { "enabled": false, "clientKind": "git", "useIgnoreFile": false },
+	"files": { "ignoreUnknown": false },
+	"formatter": { "enabled": true, "indentStyle": "tab" },
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "none",
+			"suspicious": {
+				"noDuplicateFontNames": "error",
+				"noEmptyBlock": "error",
+				"noImportantInKeyframe": "error"
+			}
+		},
+		"includes": ["**", "!dist/**"]
+	},
+	"javascript": { "formatter": { "quoteStyle": "double" } },
+	"overrides": [
+		{
+			"includes": ["*.scss"],
+			"linter": { "rules": { "suspicious": { "noEmptyBlock": "off" } } }
+		}
+	],
+	"assist": {
+		"enabled": true,
+		"actions": { "source": { "organizeImports": "on" } }
+	}
+}`;
 
-Biome can automatically migrate your existing ESLint, Prettier, and Stylelint configuration files to the equivalent `biome.json` file. Run one or more commands according to your project:
+Biome converts your ESLint, Prettier, and Stylelint configuration files into the equivalent `biome.json` settings. Run the command for each tool your project uses:
 
-```shell
-biome migrate eslint --write
-biome migrate prettier --write
-biome migrate stylelint --write
-```
+<PackageManagerBiomeCommand command="migrate eslint --write" />
+
+<PackageManagerBiomeCommand command="migrate prettier --write" />
+
+<PackageManagerBiomeCommand command="migrate stylelint --write" />
 
 To understand what changes when you switch tools, see [Comparison with other tools](/introduction/comparison-with-other-tools).
 
@@ -51,39 +151,13 @@ Run the following command to migrate it:
 
 The command produces the following `biome.json`:
 
-<Code title="biome.json" lang="json" code={`{
-	"$schema": "https://biomejs.dev/schemas/${version}/schema.json",
-	"vcs": { "enabled": false, "clientKind": "git", "useIgnoreFile": false },
-	"files": { "ignoreUnknown": false },
-	"formatter": { "enabled": true, "indentStyle": "tab" },
-	"linter": {
-		"enabled": true,
-		"rules": {
-			"preset": "none",
-			"suspicious": { "noDoubleEquals": "error", "noVar": "error" }
-		}
-	},
-	"javascript": {
-		"formatter": { "quoteStyle": "double" },
-		"globals": ["Global1"]
-	},
-	"overrides": [
-		{
-			"includes": ["tests/**"],
-			"linter": { "rules": { "suspicious": { "noDoubleEquals": "off" } } }
-		}
-	],
-	"assist": {
-		"enabled": true,
-		"actions": { "source": { "organizeImports": "on" } }
-	}
-}`} />
+<Code title="biome.json" lang="json" code={eslintOutput} />
 
-The command replaces the linter settings in your existing `biome.json`. It sets the rule preset to `none` and enables only the rules it migrated. Review the result before relying on it.
+The command merges the migrated settings into your existing `biome.json`. It sets the rule preset to `none`, so only the rules enabled explicitly run. Review the result before relying on it.
 
 ### Inspired rules
 
-Each Biome rule is either identical to its ESLint source or only inspired by it, as listed on the [Rule sources](/linter/rules-sources) page. By default, the command migrates identical rules only. Pass the `--include-inspired` flag to migrate inspired rules as well:
+Each Biome rule is either identical to its ESLint source or only inspired by it, as listed in the [rule sources](/linter/rules#rule-sources). By default, the command migrates identical rules only. Pass the `--include-inspired` flag to migrate inspired rules as well:
 
 <PackageManagerBiomeCommand command="migrate eslint --write --include-inspired" />
 
@@ -145,54 +219,11 @@ Run the following command to migrate it:
 
 The command produces the following `biome.json`:
 
-<Code title="biome.json" lang="json" code={`{
-	"$schema": "https://biomejs.dev/schemas/${version}/schema.json",
-	"vcs": { "enabled": false, "clientKind": "git", "useIgnoreFile": false },
-	"files": { "ignoreUnknown": false },
-	"formatter": {
-		"enabled": true,
-		"formatWithErrors": false,
-		"indentStyle": "space",
-		"indentWidth": 2,
-		"lineEnding": "lf",
-		"lineWidth": 80,
-		"attributePosition": "auto",
-		"bracketSameLine": false,
-		"bracketSpacing": true,
-		"expand": "auto",
-		"useEditorconfig": true
-	},
-	"linter": { "enabled": true, "rules": { "preset": "recommended" } },
-	"javascript": {
-		"formatter": {
-			"jsxQuoteStyle": "double",
-			"quoteProperties": "asNeeded",
-			"trailingCommas": "all",
-			"semicolons": "asNeeded",
-			"arrowParentheses": "always",
-			"bracketSameLine": false,
-			"quoteStyle": "single",
-			"attributePosition": "auto",
-			"bracketSpacing": true
-		}
-	},
-	"html": {
-		"formatter": {
-			"indentScriptAndStyle": false,
-			"selfCloseVoidElements": "always"
-		}
-	},
-	"overrides": [{ "includes": ["*.json"], "formatter": { "indentWidth": 2 } }],
-	"assist": {
-		"enabled": true,
-		"actions": { "source": { "organizeImports": "on" } }
-	}
-}`} />
+<Code title="biome.json" lang="json" code={prettierOutput} />
 
 ## Migrate from Stylelint
 
-`biome migrate stylelint` ports the rules, overrides, and ignore patterns from your Stylelint configuration.
-It follows `extends`, loads shared and plugin configurations, and migrates the `ignoreFiles` field and `.stylelintignore`.
+`biome migrate stylelint` ports the rules, overrides, and ignore patterns from your Stylelint configuration. It follows `extends`, loads shared and plugin configurations, and migrates the `ignoreFiles` field and `.stylelintignore`.
 
 Given the following Stylelint configuration:
 
@@ -221,47 +252,17 @@ Run the following command to migrate it:
 
 The command produces the following `biome.json`:
 
-<Code title="biome.json" lang="json" code={`{
-	"$schema": "https://biomejs.dev/schemas/${version}/schema.json",
-	"vcs": { "enabled": false, "clientKind": "git", "useIgnoreFile": false },
-	"files": { "ignoreUnknown": false },
-	"formatter": { "enabled": true, "indentStyle": "tab" },
-	"linter": {
-		"enabled": true,
-		"rules": {
-			"preset": "none",
-			"suspicious": {
-				"noDuplicateFontNames": "error",
-				"noEmptyBlock": "error",
-				"noImportantInKeyframe": "error"
-			}
-		},
-		"includes": ["**", "!dist/**"]
-	},
-	"javascript": { "formatter": { "quoteStyle": "double" } },
-	"overrides": [
-		{
-			"includes": ["*.scss"],
-			"linter": { "rules": { "suspicious": { "noEmptyBlock": "off" } } }
-		}
-	],
-	"assist": {
-		"enabled": true,
-		"actions": { "source": { "organizeImports": "on" } }
-	}
-}`} />
+<Code title="biome.json" lang="json" code={stylelintOutput} />
 
-The command merges the migrated settings into your existing `biome.json`, so rules migrated earlier with `biome migrate eslint` are kept.
-It sets the rule preset to `none`, so only the rules enabled explicitly run.
-Review the result before relying on it.
+The command merges the migrated settings into your existing `biome.json`, so rules migrated earlier with `biome migrate eslint` are kept. It sets the rule preset to `none`, so only the rules enabled explicitly run. Review the result before relying on it.
 
 :::note
 Biome currently supports Stylelint configurations written in JSON or JavaScript. YAML configurations are not supported.
 :::
 
-### Inspired rules
+### Inspired Stylelint rules
 
-Each Biome CSS rule is either identical to its Stylelint source or only inspired by it, as listed on the [CSS rule sources](/linter/css/sources) page. By default, the command migrates identical rules only. Pass the `--include-inspired` flag to migrate inspired rules as well:
+Each Biome CSS rule is either identical to its Stylelint source or only inspired by it, as listed in the [rule sources](/linter/rules#rule-sources). By default, the command migrates identical rules only. Pass the `--include-inspired` flag to migrate inspired rules as well:
 
 <PackageManagerBiomeCommand command="migrate stylelint --write --include-inspired" />
 
@@ -269,6 +270,8 @@ Even with inspired rules, the result does not behave exactly like Stylelint, bec
 
 ## After migrating
 
-ESLint, Prettier, and Stylelint skip the files in your `.gitignore` by default. Biome does so only when its VCS integration is enabled, so [enable it](/configuration/integrate-with-vcs) to keep the same set of files ignored.
+Prettier skips the files in your `.gitignore` by default. Biome does so only when its VCS integration is enabled, so [enable it](/configuration/integrate-with-vcs) to keep the same set of files ignored.
+
+ESLint and Stylelint do not read `.gitignore` by default. They use their own ignore patterns and files, such as `.eslintignore` and `.stylelintignore`, which the commands above migrate.
 
 Once you are satisfied with the result, remove ESLint, Prettier, Stylelint, and their plugins from your dependencies, and replace their [editor extensions](/configuration/editors) with Biome's.
