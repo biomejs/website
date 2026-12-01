@@ -3,49 +3,53 @@ title: 言語サポート
 description: Biomeがサポートする言語と機能。
 ---
 
+Biomeは、Webプロジェクトで広く使われる主要な言語をすべてサポートすることを目指しており、各言語のサポートは段階的に追加されます。下の表は、各言語の現在の対応状況を示しています。
+
+| 言語 | パース | フォーマット | リント | GritQLプラグイン | JavaScriptプラグイン |
+| --- | --- | --- | --- | --- | --- |
+| [JavaScript](#javascriptのサポート) | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> |
+| [TypeScript](#typescriptのサポート) | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> |
+| JSX | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> |
+| TSX | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> |
+| [Google Apps Script](#google-apps-scriptのサポート) | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> |
+| JSON | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="未着手" role="img">🚫</span> |
+| JSONC | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="未着手" role="img">🚫</span> |
+| HTML* | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> |
+| SVG | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> |
+| [Vue](#html拡張言語のサポート) | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> |
+| [Svelte](#html拡張言語のサポート) | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> |
+| [Astro](#html拡張言語のサポート) | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="実験的" role="img">🟡</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> |
+| CSS | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="未着手" role="img">🚫</span> |
+| SCSS | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> |
+| YAML | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> |
+| GraphQL | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> |
+| [Markdown](#markdownのサポート) | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> |
+| GritQL | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="対応済み" role="img">✅</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> | <span aria-label="未着手" role="img">🚫</span> |
+
 凡例：
 - ✅: 対応済み
-- 🚫: 進行中ではない
+- 🚫: 未着手
 - ⌛️: 進行中
 - 🟡: 実験的
 
-| 言語                                                       | パース                                          | フォーマット                                       | リント                                             | プラグインサポート                                       |
-|----------------------------------------------------------|----------------------------------------------|----------------------------------------------|-------------------------------------------------|-------------------------------------------------|
-| [JavaScript](#javascriptのサポート)                           | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| [TypeScript](#typescriptのサポート)                           | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| JSX                                                      | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| TSX                                                      | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| JSON                                                     | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| JSONC                                                    | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| HTML*                                                    | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| SVG                                                      | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>  | <span aria-label="対応済み" role="img">✅</span>     | <span aria-label="対応済み" role="img">✅</span>     |
-| [Vue](#html拡張言語のサポート)                                    | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>     | <span aria-label="実験的" role="img">🟡</span>     |
-| [Svelte](#html拡張言語のサポート)                                 | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>     | <span aria-label="実験的" role="img">🟡</span>     |
-| [Astro](#html拡張言語のサポート)                                  | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>  | <span aria-label="実験的" role="img">🟡</span>     | <span aria-label="実験的" role="img">🟡</span>     |
-| CSS                                                      | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="対応済み" role="img">✅️</span>    | <span aria-label="対応済み" role="img">✅</span>     |
-| SCSS                                                     | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中ではない" role="img">🚫</span> | <span aria-label="進行中ではない" role="img">🚫</span> |
-| [YAML](https://github.com/biomejs/biome/issues/2365)     | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中ではない" role="img">🚫</span> | <span aria-label="進行中ではない" role="img">🚫</span> |
-| GraphQL                                                  | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="対応済み" role="img">✅️</span>    | <span aria-label="進行中ではない" role="img">🚫</span> |
-| [Markdown](https://github.com/biomejs/biome/issues/3718) | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中" role="img">⌛️</span>  | <span aria-label="進行中ではない" role="img">🚫</span> | <span aria-label="進行中ではない" role="img">🚫</span> |
-| GritQL                                                   | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="対応済み" role="img">✅️</span> | <span aria-label="進行中ではない" role="img">🚫</span> | <span aria-label="進行中ではない" role="img">🚫</span> |
-
 *\* 現在、[明示的なオプトイン](/ja/reference/configuration/#html)が必要です。*
+
+Biomeは、`.html` および `.htm` 拡張子のファイルをHTMLとして認識します。
 
 ## JavaScriptのサポート
 
-BiomeはES2024バージョンの言語をサポートしています。
+Biomeは、言語のES2024バージョンをサポートしています。
 
-Biomeは公式の構文のみをサポートしています。新しい構文の開発は、提案が
-[Stage 3](https://github.com/tc39/proposals#stage-3)に達したときに開始されます。
+Biomeがサポートするのは公式の構文のみです。新しい構文の開発は、提案が[Stage 3](https://github.com/tc39/proposals#stage-3)に到達した時点で始まります。
 
 ### 埋め込み言語のサポート（実験的）
 
-BiomeはJavaScriptのテンプレートリテラル内に埋め込まれた以下の言語をサポートしています：
+Biomeは、JavaScriptのテンプレートリテラル内に埋め込まれた次の言語をサポートしています。
 
 - CSS（`css` または `styled` タグ）
 - GraphQL（`gql` または `graphql` タグ）
 
-この機能はまだ実験的で、デフォルトでは無効になっています。この機能を有効にするには、`javascript.experimentalEmbeddedSnippetsEnabled` オプションを設定してください。
+この機能はまだ実験的で、デフォルトでは無効です。有効にするには、`javascript.experimentalEmbeddedSnippetsEnabled` オプションを設定します。
 
 ```json title=biome.json
 {
@@ -55,37 +59,75 @@ BiomeはJavaScriptのテンプレートリテラル内に埋め込まれた以�
 }
 ```
 
+## Google Apps Scriptのサポート
+
+Biomeは、`.gs` 拡張子を持つ[Google Apps Script](https://developers.google.com/apps-script)ファイルをサポートしています。
+
+Apps ScriptはGoogleのランタイムで動作する通常のJavaScriptです。モジュールシステムがないため、Biomeは `.gs` ファイルをモジュールではなく[スクリプト](https://tc39.es/ecma262/multipage/ecmascript-language-scripts-and-modules.html#sec-scripts)として解析します。トップレベルの `import` 文と `export` 文は、ランタイムの動作と同様に、パースエラーとして報告されます。
+
+Biomeは、Apps Scriptのコアに組み込まれたサービスのグローバル変数（`SpreadsheetApp`、`DriveApp`、`Logger` など）も認識します。そのため、次のように動作します。
+
+- [noUndeclaredVariables](/ja/linter/rules/no-undeclared-variables/) は、これらの名前を未宣言として報告しません。
+- [noGlobalAssign](/ja/linter/rules/no-global-assign/) は、これらの変数への再代入を報告します。
+
+デフォルトで認識されるのは、コアに組み込まれたサービスのみです。プロジェクトで[高度なサービス](https://developers.google.com/apps-script/guides/services/advanced)やプロジェクト固有のグローバル変数を使用する場合は、[`javascript.globals`](/ja/reference/configuration/#javascriptglobals) オプションで宣言してください。
+
+```json title=biome.json
+{
+  "javascript": {
+    "globals": ["MyLibrary", "BigQuery"]
+  }
+}
+```
+
 ## TypeScriptのサポート
 
 Biomeは、TypeScriptバージョン5.9をサポートしています。
 
-## JSONCサポート
+## JSONCのサポート
 
-JSONCは「コメント付きJSON」の略です。この形式は、[VS Code](https://code.visualstudio.com/docs/languages/json#_json-with-comments)、[TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html)、[Babel](https://babeljs.io/docs/config-files)などのさまざまなツールで広く使用されています。JSONCは、構成ファイルにコメントを追加できるため便利です。ただし、JSONCは厳密な標準ではないため、ツールごとに末尾のカンマの扱いが異なる場合があります。これに対応するために、Biomeは専用のJSONC言語設定を提供する代わりに、JSONのパースおよびフォーマット機能を拡張し、 `json.parser.allowComments` 、 `json.parser.allowTrailingCommas` 、 `json.formatter.trailingCommas` などのオプションを提供しています。このアプローチにより、BiomeはさまざまなバリエーションのJSONファイルを効果的にサポートできます。
+JSONCは「コメント付きJSON（JSON with Comments）」の略です。この形式は、設定ファイルにコメントを追加できるため、[VS Code](https://code.visualstudio.com/docs/languages/json#_json-with-comments)、[TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html)、[Babel](https://babeljs.io/docs/config-files)など、さまざまなツールで広く使われています。ただし、JSONCは厳密に定義された標準ではないため、JSONCファイルの末尾のカンマを各ツールがどのように扱うかには違いがあります。この違いに対応するため、BiomeはJSONC専用の言語設定を設けず、`json.parser.allowComments`、`json.parser.allowTrailingCommas`、`json.formatter.trailingCommas` などのオプションによって、JSONのパース機能とフォーマット機能を拡張しています。この方法により、さまざまな形式のJSONファイルを効果的にサポートできます。
 
-`.jsonc` 拡張子を持つファイルや[言語識別子](https://code.visualstudio.com/docs/languages/identifiers)に従って `jsonc` として識別されるファイルに対して、Biomeは自動的に次のデフォルト設定を適用してパースおよびフォーマットを行います：
+`.jsonc` 拡張子を持つファイル、または[言語識別子](https://code.visualstudio.com/docs/languages/identifiers)で `jsonc` として識別されるファイルには、Biomeがパース時とフォーマット時に次のデフォルト設定を自動的に適用します。
 
 - `json.parser.allowComments`: `true`
 - `json.parser.allowTrailingCommas`: `true`
 - `json.formatter.trailingCommas`: `none`
 
-`tsconfig.json` や `.babelrc` などのよく知られたファイルは `.jsonc` 拡張子を使用しませんが、コメントや末尾のカンマを許可するものもあります。一方、 `.eslintrc.json` のようなファイルはコメントのみを許可します。Biomeはこれらのファイルを識別し、適切に `json.parser.allowTrailingCommas` オプションを調整して正しくパースできるようにします。
+`tsconfig.json` や `.babelrc` など、よく知られたファイルの中には `.jsonc` 拡張子を使わなくてもコメントと末尾のカンマを許可するものがあります。一方、`.eslintrc.json` など、コメントのみを許可するファイルもあります。Biomeはこうしたファイルを識別し、正しくパースできるよう `json.parser.allowTrailingCommas` オプションを調整します。
 
-[このセクション](/ja/guides/configure-biome#既知のファイル)では、Biomeが認識できる既知のファイルの完全なリストを提供しています。
+Biomeが認識できる既知のファイルの一覧は、[こちらのセクション](/ja/guides/configure-biome#既知のファイル)を参照してください。
 
 ## HTML拡張言語のサポート
 
-バージョン `v2.3.0` 以降、BiomeはVue、Svelte、Astroファイルをすぐにサポートしています。これは、Biomeがファイル内のHTML、CSS、JavaScriptの部分をフォーマットおよびリントできることを意味します。
+`v2.3.0` 以降、BiomeはVue、Svelte、Astroのファイルを標準でサポートしています。つまり、ファイル内のHTML、CSS、JavaScriptの部分をフォーマットし、リントできます。
 
-ただし、この**サポートは実験的なもの**と見なす必要があり、変更や改善の対象となります。`v2.3.0` では、この機能を可能にするアーキテクチャが導入されましたが、いくつかのフォーマットおよびリントルールは調整が必要です。
+ただし、この**サポートは実験的なものとして扱う必要があり**、今後変更・改善される可能性があります。`v2.3.0` では、この機能を可能にするアーキテクチャが導入されましたが、フォーマットやリントのルールには調整が必要です。
 
-特に、`v2.3.0` の時点では、Biomeは言語固有の構文（例：Svelteの制御フロー構文 `{#if } {/if}`）に対して特別なパースを行いません。これは、フォーマットが期待される結果と一致しない場合があり、リントルールが一部のケースを検出できない可能性があることを意味します。
+`v2.4.0` 以降、Biomeは言語固有の構文（たとえばSvelteの制御フロー構文 `{#if}{/if}`）をより適切にサポートするようになりました。大半のSvelte 5プロジェクトには十分なはずですが、新しい機能、あまり使われない構文、特殊なケースにはまだ対応できていない場合があります。
 
-埋め込み言語をまたいで動作するリントルールはまだサポートされていません。
+埋め込み言語をまたいで動作するリントルールもサポートされています（`v2.5.0` 以降は動作が改善されています）が、開発は継続中のため、誤検出が起きることがあります。
+
+完全なサポートはまだ実験的なため、明示的に有効にする必要があります。フォーマッターも実験的なため、こちらも明示的に有効にしてください。
+
+```json title=biome.json
+{
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": {
+      "enabled": true
+    }
+  }
+}
+```
+
+### Svelteのサポート
+
+Biomeの実験的なSvelteサポートはSvelte 5を対象としています。Svelte 4以前のバージョンはサポートされません。
 
 ### HTML系言語のリント
 
-`html.experimentalFullSupportEnabled` が `false` の場合に `.svelte`、`.astro`、または `.vue` ファイルを**リント**する際は、部分的なサポートによって引き起こされる誤検出のリントエラーを防ぐために、いくつかの追加ルールをオフにすることをお勧めします。そのために `overrides` オプションを使用します：
+`html.experimentalFullSupportEnabled` が `false` の状態で `.svelte`、`.astro`、`.vue` ファイルを**リント**する場合、部分的なサポートに起因する誤検出を防ぐため、いくつかのルールを追加で無効にすることをおすすめします。そのためには `overrides` オプションを使用します。
 
 ```json title=biome.json
 {
@@ -109,11 +151,36 @@ JSONCは「コメント付きJSON」の略です。この形式は、[VS Code](h
 }
 ```
 
-### 異なる設定でのフォーマット
+## Markdownのサポート
 
-Biomeでは、異なる言語のフォーマットを制御できます。Biomeが同じファイル内で複数の言語を処理できるようになったため、設定によっては不整合が発生する可能性が高まります。
+Biomeはデフォルトで、[CommonMark](https://commonmark.org/)仕様と[GitHub Flavored Markdown](https://github.github.com/gfm/)の両方をサポートしています。
 
-例えば、完全サポートが有効になっていると仮定した場合、JavaScriptとCSSコードを含むHTML系ファイルをフォーマットする際に、次の例のようにタブとスペースが混在するファイルになるリスクがあります：
+Biomeは、コードフェンスの情報文字列をファイル拡張子として扱い、それに応じてコードブロックの内容をフォーマットします。情報文字列を認識できない場合、コードブロックは変更されません。
+
+````diff title="file.md" ins="js"
+```js
+-function name () {
+-     return "Lorem ipsum"
+-}
++function name() {
++  return "Lorem ipsum"
++}
+```
+````
+
+引用内のコードフェンスは意図的に無視され、今後もサポートされません。
+
+```md
+> ```js
+> const foo = "bar";
+> ```
+```
+
+## 言語ごとに異なる設定でフォーマットする
+
+Biomeでは、言語ごとにフォーマット方法を制御できます。同じファイル内で複数の言語を処理できるようになったため、設定によってはフォーマットに不整合が生じる可能性が高まります。
+
+たとえば、完全なサポートが有効になっているとします。JavaScriptとCSSのコードを含むHTML系ファイルをフォーマットする際、次の例のようにタブとスペースが混在する可能性があります。
 
 ```json title=biome.json
 {
@@ -131,8 +198,8 @@ Biomeでは、異なる言語のフォーマットを制御できます。Biome�
 }
 ```
 
-この問題に対処するための[GitHubディスカッション](https://github.com/biomejs/biome/discussions/7754)を作成しました。ディスカッションに参加して、ご意見をお聞かせください。
+この問題について[GitHubディスカッション](https://github.com/biomejs/biome/discussions/7754)を作成しました。ディスカッションに参加して、ご意見をお聞かせください。
 
 :::note
-この最後のセクションは古くなる可能性があるため、[プレイグラウンド](https://biomejs.dev/playground)を使用して、機能が実装されているかどうかを確認することをお勧めします。
+この最後のセクションは古くなる可能性があります。機能が実装済みかどうか、[プレイグラウンド](https://biomejs.dev/playground)で確認することをおすすめします。
 :::
