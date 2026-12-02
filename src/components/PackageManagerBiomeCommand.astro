@@ -49,6 +49,14 @@ const { command } = Astro.props;
 			lang="bash"
 		/>
 	</TabItem>
+	<TabItem label="vlt">
+		<Code
+			frame="none"
+			showLineNumbers={false}
+			code={`vlx -- biome ${command}`}
+			lang="bash"
+		/>
+	</TabItem>
 	<TabItem label="standalone" icon="seti:shell">
 		<Code
 			frame="none"

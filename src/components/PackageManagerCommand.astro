@@ -9,9 +9,10 @@ interface Props {
 	deno: string[];
 	standalone: string;
 	standaloneWindows?: string;
+	vlt?: string[];
 }
 
-const { npm, pnpm, yarn, bun, deno, standalone, standaloneWindows } =
+const { npm, pnpm, yarn, bun, deno, standalone, standaloneWindows, vlt } =
 	Astro.props;
 
 let npmCommand = npm.reduce((acc, command) => {
@@ -28,6 +29,9 @@ let bunCommand = bun.reduce((acc, command) => {
 }, "");
 let denoCommand = deno.reduce((acc, command) => {
 	return `${acc}deno ${command}\n`;
+}, "");
+let vltCommand = vlt?.reduce((acc, command) => {
+	return `${acc}vlt ${command}\n`;
 }, "");
 ---
 
@@ -47,6 +51,16 @@ let denoCommand = deno.reduce((acc, command) => {
 	<TabItem label="yarn" icon="seti:yarn">
 		<Code frame="none" showLineNumbers={false} code={yarnCommand} lang="bash" />
 	</TabItem>
+	{vltCommand && (
+		<TabItem label="vlt">
+			<Code
+				frame="none"
+				showLineNumbers={false}
+				code={vltCommand}
+				lang="bash"
+			/>
+		</TabItem>
+	)}
 	{standaloneWindows ? (
 		<>
 			<TabItem label="macOS / Linux" icon="linux">
