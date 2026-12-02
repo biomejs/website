@@ -1,0 +1,121 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noTanstackQueryUnstableDeps (JavaScript)
+description: JavaScript (and super languages) documentation for noTanstackQueryUnstableDeps
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-tanstack-query-unstable-deps/javascript/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/noTanstackQueryUnstableDeps`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- This rule belongs to the following domains:
+  - [`tanstackQuery`](/linter/domains#tanstackquery)
+- Sources: 
+  - Same as [`@tanstack/query/no-unstable-deps`](https://tanstack.com/query/latest/docs/eslint/no-unstable-deps)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noTanstackQueryUnstableDeps": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow using the result of a TanStack Query hook as a React hook dependency.
+
+TanStack Query hooks such as `useQuery` and `useMutation` can return a new object on every
+render. When that object is a dependency of `useEffect`, `useMemo` or `useCallback`, the hook
+runs again on every render. List the values you need from the object instead.
+
+`useQueries` and `useSuspenseQueries` are allowed when they are called with a `combine` option.
+
+## Examples
+
+### Invalid
+
+```js
+import { useCallback } from "react";
+import { useMutation } from "@tanstack/react-query";
+
+function Component() {
+    const mutation = useMutation({ mutationFn: (value) => value });
+    const callback = useCallback(() => {
+        mutation.mutate("hello");
+    }, [mutation]);
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:8:9 <a href=\"https://biomejs.dev/linter/rules/no-tanstack-query-unstable-deps\">lint/nursery/noTanstackQueryUnstableDeps</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The object returned by </span><span style=\"color: Orange;\"><strong>useMutation</strong></span><span style=\"color: Orange;\"> is a dependency of </span><span style=\"color: Orange;\"><strong>useCallback</strong></span><span style=\"color: Orange;\">.</span><br />  <br />     <strong>6 │ </strong>    const callback = useCallback(() =&gt; &#123;<br />     <strong>7 │ </strong>        mutation.mutate(&quot;hello&quot;);<br />   <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>8 │ </strong>    &#125;, [mutation]);<br />    <strong>   │ </strong>        <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />     <strong>9 │ </strong>&#125;<br />    <strong>10 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This object can be a new object on every render, even when none of its values have changed. Because of this, </span><span style=\"color: lightgreen;\"><strong>useCallback</strong></span><span style=\"color: lightgreen;\"> treats its dependencies as changed on every render.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Take the values that you need out of this object, and list those values as dependencies instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+
+function useTodos() {
+    return useQuery({ queryKey: ["todos"], queryFn: fetchTodos });
+}
+
+function Component() {
+    const todos = useTodos();
+    useEffect(() => {
+        console.log(todos.data);
+    }, [todos]);
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:12:9 <a href=\"https://biomejs.dev/linter/rules/no-tanstack-query-unstable-deps\">lint/nursery/noTanstackQueryUnstableDeps</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The object returned by </span><span style=\"color: Orange;\"><strong>useQuery</strong></span><span style=\"color: Orange;\"> is a dependency of </span><span style=\"color: Orange;\"><strong>useEffect</strong></span><span style=\"color: Orange;\">.</span><br />  <br />    <strong>10 │ </strong>    useEffect(() =&gt; &#123;<br />    <strong>11 │ </strong>        console.log(todos.data);<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>12 │ </strong>    &#125;, [todos]);<br />    <strong>   │ </strong>        <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>13 │ </strong>&#125;<br />    <strong>14 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This object can be a new object on every render, even when none of its values have changed. Because of this, </span><span style=\"color: lightgreen;\"><strong>useEffect</strong></span><span style=\"color: lightgreen;\"> treats its dependencies as changed on every render.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Take the values that you need out of this object, and list those values as dependencies instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+import { useCallback, useEffect, useMemo } from "react";
+import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
+
+function Component() {
+    const { mutate } = useMutation({ mutationFn: (value) => value });
+    const callback = useCallback(() => {
+        mutate("hello");
+    }, [mutate]);
+
+    const { data } = useQuery({ queryKey: ["todos"], queryFn: fetchTodos });
+    useEffect(() => {
+        console.log(data);
+    }, [data]);
+
+    const combined = useQueries({
+        queries: [{ queryKey: ["users"], queryFn: fetchUsers }],
+        combine: (results) => results.map((result) => result.data),
+    });
+    const count = useMemo(() => combined.length, [combined]);
+}
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_tanstack_query_unstable_deps.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noTanstackQueryUnstableDeps)
+- <RulePlaygroundLink rule="noTanstackQueryUnstableDeps" category="lint" language="js" code={"import { useCallback } from \"react\";\nimport { useMutation } from \"@tanstack/react-query\";\n\nfunction Component() {\n    const mutation = useMutation({ mutationFn: (value) => value });\n    const callback = useCallback(() => {\n        mutation.mutate(\"hello\");\n    }, [mutation]);\n}\n"} />
+

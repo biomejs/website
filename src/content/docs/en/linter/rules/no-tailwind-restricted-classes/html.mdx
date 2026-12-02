@@ -15,9 +15,6 @@ import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
 :::caution
 This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
 :::
-:::note
-This rule belongs to the project domain. This means that its activation will activate the Biome Scanner to scan the files of your project. Read more about it in the [documentation page](/linter/domains#project)
-:::
 ## Summary
 - Rule available since: `v2.6.8`
 - Diagnostic Category: [`lint/nursery/noTailwindRestrictedClasses`](/reference/diagnostics#diagnostic-category)
@@ -25,7 +22,6 @@ This rule belongs to the project domain. This means that its activation will act
 - The default severity of this rule is [**information**](/reference/diagnostics#information).
 - This rule belongs to the following domains:
   - [`tailwind`](/linter/domains#tailwind)
-  - [`project`](/linter/domains#project)
 - Sources: 
   - Inspired from [`better-tailwindcss/no-restricted-classes`](https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/main/docs/rules/no-restricted-classes.md)
 
@@ -133,9 +129,6 @@ provides by default. When the
 option points at the CSS file that holds your Tailwind CSS configuration, Biome also uses
 the utilities defined there with `@utility`. For example, with `@utility slide-in-from-top-*`,
 the key `slide-in-from-top-*` matches `slide-in-from-top-4`.
-
-Biome scans your project when this rule is enabled, so that it can read the
-stylesheet and the files it imports.
 
 When several keys match the same class or variant, the rule uses the first one.
 
