@@ -41,34 +41,15 @@ This rule is part of the [nursery](/linter/#nursery) group. This means that it i
 ## Description
 Require query keys to include every value that the query function uses.
 
-TanStack Query saves the data returned by a query function under the query key, and
-fetches the data again when the key changes. When the query function uses a value that
-the key doesn't include, changing that value doesn't fetch new data. The query keeps
-returning the data that belongs to the old value, and queries that use different values
-share the same saved data.
+TanStack Query saves a query's data under its key, and fetches the data again when the
+key changes. When the query function uses a value that the key doesn't include, changing
+that value doesn't fetch new data, and the query keeps returning the old data.
 
 This rule checks objects that have both a `queryKey` and a `queryFn` property, such as
-the options passed to `useQuery` or `queryOptions`. It reports the variables that the
-query function reads but the query key doesn't include.
-
-The rule only checks variables declared inside the function that contains the query
-options, such as a component, a hook, or a function that creates query options. It
-doesn't report:
-
-- variables declared outside that function, such as imports and top-level constants;
-- functions that the query function calls, such as `fetchTodo` in `fetchTodo(id)`;
-- objects whose methods the query function calls, such as `api` in `api.getTodo(id)`;
-- classes used with `new` or `instanceof`.
-
-When a property of a variable is in the query key, such as `todo.id`, the query function
-can read that property. When the whole variable is in the query key, the query function
-can read any of its properties.
-
-In Vue files, the rule also checks variables declared at the top level of the script,
-except imports.
-
-When `queryFn` chooses between a function and `skipToken`, such as
-`enabled ? () => fetchTodo(id) : skipToken`, the rule only checks the function.
+the options passed to `useQuery` or `queryOptions`. It only reports variables declared
+inside the function that contains those options, such as a component or a hook. It
+doesn't report functions that the query function calls, or objects whose methods it
+calls, such as `api` in `api.getTodo(id)`.
 
 ## Examples
 

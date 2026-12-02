@@ -1,0 +1,114 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noConvexDuplicateIndexes (JavaScript)
+description: JavaScript (and super languages) documentation for noConvexDuplicateIndexes
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-convex-duplicate-indexes/javascript/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/noConvexDuplicateIndexes`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- This rule belongs to the following domains:
+  - [`convex`](/linter/domains#convex)
+- Sources: 
+  - Same as [`@convex-dev/no-duplicate-indexes`](https://docs.convex.dev/linting/overview#no-duplicate-indexes)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noConvexDuplicateIndexes": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow Convex database indexes whose fields are the first fields of another index on the same table.
+
+A query can use a Convex index to filter on any number of its first fields, so an index on
+`["author", "channel"]` already answers every query that an index on `["author"]` can. Every
+index slows down writes to the table and takes up storage, so the shorter index only adds
+cost. Indexes with identical fields are reported too.
+
+Staged indexes (`staged: true`) are ignored: staging the longer index while the shorter one
+is still in use is how you replace one with the other.
+
+Convex appends `_creationTime` to every index. If you need results sorted by the shorter
+index's fields followed by `_creationTime`, keep both and suppress this rule on the shorter one.
+
+## Examples
+
+### Invalid
+
+```js
+import { defineTable } from "convex/server";
+import { v } from "convex/values";
+
+defineTable({ author: v.string(), channel: v.string() })
+    .index("by_author", ["author"])
+    .index("by_author_and_channel", ["author", "channel"]);
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:5:6 <a href=\"https://biomejs.dev/linter/rules/no-convex-duplicate-indexes\">lint/nursery/noConvexDuplicateIndexes</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The index </span><span style=\"color: Orange;\"><strong>by&#95;author</strong></span><span style=\"color: Orange;\"> is redundant because the index </span><span style=\"color: Orange;\"><strong>by&#95;author&#95;and&#95;channel</strong></span><span style=\"color: Orange;\"> starts with the same fields.</span><br />  <br />    <strong>4 │ </strong>defineTable(&#123; author: v.string(), channel: v.string() &#125;)<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>    .index(&quot;by&#95;author&quot;, [&quot;author&quot;])<br />   <strong>   │ </strong>     <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>    .index(&quot;by&#95;author&#95;and&#95;channel&quot;, [&quot;author&quot;, &quot;channel&quot;]);<br />    <strong>7 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The index </span><span style=\"color: lightgreen;\"><strong>by&#95;author&#95;and&#95;channel</strong></span><span style=\"color: lightgreen;\"> is defined here.</span><br />  <br />    <strong>4 │ </strong>defineTable(&#123; author: v.string(), channel: v.string() &#125;)<br />    <strong>5 │ </strong>    .index(&quot;by&#95;author&quot;, [&quot;author&quot;])<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>6 │ </strong>    .index(&quot;by&#95;author&#95;and&#95;channel&quot;, [&quot;author&quot;, &quot;channel&quot;]);<br />   <strong>   │ </strong>     <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>7 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Every index slows down inserts and updates and takes up storage. Queries that use </span><span style=\"color: lightgreen;\"><strong>by&#95;author</strong></span><span style=\"color: lightgreen;\"> find the same documents with </span><span style=\"color: lightgreen;\"><strong>by&#95;author&#95;and&#95;channel</strong></span><span style=\"color: lightgreen;\">, so delete </span><span style=\"color: lightgreen;\"><strong>by&#95;author</strong></span><span style=\"color: lightgreen;\"> and use </span><span style=\"color: lightgreen;\"><strong>by&#95;author&#95;and&#95;channel</strong></span><span style=\"color: lightgreen;\"> instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Keep both indexes only if you need the documents in a different order: </span><span style=\"color: lightgreen;\"><strong>by&#95;author</strong></span><span style=\"color: lightgreen;\"> sorts matching documents by </span><span style=\"color: lightgreen;\"><strong>&#95;creationTime</strong></span><span style=\"color: lightgreen;\">, while </span><span style=\"color: lightgreen;\"><strong>by&#95;author&#95;and&#95;channel</strong></span><span style=\"color: lightgreen;\"> sorts them by </span><span style=\"color: lightgreen;\"><strong>channel</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+import { defineTable } from "convex/server";
+import { v } from "convex/values";
+
+defineTable({ author: v.string() })
+    .index("by_author", ["author"])
+    .index("by_writer", ["author"]);
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:6:6 <a href=\"https://biomejs.dev/linter/rules/no-convex-duplicate-indexes\">lint/nursery/noConvexDuplicateIndexes</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The index </span><span style=\"color: Orange;\"><strong>by&#95;writer</strong></span><span style=\"color: Orange;\"> has the same fields as the index </span><span style=\"color: Orange;\"><strong>by&#95;author</strong></span><span style=\"color: Orange;\">.</span><br />  <br />    <strong>4 │ </strong>defineTable(&#123; author: v.string() &#125;)<br />    <strong>5 │ </strong>    .index(&quot;by&#95;author&quot;, [&quot;author&quot;])<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>6 │ </strong>    .index(&quot;by&#95;writer&quot;, [&quot;author&quot;]);<br />   <strong>   │ </strong>     <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>7 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The index </span><span style=\"color: lightgreen;\"><strong>by&#95;author</strong></span><span style=\"color: lightgreen;\"> is defined here.</span><br />  <br />    <strong>4 │ </strong>defineTable(&#123; author: v.string() &#125;)<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>    .index(&quot;by&#95;author&quot;, [&quot;author&quot;])<br />   <strong>   │ </strong>     <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>    .index(&quot;by&#95;writer&quot;, [&quot;author&quot;]);<br />    <strong>7 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Both indexes find the same documents in the same order, but each one slows down inserts and updates and takes up storage. Delete </span><span style=\"color: lightgreen;\"><strong>by&#95;writer</strong></span><span style=\"color: lightgreen;\"> and use </span><span style=\"color: lightgreen;\"><strong>by&#95;author</strong></span><span style=\"color: lightgreen;\"> instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+import { defineTable } from "convex/server";
+import { v } from "convex/values";
+
+// Neither index starts with all the fields of the other one.
+defineTable({ author: v.string(), channel: v.string() })
+    .index("by_channel", ["channel"])
+    .index("by_author_and_channel", ["author", "channel"]);
+
+// The longer index is staged, so the shorter one is still needed until it's ready.
+defineTable({ author: v.string(), channel: v.string() })
+    .index("by_author", ["author"])
+    .index("by_author_and_channel", { fields: ["author", "channel"], staged: true });
+
+// To query by `author` alone, use the longer index and filter only on its first field.
+await ctx.db
+    .query("messages")
+    .withIndex("by_author_and_channel", (q) => q.eq("author", author))
+    .collect();
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_convex_duplicate_indexes.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noConvexDuplicateIndexes)
+- <RulePlaygroundLink rule="noConvexDuplicateIndexes" category="lint" language="js" code={"import { defineTable } from \"convex/server\";\nimport { v } from \"convex/values\";\n\ndefineTable({ author: v.string(), channel: v.string() })\n    .index(\"by_author\", [\"author\"])\n    .index(\"by_author_and_channel\", [\"author\", \"channel\"]);\n"} />
+

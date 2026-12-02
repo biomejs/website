@@ -1,0 +1,92 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noUselessReExportAll (JavaScript)
+description: JavaScript (and super languages) documentation for noUselessReExportAll
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-useless-re-export-all/javascript/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+:::note
+This rule belongs to the project domain. This means that its activation will activate the Biome Scanner to scan the files of your project. Read more about it in the [documentation page](/linter/domains#project)
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/noUselessReExportAll`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- This rule belongs to the following domains:
+  - [`project`](/linter/domains#project)
+- Sources: 
+  - Inspired from [`import/export`](https://github.com/import-js/eslint-plugin-import/blob/main/docs/rules/export.md)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noUselessReExportAll": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow `export * from` a module that has no named exports.
+
+`export * from` re-exports the named exports of a module, but not its
+default export. When the module has no named exports, the statement
+exports nothing.
+
+## Examples
+
+### Invalid
+
+```js title='foo.js'
+export default function foo() {}
+```
+
+```js title='index.js'
+export * from "./foo.js";
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\"><a href=\"file:///index.js\">/index.js</a>:1:15 <a href=\"https://biomejs.dev/linter/rules/no-useless-re-export-all\">lint/nursery/noUselessReExportAll</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The module </span><span style=\"color: Orange;\"><strong>./foo.js</strong></span><span style=\"color: Orange;\"> has no named exports, so this statement exports nothing.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>export &#42; from &quot;./foo.js&quot;;<br />   <strong>   │ </strong>              <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\"><strong>export &#42; from</strong></span><span style=\"color: lightgreen;\"> doesn't re-export the default export.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Re-export the default export with </span><span style=\"color: lightgreen;\"><strong>export &#123; default &#125; from</strong></span><span style=\"color: lightgreen;\">, or remove this statement.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js title='foo.js'
+export default function foo() {}
+export function bar() {}
+```
+
+```js title='index.js'
+export * from "./foo.js";
+export { default } from "./foo.js";
+```
+
+## See Also
+
+- To report names that more than one `export * from` statement exports,
+see [`noDuplicateExports`](https://biomejs.dev/linter/rules/no-duplicate-exports/).
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_useless_re_export_all.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noUselessReExportAll)
+- <RulePlaygroundLink rule="noUselessReExportAll" category="lint" language="js" code={"export * from \"./foo.js\";\n"} />
+

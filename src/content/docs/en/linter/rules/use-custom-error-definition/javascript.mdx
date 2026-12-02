@@ -1,0 +1,181 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: useCustomErrorDefinition (JavaScript)
+description: JavaScript (and super languages) documentation for useCustomErrorDefinition
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/use-custom-error-definition/javascript/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/useCustomErrorDefinition`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**information**](/reference/diagnostics#information).
+- Sources: 
+  - Inspired from [`unicorn/custom-error-definition`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/custom-error-definition.md)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"useCustomErrorDefinition": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Enforce a consistent way of defining custom error classes.
+
+A custom error class should have a name ending with `Error`, set its `name` property to
+that name, and pass the message to `super()`. This way, it behaves like the built-in errors
+and is easy to recognize in stack traces and logs.
+
+When the class extends a built-in error such as `Error` or `TypeError`, its constructor
+should also accept an `options` parameter and pass it to `super()`. The options carry the
+`cause` of the error, which keeps the original failure available for debugging.
+
+## Examples
+
+### Invalid
+
+```js
+// The `name` property isn't set, so the error shows up as `Error`.
+class FooError extends Error {
+    constructor(message, options) {
+        super(message, options);
+    }
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:2:7 <a href=\"https://biomejs.dev/linter/rules/use-custom-error-definition\">lint/nursery/useCustomErrorDefinition</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>name</strong></span><span style=\"color: lightgreen;\"> property of this error class isn't set to </span><span style=\"color: lightgreen;\"><strong>&quot;FooError&quot;</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />    <strong>1 │ </strong>// The &#96;name&#96; property isn't set, so the error shows up as &#96;Error&#96;.<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>class FooError extends Error &#123;<br />   <strong>   │ </strong>      <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>    constructor(message, options) &#123;<br />    <strong>4 │ </strong>        super(message, options);<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>name</strong></span><span style=\"color: lightgreen;\"> property is shown in stack traces and logs. When it isn't the class name, the error is hard to tell apart from other errors.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Set the </span><span style=\"color: lightgreen;\"><strong>name</strong></span><span style=\"color: lightgreen;\"> property to the string </span><span style=\"color: lightgreen;\"><strong>&quot;FooError&quot;</strong></span><span style=\"color: lightgreen;\">, either in the class body or in the constructor. Use a string rather than </span><span style=\"color: lightgreen;\"><strong>this.constructor.name</strong></span><span style=\"color: lightgreen;\">, because tools that shrink code can rename the class.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+class FooError extends Error {
+    constructor(message, options) {
+        super(message, options);
+        // Tools that shrink code can rename the class. Use a string instead.
+        this.name = this.constructor.name;
+    }
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:5:21 <a href=\"https://biomejs.dev/linter/rules/use-custom-error-definition\">lint/nursery/useCustomErrorDefinition</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>name</strong></span><span style=\"color: lightgreen;\"> property of this error class isn't set to </span><span style=\"color: lightgreen;\"><strong>&quot;FooError&quot;</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />    <strong>3 │ </strong>        super(message, options);<br />    <strong>4 │ </strong>        // Tools that shrink code can rename the class. Use a string instead.<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>        this.name = this.constructor.name;<br />   <strong>   │ </strong>                    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>    &#125;<br />    <strong>7 │ </strong>&#125;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>name</strong></span><span style=\"color: lightgreen;\"> property is shown in stack traces and logs. When it isn't the class name, the error is hard to tell apart from other errors.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Set the </span><span style=\"color: lightgreen;\"><strong>name</strong></span><span style=\"color: lightgreen;\"> property to the string </span><span style=\"color: lightgreen;\"><strong>&quot;FooError&quot;</strong></span><span style=\"color: lightgreen;\">, either in the class body or in the constructor. Use a string rather than </span><span style=\"color: lightgreen;\"><strong>this.constructor.name</strong></span><span style=\"color: lightgreen;\">, because tools that shrink code can rename the class.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+class FooError extends Error {
+    constructor(message, options) {
+        // Pass the message to `super()` instead of setting `this.message`.
+        super(undefined, options);
+        this.message = message;
+        this.name = "FooError";
+    }
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:5:9 <a href=\"https://biomejs.dev/linter/rules/use-custom-error-definition\">lint/nursery/useCustomErrorDefinition</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The error message is set with </span><span style=\"color: lightgreen;\"><strong>this.message</strong></span><span style=\"color: lightgreen;\"> instead of being passed to </span><span style=\"color: lightgreen;\"><strong>super()</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />    <strong>3 │ </strong>        // Pass the message to &#96;super()&#96; instead of setting &#96;this.message&#96;.<br />    <strong>4 │ </strong>        super(undefined, options);<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>        this.message = message;<br />   <strong>   │ </strong>        <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>        this.name = &quot;FooError&quot;;<br />    <strong>7 │ </strong>    &#125;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>Error</strong></span><span style=\"color: lightgreen;\"> constructor already sets the message from its first argument.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Pass the message to </span><span style=\"color: lightgreen;\"><strong>super()</strong></span><span style=\"color: lightgreen;\"> as the first argument, and remove this assignment.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+// The class name should end with `Error`.
+class Foo extends Error {
+    name = "Foo";
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:2:7 <a href=\"https://biomejs.dev/linter/rules/use-custom-error-definition\">lint/nursery/useCustomErrorDefinition</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The name of the error class </span><span style=\"color: lightgreen;\"><strong>Foo</strong></span><span style=\"color: lightgreen;\"> doesn't start with an uppercase letter and end with </span><span style=\"color: lightgreen;\"><strong>Error</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />    <strong>1 │ </strong>// The class name should end with &#96;Error&#96;.<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>class Foo extends Error &#123;<br />   <strong>   │ </strong>      <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>    name = &quot;Foo&quot;;<br />    <strong>4 │ </strong>&#125;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">A consistent naming convention makes error classes easy to recognize.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Rename the class to </span><span style=\"color: lightgreen;\"><strong>FooError</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+class FooError extends Error {
+    // The constructor should accept an `options` parameter and pass it to `super()`.
+    constructor(message) {
+        super(message);
+        this.name = "FooError";
+    }
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:3:17 <a href=\"https://biomejs.dev/linter/rules/use-custom-error-definition\">lint/nursery/useCustomErrorDefinition</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This error constructor doesn't accept an </span><span style=\"color: lightgreen;\"><strong>options</strong></span><span style=\"color: lightgreen;\"> parameter.</span><br />  <br />    <strong>1 │ </strong>class FooError extends Error &#123;<br />    <strong>2 │ </strong>    // The constructor should accept an &#96;options&#96; parameter and pass it to &#96;super()&#96;.<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>    constructor(message) &#123;<br />   <strong>   │ </strong>                <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong>        super(message);<br />    <strong>5 │ </strong>        this.name = &quot;FooError&quot;;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The options object lets the code that creates the error attach the original error as its </span><span style=\"color: lightgreen;\"><strong>cause</strong></span><span style=\"color: lightgreen;\">. This keeps the chain of failures available for debugging.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Add an </span><span style=\"color: lightgreen;\"><strong>options</strong></span><span style=\"color: lightgreen;\"> parameter, and pass it to </span><span style=\"color: lightgreen;\"><strong>super()</strong></span><span style=\"color: lightgreen;\"> as the second argument.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+class FooError extends Error {
+    constructor(message, options) {
+        // The message passed to `super()` hides the `message` getter below.
+        super(message, options);
+        this.name = "FooError";
+    }
+
+    get message() {
+        return "Custom message";
+    }
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:4:9 <a href=\"https://biomejs.dev/linter/rules/use-custom-error-definition\">lint/nursery/useCustomErrorDefinition</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The error message is passed to </span><span style=\"color: lightgreen;\"><strong>super()</strong></span><span style=\"color: lightgreen;\">, but the class defines its own </span><span style=\"color: lightgreen;\"><strong>message</strong></span><span style=\"color: lightgreen;\"> accessor.</span><br />  <br />    <strong>2 │ </strong>    constructor(message, options) &#123;<br />    <strong>3 │ </strong>        // The message passed to &#96;super()&#96; hides the &#96;message&#96; getter below.<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>        super(message, options);<br />   <strong>   │ </strong>        <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>5 │ </strong>        this.name = &quot;FooError&quot;;<br />    <strong>6 │ </strong>    &#125;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The message passed to </span><span style=\"color: lightgreen;\"><strong>super()</strong></span><span style=\"color: lightgreen;\"> is stored directly on the error, which hides the </span><span style=\"color: lightgreen;\"><strong>message</strong></span><span style=\"color: lightgreen;\"> getter and setter of the class.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Pass </span><span style=\"color: lightgreen;\"><strong>undefined</strong></span><span style=\"color: lightgreen;\"> as the first argument of </span><span style=\"color: lightgreen;\"><strong>super()</strong></span><span style=\"color: lightgreen;\">, and store the message somewhere else, such as in a private field.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+class FooError extends Error {
+    constructor(message, options) {
+        super(message, options);
+        this.name = "FooError";
+    }
+}
+
+class ApiError extends Error {
+    constructor(status, message, options) {
+        super(message, options);
+        this.name = "ApiError";
+        this.status = status;
+    }
+}
+
+class TimeoutError extends Error {
+    constructor(cause) {
+        super("The request timed out", { cause });
+        this.name = "TimeoutError";
+    }
+}
+
+class BarError extends TypeError {
+    name = "BarError";
+}
+
+class MessageError extends Error {
+    #message;
+
+    constructor(message, options) {
+        super(undefined, options);
+        this.#message = message;
+        this.name = "MessageError";
+    }
+
+    get message() {
+        return this.#message;
+    }
+}
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/use_custom_error_definition.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/useCustomErrorDefinition)
+- <RulePlaygroundLink rule="useCustomErrorDefinition" category="lint" language="js" code={"// The `name` property isn't set, so the error shows up as `Error`.\nclass FooError extends Error {\n    constructor(message, options) {\n        super(message, options);\n    }\n}\n"} />
+

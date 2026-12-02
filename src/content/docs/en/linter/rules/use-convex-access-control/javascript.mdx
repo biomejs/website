@@ -1,0 +1,239 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: useConvexAccessControl (JavaScript)
+description: JavaScript (and super languages) documentation for useConvexAccessControl
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/use-convex-access-control/javascript/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/useConvexAccessControl`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- This rule belongs to the following domains:
+  - [`convex`](/linter/domains#convex)
+- Sources: 
+  - Inspired from [`@convex-dev/require-access-control`](https://docs.convex.dev/linting/overview#require-access-control)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"useConvexAccessControl": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Require public Convex functions to call an access control function.
+
+Anyone on the internet can call an exported `query`, `mutation` or `action`, so a missing
+access check lets any user read or change data they shouldn't have access to. The rule
+checks these functions when they're imported from `_generated/server`. Internal functions,
+such as `internalMutation`, are ignored.
+
+Access control functions are recognized by name. By default, these match: `requireUser`,
+`assertAdmin`, `checkAccess`, `ensureOwner`, `canEditNote`, `hasRole` and `authz.require`.
+See the `prefixes` option for the exact rule. A plain `require(...)` call never counts.
+
+The call must be at the top level of the handler: on its own, in a variable declaration,
+in a `return` statement, or in the condition of an `if` statement. Calls inside an `if`
+body, a `try` block or another function aren't detected. The rule can't tell whether the
+check is the right one for the function.
+
+## Examples
+
+### Invalid
+
+```js
+import { mutation } from "./_generated/server";
+
+export const send = mutation({
+    args: {},
+    handler: async (ctx) => {
+        await ctx.db.insert("messages", { body: "hello" });
+    },
+});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:3:21 <a href=\"https://biomejs.dev/linter/rules/use-convex-access-control\">lint/nursery/useConvexAccessControl</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This public Convex mutation doesn't call an access control function.</span><br />  <br />    <strong>1 │ </strong>import &#123; mutation &#125; from &quot;./&#95;generated/server&quot;;<br />    <strong>2 │ </strong><br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>export const send = mutation(&#123;<br />   <strong>   │ </strong>                    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong>    args: &#123;&#125;,<br />    <strong>5 │ </strong>    handler: async (ctx) =&gt; &#123;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Anyone on the internet can call this function, so without an access control check, any user can read or change data they shouldn't have access to.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Call an access control function, such as </span><span style=\"color: lightgreen;\"><strong>requireUser(ctx)</strong></span><span style=\"color: lightgreen;\"> or </span><span style=\"color: lightgreen;\"><strong>canEditNote(ctx)</strong></span><span style=\"color: lightgreen;\">, at the top level of the handler. If this function shouldn't be callable from outside, use </span><span style=\"color: lightgreen;\"><strong>internalMutation</strong></span><span style=\"color: lightgreen;\"> instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+import { internalMutation, mutation, query } from "./_generated/server";
+
+export const list = query({
+    args: {},
+    handler: async (ctx) => {
+        const user = await requireUser(ctx);
+    },
+});
+
+export const update = mutation({
+    args: {},
+    handler: async (ctx) => {
+        if (!(await canEditNote(ctx))) {
+            throw new Error("Unauthorized");
+        }
+    },
+});
+
+export const remove = mutation({
+    args: {},
+    handler: async (ctx) => {
+        await authz.require(ctx, "documents:delete");
+    },
+});
+
+export const cleanup = internalMutation({
+    args: {},
+    handler: async (ctx) => {
+        await ctx.db.delete("messages", messageId);
+    },
+});
+```
+
+## Options
+
+### `functions`
+
+Type: `string[]`
+
+Default: `[]`
+
+Names of functions that count as access control functions, in addition to the names
+matched by `prefixes`. The whole name must match.
+
+```json title='biome.json'
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"useConvexAccessControl": {
+					"level": "on",
+					"options": {
+						"functions": [
+							"getCurrentUserOrThrow"
+						]
+					}
+				}
+			}
+		}
+	}
+}
+
+```
+
+#### Invalid
+
+```js
+import { query } from "./_generated/server";
+
+export const list = query({
+    args: {},
+    handler: async (ctx) => {
+        await getCurrentUser(ctx);
+    },
+});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:3:21 <a href=\"https://biomejs.dev/linter/rules/use-convex-access-control\">lint/nursery/useConvexAccessControl</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This public Convex query doesn't call an access control function.</span><br />  <br />    <strong>1 │ </strong>import &#123; query &#125; from &quot;./&#95;generated/server&quot;;<br />    <strong>2 │ </strong><br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>export const list = query(&#123;<br />   <strong>   │ </strong>                    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong>    args: &#123;&#125;,<br />    <strong>5 │ </strong>    handler: async (ctx) =&gt; &#123;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Anyone on the internet can call this function, so without an access control check, any user can read or change data they shouldn't have access to.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Call an access control function, such as </span><span style=\"color: lightgreen;\"><strong>requireUser(ctx)</strong></span><span style=\"color: lightgreen;\"> or </span><span style=\"color: lightgreen;\"><strong>canEditNote(ctx)</strong></span><span style=\"color: lightgreen;\">, at the top level of the handler. If this function shouldn't be callable from outside, use </span><span style=\"color: lightgreen;\"><strong>internalQuery</strong></span><span style=\"color: lightgreen;\"> instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+#### Valid
+
+```js
+import { query } from "./_generated/server";
+
+export const list = query({
+    args: {},
+    handler: async (ctx) => {
+        await getCurrentUserOrThrow(ctx);
+    },
+});
+```
+
+### `prefixes`
+
+Type: `string[]`
+
+Default: `["assert", "can", "check", "ensure", "has", "require"]`
+
+Words that start the name of an access control function. A name matches a prefix when it's
+the prefix on its own, or the prefix followed by an uppercase letter or `_`. A plain
+`has(...)` call never counts, because it's usually a `Map` or `Set` lookup. Setting this
+option replaces the default prefixes.
+
+```json title='biome.json'
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"useConvexAccessControl": {
+					"level": "on",
+					"options": {
+						"prefixes": [
+							"authorize"
+						]
+					}
+				}
+			}
+		}
+	}
+}
+
+```
+
+#### Invalid
+
+```js
+import { query } from "./_generated/server";
+
+export const list = query({
+    args: {},
+    handler: async (ctx) => {
+        await requireUser(ctx);
+    },
+});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:3:21 <a href=\"https://biomejs.dev/linter/rules/use-convex-access-control\">lint/nursery/useConvexAccessControl</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This public Convex query doesn't call an access control function.</span><br />  <br />    <strong>1 │ </strong>import &#123; query &#125; from &quot;./&#95;generated/server&quot;;<br />    <strong>2 │ </strong><br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>export const list = query(&#123;<br />   <strong>   │ </strong>                    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong>    args: &#123;&#125;,<br />    <strong>5 │ </strong>    handler: async (ctx) =&gt; &#123;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Anyone on the internet can call this function, so without an access control check, any user can read or change data they shouldn't have access to.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Call one of your access control functions at the top level of the handler. If this function shouldn't be callable from outside, use </span><span style=\"color: lightgreen;\"><strong>internalQuery</strong></span><span style=\"color: lightgreen;\"> instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+#### Valid
+
+```js
+import { query } from "./_generated/server";
+
+export const list = query({
+    args: {},
+    handler: async (ctx) => {
+        await authorizeUser(ctx);
+    },
+});
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/use_convex_access_control.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/useConvexAccessControl)
+- <RulePlaygroundLink rule="useConvexAccessControl" category="lint" language="js" code={"import { mutation } from \"./_generated/server\";\n\nexport const send = mutation({\n    args: {},\n    handler: async (ctx) => {\n        await ctx.db.insert(\"messages\", { body: \"hello\" });\n    },\n});\n"} />
+

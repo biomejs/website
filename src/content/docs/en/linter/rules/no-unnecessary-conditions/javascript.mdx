@@ -140,6 +140,7 @@ function f(v: 'a' | 'b') {
 When the type allows nullish or empty values, the check is meaningful.
 The rule also does not report bindings that are reassigned to values of
 different truthiness, since their narrowing cannot be inferred reliably.
+Loops whose condition is the literal `true` are not reported either.
 
 ```ts
 function head<T>(items: T[] | null) {
@@ -163,6 +164,11 @@ function f(v: 'a' | 'b' | 'c') {
 let greeting = false;
 function update() { greeting = "Hello"; }
 if (greeting) {}
+
+// A loop that runs until it hits `break` or `return`
+while (true) {
+    if (Math.random() > 0.5) break;
+}
 ```
 
 ## Related links

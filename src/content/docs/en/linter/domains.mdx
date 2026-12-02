@@ -96,6 +96,60 @@ Enabled the **all** rules of the domain:
 Rules that belong to the domain:
 - [useBiomeKindSets](/linter/rules/use-biome-kind-sets/javascript) [(nursery)](/linter/#nursery)
 - [useBiomeTopLevelTypes](/linter/rules/use-biome-top-level-types/javascript) [(nursery)](/linter/#nursery)
+## Convex
+Use this domain inside Convex projects. This domain enables rules that are specific to Convex.
+### Convex activation
+Enable the **recommended, non-nursery** rules of the domain:
+```json title="biome.json" ins={3-5}
+{
+	"linter": {
+		"domains": {
+			"convex": "recommended"
+		}
+	}
+}
+```
+
+:::note[No recommended rules]
+Since all rules in this domain are nursery rules, no rules will be activated when enabling the domain. You need to enable the single rules.
+:::
+Enabled the **all** rules of the domain:
+```json title="biome.json" ins={3-5}
+{
+	"linter": {
+		"domains": {
+			"convex": "all"
+		}
+	}
+}
+```
+**Disable** all rules of the domain:
+```json title="biome.json" ins={3-5}
+{
+	"linter": {
+		"domains": {
+			"convex": "none"
+		}
+	}
+}
+```
+### Convex dependencies
+Enabled when the following dependencies are declared:
+- `convex`: `>=1.0.0`
+
+### Convex rules
+Rules that belong to the domain:
+- [noConvexCollectInQuery](/linter/rules/no-convex-collect-in-query/javascript) [(nursery)](/linter/#nursery)
+- [noConvexDuplicateIndexes](/linter/rules/no-convex-duplicate-indexes/javascript) [(nursery)](/linter/#nursery)
+- [noConvexOldRegisteredFunctionSyntax](/linter/rules/no-convex-old-registered-function-syntax/javascript) [(nursery)](/linter/#nursery)
+- [noConvexProcessEnv](/linter/rules/no-convex-process-env/javascript) [(nursery)](/linter/#nursery)
+- [noConvexQueryFilter](/linter/rules/no-convex-query-filter/javascript) [(nursery)](/linter/#nursery)
+- [noConvexTimeOrRandomInQueries](/linter/rules/no-convex-time-or-random-in-queries/javascript) [(nursery)](/linter/#nursery)
+- [noConvexTopOfHourCrons](/linter/rules/no-convex-top-of-hour-crons/javascript) [(nursery)](/linter/#nursery)
+- [noConvexWrongRuntimeImports](/linter/rules/no-convex-wrong-runtime-imports/javascript) [(nursery)](/linter/#nursery)
+- [useConvexAccessControl](/linter/rules/use-convex-access-control/javascript) [(nursery)](/linter/#nursery)
+- [useConvexArgsValidator](/linter/rules/use-convex-args-validator/javascript) [(nursery)](/linter/#nursery)
+- [useConvexExplicitTableIds](/linter/rules/use-convex-explicit-table-ids/javascript) [(nursery)](/linter/#nursery)
 ## Drizzle
 Use this domain with projects using Drizzle.
 ### Drizzle activation
@@ -287,26 +341,21 @@ Rules that belong to the domain:
 - [noUnresolvedImports](/linter/rules/no-unresolved-imports/javascript)
 - [useImportExtensions](/linter/rules/use-import-extensions/javascript)
 - [useJsonImportAttributes](/linter/rules/use-json-import-attributes/javascript)
+- [noConvexWrongRuntimeImports](/linter/rules/no-convex-wrong-runtime-imports/javascript) [(nursery)](/linter/#nursery)
+- [noDuplicateExports](/linter/rules/no-duplicate-exports/javascript) [(nursery)](/linter/#nursery)
 - [noSelfImport](/linter/rules/no-self-import/javascript) [(nursery)](/linter/#nursery)
-- [noTailwindConflictingClasses](/linter/rules/no-tailwind-conflicting-classes/javascript) [(nursery)](/linter/#nursery)
-- [noTailwindRawColors](/linter/rules/no-tailwind-raw-colors/javascript) [(nursery)](/linter/#nursery)
-- [noTailwindRestrictedClasses](/linter/rules/no-tailwind-restricted-classes/javascript) [(nursery)](/linter/#nursery)
 - [noUndeclaredClasses](/linter/rules/no-undeclared-classes/javascript) [(nursery)](/linter/#nursery)
 - [noUndeclaredCustomProperties](/linter/rules/no-undeclared-custom-properties/javascript) [(nursery)](/linter/#nursery)
 - [noUnresolvedDefaultImport](/linter/rules/no-unresolved-default-import/javascript) [(nursery)](/linter/#nursery)
-- [useTailwindSortedClasses](/linter/rules/use-tailwind-sorted-classes/javascript) [(nursery)](/linter/#nursery)
+- [noUselessReExportAll](/linter/rules/no-useless-re-export-all/javascript) [(nursery)](/linter/#nursery)
 - [useValidNamespaceImports](/linter/rules/use-valid-namespace-imports/javascript) [(nursery)](/linter/#nursery)
 - [noDeprecatedImports](/linter/rules/no-deprecated-imports/javascript)
 - [noImportCycles](/linter/rules/no-import-cycles/javascript)
 - [noUntrustedLicenses](/linter/rules/no-untrusted-licenses/json)
 - [noUndeclaredCustomProperties](/linter/rules/no-undeclared-custom-properties/css) [(nursery)](/linter/#nursery)
 - [noUnusedClasses](/linter/rules/no-unused-classes/css) [(nursery)](/linter/#nursery)
-- [noTailwindConflictingClasses](/linter/rules/no-tailwind-conflicting-classes/html) [(nursery)](/linter/#nursery)
-- [noTailwindRawColors](/linter/rules/no-tailwind-raw-colors/html) [(nursery)](/linter/#nursery)
-- [noTailwindRestrictedClasses](/linter/rules/no-tailwind-restricted-classes/html) [(nursery)](/linter/#nursery)
 - [noUndeclaredClasses](/linter/rules/no-undeclared-classes/html) [(nursery)](/linter/#nursery)
 - [noUndeclaredCustomProperties](/linter/rules/no-undeclared-custom-properties/html) [(nursery)](/linter/#nursery)
-- [useTailwindSortedClasses](/linter/rules/use-tailwind-sorted-classes/html) [(nursery)](/linter/#nursery)
 ## Qwik
 Use this domain inside Qwik projects. This domain enables rules that are specific to Qwik projects.
 ### Qwik activation
@@ -567,6 +616,7 @@ Rules that belong to the domain:
 - [useSvelteKitResolve](/linter/rules/use-svelte-kit-resolve/javascript) [(nursery)](/linter/#nursery)
 - [useSvelteKitRuneImports](/linter/rules/use-svelte-kit-rune-imports/javascript) [(nursery)](/linter/#nursery)
 - [useSvelteReactiveClasses](/linter/rules/use-svelte-reactive-classes/javascript) [(nursery)](/linter/#nursery)
+- [useSvelteRequireEachKey](/linter/rules/use-svelte-require-each-key/javascript) [(nursery)](/linter/#nursery)
 - [useSvelteStoreInitialValue](/linter/rules/use-svelte-store-initial-value/javascript) [(nursery)](/linter/#nursery)
 - [noSvelteAtDebugTags](/linter/rules/no-svelte-at-debug-tags/html) [(nursery)](/linter/#nursery)
 - [noSvelteAtHtmlTags](/linter/rules/no-svelte-at-html-tags/html) [(nursery)](/linter/#nursery)
@@ -575,7 +625,6 @@ Rules that belong to the domain:
 - [noSvelteLegacyConst](/linter/rules/no-svelte-legacy-const/html) [(nursery)](/linter/#nursery)
 - [useConsistentBlockLang](/linter/rules/use-consistent-block-lang/html) [(nursery)](/linter/#nursery)
 - [useSvelteKitResolve](/linter/rules/use-svelte-kit-resolve/html) [(nursery)](/linter/#nursery)
-- [useSvelteRequireEachKey](/linter/rules/use-svelte-require-each-key/html) [(nursery)](/linter/#nursery)
 - [useSvelteShorthandDirective](/linter/rules/use-svelte-shorthand-directive/html) [(nursery)](/linter/#nursery)
 ## Tailwind
 Use this domain inside Tailwind CSS projects. This domain enables rules that are specific to Tailwind CSS.
@@ -622,6 +671,7 @@ Enabled when the following dependencies are declared:
 Rules that belong to the domain:
 - [noTailwindArbitraryValue](/linter/rules/no-tailwind-arbitrary-value/javascript) [(nursery)](/linter/#nursery)
 - [noTailwindConflictingClasses](/linter/rules/no-tailwind-conflicting-classes/javascript) [(nursery)](/linter/#nursery)
+- [noTailwindLegacyImportant](/linter/rules/no-tailwind-legacy-important/javascript) [(nursery)](/linter/#nursery)
 - [noTailwindLegacyUtilities](/linter/rules/no-tailwind-legacy-utilities/javascript) [(nursery)](/linter/#nursery)
 - [noTailwindRawColors](/linter/rules/no-tailwind-raw-colors/javascript) [(nursery)](/linter/#nursery)
 - [noTailwindRestrictedClasses](/linter/rules/no-tailwind-restricted-classes/javascript) [(nursery)](/linter/#nursery)
@@ -632,6 +682,7 @@ Rules that belong to the domain:
 - [useTailwindVariablesShorthand](/linter/rules/use-tailwind-variables-shorthand/javascript) [(nursery)](/linter/#nursery)
 - [noTailwindArbitraryValue](/linter/rules/no-tailwind-arbitrary-value/html) [(nursery)](/linter/#nursery)
 - [noTailwindConflictingClasses](/linter/rules/no-tailwind-conflicting-classes/html) [(nursery)](/linter/#nursery)
+- [noTailwindLegacyImportant](/linter/rules/no-tailwind-legacy-important/html) [(nursery)](/linter/#nursery)
 - [noTailwindLegacyUtilities](/linter/rules/no-tailwind-legacy-utilities/html) [(nursery)](/linter/#nursery)
 - [noTailwindRawColors](/linter/rules/no-tailwind-raw-colors/html) [(nursery)](/linter/#nursery)
 - [noTailwindRestrictedClasses](/linter/rules/no-tailwind-restricted-classes/html) [(nursery)](/linter/#nursery)
@@ -688,10 +739,12 @@ Enabled when the following dependencies are declared:
 ### TanstackQuery rules
 Rules that belong to the domain:
 - [noTanstackQueryRestDestructuring](/linter/rules/no-tanstack-query-rest-destructuring/javascript) [(nursery)](/linter/#nursery)
+- [noTanstackQueryUnstableDeps](/linter/rules/no-tanstack-query-unstable-deps/javascript) [(nursery)](/linter/#nursery)
 - [noTanstackQueryVoidQueryFn](/linter/rules/no-tanstack-query-void-query-fn/javascript) [(nursery)](/linter/#nursery)
 - [useTanstackQueryExhaustiveDependencies](/linter/rules/use-tanstack-query-exhaustive-dependencies/javascript) [(nursery)](/linter/#nursery)
 - [useTanstackQueryInfiniteQueryPropertyOrder](/linter/rules/use-tanstack-query-infinite-query-property-order/javascript) [(nursery)](/linter/#nursery)
 - [useTanstackQueryMutationPropertyOrder](/linter/rules/use-tanstack-query-mutation-property-order/javascript) [(nursery)](/linter/#nursery)
+- [useTanstackQueryQueryOptions](/linter/rules/use-tanstack-query-query-options/javascript) [(nursery)](/linter/#nursery)
 - [useTanstackQueryStableQueryClient](/linter/rules/use-tanstack-query-stable-query-client/javascript) [(nursery)](/linter/#nursery)
 ## Test
 Use this domain when linting test files. It enables a set of rules that are library agnostic, and can help to catch possible misuse of the test APIs.
@@ -937,6 +990,7 @@ Rules that belong to the domain:
 - [noVueAsyncComputed](/linter/rules/no-vue-async-computed/javascript) [(nursery)](/linter/#nursery)
 - [noVueBooleanDefault](/linter/rules/no-vue-boolean-default/javascript) [(nursery)](/linter/#nursery)
 - [noVueComputedPropertiesInData](/linter/rules/no-vue-computed-properties-in-data/javascript) [(nursery)](/linter/#nursery)
+- [noVueComputedPropertyCall](/linter/rules/no-vue-computed-property-call/javascript) [(nursery)](/linter/#nursery)
 - [noVueDefineModelDefault](/linter/rules/no-vue-define-model-default/javascript) [(nursery)](/linter/#nursery)
 - [noVueDeprecatedConfigKeyCodes](/linter/rules/no-vue-deprecated-config-key-codes/javascript) [(nursery)](/linter/#nursery)
 - [noVueDeprecatedDeleteSet](/linter/rules/no-vue-deprecated-delete-set/javascript) [(nursery)](/linter/#nursery)
@@ -959,6 +1013,7 @@ Rules that belong to the domain:
 - [noVueRefObjectReactivityLoss](/linter/rules/no-vue-ref-object-reactivity-loss/javascript) [(nursery)](/linter/#nursery)
 - [noVueRequiredPropWithDefault](/linter/rules/no-vue-required-prop-with-default/javascript) [(nursery)](/linter/#nursery)
 - [noVueRestrictedCallAfterAwait](/linter/rules/no-vue-restricted-call-after-await/javascript) [(nursery)](/linter/#nursery)
+- [noVueRestrictedComponentOptions](/linter/rules/no-vue-restricted-component-options/javascript) [(nursery)](/linter/#nursery)
 - [noVueShadowNativeEvents](/linter/rules/no-vue-shadow-native-events/javascript) [(nursery)](/linter/#nursery)
 - [noVueSideEffectsInComputed](/linter/rules/no-vue-side-effects-in-computed/javascript) [(nursery)](/linter/#nursery)
 - [noVueThisInBeforeRouteEnter](/linter/rules/no-vue-this-in-before-route-enter/javascript) [(nursery)](/linter/#nursery)
@@ -1020,6 +1075,7 @@ Rules that belong to the domain:
 - [useVueValidVPre](/linter/rules/use-vue-valid-v-pre/html) (recommended)
 - [useVueValidVText](/linter/rules/use-vue-valid-v-text/html) (recommended)
 - [noVueChildContent](/linter/rules/no-vue-child-content/html) [(nursery)](/linter/#nursery)
+- [noVueContentOutsideBlock](/linter/rules/no-vue-content-outside-block/html) [(nursery)](/linter/#nursery)
 - [noVueDeprecatedFunctionalTemplate](/linter/rules/no-vue-deprecated-functional-template/html) [(nursery)](/linter/#nursery)
 - [noVueDeprecatedHtmlElementIs](/linter/rules/no-vue-deprecated-html-element-is/html) [(nursery)](/linter/#nursery)
 - [noVueDeprecatedInlineTemplate](/linter/rules/no-vue-deprecated-inline-template/html) [(nursery)](/linter/#nursery)
