@@ -372,7 +372,7 @@ export function GET() {
           },
           "noScssDeprecatedColorFunctions": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noScssDeprecatedColorFunctions",
             "link": "https://biomejs.dev/linter/rules/no-scss-deprecated-color-functions/css",
             "recommended": false,
@@ -2496,7 +2496,7 @@ export function GET() {
           },
           "noTailwindLegacyImportant": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noTailwindLegacyImportant",
             "link": "https://biomejs.dev/linter/rules/no-tailwind-legacy-important/html",
             "recommended": true,
@@ -2645,7 +2645,7 @@ export function GET() {
           },
           "noVueContentOutsideBlock": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noVueContentOutsideBlock",
             "link": "https://biomejs.dev/linter/rules/no-vue-content-outside-block/html",
             "recommended": false,
@@ -5807,7 +5807,7 @@ export function GET() {
           },
           "noAmd": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noAmd",
             "link": "https://biomejs.dev/linter/rules/no-amd/javascript",
             "recommended": false,
@@ -5892,7 +5892,7 @@ export function GET() {
           },
           "noArrayReduce": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noArrayReduce",
             "link": "https://biomejs.dev/linter/rules/no-array-reduce/javascript",
             "recommended": false,
@@ -6011,7 +6011,7 @@ export function GET() {
           },
           "noBreakInNestedLoop": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noBreakInNestedLoop",
             "link": "https://biomejs.dev/linter/rules/no-break-in-nested-loop/javascript",
             "recommended": false,
@@ -6094,7 +6094,7 @@ export function GET() {
           },
           "noCollectionBracketAccess": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noCollectionBracketAccess",
             "link": "https://biomejs.dev/linter/rules/no-collection-bracket-access/javascript",
             "recommended": false,
@@ -6162,7 +6162,7 @@ export function GET() {
           },
           "noConvexCollectInQuery": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noConvexCollectInQuery",
             "link": "https://biomejs.dev/linter/rules/no-convex-collect-in-query/javascript",
             "recommended": false,
@@ -6179,7 +6179,7 @@ export function GET() {
           },
           "noConvexDuplicateIndexes": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noConvexDuplicateIndexes",
             "link": "https://biomejs.dev/linter/rules/no-convex-duplicate-indexes/javascript",
             "recommended": true,
@@ -6196,7 +6196,7 @@ export function GET() {
           },
           "noConvexOldRegisteredFunctionSyntax": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noConvexOldRegisteredFunctionSyntax",
             "link": "https://biomejs.dev/linter/rules/no-convex-old-registered-function-syntax/javascript",
             "recommended": true,
@@ -6213,7 +6213,7 @@ export function GET() {
           },
           "noConvexProcessEnv": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noConvexProcessEnv",
             "link": "https://biomejs.dev/linter/rules/no-convex-process-env/javascript",
             "recommended": true,
@@ -6230,7 +6230,7 @@ export function GET() {
           },
           "noConvexQueryFilter": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noConvexQueryFilter",
             "link": "https://biomejs.dev/linter/rules/no-convex-query-filter/javascript",
             "recommended": true,
@@ -6247,7 +6247,7 @@ export function GET() {
           },
           "noConvexTimeOrRandomInQueries": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noConvexTimeOrRandomInQueries",
             "link": "https://biomejs.dev/linter/rules/no-convex-time-or-random-in-queries/javascript",
             "recommended": true,
@@ -6264,7 +6264,7 @@ export function GET() {
           },
           "noConvexTopOfHourCrons": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noConvexTopOfHourCrons",
             "link": "https://biomejs.dev/linter/rules/no-convex-top-of-hour-crons/javascript",
             "recommended": true,
@@ -6281,7 +6281,7 @@ export function GET() {
           },
           "noConvexWrongRuntimeImports": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noConvexWrongRuntimeImports",
             "link": "https://biomejs.dev/linter/rules/no-convex-wrong-runtime-imports/javascript",
             "recommended": false,
@@ -6347,7 +6347,7 @@ export function GET() {
           },
           "noDuplicateExports": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noDuplicateExports",
             "link": "https://biomejs.dev/linter/rules/no-duplicate-exports/javascript",
             "recommended": true,
@@ -6364,7 +6364,7 @@ export function GET() {
           },
           "noDuplicateIfBranches": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noDuplicateIfBranches",
             "link": "https://biomejs.dev/linter/rules/no-duplicate-if-branches/javascript",
             "recommended": false,
@@ -6796,7 +6796,7 @@ export function GET() {
           },
           "noMixedReturns": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noMixedReturns",
             "link": "https://biomejs.dev/linter/rules/no-mixed-returns/javascript",
             "recommended": false,
@@ -6819,7 +6819,7 @@ export function GET() {
           },
           "noMutableExports": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noMutableExports",
             "link": "https://biomejs.dev/linter/rules/no-mutable-exports/javascript",
             "recommended": false,
@@ -6853,7 +6853,7 @@ export function GET() {
           },
           "noNegatedComparison": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noNegatedComparison",
             "link": "https://biomejs.dev/linter/rules/no-negated-comparison/javascript",
             "recommended": false,
@@ -7058,7 +7058,7 @@ export function GET() {
           },
           "noOuterScopeInIsolatedFunctions": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noOuterScopeInIsolatedFunctions",
             "link": "https://biomejs.dev/linter/rules/no-outer-scope-in-isolated-functions/javascript",
             "recommended": false,
@@ -7545,7 +7545,7 @@ export function GET() {
           },
           "noTanstackQueryUnstableDeps": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noTanstackQueryUnstableDeps",
             "link": "https://biomejs.dev/linter/rules/no-tanstack-query-unstable-deps/javascript",
             "recommended": true,
@@ -7995,7 +7995,7 @@ export function GET() {
           },
           "noUselessReExportAll": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noUselessReExportAll",
             "link": "https://biomejs.dev/linter/rules/no-useless-re-export-all/javascript",
             "recommended": true,
@@ -8148,7 +8148,7 @@ export function GET() {
           },
           "noVueComputedPropertyCall": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noVueComputedPropertyCall",
             "link": "https://biomejs.dev/linter/rules/no-vue-computed-property-call/javascript",
             "recommended": true,
@@ -8531,7 +8531,7 @@ export function GET() {
           },
           "noVueRestrictedComponentOptions": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noVueRestrictedComponentOptions",
             "link": "https://biomejs.dev/linter/rules/no-vue-restricted-component-options/javascript",
             "recommended": false,
@@ -8912,7 +8912,7 @@ export function GET() {
           },
           "useConsistentDefaultExportStyle": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useConsistentDefaultExportStyle",
             "link": "https://biomejs.dev/linter/rules/use-consistent-default-export-style/javascript",
             "recommended": false,
@@ -8929,7 +8929,7 @@ export function GET() {
           },
           "useConsistentExistenceIndexCheck": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useConsistentExistenceIndexCheck",
             "link": "https://biomejs.dev/linter/rules/use-consistent-existence-index-check/javascript",
             "recommended": false,
@@ -8997,7 +8997,7 @@ export function GET() {
           },
           "useConvexAccessControl": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useConvexAccessControl",
             "link": "https://biomejs.dev/linter/rules/use-convex-access-control/javascript",
             "recommended": true,
@@ -9014,7 +9014,7 @@ export function GET() {
           },
           "useConvexArgsValidator": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useConvexArgsValidator",
             "link": "https://biomejs.dev/linter/rules/use-convex-args-validator/javascript",
             "recommended": true,
@@ -9031,7 +9031,7 @@ export function GET() {
           },
           "useConvexExplicitTableIds": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useConvexExplicitTableIds",
             "link": "https://biomejs.dev/linter/rules/use-convex-explicit-table-ids/javascript",
             "recommended": true,
@@ -9048,7 +9048,7 @@ export function GET() {
           },
           "useCustomErrorDefinition": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useCustomErrorDefinition",
             "link": "https://biomejs.dev/linter/rules/use-custom-error-definition/javascript",
             "recommended": false,
@@ -9108,7 +9108,7 @@ export function GET() {
           },
           "useElseIf": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useElseIf",
             "link": "https://biomejs.dev/linter/rules/use-else-if/javascript",
             "recommended": false,
@@ -9509,7 +9509,7 @@ export function GET() {
           },
           "useNegativeIndex": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useNegativeIndex",
             "link": "https://biomejs.dev/linter/rules/use-negative-index/javascript",
             "recommended": false,
@@ -9632,7 +9632,7 @@ export function GET() {
           },
           "useSetMethods": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useSetMethods",
             "link": "https://biomejs.dev/linter/rules/use-set-methods/javascript",
             "recommended": false,
@@ -9908,7 +9908,7 @@ export function GET() {
           },
           "useTanstackQueryQueryOptions": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useTanstackQueryQueryOptions",
             "link": "https://biomejs.dev/linter/rules/use-tanstack-query-query-options/javascript",
             "recommended": true,
@@ -15857,7 +15857,7 @@ export function GET() {
           },
           "noTailwindLegacyImportant": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "noTailwindLegacyImportant",
             "link": "https://biomejs.dev/linter/rules/no-tailwind-legacy-important/javascript",
             "recommended": true,
@@ -15948,7 +15948,7 @@ export function GET() {
           },
           "useConsistentBooleanProps": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.10",
             "name": "useConsistentBooleanProps",
             "link": "https://biomejs.dev/linter/rules/use-consistent-boolean-props/javascript",
             "recommended": false,
