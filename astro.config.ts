@@ -55,6 +55,7 @@ function astroCompilerWasm(): Plugin {
 
 const plugins = [
 	starlightBlog({
+		navigation: "none",
 		title: {
 			en: "Blog",
 			ja: "ブログ",

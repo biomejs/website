@@ -13,6 +13,7 @@ const menuItems = [
 	},
 	{ name: Astro.locals.t("title.enterprise"), href: "/enterprise" },
 	{ name: Astro.locals.t("title.playground"), href: "/playground" },
+	{ name: Astro.locals.t("title.blog"), href: localizedPath("/blog/") },
 ];
 
 function pathsMatch(pathA: string, pathB: string): boolean {
@@ -75,12 +76,22 @@ div a:hover {
 .menu-items {
 	display: none;
 }
-@media (min-width: 30em) {
+@media (min-width: 40em) {
 	div.separator {
 		display: block;
 	}
 	div.menu-items {
 		display: flex;
 	}
+}
+@media (min-width: 50rem) and (max-width: 62.5rem) {
+	div.separator,
+	div.menu-items {
+		display: none;
+	}
+}
+
+:global(.site-title) {
+	flex-shrink: 0;
 }
 </style>
