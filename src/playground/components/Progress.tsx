@@ -45,14 +45,14 @@ const ProgressBar = ({
 
 	return (
 		<div className="prog-cont">
-			<span className="label">{label}</span>
+			<span className="progress-label">{label}</span>
 			<div className="progress-bar-container">
 				<div
-					className="bar"
+					className="progress-bar"
 					style={{ width: `${progress}%`, backgroundColor: `${color}` }}
 				>
 					{showTime && (
-						<span className="time">
+						<span className="progress-time">
 							{((progress / maxRelativeProgress) * duration).toFixed(2)}s
 						</span>
 					)}
