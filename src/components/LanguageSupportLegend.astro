@@ -27,7 +27,7 @@ const statuses = (Object.keys(defaultLabels) as StatusId[]).map((id) => ({
 	{statuses.map(({ id, label }) => (
 		<li>
 			<LanguageSupportStatus status={id} decorative />
-			<span class="label">{label}</span>
+			<span class="language-support-legend-label">{label}</span>
 		</li>
 	))}
 </ul>
@@ -50,7 +50,7 @@ const statuses = (Object.keys(defaultLabels) as StatusId[]).map((id) => ({
 	gap: 0.375rem;
 }
 
-.label {
+.language-support-legend-label {
 	font-weight: 500;
 }
 </style>

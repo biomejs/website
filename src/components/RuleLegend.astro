@@ -44,7 +44,7 @@ const properties = (Object.keys(icons) as PropertyId[]).map((id) => ({
 	{properties.map(({ icon, color, label }) => (
 		<li>
 			<Icon name={icon} size="1.2rem" color={color} />
-			<span class="label">{label}</span>
+			<span class="rule-legend-label">{label}</span>
 		</li>
 	))}
 </ul>
@@ -67,7 +67,7 @@ const properties = (Object.keys(icons) as PropertyId[]).map((id) => ({
 	gap: 0.375rem;
 }
 
-.label {
+.rule-legend-label {
 	font-weight: 500;
 }
 </style>
