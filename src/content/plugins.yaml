@@ -20,4 +20,7 @@
 #     description: Reports calls to deprecated APIs of the foobar library.
 #     repository: https://github.com/example/biome-plugin-foobar
 
-[]
+- id: biome-plugin-padding
+  metadata:
+    description: Define rules for blank lines between adjacent JavaScript and TypeScript statements and let Biome add or remove them automatically. A Biome alternative to ESLint Stylistic’s @stylistic/padding-line-between-statements.
+    repository: https://github.com/Alexandrsv/biome-plugin-padding
