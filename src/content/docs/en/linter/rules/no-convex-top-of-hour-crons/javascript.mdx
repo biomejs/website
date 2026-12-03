@@ -1,0 +1,99 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noConvexTopOfHourCrons (JavaScript)
+description: JavaScript (and super languages) documentation for noConvexTopOfHourCrons
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-convex-top-of-hour-crons/javascript/"}]} />
+
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Rule available since: `v2.6.10`
+- Diagnostic Category: [`lint/nursery/noConvexTopOfHourCrons`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- This rule belongs to the following domains:
+  - [`convex`](/linter/domains#convex)
+- Sources: 
+  - Same as [`@convex-dev/no-top-of-hour-crons`](https://docs.convex.dev/linting/overview#no-top-of-hour-crons)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noConvexTopOfHourCrons": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow scheduling Convex cron jobs at the start of the hour.
+
+Many apps receive the most traffic, webhooks, and scheduled work right at the start of
+the hour (minute `:00`). A cron job that runs at that time competes with this peak, so
+it's more likely to hit your app's limits.
+
+When you leave out `minuteUTC`, Convex picks a minute for you and spreads the runs
+across the hour. You can also choose a specific minute other than `0` when the job needs
+to run at a predictable time.
+
+This rule reports:
+
+- calls to `hourly()`, `daily()`, `weekly()`, and `monthly()` whose schedule sets
+`minuteUTC` to `0`;
+- calls to `cron()` whose cron expression runs at minute `0`, for example `"0 3 * * *"`,
+`"0,30 * * * *"`, or `"0-5 * * * *"`.
+
+## Examples
+
+### Invalid
+
+```js
+crons.hourly("cleanup", { minuteUTC: 0 }, internal.tasks.cleanup);
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:27 <a href=\"https://biomejs.dev/linter/rules/no-convex-top-of-hour-crons\">lint/nursery/noConvexTopOfHourCrons</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This cron job runs at the start of the hour.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>crons.hourly(&quot;cleanup&quot;, &#123; minuteUTC: 0 &#125;, internal.tasks.cleanup);<br />   <strong>   │ </strong>                          <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Many apps receive the most traffic and scheduled work at minute </span><span style=\"color: lightgreen;\"><strong>:00</strong></span><span style=\"color: lightgreen;\">, so a job that runs at that time is more likely to hit your app's limits.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Remove </span><span style=\"color: lightgreen;\"><strong>minuteUTC</strong></span><span style=\"color: lightgreen;\"> to let Convex pick a minute and spread the runs across the hour, or set it to a minute other than </span><span style=\"color: lightgreen;\"><strong>0</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+crons.daily("report", { hourUTC: 9, minuteUTC: 0 }, internal.tasks.report);
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:37 <a href=\"https://biomejs.dev/linter/rules/no-convex-top-of-hour-crons\">lint/nursery/noConvexTopOfHourCrons</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This cron job runs at the start of the hour.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>crons.daily(&quot;report&quot;, &#123; hourUTC: 9, minuteUTC: 0 &#125;, internal.tasks.report);<br />   <strong>   │ </strong>                                    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Many apps receive the most traffic and scheduled work at minute </span><span style=\"color: lightgreen;\"><strong>:00</strong></span><span style=\"color: lightgreen;\">, so a job that runs at that time is more likely to hit your app's limits.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Remove </span><span style=\"color: lightgreen;\"><strong>minuteUTC</strong></span><span style=\"color: lightgreen;\"> to let Convex pick a minute and spread the runs across the hour, or set it to a minute other than </span><span style=\"color: lightgreen;\"><strong>0</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+crons.cron("nightly", "0 3 * * *", internal.tasks.nightly);
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:23 <a href=\"https://biomejs.dev/linter/rules/no-convex-top-of-hour-crons\">lint/nursery/noConvexTopOfHourCrons</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This cron job runs at the start of the hour.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>crons.cron(&quot;nightly&quot;, &quot;0 3 &#42; &#42; &#42;&quot;, internal.tasks.nightly);<br />   <strong>   │ </strong>                      <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Many apps receive the most traffic and scheduled work at minute </span><span style=\"color: lightgreen;\"><strong>:00</strong></span><span style=\"color: lightgreen;\">, so a job that runs at that time is more likely to hit your app's limits.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use </span><span style=\"color: lightgreen;\"><strong>hourly()</strong></span><span style=\"color: lightgreen;\"> or </span><span style=\"color: lightgreen;\"><strong>daily()</strong></span><span style=\"color: lightgreen;\"> without </span><span style=\"color: lightgreen;\"><strong>minuteUTC</strong></span><span style=\"color: lightgreen;\"> to let Convex pick a minute, use </span><span style=\"color: lightgreen;\"><strong>interval()</strong></span><span style=\"color: lightgreen;\"> if the job doesn't need to follow the clock, or use a minute other than </span><span style=\"color: lightgreen;\"><strong>0</strong></span><span style=\"color: lightgreen;\"> in the cron expression.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+crons.hourly("cleanup", internal.tasks.cleanup);
+crons.daily("nightly", { hourUTC: 3 }, internal.tasks.nightly);
+crons.hourly("cleanup", { minuteUTC: 37 }, internal.tasks.cleanup);
+crons.cron("nightly", "17 3 * * *", internal.tasks.nightly);
+crons.interval("sync", { minutes: 15 }, internal.tasks.sync);
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_convex_top_of_hour_crons.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noConvexTopOfHourCrons)
+- <RulePlaygroundLink rule="noConvexTopOfHourCrons" category="lint" language="js" code={"crons.hourly(\"cleanup\", { minuteUTC: 0 }, internal.tasks.cleanup);\n"} />
+

@@ -1,0 +1,211 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noVueRestrictedComponentOptions (JavaScript)
+description: JavaScript (and super languages) documentation for noVueRestrictedComponentOptions
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-vue-restricted-component-options/javascript/"}]} />
+
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Rule available since: `v2.6.10`
+- Diagnostic Category: [`lint/nursery/noVueRestrictedComponentOptions`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**error**](/reference/diagnostics#error).
+- This rule belongs to the following domains:
+  - [`vue`](/linter/domains#vue)
+- Sources: 
+  - Inspired from [`vue/no-restricted-component-options`](https://eslint.vuejs.org/rules/no-restricted-component-options)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noVueRestrictedComponentOptions": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow configured options in Vue components.
+
+A Vue component is described by an object of options, such as `props`, `data` or
+`mounted`. Some projects want to avoid certain options, for example options that a
+library no longer supports, or options the team decided to stop using.
+
+This rule reports the options listed in the [`componentOptions`](#componentoptions)
+option. It checks the object passed to `defineComponent()` or `createApp()`, the object
+exported by default from the `<script>` block of a `.vue` file, and the object passed to
+`defineOptions()` in `<script setup>`. It does nothing until you list at least one option.
+
+## Examples
+
+The examples below use the following configuration:
+
+```json title='biome.json'
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noVueRestrictedComponentOptions": {
+					"level": "on",
+					"options": {
+						"componentOptions": [
+							"init",
+							[
+								"props",
+								"*",
+								"twoWay"
+							]
+						]
+					}
+				}
+			}
+		}
+	}
+}
+
+```
+
+### Invalid
+
+```vue
+<script>
+export default {
+  init() {},
+};
+</script>
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.vue:3:3 <a href=\"https://biomejs.dev/linter/rules/no-vue-restricted-component-options\">lint/nursery/noVueRestrictedComponentOptions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Tomato;\">✖</span></strong> <span style=\"color: Tomato;\">The component option </span><span style=\"color: Tomato;\"><strong>init</strong></span><span style=\"color: Tomato;\"> is not allowed.</span><br />  <br />    <strong>1 │ </strong>&lt;script&gt;<br />    <strong>2 │ </strong>export default &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>  init() &#123;&#125;,<br />   <strong>   │ </strong>  <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong>&#125;;<br />    <strong>5 │ </strong>&lt;/script&gt;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Your project lists this component option under </span><span style=\"color: lightgreen;\"><strong>componentOptions</strong></span><span style=\"color: lightgreen;\"> in the configuration of this rule, so it isn't allowed.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Remove this option, or replace it with the alternative your project recommends.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```vue
+<script>
+export default {
+  props: {
+    name: { type: String, twoWay: true },
+  },
+};
+</script>
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.vue:4:27 <a href=\"https://biomejs.dev/linter/rules/no-vue-restricted-component-options\">lint/nursery/noVueRestrictedComponentOptions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Tomato;\">✖</span></strong> <span style=\"color: Tomato;\">The component option </span><span style=\"color: Tomato;\"><strong>props.&#42;.twoWay</strong></span><span style=\"color: Tomato;\"> is not allowed.</span><br />  <br />    <strong>2 │ </strong>export default &#123;<br />    <strong>3 │ </strong>  props: &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>    name: &#123; type: String, twoWay: true &#125;,<br />   <strong>   │ </strong>                          <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>5 │ </strong>  &#125;,<br />    <strong>6 │ </strong>&#125;;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Your project lists this component option under </span><span style=\"color: lightgreen;\"><strong>componentOptions</strong></span><span style=\"color: lightgreen;\"> in the configuration of this rule, so it isn't allowed.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Remove this option, or replace it with the alternative your project recommends.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```vue
+<script setup>
+defineOptions({
+  init() {},
+});
+</script>
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.vue:3:3 <a href=\"https://biomejs.dev/linter/rules/no-vue-restricted-component-options\">lint/nursery/noVueRestrictedComponentOptions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Tomato;\">✖</span></strong> <span style=\"color: Tomato;\">The component option </span><span style=\"color: Tomato;\"><strong>init</strong></span><span style=\"color: Tomato;\"> is not allowed.</span><br />  <br />    <strong>1 │ </strong>&lt;script setup&gt;<br />    <strong>2 │ </strong>defineOptions(&#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>  init() &#123;&#125;,<br />   <strong>   │ </strong>  <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong>&#125;);<br />    <strong>5 │ </strong>&lt;/script&gt;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Your project lists this component option under </span><span style=\"color: lightgreen;\"><strong>componentOptions</strong></span><span style=\"color: lightgreen;\"> in the configuration of this rule, so it isn't allowed.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Remove this option, or replace it with the alternative your project recommends.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```vue
+<script>
+export default {
+  beforeCreate() {},
+  props: {
+    name: { type: String, required: true },
+  },
+};
+</script>
+```
+
+## Options
+
+### `componentOptions`
+
+Default: `[]`
+
+The component options that must not be used. Each entry is one of the following:
+
+- The name of an option, such as `"init"`.
+- A list of names that leads to an option inside other options. For example,
+`["props", "name", "twoWay"]` matches `twoWay` in `props: { name: { twoWay: true } }`.
+The name `"*"` matches any property, including spread properties such as `...other`
+and properties whose name is computed, such as `[key]`.
+- An object with these properties:
+  - `name`: The name of the option, or a list of names as described above. This property
+is required.
+  - `message`: A custom message to show in place of the default message.
+
+
+
+Names must match the property names exactly.
+
+```json title='biome.json'
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noVueRestrictedComponentOptions": {
+					"level": "on",
+					"options": {
+						"componentOptions": [
+							{
+								"name": "init",
+								"message": "Use beforeCreate() instead."
+							},
+							{
+								"name": [
+									"props",
+									"*",
+									"twoWay"
+								],
+								"message": "Two-way props are not supported."
+							}
+						]
+					}
+				}
+			}
+		}
+	}
+}
+
+```
+
+```vue
+<script>
+export default {
+  init() {},
+};
+</script>
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.vue:3:3 <a href=\"https://biomejs.dev/linter/rules/no-vue-restricted-component-options\">lint/nursery/noVueRestrictedComponentOptions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Tomato;\">✖</span></strong> <span style=\"color: Tomato;\">Use beforeCreate() instead.</span><br />  <br />    <strong>1 │ </strong>&lt;script&gt;<br />    <strong>2 │ </strong>export default &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>  init() &#123;&#125;,<br />   <strong>   │ </strong>  <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong>&#125;;<br />    <strong>5 │ </strong>&lt;/script&gt;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Your project lists this component option under </span><span style=\"color: lightgreen;\"><strong>componentOptions</strong></span><span style=\"color: lightgreen;\"> in the configuration of this rule, so it isn't allowed.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Remove this option, or replace it with the alternative your project recommends.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```vue
+<script>
+export default {
+  beforeCreate() {},
+  props: {
+    name: { type: String },
+  },
+};
+</script>
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_vue_restricted_component_options.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noVueRestrictedComponentOptions)
+- <RulePlaygroundLink rule="noVueRestrictedComponentOptions" category="lint" language="vue" code={"<script>\nexport default {\n  init() {},\n};\n</script>\n"} />
+

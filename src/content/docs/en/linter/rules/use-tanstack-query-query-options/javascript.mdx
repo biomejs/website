@@ -1,0 +1,145 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: useTanstackQueryQueryOptions (JavaScript)
+description: JavaScript (and super languages) documentation for useTanstackQueryQueryOptions
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/use-tanstack-query-query-options/javascript/"}]} />
+
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Rule available since: `v2.6.10`
+- Diagnostic Category: [`lint/nursery/useTanstackQueryQueryOptions`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- This rule belongs to the following domains:
+  - [`tanstackQuery`](/linter/domains#tanstackquery)
+- Sources: 
+  - Same as [`@tanstack/query/prefer-query-options`](https://tanstack.com/query/latest/docs/eslint/prefer-query-options)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"useTanstackQueryQueryOptions": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Require TanStack Query options to be created with `queryOptions()`.
+
+TanStack Query stores the data of a query under its key (`queryKey`). When the key and
+the function that fetches the data (`queryFn`) are written again in each place that
+uses the query, the same key can end up with two different functions. `queryOptions()`
+and `infiniteQueryOptions()` create the options once, so the two stay together.
+
+This rule reports:
+
+- An object that sets `queryKey` or `queryFn`, written directly in a call to a query
+hook such as `useQuery` or `useQueries`, or to a query client method such as
+`fetchQuery`.
+- A query key written as an array, such as `["todos"]`, in a call to `useIsFetching`
+or to a query client method such as `getQueryData` or `invalidateQueries`.
+
+:::note
+The rule only checks functions imported by name from a TanStack Query package, and
+query clients created in the same file with `useQueryClient()` or `new QueryClient()`.
+:::
+
+## Examples
+
+### Invalid
+
+```js
+import { useQuery } from "@tanstack/react-query";
+
+function Todo({ id }) {
+    const query = useQuery({
+        queryKey: ["todo", id],
+        queryFn: () => fetchTodo(id),
+    });
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:4:28 <a href=\"https://biomejs.dev/linter/rules/use-tanstack-query-query-options\">lint/nursery/useTanstackQueryQueryOptions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The options of this query are written where the query is used.</span><br />  <br />    <strong>3 │ </strong>function Todo(&#123; id &#125;) &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>    const query = useQuery(&#123;<br />   <strong>   │ </strong>                           <strong><span style=\"color: Tomato;\">^</span></strong><br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>        queryKey: [&quot;todo&quot;, id],<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>6 │ </strong>        queryFn: () =&gt; fetchTodo(id),<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>7 │ </strong>    &#125;);<br />   <strong>   │ </strong>    <strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>8 │ </strong>&#125;<br />    <strong>9 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">When </span><span style=\"color: lightgreen;\"><strong>queryKey</strong></span><span style=\"color: lightgreen;\"> and </span><span style=\"color: lightgreen;\"><strong>queryFn</strong></span><span style=\"color: lightgreen;\"> are written again in each place that uses the query, the same key can end up with two different functions. One place then receives the data that the other one fetched.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Create the options once with </span><span style=\"color: lightgreen;\"><strong>queryOptions()</strong></span><span style=\"color: lightgreen;\">, and pass the result here.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+import { useQueries } from "@tanstack/react-query";
+
+function Dashboard() {
+    const results = useQueries({
+        queries: [{ queryKey: ["todos"], queryFn: fetchTodos }, userOptions],
+    });
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:5:19 <a href=\"https://biomejs.dev/linter/rules/use-tanstack-query-query-options\">lint/nursery/useTanstackQueryQueryOptions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The options of this query are written where the query is used.</span><br />  <br />    <strong>3 │ </strong>function Dashboard() &#123;<br />    <strong>4 │ </strong>    const results = useQueries(&#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>        queries: [&#123; queryKey: [&quot;todos&quot;], queryFn: fetchTodos &#125;, userOptions],<br />   <strong>   │ </strong>                  <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>    &#125;);<br />    <strong>7 │ </strong>&#125;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">When </span><span style=\"color: lightgreen;\"><strong>queryKey</strong></span><span style=\"color: lightgreen;\"> and </span><span style=\"color: lightgreen;\"><strong>queryFn</strong></span><span style=\"color: lightgreen;\"> are written again in each place that uses the query, the same key can end up with two different functions. One place then receives the data that the other one fetched.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Create the options once with </span><span style=\"color: lightgreen;\"><strong>queryOptions()</strong></span><span style=\"color: lightgreen;\">, and pass the result here.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+import { useQueryClient } from "@tanstack/react-query";
+
+function useCachedTodo(id) {
+    const queryClient = useQueryClient();
+    return queryClient.getQueryData(["todo", id]);
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:5:37 <a href=\"https://biomejs.dev/linter/rules/use-tanstack-query-query-options\">lint/nursery/useTanstackQueryQueryOptions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This query key is written by hand.</span><br />  <br />    <strong>3 │ </strong>function useCachedTodo(id) &#123;<br />    <strong>4 │ </strong>    const queryClient = useQueryClient();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>    return queryClient.getQueryData([&quot;todo&quot;, id]);<br />   <strong>   │ </strong>                                    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>&#125;<br />    <strong>7 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">A key that is written again can differ from the key of the query, for example after one of them is changed. This call then no longer finds the query.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Create the options of the query with </span><span style=\"color: lightgreen;\"><strong>queryOptions()</strong></span><span style=\"color: lightgreen;\">, and read the </span><span style=\"color: lightgreen;\"><strong>queryKey</strong></span><span style=\"color: lightgreen;\"> property of the result here.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+import { useQueryClient } from "@tanstack/react-query";
+
+function useRefreshTodo(id) {
+    const queryClient = useQueryClient();
+    return () => queryClient.invalidateQueries({ queryKey: ["todo", id] });
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:5:60 <a href=\"https://biomejs.dev/linter/rules/use-tanstack-query-query-options\">lint/nursery/useTanstackQueryQueryOptions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This query key is written by hand.</span><br />  <br />    <strong>3 │ </strong>function useRefreshTodo(id) &#123;<br />    <strong>4 │ </strong>    const queryClient = useQueryClient();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>    return () =&gt; queryClient.invalidateQueries(&#123; queryKey: [&quot;todo&quot;, id] &#125;);<br />   <strong>   │ </strong>                                                           <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>&#125;<br />    <strong>7 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">A key that is written again can differ from the key of the query, for example after one of them is changed. This call then no longer finds the query.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Create the options of the query with </span><span style=\"color: lightgreen;\"><strong>queryOptions()</strong></span><span style=\"color: lightgreen;\">, and read the </span><span style=\"color: lightgreen;\"><strong>queryKey</strong></span><span style=\"color: lightgreen;\"> property of the result here.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+
+function todoOptions(id) {
+    return queryOptions({
+        queryKey: ["todo", id],
+        queryFn: () => fetchTodo(id),
+    });
+}
+
+function Todo({ id }) {
+    const query = useQuery(todoOptions(id));
+    const title = useQuery({ ...todoOptions(id), select: (todo) => todo.title });
+}
+
+function useRefreshTodo(id) {
+    const queryClient = useQueryClient();
+    const cached = queryClient.getQueryData(todoOptions(id).queryKey);
+    return () => queryClient.invalidateQueries({ queryKey: todoOptions(id).queryKey });
+}
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/use_tanstack_query_query_options.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/useTanstackQueryQueryOptions)
+- <RulePlaygroundLink rule="useTanstackQueryQueryOptions" category="lint" language="js" code={"import { useQuery } from \"@tanstack/react-query\";\n\nfunction Todo({ id }) {\n    const query = useQuery({\n        queryKey: [\"todo\", id],\n        queryFn: () => fetchTodo(id),\n    });\n}\n"} />
+

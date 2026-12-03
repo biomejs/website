@@ -15,9 +15,6 @@ import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
 :::caution
 This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
 :::
-:::note
-This rule belongs to the project domain. This means that its activation will activate the Biome Scanner to scan the files of your project. Read more about it in the [documentation page](/linter/domains#project)
-:::
 ## Summary
 - Rule available since: `v2.6.9`
 - Diagnostic Category: [`lint/nursery/noTailwindConflictingClasses`](/reference/diagnostics#diagnostic-category)
@@ -25,7 +22,6 @@ This rule belongs to the project domain. This means that its activation will act
 - The default severity of this rule is [**warning**](/reference/diagnostics#warning).
 - This rule belongs to the following domains:
   - [`tailwind`](/linter/domains#tailwind)
-  - [`project`](/linter/domains#project)
 - Sources: 
   - Same as [`better-tailwindcss/no-conflicting-classes`](https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/main/docs/rules/no-conflicting-classes.md)
 
@@ -60,10 +56,6 @@ To make the rule aware of your own theme values and variants, point the
 option at the CSS file that holds your Tailwind CSS configuration. Without it, the rule
 only knows the default configuration, and skips classes that use your own theme values
 or variants.
-
-Biome scans your project when this rule is enabled, so that it can read the stylesheet
-and the files it imports. The scan happens even if `tailwind.stylesheet` isn't set,
-although the rule then only uses the default configuration.
 
 ## Examples
 

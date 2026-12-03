@@ -1,0 +1,112 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noDuplicateIfBranches (JavaScript)
+description: JavaScript (and super languages) documentation for noDuplicateIfBranches
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-duplicate-if-branches/javascript/"}]} />
+
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Rule available since: `v2.6.10`
+- Diagnostic Category: [`lint/nursery/noDuplicateIfBranches`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- Sources: 
+  - Inspired from [`unicorn/no-duplicate-if-branches`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-duplicate-if-branches.md)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noDuplicateIfBranches": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow two branches next to each other in an `if` statement from running the same code.
+
+When two branches that follow each other in an `if`, `else if`, `else` chain contain the same code,
+the condition that chooses between them makes no difference.
+This is often a copy-paste mistake, or a leftover from an unfinished change.
+
+Only branches next to each other are compared.
+Two branches with the same code that are separated by a different branch are allowed,
+because the branch in between can change which one runs.
+
+## Examples
+
+### Invalid
+
+```js
+if (isAdmin) {
+    showDashboard();
+    loadStats();
+} else {
+    showDashboard();
+    loadStats();
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:4:8 <a href=\"https://biomejs.dev/linter/rules/no-duplicate-if-branches\">lint/nursery/noDuplicateIfBranches</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This branch runs the same code as the branch before it.</span><br />  <br />    <strong>2 │ </strong>    showDashboard();<br />    <strong>3 │ </strong>    loadStats();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>&#125; else &#123;<br />   <strong>   │ </strong>       <strong><span style=\"color: Tomato;\">^</span></strong><br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>    showDashboard();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>6 │ </strong>    loadStats();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>7 │ </strong>&#125;<br />   <strong>   │ </strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>8 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The branch before it is here:</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>if (isAdmin) &#123;<br />   <strong>   │ </strong>             <strong><span style=\"color: Tomato;\">^</span></strong><br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    showDashboard();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>    loadStats();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>&#125; else &#123;<br />   <strong>   │ </strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>5 │ </strong>    showDashboard();<br />    <strong>6 │ </strong>    loadStats();<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The condition that chooses between these branches makes no difference, which is often a copy-paste mistake.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Change the code of one of the branches, or merge the branches into one.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+if (value === "a") {
+    doThing();
+} else if (value === "b") {
+    doThing();
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:3:27 <a href=\"https://biomejs.dev/linter/rules/no-duplicate-if-branches\">lint/nursery/noDuplicateIfBranches</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This branch runs the same code as the branch before it.</span><br />  <br />    <strong>1 │ </strong>if (value === &quot;a&quot;) &#123;<br />    <strong>2 │ </strong>    doThing();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>&#125; else if (value === &quot;b&quot;) &#123;<br />   <strong>   │ </strong>                          <strong><span style=\"color: Tomato;\">^</span></strong><br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>    doThing();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>&#125;<br />   <strong>   │ </strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The branch before it is here:</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>if (value === &quot;a&quot;) &#123;<br />   <strong>   │ </strong>                   <strong><span style=\"color: Tomato;\">^</span></strong><br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    doThing();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>&#125; else if (value === &quot;b&quot;) &#123;<br />   <strong>   │ </strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong>    doThing();<br />    <strong>5 │ </strong>&#125;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The condition that chooses between these branches makes no difference, which is often a copy-paste mistake.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Change the code of one of the branches, or merge the branches into one.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+if (isAdmin) {
+    showDashboard();
+    loadStats();
+} else {
+    showLogin();
+}
+
+if (value === "a" || value === "b") {
+    doThing();
+}
+
+if (format === "json") {
+    parseJson();
+} else if (format === "yaml") {
+    parseYaml();
+} else {
+    parseJson();
+}
+```
+
+## See Also
+
+- If you want to disallow the same condition appearing twice in an `if` statement, see [`noDuplicateElseIf`](https://biomejs.dev/linter/rules/no-duplicate-else-if/).
+- If you want to disallow the same code at the start or end of every branch of an `if` statement, see [`noSharedBranchCode`](https://biomejs.dev/linter/rules/no-shared-branch-code/).
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_duplicate_if_branches.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noDuplicateIfBranches)
+- <RulePlaygroundLink rule="noDuplicateIfBranches" category="lint" language="js" code={"if (isAdmin) {\n    showDashboard();\n    loadStats();\n} else {\n    showDashboard();\n    loadStats();\n}\n"} />
+

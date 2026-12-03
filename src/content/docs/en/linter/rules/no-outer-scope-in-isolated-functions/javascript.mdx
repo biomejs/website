@@ -1,0 +1,136 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noOuterScopeInIsolatedFunctions (JavaScript)
+description: JavaScript (and super languages) documentation for noOuterScopeInIsolatedFunctions
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-outer-scope-in-isolated-functions/javascript/"}]} />
+
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Rule available since: `v2.6.10`
+- Diagnostic Category: [`lint/nursery/noOuterScopeInIsolatedFunctions`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**error**](/reference/diagnostics#error).
+- Sources: 
+  - Inspired from [`unicorn/isolated-functions`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/isolated-functions.md)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noOuterScopeInIsolatedFunctions": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow using variables, `this`, and `super` from outside an isolated function.
+
+Some functions don't run where they're written. A library can convert a function
+to text and run that text somewhere else, such as in a worker, in another process,
+or inside a browser page. A function that runs this way is called an isolated function.
+Variables declared outside an isolated function don't exist where it runs,
+so using one throws an error. For the same reason, `this` and `super` don't refer
+to the object or class around the function.
+
+The rule treats these functions as isolated:
+
+- Functions passed to `makeSynchronous()` or `workerize()`.
+- The first function passed to `browser.execute()` or `page.evaluate()`.
+- The `func` function passed to `chrome.scripting.executeScript()` or `browser.scripting.executeScript()`.
+- Functions, variables holding a function, and object or class members (methods, getters,
+setters, and constructors) that have an `@isolated` comment right before them. The comment can contain only the tag, or the tag followed by
+`-` and an explanation, such as `// @isolated - runs in a worker`.
+
+The rule only checks variables declared in the same file, including imports.
+It ignores global variables, such as `Array` or `fetch`, types,
+and variables declared with TypeScript's `declare` keyword.
+
+## Examples
+
+### Invalid
+
+```js
+import makeSynchronous from "make-synchronous";
+
+const url = "https://example.com";
+
+const getText = makeSynchronous(async () => {
+    const response = await fetch(url);
+    return response.text();
+});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:6:34 <a href=\"https://biomejs.dev/linter/rules/no-outer-scope-in-isolated-functions\">lint/nursery/noOuterScopeInIsolatedFunctions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Tomato;\">✖</span></strong> <span style=\"color: Tomato;\">The variable </span><span style=\"color: Tomato;\"><strong>url</strong></span><span style=\"color: Tomato;\"> is declared outside of this isolated function.</span><br />  <br />    <strong>5 │ </strong>const getText = makeSynchronous(async () =&gt; &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>6 │ </strong>    const response = await fetch(url);<br />   <strong>   │ </strong>                                 <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>7 │ </strong>    return response.text();<br />    <strong>8 │ </strong>&#125;);<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The variable is declared here.</span><br />  <br />    <strong>1 │ </strong>import makeSynchronous from &quot;make-synchronous&quot;;<br />    <strong>2 │ </strong><br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>const url = &quot;https://example.com&quot;;<br />   <strong>   │ </strong>      <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong><br />    <strong>5 │ </strong>const getText = makeSynchronous(async () =&gt; &#123;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Functions passed to </span><span style=\"color: lightgreen;\"><strong>makeSynchronous()</strong></span><span style=\"color: lightgreen;\"> run apart from the code around them.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Variables declared outside of the function don't exist where it runs, so using one throws an error.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Declare the variable inside the function, or pass its value to the function as an argument.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+const greeting = "hi";
+
+/** @isolated */
+function greet() {
+    return greeting.toUpperCase();
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:5:12 <a href=\"https://biomejs.dev/linter/rules/no-outer-scope-in-isolated-functions\">lint/nursery/noOuterScopeInIsolatedFunctions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Tomato;\">✖</span></strong> <span style=\"color: Tomato;\">The variable </span><span style=\"color: Tomato;\"><strong>greeting</strong></span><span style=\"color: Tomato;\"> is declared outside of this isolated function.</span><br />  <br />    <strong>3 │ </strong>/&#42;&#42; @isolated &#42;/<br />    <strong>4 │ </strong>function greet() &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>    return greeting.toUpperCase();<br />   <strong>   │ </strong>           <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>&#125;<br />    <strong>7 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The variable is declared here.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>const greeting = &quot;hi&quot;;<br />   <strong>   │ </strong>      <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />    <strong>3 │ </strong>/&#42;&#42; @isolated &#42;/<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>@isolated</strong></span><span style=\"color: lightgreen;\"> comment marks this function as one that runs apart from the code around it.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Variables declared outside of the function don't exist where it runs, so using one throws an error.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Declare the variable inside the function, or pass its value to the function as an argument.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+const counter = {
+    count: 0,
+    /** @isolated */
+    increment() {
+        return this.count + 1;
+    },
+};
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:5:16 <a href=\"https://biomejs.dev/linter/rules/no-outer-scope-in-isolated-functions\">lint/nursery/noOuterScopeInIsolatedFunctions</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Tomato;\">✖</span></strong> <span style=\"color: Tomato;\"><strong>this</strong></span><span style=\"color: Tomato;\"> is used inside an isolated function.</span><br />  <br />    <strong>3 │ </strong>    /&#42;&#42; @isolated &#42;/<br />    <strong>4 │ </strong>    increment() &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>        return this.count + 1;<br />   <strong>   │ </strong>               <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>    &#125;,<br />    <strong>7 │ </strong>&#125;;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>@isolated</strong></span><span style=\"color: lightgreen;\"> comment marks this function as one that runs apart from the code around it.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Where the function runs, </span><span style=\"color: lightgreen;\"><strong>this</strong></span><span style=\"color: lightgreen;\"> doesn't refer to the object or class around it.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Pass the values the function needs as arguments instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+import makeSynchronous from "make-synchronous";
+
+const getText = makeSynchronous(async () => {
+    const url = "https://example.com";
+    const response = await fetch(url);
+    return response.text();
+});
+
+const getTextFrom = makeSynchronous(async (url) => {
+    const response = await fetch(url);
+    return response.text();
+});
+
+/** @isolated */
+function greet(greeting) {
+    return greeting.toUpperCase();
+}
+```
+
+## See Also
+
+- If you use Playwright and only want to check the functions passed to `page.evaluate()`, see [`noPlaywrightUnsafeReferences`](https://biomejs.dev/linter/rules/no-playwright-unsafe-references/).
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_outer_scope_in_isolated_functions.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noOuterScopeInIsolatedFunctions)
+- <RulePlaygroundLink rule="noOuterScopeInIsolatedFunctions" category="lint" language="js" code={"import makeSynchronous from \"make-synchronous\";\n\nconst url = \"https://example.com\";\n\nconst getText = makeSynchronous(async () => {\n    const response = await fetch(url);\n    return response.text();\n});\n"} />
+
