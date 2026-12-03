@@ -1,43 +1,14 @@
 ---
-title: Upgrade to Biome v2
-description: Learn how to upgrade to Biome v2
+title: Upgrade to v2
+description: The breaking changes in Biome v2, and how to update a project that uses Biome v1.
 ---
-import PackageManagerCommand from "@/components/PackageManagerCommand.astro";
-import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
 import EditorSettings from "@/components/EditorSettings.astro";
-import {FileTree, Steps} from '@astrojs/starlight/components';
-
+import {FileTree} from '@astrojs/starlight/components';
 
 If you have a project that uses Biome v1, and you want to upgrade to v2, this guide will provide all the information
 you need.
 
-## Upgrade via CLI
-
-<Steps>
-    <ol>
-        <li>
-
-            Install version `2.0.6` of Biome with a package manager or the standalone installer:
-            <PackageManagerCommand
-                npm={["install --save-dev --save-exact @biomejs/biome@2.0.6"]}
-                pnpm={["add --save-dev --save-exact @biomejs/biome@2.0.6"]}
-                yarn={["add --dev --exact @biomejs/biome@2.0.6"]}
-                bun={["add --dev --exact @biomejs/biome@2.0.6"]}
-                deno={["add --dev npm:@biomejs/biome@2.0.6"]}
-                standalone={"curl -fsSL https://biomejs.dev/install | bash -s -- --version 2.0.6"}
-                standaloneWindows={'$env:BIOME_VERSION = "2.0.6"; irm https://biomejs.dev/install.ps1 | iex'} />
-        </li>
-        <li>
-            Run the `migrate` command to update the configuration:
-            <PackageManagerBiomeCommand command="migrate --write" />
-        </li>
-        <li>
-            You're all set! The `migrate` command should have updated your configuration to *mitigate* possible [breaking changes](#breaking-changes). Do check the output of the command however; in some cases it’s possible that you need to perform some manual steps. If so, the migrate command will point them out to you.
-        </li>
-    </ol>
-</Steps>
-
-
+To upgrade, follow the steps in [Upgrade Biome](/installation/upgrade-biome#upgrade-via-cli). The `migrate` command updates your configuration to *mitigate* most of the breaking changes below. Check its output, because some changes need manual steps.
 
 ## Breaking changes
 
@@ -246,7 +217,7 @@ Biome v2 comes with a new import organizer with many new features:
 - Its default sorting is more consistent than before.
 
 All these changes can lead to different sorting of the imports and exports of your project.
-The configuration has also been moved from a dedicated `organizeImports` field to an [assist action](/assist/).
+The configuration has also been moved from a dedicated `organizeImports` field to an [assist action](/guides/assist).
 `biome migrate` takes care of moving the configuration as follows:
 
 ```diff title="biome.json"

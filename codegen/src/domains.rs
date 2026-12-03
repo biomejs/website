@@ -35,6 +35,12 @@ pub fn generate_domains() -> anyhow::Result<()> {
     writeln!(buffer, "title: Domains")?;
     writeln!(buffer, "description: List of available domains")?;
     writeln!(buffer, "---")?;
+    writeln!(buffer)?;
+    writeln!(
+        buffer,
+        "This page lists every domain in Biome. A domain groups the rules for a framework or tool, such as React or Vitest, so you can turn them on together. Biome enables a domain's recommended rules automatically when your project depends on it."
+    )?;
+    writeln!(buffer)?;
 
     domains.write_description(&mut buffer)?;
 

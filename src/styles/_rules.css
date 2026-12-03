@@ -1,5 +1,5 @@
-.inline-icon {
-	svg {
-		display: inline !important;
-	}
+/* Starlight displays SVGs in Markdown content as blocks, which stacks icons in table cells. */
+.inline-icon svg,
+svg.inline-icon {
+	display: inline !important;
 }

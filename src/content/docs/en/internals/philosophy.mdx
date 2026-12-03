@@ -1,45 +1,32 @@
 ---
 title: Philosophy
-description: How we think about building Biome.
+description: The principles the Biome team follows when running the project and designing features.
 ---
 
-This list includes general ethos that the project should abide by.
-This list is not comprehensive. Some of these are obvious but are stated for completeness.
+This page lists the principles the Biome team follows when running the project and designing features, and that contributors are expected to follow too. The list is not exhaustive. For the principles behind what Biome offers its users, see [Design principles](/introduction/why-biome#design-principles).
 
-## Project Management
+## Project management
 
-- **Set clear expectations.** Make project intent and decisions known well in advance.
-  Nothing should be a surprise.
+- **Set clear expectations.** Make the intent of the project and its decisions known well in advance, so that nothing comes as a surprise.
 
-- **Clear messaging of decisions.** The team might evaluate options and make decisions using private channels.
-  Team will try to keep discussions using public channels like [GitHub discussions](https://github.com/biomejs/biome/discussions) or [Discord](https://biomejs.dev/chat). Frequent private check-ins might happen.
-  When decisions occur via private channels, the team has to commit to communicate these decisions using the public channels.
+- **Communicate decisions publicly.** The team can evaluate options and make decisions in private channels, and frequent private check-ins can happen. The team tries to hold discussions in public channels, like [GitHub discussions](https://github.com/biomejs/biome/discussions) or [Discord](https://biomejs.dev/chat). When a decision is made in a private channel, the team commits to communicating it in the public channels.
 
 ## Technical
 
-- **Errors should suggest fixes and hints where possible.** These should be inferred and filtered from usage to reduce surfacing irrelevant and unhelpful messages.
+- **Suggest fixes and hints in errors.** Infer them from usage and filter them, so that errors do not surface irrelevant or unhelpful messages.
 
-- **Unique and specific error messages.** No generic error messages.
-  This helps users understand what went wrong and should provide maintainers with a unique call site and the necessary information to debug.
+- **Write unique and specific error messages.** Avoid generic error messages. A specific message helps users understand what went wrong, and gives maintainers a unique call site and the information they need to debug.
 
-- **Optimise API.** Question the existence of all options and flags.
-  Are they necessary? Can they be combined? How can we reduce code branching?
+- **Question every option and flag.** Ask whether it is necessary, whether it can be combined with another one, and how to reduce code branching.
 
-- **Document Code.** Strive to document the code as much as possible, especially the "hard-to-read" code, or for special logic that requires explanation.
-  A well documented code helps its maintainability, especially when multiple people work on it. The developer after you will benefit from your knowledge, share it.
+- **Document the code.** Document as much of the code as possible, especially code that is hard to read or logic that needs an explanation. Documented code is easier to maintain, especially when several people work on it, and the next developer benefits from your knowledge.
 
-- **Reduce jargon.** Don't assume that users will understand specific terminology.
-  Strive to provide precise meaning for experts and beginners.
-  For example, use "character" where you would traditionally use "token" when producing parser errors.
+- **Reduce jargon.** Do not assume that users understand specific terminology. Aim for wording that is precise for experts and clear for beginners. For example, use "character" where you would traditionally use "token" in parser errors.
 
-- **Utilize verbosity when naming commands and flags.** No unnecessary and confusing abbreviations.
+- **Name commands and flags in full.** Avoid unnecessary and confusing abbreviations.
 
-- **Use inclusive terminology.** Use gender-neutral pronouns. No ableist slurs.
-  No usage of terms that could be considered insensitive.
+- **Use inclusive terminology.** Use gender-neutral pronouns, avoid ableist slurs, and avoid terms that could be considered insensitive.
 
-- **Build for generic clients.** Don't assume that a terminal will only consume output using ANSI codes.
-  Use abstractions that could be generalized for viewing in an IDE, browser, or other environments.
+- **Build for generic clients.** Do not assume that output is only consumed by a terminal that understands ANSI codes. Use abstractions that also work in an IDE, a browser, or other environments.
 
-- **Terminal output should be unambiguous.** When designing terminal output, don't rely purely on formatting cues like color.
-  Always use a combination of formatting, symbols, and spacing.
-  If all ANSI codes are stripped, all the output should still be understood.
+- **Make terminal output unambiguous.** Do not rely only on formatting cues like color. Combine formatting, symbols, and spacing, so that the output is still understandable when every ANSI code is stripped.

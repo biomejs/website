@@ -3,28 +3,71 @@ title: Set up your editor
 description: Install a Biome extension to get diagnostics, formatting, and fixes directly in your editor.
 ---
 
+import { Steps } from '@astrojs/starlight/components';
+
 Biome comes with a language server, so editor extensions give you the same diagnostics, formatting, and assist actions as the CLI while you type or save your code.
 
 The Biome team maintains the extensions for VS Code, Zed, and IntelliJ. Helix connects to Biome's language server directly, and extensions for [other editors](#other-editors) are maintained by the community.
 
 :::tip
-If you are migrating from ESLint and Prettier, disable or uninstall their extensions. Two formatters running on save will fight over the same file.
+If you are migrating from ESLint and Prettier, disable or uninstall their extensions. Two formatters running on save fight over the same file.
 :::
 
 ## VS Code
 
-[VS Code](https://code.visualstudio.com/) is a popular code editor for web developers, built by Microsoft. Its engine also powers other editors such as VSCodium and Cursor.
+[VS Code](https://code.visualstudio.com/) is a code editor built by Microsoft. Its engine also powers other editors such as VSCodium and Cursor.
 
-Install the [Biome extension](https://marketplace.visualstudio.com/items?itemName=biomejs.biome) from the Visual Studio Marketplace, or from the [Open VSX registry](https://open-vsx.org/extension/biomejs/biome) for VSCodium, Cursor, and other derivatives.
+Install the [Biome extension](https://marketplace.visualstudio.com/items?itemName=biomejs.biome) from the Visual Studio Marketplace, or install it from your editor:
+
+<Steps>
+  1. Open the Extensions view (View or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>X</kbd>).
+  2. Search for **Biome**.
+  3. Select **Install**.
+</Steps>
+
+VSCodium, Cursor, and other derivatives install the extension from the [Open VSX registry](https://open-vsx.org/extension/biomejs/biome) instead.
+
+### Format files with Biome
 
 To make Biome the default formatter, open a [supported file](/introduction/language-support) and:
 
-1. Open the Command Palette (View or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>P</kbd>).
-2. Select **Format Document With...**
-3. Select **Configure Default Formatter**.
-4. Select **Biome**.
+<Steps>
+  1. Open the Command Palette (View or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>P</kbd>).
+  2. Select **Format Document With...**
+  3. Select **Configure Default Formatter**.
+  4. Select **Biome**.
+</Steps>
 
-See the [VS Code extension reference](/reference/vscode) to enable features such as format and fix on save, and for troubleshooting guidance.
+Then run **Format Document** to format a whole file, or **Format Selection** to format the selected code.
+
+### Format on save
+
+To format files when you save them, set VS Code's [`editor.formatOnSave`](vscode://settings/editor.formatOnSave) setting to `true`:
+
+```json title=".vscode/settings.json"
+{
+  "editor.formatOnSave": true
+}
+```
+
+### Fix and sort imports on save
+
+To apply fixes and sort imports when you save a file, add Biome's code actions to VS Code's [`editor.codeActionsOnSave`](vscode://settings/editor.codeActionsOnSave) setting:
+
+```json title=".vscode/settings.json"
+{
+  "editor.codeActionsOnSave": {
+    "source.fixAll.biome": "explicit",
+    "source.organizeImports.biome": "explicit"
+  }
+}
+```
+
+`source.fixAll.biome` applies [safe fixes](/guides/linter#safe-fixes), and `source.organizeImports.biome` sorts imports. You can enable either one on its own.
+
+To apply [unsafe fixes](/guides/linter#unsafe-fixes) on save, [make the code fix of the rule safe](/guides/linter#configure-the-code-fix). To apply a fix manually, select the diagnostic and click **Quick Fix**.
+
+For every setting of the extension, see the [VS Code extension reference](/reference/vscode).
 
 ## Zed
 
@@ -32,12 +75,89 @@ See the [VS Code extension reference](/reference/vscode) to enable features such
 
 To install the Biome extension:
 
-1. Open the Command Palette (View or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>P</kbd>).
-2. Select **zed: extensions**.
-3. Search for **Biome**.
-4. Select **Install**.
+<Steps>
+  1. Open the Command Palette (View or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>P</kbd>).
+  2. Select **zed: extensions**.
+  3. Search for **Biome**.
+  4. Select **Install**.
+</Steps>
 
-See the [Zed extension reference](/reference/zed) for more information about how to enable features such as format and fix on save.
+### Format files with Biome
+
+To format files with Biome, set it as the formatter for each language it supports:
+
+```json5 title=".zed/settings.json"
+{
+  "languages": {
+    "Astro": { "formatter": { "language_server": { "name": "biome" } } },
+    "CSS": { "formatter": { "language_server": { "name": "biome" } } },
+    "GraphQL": { "formatter": { "language_server": { "name": "biome" } } },
+    "HTML": { "formatter": { "language_server": { "name": "biome" } } },
+    "JSON": { "formatter": { "language_server": { "name": "biome" } } },
+    "JSONC": { "formatter": { "language_server": { "name": "biome" } } },
+    "JSX": { "formatter": { "language_server": { "name": "biome" } } },
+    "JavaScript": { "formatter": { "language_server": { "name": "biome" } } },
+    "Svelte": { "formatter": { "language_server": { "name": "biome" } } },
+    "TSX": { "formatter": { "language_server": { "name": "biome" } } },
+    "TypeScript": { "formatter": { "language_server": { "name": "biome" } } },
+    "Vue.js": { "formatter": { "language_server": { "name": "biome" } } },
+  }
+}
+```
+
+Then run **editor: format** from the Command Palette to format a file.
+
+:::caution[Set Biome per language]
+Do not set Biome as the formatter globally. A global setting can break languages that Biome does not support. See [Avoid global settings](/reference/zed#avoid-global-settings).
+:::
+
+### Format on save
+
+Zed formats on save only for some languages by default, such as Astro and GraphQL. To format every file when you save it, set Zed's [`format_on_save`](https://zed.dev/docs/configuring-zed#format-on-save) setting to `"on"`:
+
+```json5 title=".zed/settings.json"
+{
+  "format_on_save": "on"
+}
+```
+
+### Fix and sort imports on save
+
+To apply fixes and sort imports when you save a file, add Biome's code actions to `code_actions_on_format`. Zed runs them every time it formats a file, so they only run on save when `format_on_save` is on:
+
+```json5 title=".zed/settings.json"
+{
+  "languages": {
+    "JavaScript": {
+      "formatter": { "language_server": { "name": "biome" } },
+      "code_actions_on_format": {
+        "source.fixAll.biome": true,
+        "source.organizeImports.biome": true
+      }
+    },
+    "TypeScript": {
+      "formatter": { "language_server": { "name": "biome" } },
+      "code_actions_on_format": {
+        "source.fixAll.biome": true,
+        "source.organizeImports.biome": true
+      }
+    },
+    "TSX": {
+      "formatter": { "language_server": { "name": "biome" } },
+      "code_actions_on_format": {
+        "source.fixAll.biome": true,
+        "source.organizeImports.biome": true
+      }
+    }
+  }
+}
+```
+
+`source.fixAll.biome` applies [safe fixes](/guides/linter#safe-fixes), and `source.organizeImports.biome` sorts imports. You can enable either one on its own.
+
+To apply [unsafe fixes](/guides/linter#unsafe-fixes) on save, [make the code fix of the rule safe](/guides/linter#configure-the-code-fix).
+
+For every setting of the extension, see the [Zed extension reference](/reference/zed).
 
 ## IntelliJ
 
@@ -45,55 +165,93 @@ See the [Zed extension reference](/reference/zed) for more information about how
 
 Install the [Biome plugin](https://plugins.jetbrains.com/plugin/22761-biome) from the JetBrains Marketplace, or install it from your IDE:
 
-1. Go to **Settings**.
-2. Select **Plugins** from the menu on the left.
-3. Select the **Marketplace** tab.
-4. Search for **Biome** and select **Install**.
-5. Restart the IDE to activate the plugin.
+<Steps>
+  1. Go to **Settings**.
+  2. Select **Plugins** from the menu on the left.
+  3. Select the **Marketplace** tab.
+  4. Search for **Biome** and select **Install**.
+  5. Restart the IDE to activate the plugin.
+</Steps>
 
 To install the plugin from disk instead:
 
-1. Download the plugin `.zip` from the **Versions** tab of the plugin page.
-2. Open the IDE settings, then select **Plugins**.
-3. Select the settings button, then **Install Plugin from Disk...**
+<Steps>
+  1. Download the plugin `.zip` from the **Versions** tab of the plugin page.
+  2. Open the IDE settings, then select **Plugins**.
+  3. Select the settings button, then **Install Plugin from Disk...**
+</Steps>
+
+The plugin's options are on the **Biome** page of the IDE settings. To find it, search for **Biome** in the settings.
+
+### Format files with Biome
+
+On the **Biome** settings page, select **Enable LSP-based code formatting**. The **Reformat Code** action (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or <kbd title="Option">⌥</kbd>+<kbd title="Shift">⇧</kbd>+<kbd title="Cmd">⌘</kbd>+<kbd>L</kbd> on macOS) then formats files with Biome.
+
+### Format on save
+
+On the **Biome** settings page, select **Run format on save**.
+
+### Fix and sort imports on save
+
+On the **Biome** settings page, select **Run safe fixes on save** to apply [safe fixes](/guides/linter#safe-fixes), and **Sort import on save** to sort imports. You can enable either one on its own.
+
+You can also turn these options on from **Tools** > **Actions on Save**, where they appear as **Run Biome format**, **Run Biome apply safe fixes**, and **Run Biome sort import**.
+
+To apply [unsafe fixes](/guides/linter#unsafe-fixes) on save, [make the code fix of the rule safe](/guides/linter#configure-the-code-fix). To apply a fix manually, place the cursor on the diagnostic and press <kbd>Alt</kbd>+<kbd>Enter</kbd> (<kbd title="Option">⌥</kbd>+<kbd>⏎</kbd> on macOS).
 
 ## Helix
 
 [Helix](https://helix-editor.com/) does not need an extension. It connects to Biome through the `biome lsp-proxy` command, which acts as a language server over standard input and output.
 
-To use Biome in every project, set it as a language server in your `languages.toml` file:
+### Format files with Biome
+
+In your `languages.toml` file, define Biome as a language server, then add it to each language you want it to handle. Disable formatting in the other language servers of that language, so that only Biome formats it:
 
 ```toml title="languages.toml"
 [language-server.biome]
 command = "biome"
 args = ["lsp-proxy"]
-
-# Inline configuration is also supported
-# https://biomejs.dev/blog/biome-v2-4/#editor-inline-configuration
-[language-server.biome.config.biome.inlineConfig]
-linter.rules.suspicious.noConsole = "off"
 
 [[language]]
 name = "javascript"
 language-servers = [ { name = "typescript-language-server", except-features = [ "format" ] }, "biome" ]
-auto-format = true
-```
-
-To make Helix apply project-specific settings, add Biome's configuration files to the `roots` field. Helix then detects the project root from the presence of those files:
-
-```toml title="languages.toml"
-[language-server.biome]
-command = "biome"
-args = ["lsp-proxy"]
 
 [[language]]
 name = "typescript"
-roots = ["biome.json", "biome.jsonc", "package.json"]
+language-servers = [ { name = "typescript-language-server", except-features = [ "format" ] }, "biome" ]
+```
+
+Then run `:format` to format a file.
+
+To use Biome with another language, such as JSON or CSS, add a `[[language]]` block for it. See the [languages supported by Biome](/introduction/language-support) and the [language identifiers](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocumentItem) defined by the Language Server Protocol.
+
+### Format on save
+
+To format files when you save them, set `auto-format` to `true` for each language:
+
+```toml title="languages.toml" ins={4}
+[[language]]
+name = "typescript"
 language-servers = [ { name = "typescript-language-server", except-features = [ "format" ] }, "biome" ]
 auto-format = true
 ```
 
-To use Biome with another language, such as JSON or CSS, add a `[[language]]` block for it. See the [languages supported by Biome](/introduction/language-support) and the [language identifiers](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocumentItem) defined by the Language Server Protocol.
+### Fix and sort imports on save
+
+Helix has no setting to run code actions on save. To apply a fix or sort imports, press <kbd>Space</kbd> <kbd>a</kbd> to open the code actions and select the Biome action.
+
+### Apply project settings
+
+To make Helix apply project-specific settings, add Biome's configuration files to the `roots` field. Helix then detects the project root from the presence of those files:
+
+```toml title="languages.toml" ins={3}
+[[language]]
+name = "typescript"
+roots = ["biome.json", "biome.jsonc", "package.json"]
+language-servers = [ { name = "typescript-language-server", except-features = [ "format" ] }, "biome" ]
+```
+
+You can also pass an [inline configuration](/reference/language-server#inline_config) to Biome under `[language-server.biome.config.biome.inlineConfig]`.
 
 ## Other editors
 

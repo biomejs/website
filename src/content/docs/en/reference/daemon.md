@@ -1,11 +1,11 @@
 ---
 title: Daemon methods
-description: List of daemon methods that clients can use.
+description: The JSON-RPC methods that clients such as editor extensions can call on the Biome daemon.
 ---
 
-The Biome daemon uses [JSON-RPC](https://www.jsonrpc.org/specification), a lightweight RPC (remote procedure call) protocol that can be leveraged by third-party clients, such as editor extensions.
+The Biome daemon uses [JSON-RPC](https://www.jsonrpc.org/specification), a lightweight remote procedure call protocol, to talk to third-party clients such as editor extensions. This page lists the methods those clients can call. To start a daemon, see [Use the daemon with the binary](/reference/language-server#use-the-daemon-with-the-binary).
 
-Clients send requests with the following JSON payload, where `method` is one of the methods listed on this page. Below is an example of a `biome/open_project` request:
+Clients send requests with the following JSON payload, where `method` is one of the methods on this page. For example, a `biome/open_project` request looks like this:
 
 ```json
 {
@@ -19,8 +19,8 @@ Clients send requests with the following JSON payload, where `method` is one of 
 }
 ```
 
-:::caution
-These methods aren't part of the semantic versioning contract, and may change without notice.
+:::caution[Not covered by semantic versioning]
+These methods are not part of the semantic versioning contract and can change without notice.
 :::
 
 [//]: # "Start-custom-methods"
