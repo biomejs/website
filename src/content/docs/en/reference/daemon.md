@@ -33,6 +33,10 @@ Accepts `SupportsFeatureParams`.
 ```ts
 interface SupportsFeatureParams {
 	features: FeatureName;
+	/**
+	 * Controls whether the ignore checks also cover the directories that contain the file.
+	 */
+	ignoreKind: IgnoreKind;
 	inlineConfig?: Configuration;
 	/**
 	 * Features that shouldn't be enabled
@@ -116,7 +120,7 @@ interface ScanProjectParams {
 	scanKind: ScanKind;
 	verbose?: boolean;
 	/**
-	 * Whether the watcher should watch this path. Does nothing if the watcher is already watching this path.
+	 * Whether the scan should watch every folder it traverses. Referenced-files scans watch only folders containing indexed dependencies.
 	 */
 	watch: boolean;
 }
@@ -236,9 +240,9 @@ interface PathIsIgnoredParams {
 	 */
 	features: FeatureName;
 	/**
-	 * Controls how to ignore check should be done
+	 * Controls whether the ignore checks also cover the directories that contain the path.
 	 */
-	ignoreKind?: IgnoreKind;
+	ignoreKind: IgnoreKind;
 	/**
 	 * Whether the path is a directory. Used to skip stat calls when the caller already knows the file type from the filesystem traversal.
 	 */
