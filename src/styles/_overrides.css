@@ -120,3 +120,9 @@
 .sl-markdown-content pre code a:hover {
 	color: #fff;
 }
+
+@media (min-width: 50rem) and (max-width: 80rem) {
+	.header .right-group .social-icons {
+		display: none;
+	}
+}
