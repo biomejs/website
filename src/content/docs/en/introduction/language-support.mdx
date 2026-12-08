@@ -59,9 +59,9 @@ This experimental feature is disabled by default. Enable it with [`javascript.ex
 }
 ```
 
-With the option enabled, Biome removes extra spaces inside the opening tag of this static HTML snippet.
+For example, with the option enabled, Biome formats the following HTML snippet:
 
-```diff
+```diff title="file.js"
 -const greeting = html`<div   class="greeting"  >Hello!</div>`;
 +const greeting = html`<div class="greeting">Hello!</div>`;
 ```
