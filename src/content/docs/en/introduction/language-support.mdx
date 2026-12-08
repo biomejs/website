@@ -43,12 +43,13 @@ Biome supports only the official syntax. The team starts development of the new 
 
 ### Embedded languages support (experimental)
 
-Biome supports the following languages embedded in template literals in JavaScript:
+Biome supports the following languages embedded in template literals in JavaScript and TypeScript:
 
 - CSS (`css` or `styled` tag)
 - GraphQL (`gql` or `graphql` tag)
+- HTML (`html` tag, formatting only)
 
-This feature is still experimental and disabled by default. To enable this feature, set the `javascript.experimentalEmbeddedSnippetsEnabled` option.
+This experimental feature is disabled by default. Enable it with [`javascript.experimentalEmbeddedSnippetsEnabled`](/reference/configuration/#javascriptexperimentalembeddedsnippetsenabled).
 
 ```json title=biome.json
 {
@@ -56,6 +57,13 @@ This feature is still experimental and disabled by default. To enable this featu
     "experimentalEmbeddedSnippetsEnabled": true
   }
 }
+```
+
+For example, with the option enabled, Biome formats the following HTML snippet:
+
+```diff title="file.js"
+-const greeting = html`<div   class="greeting"  >Hello!</div>`;
++const greeting = html`<div class="greeting">Hello!</div>`;
 ```
 
 ## Google Apps Script support

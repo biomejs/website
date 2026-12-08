@@ -1220,9 +1220,11 @@ Enables or disables assist actions for JavaScript and languages that extend it.
 **Type:** `boolean`<br />
 **Default:** `false`
 
-Enables experimental parsing, formatting, linting, diagnostics, and fixes for CSS and GraphQL snippets embedded in JavaScript and TypeScript template literals.
+Enables experimental parsing, formatting, linting, diagnostics, and fixes for CSS and GraphQL snippets embedded in JavaScript and TypeScript template literals. It also enables formatting for static HTML in `html` tagged templates.
 
-Biome recognizes CSS in `css` and `styled` templates and GraphQL in `gql` and `graphql` templates or calls. Templates containing interpolations are not currently supported.
+Biome recognizes CSS in `css` and `styled` templates, including those with interpolations. It recognizes GraphQL in static `gql` and `graphql` tagged templates and in calls to `graphql` with a static template literal.
+
+Biome leaves an HTML template unchanged when it contains interpolations, JavaScript escapes, invalid markup, or a trailing HTML comment. See the [embedded HTML example](/introduction/language-support/#embedded-languages-support-experimental).
 
 ## `json`
 
