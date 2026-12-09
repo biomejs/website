@@ -481,6 +481,13 @@ export function GET() {
 					"required": ["eslintDrizzle"]
 				},
 				{
+					"description": "Rules from [Convex ESLint Plugin](https://docs.convex.dev/linting/eslint)",
+					"type": "object",
+					"properties": { "eslintConvex": { "type": "string" } },
+					"additionalProperties": false,
+					"required": ["eslintConvex"]
+				},
+				{
 					"description": "Action for https://github.com/keithamus/sort-package-json",
 					"type": "string",
 					"const": "sortPackageJson"
@@ -519,6 +526,20 @@ export function GET() {
 					"properties": { "eslintTanstackQuery": { "type": "string" } },
 					"additionalProperties": false,
 					"required": ["eslintTanstackQuery"]
+				},
+				{
+					"description": "Rules from [stylelint-scss](https://github.com/stylelint-scss/stylelint-scss)",
+					"type": "object",
+					"properties": { "stylelintScss": { "type": "string" } },
+					"additionalProperties": false,
+					"required": ["stylelintScss"]
+				},
+				{
+					"description": "Rules from the `oxc` plugin of [Oxlint](https://oxc.rs/docs/guide/usage/linter)",
+					"type": "object",
+					"properties": { "oxc": { "type": "string" } },
+					"additionalProperties": false,
+					"required": ["oxc"]
 				}
 			]
 		},

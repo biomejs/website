@@ -1,38 +1,37 @@
 ---
 title: Language support
-description: Languages and features supported by Biome.
+description: See which languages Biome parses, formats, and lints, and how to configure each of them.
 ---
 
 import LanguageSupportLegend from "@/components/LanguageSupportLegend.astro";
+import LanguageSupportStatus from "@/components/LanguageSupportStatus.astro";
 
 Biome aims to support every major language used in web projects, and support for each one comes in stages. The table below shows where each language stands today.
 
-| Language                                          | Parsing                                              | Formatting                                           | Linting                                              | GritQL plugins                                      | JavaScript plugins                                  |
-|---------------------------------------------------|------------------------------------------------------|------------------------------------------------------|------------------------------------------------------|-----------------------------------------------------|-----------------------------------------------------|
-| [JavaScript](#javascript-support)                 | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>   | <span aria-label="Supported" role="img">✅</span>   |
-| [TypeScript](#typescript-support)                 | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>   | <span aria-label="Supported" role="img">✅</span>   |
-| JSX                                               | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>   | <span aria-label="Supported" role="img">✅</span>   |
-| TSX                                               | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>   | <span aria-label="Supported" role="img">✅</span>   |
-| [Google Apps Script](#google-apps-script-support) | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>   | <span aria-label="Supported" role="img">✅</span>   |
-| JSON                                              | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>   | <span aria-label="Not started" role="img">🚫</span> |
-| JSONC                                             | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Supported" role="img">✅</span>   | <span aria-label="Not started" role="img">🚫</span> |
-| HTML*                                             | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Not started" role="img">🚫</span> | <span aria-label="Not started" role="img">🚫</span> |
-| SVG                                               | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Supported" role="img">✅</span>    | <span aria-label="Not started" role="img">🚫</span> | <span aria-label="Not started" role="img">🚫</span> |
-| [Vue](#html-super-languages-support)              | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Not started" role="img">🚫</span> | <span aria-label="Not started" role="img">🚫</span> |
-| [Svelte](#html-super-languages-support)           | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Not started" role="img">🚫</span> | <span aria-label="Not started" role="img">🚫</span> |
-| [Astro](#html-super-languages-support)            | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Experimental" role="img">🟡</span> | <span aria-label="Not started" role="img">🚫</span> | <span aria-label="Not started" role="img">🚫</span> |
-| CSS                                               | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅</span>   | <span aria-label="Not started" role="img">🚫</span> |
-| SCSS                                              | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Not started" role="img">🚫</span> | <span aria-label="Not started" role="img">🚫</span> |
-| YAML                                              | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Not started" role="img">🚫</span> | <span aria-label="Not started" role="img">🚫</span> |
-| GraphQL                                           | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Not started" role="img">🚫</span> | <span aria-label="Not started" role="img">🚫</span> |
-| [Markdown](#markdown-support)                     | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Not started" role="img">🚫</span> | <span aria-label="Not started" role="img">🚫</span> |
-| GritQL                                            | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Supported" role="img">✅️</span>    | <span aria-label="Not started" role="img">🚫</span>  | <span aria-label="Not started" role="img">🚫</span> | <span aria-label="Not started" role="img">🚫</span> |
+| Language                                          | Parsing                                         | Formatting                                      | Linting                                         | GritQL plugins                                | JavaScript plugins                            |
+|---------------------------------------------------|-------------------------------------------------|-------------------------------------------------|-------------------------------------------------|-----------------------------------------------|-----------------------------------------------|
+| [JavaScript](#javascript-support)                 | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="supported" />  |
+| [TypeScript](#typescript-support)                 | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="supported" />  |
+| JSX                                               | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="supported" />  |
+| TSX                                               | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="supported" />  |
+| [Google Apps Script](#google-apps-script-support) | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="supported" />  |
+| JSON                                              | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="notStarted" /> |
+| JSONC                                             | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="notStarted" /> |
+| [HTML](#html-support)*                            | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| SVG                                               | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| [Vue](#html-super-languages-support)              | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| [Svelte](#html-super-languages-support)           | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| [Astro](#html-super-languages-support)            | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="experimental" /> | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| CSS                                               | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />  | <LanguageSupportStatus status="notStarted" /> |
+| SCSS                                              | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| YAML                                              | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| GraphQL                                           | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| [Markdown](#markdown-support)                     | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
+| GritQL                                            | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="supported" />    | <LanguageSupportStatus status="notStarted" />   | <LanguageSupportStatus status="notStarted" /> | <LanguageSupportStatus status="notStarted" /> |
 
 <LanguageSupportLegend />
 
-*\* currently requires [explicit opt-in](/reference/configuration/#html)*
-
-Biome recognizes files with the `.html` and `.htm` extensions as HTML.
+*\* Formatting requires an [explicit opt-in](#html-support).*
 
 ## JavaScript support
 
@@ -48,7 +47,7 @@ Biome supports the following languages embedded in template literals in JavaScri
 - CSS (`css` or `styled` tag)
 - GraphQL (`gql` or `graphql` tag)
 
-This feature is still experimental and disabled by default. To enable this feature, set the `javascript.experimentalEmbeddedSnippetsEnabled` option.
+This feature is experimental and disabled by default. To enable it, set the `javascript.experimentalEmbeddedSnippetsEnabled` option:
 
 ```json title=biome.json
 {
@@ -85,29 +84,36 @@ Biome supports TypeScript version 5.9.
 
 ## JSONC support
 
-JSONC stands for "JSON with Comments." This format is widely used by various tools like [VS Code](https://code.visualstudio.com/docs/languages/json#_json-with-comments), [TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html), [Babel](https://babeljs.io/docs/config-files), etc. because it lets users add comments to configuration files. However, since JSONC isn't a strictly defined standard, there's some variation in how different tools handle trailing commas in JSONC files. To accommodate this, Biome doesn't provide a dedicated language configuration for JSONC. Instead, we've enhanced our JSON parsing and formatting capabilities with options like `json.parser.allowComments`, `json.parser.allowTrailingCommas`, and `json.formatter.trailingCommas`. This approach allows Biome to effectively support different variants of JSON files.
+JSONC stands for "JSON with Comments". Tools such as [VS Code](https://code.visualstudio.com/docs/languages/json#_json-with-comments), [TypeScript](https://www.typescriptlang.org/docs/handbook/tsconfig-json.html), and [Babel](https://babeljs.io/docs/config-files) use it because it lets you add comments to configuration files. JSONC is not a strictly defined standard, so tools differ in how they handle trailing commas.
 
-For files with an extension name of `.jsonc` or those identified as `jsonc` according to the [language identifier](https://code.visualstudio.com/docs/languages/identifiers), Biome automatically applies the following default settings for parsing and formatting them:
+For this reason, Biome has no separate language configuration for JSONC. Instead, three JSON options control how Biome handles comments and trailing commas, so you can support each variant of JSON. 
 
-- `json.parser.allowComments`: `true`
-- `json.parser.allowTrailingCommas`: `true`
-- `json.formatter.trailingCommas`: `none`
+For files with the `.jsonc` extension, or with the `jsonc` [language identifier](https://code.visualstudio.com/docs/languages/identifiers), Biome sets them as follows by default:
 
-Please note, some well-known files like `tsconfig.json` and `.babelrc` don't use the `.jsonc` extension but still allow comments and trailing commas. While others, such as `.eslintrc.json`, only allow comments. Biome is able to identify these files and adjusts the `json.parser.allowTrailingCommas` option accordingly to ensure they are correctly parsed.
+- [`json.parser.allowComments`](/reference/configuration#jsonparserallowcomments): `true`
+- [`json.parser.allowTrailingCommas`](/reference/configuration#jsonparserallowtrailingcommas): `true`
+- [`json.formatter.trailingCommas`](/reference/configuration#jsonformattertrailingcommas): `none`
 
-[This section](/guides/configure-biome#well-known-files) gives the full list of well-known files that Biome can recognize.
+Some well-known files, such as `tsconfig.json` and `.babelrc`, do not use the `.jsonc` extension but still allow comments and trailing commas. Others, such as `.eslintrc.json`, only allow comments. 
 
-## HTML super languages support
+Biome recognizes these files by their name and sets `json.parser.allowTrailingCommas` accordingly, so it parses them correctly. See [Well-known files](#well-known-files) for the full list.
 
-Since version `v2.3.0`, Biome supports Vue, Svelte and Astro file out of the box. This means that Biome is able to format and lint the HTML, CSS and JavaScript parts of the files.
+## HTML support
 
-However, this **support must be considered experimental** and subject to changes and improvements. In `v2.3.0`, we landed the architecture that enables this feature, however some formatting and linting rules must be adjusted.
+Biome recognizes files with the `.html` and `.htm` extensions as HTML.
 
-Since version `v2.4.0`, Biome has much better support for language-specific syntax, for example, the control-flow syntax of Svelte (e.g. `{#if}{/if}`). This should be sufficient for the majority of Svelte 5 projects, but newer features, rare syntax, or edge cases might not be covered yet.
+The HTML formatter is experimental and disabled by default. To format HTML files, set [`html.formatter.enabled`](/reference/configuration#htmlformatterenabled) to `true`.
 
-Lint rules that work across embedded languages have support (and work a bit better since `v2.5.0`), but may flag some false positives, as the work is still in progress.
+### HTML super languages support
 
-Since full support is still experimental, it must be enabled explicitly. The formatter is still experimental, so it must also be enabled explicitly.
+Biome supports Vue, Svelte, and Astro files: it formats and lints their HTML, CSS, and JavaScript parts.
+
+This **support is experimental**. Biome understands the syntax of each language, but newer features, rare syntax, and edge cases might not work yet. Some formatting and lint rules still need adjusting, and rules that work across embedded languages can report false positives.
+
+For Svelte, Biome understands syntax such as control-flow blocks (`{#if}{/if}`), which covers most Svelte 5 projects. Svelte 4 and earlier versions are not supported.
+
+Because full support is experimental, you must enable it explicitly. The HTML formatter is experimental too, so enable it as well:
+
 ```json title=biome.json
 {
   "html": {
@@ -119,9 +125,7 @@ Since full support is still experimental, it must be enabled explicitly. The for
 }
 ```
 
-### Linting HTML-ish languages
-
-If you **lint** `.svelte`, `.astro` or `.vue` files and `html.experimentalFullSupportEnabled` is `false`, it's advised to turn off a few additional rules to prevent false positive linting errors caused by our partial support. Use the option `overrides` for that:
+If you keep full support disabled and still **lint** `.svelte`, `.astro`, or `.vue` files, Biome only partially understands them, so some rules report false positives. Turn these rules off for those files with `overrides`:
 
 ```json title=biome.json
 {
@@ -145,12 +149,11 @@ If you **lint** `.svelte`, `.astro` or `.vue` files and `html.experimentalFullSu
 }
 ```
 
-
 ## Markdown support
 
 Biome supports the [CommonMark](https://commonmark.org/) specification plus [GitHub-Flavored Markdown](https://github.github.com/gfm/) by default.
 
-Biome treats the info string of a fenced code block as a file extension and formats the block's content accordingly. If Biome doesn't recognize the info string, it leaves the code block unchanged.
+Biome treats the info string of a fenced code block as a file extension and formats the block's content accordingly. If Biome does not recognize the info string, it leaves the code block unchanged.
 
 ````diff title="file.md" ins="js"
 ```js
@@ -163,7 +166,7 @@ Biome treats the info string of a fenced code block as a file extension and form
 ```
 ````
 
-Quoted fenced code blocks are intentionally ignored and won't be supported.
+Biome deliberately leaves fenced code blocks inside block quotes unchanged:
 
 ```md
 > ```js
@@ -173,20 +176,19 @@ Quoted fenced code blocks are intentionally ignored and won't be supported.
 
 ## Formatting with different settings
 
-With Biome, you can control the formatting of different languages. Now that Biome can process multiple languages in the same file,
-the chances of inconsistencies can grow based on your configuration.
+You can set formatter options for each language. Because Biome can process several languages in the same file, different settings can produce inconsistent output.
 
-For example, you could risk having a file mixed with tabs and spaces when formatting a HTML-ish file that contains JavaScript and CSS code, like in the following example (we assume full support is enabled):
+For example, with full HTML support enabled, the following configuration formats the JavaScript in a Vue, Svelte, or Astro file with tabs and its CSS with spaces, so the file mixes both:
 
 ```json title=biome.json
 {
   "javascript": {
-    "format": {
+    "formatter": {
       "indentStyle": "tab"
     }
   },
   "css": {
-    "format": {
+    "formatter": {
       "indentStyle": "space",
       "indentWidth": 4
     }
@@ -194,8 +196,63 @@ For example, you could risk having a file mixed with tabs and spaces when format
 }
 ```
 
-We created a [GitHub discussion](https://github.com/biomejs/biome/discussions/7754) to address the issue, join the discussion and let us know what you think.
+How Biome should handle this is still an open question. To share your use case, join the [GitHub discussion](https://github.com/biomejs/biome/discussions/7754).
 
 :::note
-This last section might become outdated, so it's advised to use the [playground](https://biomejs.dev/playground), and check if your feature has been implemented.
+This behavior changes often, so this section might get out of date. To check the current behavior, try your configuration in the [playground](/playground).
 :::
+
+## Well-known files
+
+Biome parses the following files as JSON, with both `json.parser.allowComments` and `json.parser.allowTrailingCommas` set to `false`:
+
+- `.all-contributorsrc`
+- `.arcconfig`
+- `.auto-changelog`
+- `.bowerrc`
+- `.c8rc`
+- `.htmlhintrc`
+- `.imgbotconfig`
+- `.jslintrc`
+- `.nycrc`
+- `.tern-config`
+- `.tern-project`
+- `.vuerc`
+- `.watchmanconfig`
+- `mcmod.info`
+
+Biome parses the following files as JSON, with `json.parser.allowComments` set to `true` and `json.parser.allowTrailingCommas` set to `false`, because the tools that consume these files can only strip comments:
+
+- `.ember-cli`
+- `.eslintrc.json`
+- `.jscsrc`
+- `.jshintrc`
+- `tslint.json`
+- `turbo.json`
+
+Biome parses the following files as JSON, with both `json.parser.allowComments` and `json.parser.allowTrailingCommas` set to `true`, because the tools that consume these files accept both:
+
+- `.babelrc`
+- `.babelrc.json`
+- `.devcontainer.json`
+- `.hintrc`
+- `.hintrc.json`
+- `.oxlintrc.json`
+- `.swcrc`
+- `api-documenter.json`
+- `api-extractor.json`
+- `babel.config.json`
+- `deno.json`
+- `devcontainer.json`
+- `dprint.json`
+- `jsconfig.json`
+- `jsr.json`
+- `language-configuration.json`
+- `nx.json`
+- `project.json`
+- `tsconfig.json`
+- `typedoc.json`
+- `typescript.json`
+- All `.json` files under the `$PROJECT/.vscode/*` folder and under the [user VS Code settings folder](https://code.visualstudio.com/docs/configure/settings#_user-settingsjson-location)
+- All `.json` files under the `$PROJECT/.zed/*` folder and under the [user Zed settings folder](https://zed.dev/docs/configuring-zed#user-settings-file)
+- All `.json` files under the `$PROJECT/.cursor/*` folder and under the user Cursor settings folder

@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -163,13 +163,15 @@ function makeCommunityContent(contributors) {
 						.slice(pointer, pointer + itemsPerRow)
 						.map(({ avatar_url, login }) =>
 							[
-								"  <Image",
-								'    class="contributor-avatar"',
-								`    src="${avatar_url}"`,
-								`    alt="User ${login}"`,
-								'    width="84"',
-								'    height="84"',
-								"  />",
+								`  <a class="contributor-link" href="https://github.com/${login}">`,
+								"    <Image",
+								'      class="contributor-avatar"',
+								`      src="${avatar_url}"`,
+								`      alt="User ${login}"`,
+								'      width="84"',
+								'      height="84"',
+								"    />",
+								"  </a>",
 							].join("\n"),
 						)
 						.join("\n"),
@@ -194,7 +196,7 @@ function makeContributorsContent(contributors) {
 		IMPORT_IMAGE,
 		"---",
 		"",
-		"<h2>Code Contributors</h2>",
+		"<h2>Code contributors</h2>",
 		'<ul class="credits-people-list contributors">',
 		contributors
 			.map(({ login, avatar_url }) =>
@@ -237,6 +239,16 @@ async function main() {
 	const contributors = await getAllContributors(
 		typeof token === "string" ? token : undefined,
 	);
+
+	// Read the team IDs so core and maintainers aren't shown twice
+	// in the code contributors section.
+	const team = JSON.parse(
+		await readFile(new URL("../src/content/team.json", import.meta.url), {
+			encoding: "utf8",
+		}),
+	);
+	const teamIds = new Set(Object.values(team).map(({ id }) => id));
+
 	await Promise.all([
 		writeFile(
 			join(root, "Community.astro"),
@@ -247,7 +259,9 @@ async function main() {
 		),
 		writeFile(
 			join(root, "Contributors.astro"),
-			makeContributorsContent(contributors),
+			makeContributorsContent(
+				contributors.filter(({ id }) => !teamIds.has(id)),
+			),
 			{
 				encoding: "utf8",
 			},

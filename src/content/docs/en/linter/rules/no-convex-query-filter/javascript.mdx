@@ -1,0 +1,96 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noConvexQueryFilter (JavaScript)
+description: JavaScript (and super languages) documentation for noConvexQueryFilter
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-convex-query-filter/javascript/"}]} />
+
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Rule available since: `v2.6.10`
+- Diagnostic Category: [`lint/nursery/noConvexQueryFilter`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- This rule belongs to the following domains:
+  - [`convex`](/linter/domains#convex)
+- Sources: 
+  - Same as [`@convex-dev/no-filter-in-query`](https://docs.convex.dev/linting/overview#no-filter-in-query)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noConvexQueryFilter": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow calling `.filter()` on a Convex database query.
+
+When a Convex query uses `.filter()`, the database still reads every document in the
+table (or in the range selected by an index), and only then drops the ones that don't
+match. As the table grows, the query gets slower and uses more of your database bandwidth.
+
+Use `.withIndex()` with an index on the fields you want to match, so the database only
+reads the matching documents. When an index isn't worth adding, collect the results and
+filter them in your own code: this reads the same documents as `.filter()`, but makes the
+cost visible in the code.
+
+The rule recognizes queries that start with `ctx.db.query()`, `db.query()`, or
+`db.privateSystem.query()`, including queries stored in a `const` variable.
+
+## Examples
+
+### Invalid
+
+```js
+const messages = await ctx.db
+    .query("messages")
+    .filter((q) => q.eq(q.field("author"), args.author))
+    .collect();
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:3:6 <a href=\"https://biomejs.dev/linter/rules/no-convex-query-filter\">lint/nursery/noConvexQueryFilter</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">Avoid calling </span><span style=\"color: Orange;\"><strong>.filter()</strong></span><span style=\"color: Orange;\"> on a Convex database query.</span><br />  <br />    <strong>1 │ </strong>const messages = await ctx.db<br />    <strong>2 │ </strong>    .query(&quot;messages&quot;)<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>    .filter((q) =&gt; q.eq(q.field(&quot;author&quot;), args.author))<br />   <strong>   │ </strong>     <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong>    .collect();<br />    <strong>5 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The database reads every document in the query before </span><span style=\"color: lightgreen;\"><strong>.filter()</strong></span><span style=\"color: lightgreen;\"> drops the ones that don't match, so the query gets slower as the table grows.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use </span><span style=\"color: lightgreen;\"><strong>.withIndex()</strong></span><span style=\"color: lightgreen;\"> to read only the matching documents, or collect the results and filter them in your code.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+const query = ctx.db.query("messages");
+const messages = await query.filter((q) => q.eq(q.field("author"), args.author)).collect();
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:2:30 <a href=\"https://biomejs.dev/linter/rules/no-convex-query-filter\">lint/nursery/noConvexQueryFilter</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">Avoid calling </span><span style=\"color: Orange;\"><strong>.filter()</strong></span><span style=\"color: Orange;\"> on a Convex database query.</span><br />  <br />    <strong>1 │ </strong>const query = ctx.db.query(&quot;messages&quot;);<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>const messages = await query.filter((q) =&gt; q.eq(q.field(&quot;author&quot;), args.author)).collect();<br />   <strong>   │ </strong>                             <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The database reads every document in the query before </span><span style=\"color: lightgreen;\"><strong>.filter()</strong></span><span style=\"color: lightgreen;\"> drops the ones that don't match, so the query gets slower as the table grows.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use </span><span style=\"color: lightgreen;\"><strong>.withIndex()</strong></span><span style=\"color: lightgreen;\"> to read only the matching documents, or collect the results and filter them in your code.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+const messages = await ctx.db
+    .query("messages")
+    .withIndex("by_author", (q) => q.eq("author", args.author))
+    .collect();
+
+const allMessages = await ctx.db.query("messages").collect();
+const authorMessages = allMessages.filter((message) => message.author === args.author);
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_convex_query_filter.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noConvexQueryFilter)
+- <RulePlaygroundLink rule="noConvexQueryFilter" category="lint" language="js" code={"const messages = await ctx.db\n    .query(\"messages\")\n    .filter((q) => q.eq(q.field(\"author\"), args.author))\n    .collect();\n"} />
+

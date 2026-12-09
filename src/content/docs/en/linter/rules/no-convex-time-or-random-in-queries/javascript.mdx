@@ -1,0 +1,136 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noConvexTimeOrRandomInQueries (JavaScript)
+description: JavaScript (and super languages) documentation for noConvexTimeOrRandomInQueries
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-convex-time-or-random-in-queries/javascript/"}]} />
+
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Rule available since: `v2.6.10`
+- Diagnostic Category: [`lint/nursery/noConvexTimeOrRandomInQueries`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- This rule belongs to the following domains:
+  - [`convex`](/linter/domains#convex)
+- Sources: 
+  - Same as [`@convex-dev/no-time-or-random-in-queries`](https://docs.convex.dev/linting/overview#no-time-or-random-in-queries)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noConvexTimeOrRandomInQueries": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow reading the current time or generating random values in Convex queries.
+
+Convex caches query results, so a query that reads the current time can return an
+outdated time, and a query that generates a random value keeps returning the same one.
+
+This rule checks `query()` and `internalQuery()` handlers, including the callbacks they
+pass and the functions in the same file they call, for calls such as `Date.now()`,
+`new Date()`, and `Math.random()`.
+
+Pass the time to the query as an argument instead, and generate random values in a
+mutation or an action. See the
+[Convex best practices](https://docs.convex.dev/understanding/best-practices/#date-in-queries).
+
+## Examples
+
+### Invalid
+
+```js
+export const listRecentPosts = query({
+    args: {},
+    handler: async (ctx) => {
+        const since = Date.now() - 24 * 60 * 60 * 1000;
+        return await ctx.db
+            .query("posts")
+            .withIndex("by_creation_time", (q) => q.gt("_creationTime", since))
+            .collect();
+    },
+});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:4:23 <a href=\"https://biomejs.dev/linter/rules/no-convex-time-or-random-in-queries\">lint/nursery/noConvexTimeOrRandomInQueries</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This query reads the current time with </span><span style=\"color: Orange;\"><strong>Date.now()</strong></span><span style=\"color: Orange;\">.</span><br />  <br />    <strong>2 │ </strong>    args: &#123;&#125;,<br />    <strong>3 │ </strong>    handler: async (ctx) =&gt; &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>        const since = Date.now() - 24 &#42; 60 &#42; 60 &#42; 1000;<br />   <strong>   │ </strong>                      <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>5 │ </strong>        return await ctx.db<br />    <strong>6 │ </strong>            .query(&quot;posts&quot;)<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Convex caches the result of a query and reuses it until the data the query reads changes, so the time in a cached result can be outdated. Reading the time can also make Convex discard cached results more often than needed.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Pass the time to the query as an argument, rounded to a coarse unit such as a minute, or have a mutation or a scheduled function store time-based state in the database.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+export const pickWinner = query({
+    args: {},
+    handler: async (ctx) => {
+        const entries = await ctx.db.query("entries").collect();
+        return entries[Math.floor(Math.random() * entries.length)];
+    },
+});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:5:35 <a href=\"https://biomejs.dev/linter/rules/no-convex-time-or-random-in-queries\">lint/nursery/noConvexTimeOrRandomInQueries</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This query generates a random value with </span><span style=\"color: Orange;\"><strong>Math.random()</strong></span><span style=\"color: Orange;\">.</span><br />  <br />    <strong>3 │ </strong>    handler: async (ctx) =&gt; &#123;<br />    <strong>4 │ </strong>        const entries = await ctx.db.query(&quot;entries&quot;).collect();<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>        return entries[Math.floor(Math.random() &#42; entries.length)];<br />   <strong>   │ </strong>                                  <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>    &#125;,<br />    <strong>7 │ </strong>&#125;);<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Convex caches the result of a query, so the query keeps returning the same value until the data it reads changes, instead of a new random value each time.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Generate random values in a mutation or an action instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+function isExpired(session) {
+    return session.expiresAt < Date.now();
+}
+
+export const getSession = query({
+    args: {},
+    handler: async (ctx, args) => {
+        const session = await ctx.db.get(args.sessionId);
+        return isExpired(session) ? null : session;
+    },
+});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:9:16 <a href=\"https://biomejs.dev/linter/rules/no-convex-time-or-random-in-queries\">lint/nursery/noConvexTimeOrRandomInQueries</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This query calls a function that reads the current time with </span><span style=\"color: Orange;\"><strong>Date.now()</strong></span><span style=\"color: Orange;\">.</span><br />  <br />     <strong>7 │ </strong>    handler: async (ctx, args) =&gt; &#123;<br />     <strong>8 │ </strong>        const session = await ctx.db.get(args.sessionId);<br />   <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>9 │ </strong>        return isExpired(session) ? null : session;<br />    <strong>   │ </strong>               <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>10 │ </strong>    &#125;,<br />    <strong>11 │ </strong>&#125;);<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\"><strong>Date.now()</strong></span><span style=\"color: lightgreen;\"> is called here.</span><br />  <br />    <strong>1 │ </strong>function isExpired(session) &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    return session.expiresAt &lt; Date.now();<br />   <strong>   │ </strong>                               <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>&#125;<br />    <strong>4 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Convex caches the result of a query and reuses it until the data the query reads changes, so the time in a cached result can be outdated. Reading the time can also make Convex discard cached results more often than needed.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Pass the time to the query as an argument, rounded to a coarse unit such as a minute, or have a mutation or a scheduled function store time-based state in the database.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+export const listRecentPosts = query({
+    args: { since: v.number() },
+    handler: async (ctx, args) => {
+        return await ctx.db
+            .query("posts")
+            .withIndex("by_creation_time", (q) => q.gt("_creationTime", args.since))
+            .collect();
+    },
+});
+
+export const formatDate = query({
+    args: { timestamp: v.number() },
+    handler: async (ctx, args) => new Date(args.timestamp).toISOString(),
+});
+
+export const createPost = mutation({
+    args: { body: v.string() },
+    handler: async (ctx, args) => {
+        await ctx.db.insert("posts", { body: args.body, publishedAt: Date.now() });
+    },
+});
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_convex_time_or_random_in_queries.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noConvexTimeOrRandomInQueries)
+- <RulePlaygroundLink rule="noConvexTimeOrRandomInQueries" category="lint" language="js" code={"export const listRecentPosts = query({\n    args: {},\n    handler: async (ctx) => {\n        const since = Date.now() - 24 * 60 * 60 * 1000;\n        return await ctx.db\n            .query(\"posts\")\n            .withIndex(\"by_creation_time\", (q) => q.gt(\"_creationTime\", since))\n            .collect();\n    },\n});\n"} />
+

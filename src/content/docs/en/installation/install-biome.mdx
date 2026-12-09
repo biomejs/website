@@ -12,9 +12,7 @@ export const version = await getLatestVersion("stable");
 
 Biome is distributed as an npm package and as a standalone executable. Install it with your package manager if your project already has one, or use the standalone executable when you do not use Node.js or when Biome would be the only reason to have a `package.json`.
 
-## Install Biome
-
-Install `@biomejs/biome` as a development dependency with a package manager, or use the standalone installer:
+Install `@biomejs/biome` as a development dependency with a package manager, or use the [install script](#install-script):
 
 <PackageManagerCommand
   npm={["i -D -E @biomejs/biome"]}
@@ -27,16 +25,16 @@ Install `@biomejs/biome` as a development dependency with a package manager, or 
 />
 
 :::note[Version pinning]
-When using a package manager, the `-E` flag pins the exact version in your `package.json`, so every contributor and your CI run the same version of Biome. See [why pinning matters](/internals/versioning#why-pinning-the-version-is-important).
+When using a package manager, the `-E` flag pins the exact version in your `package.json`, so every contributor and your CI run the same version of Biome. See [why pinning matters](/installation/upgrade-biome#why-pinning-the-version-is-important).
 :::
 
-Once installed, run Biome through your package manager, or directly if installed with the standalone installer. For example, `biome check` runs the formatter, the linter, and assist actions on your project:
+After you install Biome, run it through your package manager, or run `biome` directly if you used the install script. For example, `biome check` runs the formatter, the linter, and assist actions on your project:
 
 <PackageManagerBiomeCommand command="check" />
 
 ## Standalone executable
 
-The standalone executable does not need Node.js. Once installed, run it as `biome` directly.
+The standalone executable does not need Node.js. After you install it, run it as `biome` directly.
 
 ### Supported platforms
 
@@ -56,20 +54,7 @@ Use the Linux variant inside Windows Subsystem for Linux (WSL).
 
 ### Install script
 
-The installer downloads the latest stable binary and adds it to your `PATH`. It installs to `${XDG_BIN_HOME:-$HOME/.local/bin}` on macOS and Linux, and to `%LOCALAPPDATA%\Biome\bin` on Windows:
-
-<Tabs syncKey="install-script">
-  <TabItem label="bash">
-    ```shell
-    curl -fsSL https://biomejs.dev/install | bash
-    ```
-  </TabItem>
-  <TabItem label="PowerShell">
-    ```powershell
-    irm https://biomejs.dev/install.ps1 | iex
-    ```
-  </TabItem>
-</Tabs>
+The install script downloads the latest stable binary and adds it to your `PATH`. Run it with the **macOS / Linux** or **Windows** tab of the [install command](#_top) at the top of this page. It installs to `${XDG_BIN_HOME:-$HOME/.local/bin}` on macOS and Linux, and to `%LOCALAPPDATA%\Biome\bin` on Windows.
 
 :::tip
 You might need to restart your shell after installation before you can run `biome`.
@@ -79,15 +64,10 @@ To install a specific version, pass it to the installer:
 
 <Tabs syncKey="install-script">
   <TabItem label="bash">
-    ```shell
-    curl -fsSL https://biomejs.dev/install | bash -s -- --version 2.5.9
-    ```
+    <Code lang="shell" code={`curl -fsSL https://biomejs.dev/install | bash -s -- --version ${version}`} />
   </TabItem>
   <TabItem label="PowerShell">
-    ```powershell
-    $env:BIOME_VERSION = "2.5.9"
-    irm https://biomejs.dev/install.ps1 | iex
-    ```
+    <Code lang="powershell" code={`$env:BIOME_VERSION = "${version}"\nirm https://biomejs.dev/install.ps1 | iex`} />
   </TabItem>
 </Tabs>
 
@@ -132,7 +112,7 @@ Include = /etc/pacman.d/mirrorlist
 
 ### Docker
 
-Biome publishes [official Docker images](https://github.com/biomejs/docker/pkgs/container/biome) for the `amd64` and `arm64` architectures. Tags are available for every major, minor, and patch version:
+Biome publishes [official Docker images](https://github.com/biomejs/docker/pkgs/container/biome) for the `amd64` (`x64`) and `arm64` architectures. Tags are available for every major, minor, and patch version:
 
 ```text
 ghcr.io/biomejs/biome:{major}
@@ -168,23 +148,4 @@ Run it as `./biome`, or move it to a directory on your `PATH` to run it as `biom
 
 ## Upgrade Biome
 
-Upgrade Biome using the same installation method:
-
-<PackageManagerCommand
-  npm={["i -D -E @biomejs/biome@latest"]}
-  pnpm={["add -D -E @biomejs/biome@latest"]}
-  yarn={["add -D -E @biomejs/biome@latest"]}
-  bun={["add -D -E @biomejs/biome@latest"]}
-  deno={["add -D npm:@biomejs/biome@latest"]}
-  standalone={"biome upgrade"}
-/>
-
-When you run `biome upgrade`, Biome detects whether it was installed through Homebrew or as a plain binary and upgrades accordingly. If the detection is wrong, set the [`BIOME_DISTRIBUTION` environment variable](/reference/environment-variables#biome_distribution).
-
-:::note
-If you installed Biome through Winget or pacman, update it with that tool instead.
-:::
-
-After a major upgrade, run [`biome migrate`](/reference/cli#biome-migrate) to see the configuration changes the new version requires, then run it with `--write` to apply them:
-
-<PackageManagerBiomeCommand command="migrate --write" />
+To upgrade Biome to a new version, and to find the upgrade guide for each major version, see [Upgrade Biome](/installation/upgrade-biome).

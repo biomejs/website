@@ -1,0 +1,195 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noBreakInNestedLoop (JavaScript)
+description: JavaScript (and super languages) documentation for noBreakInNestedLoop
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-break-in-nested-loop/javascript/"}]} />
+
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Rule available since: `v2.6.10`
+- Diagnostic Category: [`lint/nursery/noBreakInNestedLoop`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**information**](/reference/diagnostics#information).
+- Sources: 
+  - Same as [`unicorn/no-break-in-nested-loop`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-break-in-nested-loop.md)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noBreakInNestedLoop": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow `break` statements inside nested loops and inside `switch` statements in loops.
+
+When a loop or a `switch` statement is inside another loop, it's easy to misread which
+one a `break` statement exits. Move the inner loop or `switch` statement into a separate
+function, so that each `break` statement clearly belongs to one loop.
+
+A `break` or `continue` statement with a label, such as `break outer;`, isn't reported,
+because the label names the statement it applies to. Statements inside a function that is
+written inside a loop are checked separately from that loop.
+
+## Examples
+
+### Invalid
+
+```js
+for (const item of items) {
+    for (const child of item.children) {
+        if (child.done) {
+            break;
+        }
+    }
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:4:13 <a href=\"https://biomejs.dev/linter/rules/no-break-in-nested-loop\">lint/nursery/noBreakInNestedLoop</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This </span><span style=\"color: lightgreen;\"><strong>break</strong></span><span style=\"color: lightgreen;\"> statement applies to a loop that is inside an outer loop.</span><br />  <br />    <strong>2 │ </strong>    for (const child of item.children) &#123;<br />    <strong>3 │ </strong>        if (child.done) &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>            break;<br />   <strong>   │ </strong>            <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>5 │ </strong>        &#125;<br />    <strong>6 │ </strong>    &#125;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>break</strong></span><span style=\"color: lightgreen;\"> statement applies to this loop.</span><br />  <br />    <strong>1 │ </strong>for (const item of items) &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    for (const child of item.children) &#123;<br />   <strong>   │ </strong>    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>        if (child.done) &#123;<br />    <strong>4 │ </strong>            break;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This is the outer loop.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>for (const item of items) &#123;<br />   <strong>   │ </strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong>    for (const child of item.children) &#123;<br />    <strong>3 │ </strong>        if (child.done) &#123;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">When loops and </span><span style=\"color: lightgreen;\"><strong>switch</strong></span><span style=\"color: lightgreen;\"> statements are nested, it's easy to misread which one a </span><span style=\"color: lightgreen;\"><strong>break</strong></span><span style=\"color: lightgreen;\"> statement applies to.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Move the inner loop into a separate function.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+for (const item of items) {
+    switch (item.type) {
+        case "hidden":
+            break;
+        default:
+            process(item);
+    }
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:4:13 <a href=\"https://biomejs.dev/linter/rules/no-break-in-nested-loop\">lint/nursery/noBreakInNestedLoop</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This </span><span style=\"color: lightgreen;\"><strong>break</strong></span><span style=\"color: lightgreen;\"> statement applies to a </span><span style=\"color: lightgreen;\"><strong>switch</strong></span><span style=\"color: lightgreen;\"> statement that is inside an outer loop.</span><br />  <br />    <strong>2 │ </strong>    switch (item.type) &#123;<br />    <strong>3 │ </strong>        case &quot;hidden&quot;:<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>            break;<br />   <strong>   │ </strong>            <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>5 │ </strong>        default:<br />    <strong>6 │ </strong>            process(item);<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>break</strong></span><span style=\"color: lightgreen;\"> statement applies to this </span><span style=\"color: lightgreen;\"><strong>switch</strong></span><span style=\"color: lightgreen;\"> statement.</span><br />  <br />    <strong>1 │ </strong>for (const item of items) &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    switch (item.type) &#123;<br />   <strong>   │ </strong>    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>        case &quot;hidden&quot;:<br />    <strong>4 │ </strong>            break;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This is the outer loop.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>for (const item of items) &#123;<br />   <strong>   │ </strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong>    switch (item.type) &#123;<br />    <strong>3 │ </strong>        case &quot;hidden&quot;:<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">When loops and </span><span style=\"color: lightgreen;\"><strong>switch</strong></span><span style=\"color: lightgreen;\"> statements are nested, it's easy to misread which one a </span><span style=\"color: lightgreen;\"><strong>break</strong></span><span style=\"color: lightgreen;\"> statement applies to.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Move the inner </span><span style=\"color: lightgreen;\"><strong>switch</strong></span><span style=\"color: lightgreen;\"> statement into a separate function.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+function processChildren(item) {
+    for (const child of item.children) {
+        if (child.done) {
+            break;
+        }
+    }
+}
+
+for (const item of items) {
+    processChildren(item);
+}
+
+for (const item of items) {
+    for (const child of item.children) {
+        check(child);
+    }
+}
+
+outer: for (const item of items) {
+    for (const child of item.children) {
+        if (child.done) {
+            break outer;
+        }
+    }
+}
+```
+
+## Options
+
+### `checkContinue`
+
+Type: `boolean`
+
+Default: `false`
+
+Also report `continue` statements without a label inside nested loops and inside
+`switch` statements in loops. It's off by default so that early `continue` statements in
+an inner loop, such as `if (!item.isValid) continue;`, are allowed.
+
+A `continue` statement inside a `switch` statement doesn't move to the next `case`: it
+skips to the next iteration of the loop around the `switch` statement. When this option is
+enabled, add a label to that loop and use it in the `continue` statement to make this clear.
+
+```json title='biome.json'
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noBreakInNestedLoop": {
+					"level": "on",
+					"options": {
+						"checkContinue": true
+					}
+				}
+			}
+		}
+	}
+}
+
+```
+
+#### Invalid
+
+```js
+for (const group of groups) {
+    for (const item of group) {
+        if (!item.isValid) {
+            continue;
+        }
+        save(item);
+    }
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:4:13 <a href=\"https://biomejs.dev/linter/rules/no-break-in-nested-loop\">lint/nursery/noBreakInNestedLoop</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This </span><span style=\"color: lightgreen;\"><strong>continue</strong></span><span style=\"color: lightgreen;\"> statement applies to a loop that is inside an outer loop.</span><br />  <br />    <strong>2 │ </strong>    for (const item of group) &#123;<br />    <strong>3 │ </strong>        if (!item.isValid) &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>            continue;<br />   <strong>   │ </strong>            <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>5 │ </strong>        &#125;<br />    <strong>6 │ </strong>        save(item);<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>continue</strong></span><span style=\"color: lightgreen;\"> statement applies to this loop.</span><br />  <br />    <strong>1 │ </strong>for (const group of groups) &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    for (const item of group) &#123;<br />   <strong>   │ </strong>    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>        if (!item.isValid) &#123;<br />    <strong>4 │ </strong>            continue;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This is the outer loop.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>for (const group of groups) &#123;<br />   <strong>   │ </strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong>    for (const item of group) &#123;<br />    <strong>3 │ </strong>        if (!item.isValid) &#123;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">When loops and </span><span style=\"color: lightgreen;\"><strong>switch</strong></span><span style=\"color: lightgreen;\"> statements are nested, it's easy to misread which one a </span><span style=\"color: lightgreen;\"><strong>continue</strong></span><span style=\"color: lightgreen;\"> statement applies to.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Move the inner loop into a separate function.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+for (const item of items) {
+    switch (item.type) {
+        case "hidden":
+            continue;
+    }
+    process(item);
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:4:13 <a href=\"https://biomejs.dev/linter/rules/no-break-in-nested-loop\">lint/nursery/noBreakInNestedLoop</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This </span><span style=\"color: lightgreen;\"><strong>continue</strong></span><span style=\"color: lightgreen;\"> statement is inside a </span><span style=\"color: lightgreen;\"><strong>switch</strong></span><span style=\"color: lightgreen;\"> statement, but it skips to the next iteration of the loop instead of moving to the next </span><span style=\"color: lightgreen;\"><strong>case</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />    <strong>2 │ </strong>    switch (item.type) &#123;<br />    <strong>3 │ </strong>        case &quot;hidden&quot;:<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>            continue;<br />   <strong>   │ </strong>            <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>5 │ </strong>    &#125;<br />    <strong>6 │ </strong>    process(item);<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The </span><span style=\"color: lightgreen;\"><strong>continue</strong></span><span style=\"color: lightgreen;\"> statement applies to this loop.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>for (const item of items) &#123;<br />   <strong>   │ </strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong>    switch (item.type) &#123;<br />    <strong>3 │ </strong>        case &quot;hidden&quot;:<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Add a label to the loop and use it in the </span><span style=\"color: lightgreen;\"><strong>continue</strong></span><span style=\"color: lightgreen;\"> statement, as in </span><span style=\"color: lightgreen;\"><strong>continue label;</strong></span><span style=\"color: lightgreen;\">, to make it clear which loop it applies to.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+#### Valid
+
+```js
+itemsLoop: for (const item of items) {
+    switch (item.type) {
+        case "hidden":
+            continue itemsLoop;
+    }
+    process(item);
+}
+```
+
+## See Also
+
+- The [`useEarlyContinue`](https://biomejs.dev/linter/rules/use-early-continue/) rule
+suggests early `continue` statements, which `checkContinue` reports inside nested loops.
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_break_in_nested_loop.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noBreakInNestedLoop)
+- <RulePlaygroundLink rule="noBreakInNestedLoop" category="lint" language="js" code={"for (const item of items) {\n    for (const child of item.children) {\n        if (child.done) {\n            break;\n        }\n    }\n}\n"} />
+

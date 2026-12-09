@@ -25,7 +25,7 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Require a generic fallback in font-family lists.\n\n Generic families such as `serif`, `sans-serif`, and `monospace` let the browser choose an\n available fallback when named fonts cannot be loaded. This rule checks the `font` and\n `font-family` properties.\n\n A generic family may appear anywhere in the list. It is not required when:\n\n - the property uses a CSS-wide keyword such as `inherit` or `initial`;\n - the `font` shorthand uses a system-font value such as `caption` or `menu`;\n - the final family comes from a custom property through `var()`;\n - `font-family` appears inside an `@font-face` rule.\n\n ## SCSS limitations\n\n Font values that require SCSS evaluation, including variables, interpolation, and\n user-defined function results, are ignored because the emitted font family is unknown.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n a { font-family: Arial; }\n ```\n\n ```css,expect_diagnostic\n a { font: normal 14px/32px -apple-system, BlinkMacSystemFont; }\n ```\n\n ### Valid\n\n ```css\n a { font-family: \"Lucida Grande\", \"Arial\", sans-serif; }\n ```\n\n ```css\n a { font-family: inherit; }\n ```\n\n ```css\n a { font-family: sans-serif; }\n ```\n\n ```css\n a { font-family: var(--font); }\n ```\n\n ```css\n @font-face { font-family: Gentium; }\n ```\n\n"
+            "docs": " Require a generic fallback in font-family lists.\n\n Generic families such as `serif`, `sans-serif`, and `monospace` let the browser choose an\n available fallback when named fonts cannot be loaded. This rule checks the `font` and\n `font-family` properties.\n\n A generic family may appear anywhere in the list. It is not required when:\n\n - the property uses a CSS-wide keyword such as `inherit` or `initial`;\n - the `font` shorthand uses a system-font value such as `caption` or `menu`;\n - the final family comes from a custom property through `var()`;\n - `font-family` appears inside an `@font-face` or `@font-palette-values` rule, where it is a\n   descriptor that names font families rather than a fallback list.\n\n ## SCSS limitations\n\n Font values that require SCSS evaluation, including variables, interpolation, and\n user-defined function results, are ignored because the emitted font family is unknown.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n a { font-family: Arial; }\n ```\n\n ```css,expect_diagnostic\n a { font: normal 14px/32px -apple-system, BlinkMacSystemFont; }\n ```\n\n ### Valid\n\n ```css\n a { font-family: \"Lucida Grande\", \"Arial\", sans-serif; }\n ```\n\n ```css\n a { font-family: inherit; }\n ```\n\n ```css\n a { font-family: sans-serif; }\n ```\n\n ```css\n a { font-family: var(--font); }\n ```\n\n ```css\n @font-face { font-family: Gentium; }\n ```\n\n ```css\n @font-palette-values --palette { font-family: Bixa; }\n ```\n\n"
           }
         },
         "complexity": {
@@ -206,7 +206,7 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Disallow unrecognized CSS properties.\n\n The known-property list includes standard and browser-specific properties from\n [known-css-properties](https://github.com/known-css/known-css-properties#source).\n Custom properties such as `--custom-property` and vendor-prefixed properties such as\n `-moz-align-self` or `-webkit-align-self` are allowed.\n\n ## SCSS limitations\n\n Property names containing SCSS interpolation are ignored because the emitted name cannot be\n determined statically.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n a {\n   colr: blue;\n }\n ```\n\n ```css,expect_diagnostic\n a {\n   my-property: 1;\n }\n ```\n\n ### Valid\n\n ```css\n a {\n   color: green;\n }\n ```\n\n ```css\n a {\n   fill: black;\n }\n ```\n\n ```css\n a {\n   -moz-align-self: center;\n }\n ```\n\n ## Options\n\n ### `ignore`\n\n Lists additional property names to allow, without regard to letter case. Defaults to an\n empty list.\n\n ```json,options\n {\n   \"options\": {\n     \"ignore\": [\n       \"custom-property\"\n     ]\n   }\n }\n ```\n\n #### Valid\n\n ```css,use_options\n a {\n   custom-property: black;\n }\n ```\n\n"
+            "docs": " Disallow unrecognized CSS properties.\n\n The known-property list includes standard and browser-specific properties from\n [known-css-properties](https://github.com/known-css/known-css-properties#source).\n Custom properties such as `--custom-property` and vendor-prefixed properties such as\n `-moz-align-self` or `-webkit-align-self` are allowed.\n\n ## SCSS limitations\n\n Property names containing SCSS interpolation are ignored because the emitted name cannot be\n determined statically.\n\n SCSS lets you write properties that share a prefix inside a block named after that prefix,\n such as `border: { radius: 4px; }`. These nested properties are checked by the full name\n Sass emits for them, so `radius` here is checked as `border-radius`. If the name of a\n surrounding block contains interpolation, the properties inside that block are ignored.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n a {\n   colr: blue;\n }\n ```\n\n ```css,expect_diagnostic\n a {\n   my-property: 1;\n }\n ```\n\n ### Valid\n\n ```css\n a {\n   color: green;\n }\n ```\n\n ```css\n a {\n   fill: black;\n }\n ```\n\n ```css\n a {\n   -moz-align-self: center;\n }\n ```\n\n ## Options\n\n ### `ignore`\n\n Lists additional property names to allow, without regard to letter case. Defaults to an\n empty list.\n\n ```json,options\n {\n   \"options\": {\n     \"ignore\": [\n       \"custom-property\"\n     ]\n   }\n }\n ```\n\n #### Valid\n\n ```css,use_options\n a {\n   custom-property: black;\n }\n ```\n\n"
           },
           "noUnknownPseudoClass": {
             "deprecated": false,
@@ -301,6 +301,40 @@ export function GET() {
           }
         },
         "nursery": {
+          "noExcessiveNestedBlocks": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noExcessiveNestedBlocks",
+            "link": "https://biomejs.dev/linter/rules/no-excessive-nested-blocks/css",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "stylelint": "max-nesting-depth"
+                }
+              }
+            ],
+            "docs": " Enforce a maximum depth that blocks can be nested.\n\n Deeply nested styles are difficult to read and follow. Every level of nesting also makes\n the resulting selector longer, which makes the styles harder to override. This rule reports\n `{}` blocks nested beyond the configured limit.\n\n The block of a rule or at-rule written at the top level of the file isn't nested, so it\n doesn't count as a level. Wrapping styles in a top-level at-rule, such as `@media` or\n `@layer`, doesn't add a level either. Every other block adds one level.\n\n Only the outermost block exceeding the limit is reported: blocks nested inside it aren't\n reported again.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n .a {\n     .b {\n         .c {\n             .d {\n                 .e {\n                     .f {\n                         color: red;\n                     }\n                 }\n             }\n         }\n     }\n }\n ```\n\n ### Valid\n\n ```css\n .a {\n     .b {\n         .c {\n             .d {\n                 .e {\n                     color: red;\n                 }\n             }\n         }\n     }\n }\n\n @media (width >= 600px) {\n     .a {\n         .b {\n             .c {\n                 .d {\n                     .e {\n                         color: red;\n                     }\n                 }\n             }\n         }\n     }\n }\n ```\n\n ## Options\n\n ### max\n\n Default: 4\n\n The maximum block nesting depth allowed.\n\n ```json,options\n {\n     \"options\": {\n         \"max\": 1\n     }\n }\n ```\n\n #### Invalid\n\n ```css,use_options,expect_diagnostic\n .a {\n     .b {\n         .c {\n             color: red;\n         }\n     }\n }\n ```\n\n #### Valid\n\n ```css,use_options\n .a {\n     .b {\n         color: red;\n     }\n }\n ```\n\n ### ignoreAtRules\n\n Default: `[]`\n\n A list of at-rule names, without the leading `@`. The blocks of these at-rules don't count\n as a level and are never reported. Names are matched regardless of letter case.\n\n ```json,options\n {\n     \"options\": {\n         \"max\": 1,\n         \"ignoreAtRules\": [\"media\"]\n     }\n }\n ```\n\n ```css,use_options\n .a {\n     @media print {\n         .b {\n             color: red;\n         }\n     }\n }\n ```\n\n"
+          },
+          "noExcessiveSelectorComplexity": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noExcessiveSelectorComplexity",
+            "link": "https://biomejs.dev/linter/rules/no-excessive-selector-complexity/css",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintCss": "selector-complexity"
+                }
+              }
+            ],
+            "docs": " Limit how complex selectors can be, and disallow chosen parts of selectors.\n\n Long selectors that mix many IDs, element names, attributes, and pseudo-classes are hard\n to read and hard to override. They also tie styles closely to the structure of the page,\n so small changes to the HTML can break them.\n\n This rule lets you set a maximum for each kind of selector part, and list combinators,\n pseudo-classes, pseudo-elements, attributes, and attribute operators that aren't\n allowed. The rule does nothing until at least one option is set.\n\n Each selector in a comma-separated list is checked on its own. For example, `#a, #b`\n contains two selectors with one ID each.\n\n Selectors inside a pseudo-class such as `:not()`, `:is()`, or `:has()` are checked as\n separate selectors, and don't count toward the selector that contains them. For example,\n `#a:not(#b)` contains two selectors with one ID each.\n\n Nested selectors are checked as written, without combining them with the selectors of\n their parent rules.\n\n ## Examples\n\n ### Invalid\n\n ```json,options\n {\n     \"options\": {\n         \"maxIds\": 1,\n         \"disallowPseudoClasses\": [\"hover\"]\n     }\n }\n ```\n\n ```css,expect_diagnostic,use_options\n #main #sidebar {}\n ```\n\n ```css,expect_diagnostic,use_options\n button:hover {}\n ```\n\n ### Valid\n\n ```css,use_options\n #main .sidebar,\n #footer {}\n\n #main:not(#sidebar) {}\n\n button:focus {}\n ```\n\n ## Options\n\n ### `maxIds`\n\n Default: no limit\n\n The maximum number of ID selectors, such as `#main`, allowed in a single selector.\n\n ```json,options\n {\n     \"options\": {\n         \"maxIds\": 1\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n #main > #sidebar {}\n ```\n\n #### Valid\n\n ```css,use_options\n #main .sidebar {}\n ```\n\n ### `maxTypes`\n\n Default: no limit\n\n The maximum number of type selectors allowed in a single selector. A type selector\n matches elements by their tag name, such as `div` or `a`.\n\n ```json,options\n {\n     \"options\": {\n         \"maxTypes\": 2\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n ul li a {}\n ```\n\n #### Valid\n\n ```css,use_options\n li.item a {}\n ```\n\n ### `maxAttributes`\n\n Default: no limit\n\n The maximum number of attribute selectors, such as `[type=\"text\"]`, allowed in a single\n selector.\n\n ```json,options\n {\n     \"options\": {\n         \"maxAttributes\": 1\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n [name=\"email\"][type=\"text\"] {}\n ```\n\n #### Valid\n\n ```css,use_options\n input[type=\"text\"] {}\n ```\n\n ### `maxPseudoClasses`\n\n Default: no limit\n\n The maximum number of pseudo-classes, such as `:hover` or `:first-child`, allowed in a\n single selector. Pseudo-elements such as `::before` don't count, including the older\n single-colon forms `:before`, `:after`, `:first-line`, and `:first-letter`.\n\n ```json,options\n {\n     \"options\": {\n         \"maxPseudoClasses\": 1\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n li:first-child:hover {}\n ```\n\n #### Valid\n\n ```css,use_options\n a:hover::before {}\n ```\n\n ### `maxUniversals`\n\n Default: no limit\n\n The maximum number of universal selectors (`*`) allowed in a single selector.\n\n ```json,options\n {\n     \"options\": {\n         \"maxUniversals\": 1\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n * > * {}\n ```\n\n #### Valid\n\n ```css,use_options\n .list > * {}\n ```\n\n ### `maxCompounds`\n\n Default: no limit\n\n The maximum number of compound selectors allowed in a single selector. A compound\n selector is a group of selectors written together without spaces or combinators. For\n example, `nav a.link:hover` has two compound selectors: `nav` and `a.link:hover`.\n\n ```json,options\n {\n     \"options\": {\n         \"maxCompounds\": 2\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n nav ul a {}\n ```\n\n #### Valid\n\n ```css,use_options\n nav a.link:hover {}\n ```\n\n ### `maxCombinators`\n\n Default: no limit\n\n The maximum number of combinators allowed in a single selector. A combinator is the\n symbol between two compound selectors: a space, `>`, `+`, `~`, or `||`.\n\n ```json,options\n {\n     \"options\": {\n         \"maxCombinators\": 1\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n .menu > .item > a {}\n ```\n\n #### Valid\n\n ```css,use_options\n .menu > .item {}\n ```\n\n ### `disallowCombinators`\n\n Default: `[]`\n\n Combinators that aren't allowed. Accepted values are `\" \"` (a space, which selects\n elements inside another element), `\">\"`, `\"+\"`, `\"~\"`, and `\"||\"`.\n\n ```json,options\n {\n     \"options\": {\n         \"disallowCombinators\": [\">\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n .menu > .item {}\n ```\n\n #### Valid\n\n ```css,use_options\n .menu .item {}\n ```\n\n ### `disallowPseudoClasses`\n\n Default: `[]`\n\n Pseudo-classes that aren't allowed, written without the leading colon. Names are compared\n without regard to letter case.\n\n ```json,options\n {\n     \"options\": {\n         \"disallowPseudoClasses\": [\"hover\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n a:not(.active):hover {}\n ```\n\n #### Valid\n\n ```css,use_options\n a:not(.active) {}\n ```\n\n ### `disallowPseudoElements`\n\n Default: `[]`\n\n Pseudo-elements that aren't allowed, written without the leading colons. Names are\n compared without regard to letter case. The older single-colon forms `:before`,\n `:after`, `:first-line`, and `:first-letter` are checked as well.\n\n ```json,options\n {\n     \"options\": {\n         \"disallowPseudoElements\": [\"before\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n a:before {}\n ```\n\n #### Valid\n\n ```css,use_options\n input::placeholder {}\n ```\n\n ### `disallowAttributes`\n\n Default: `[]`\n\n Attribute names that aren't allowed in attribute selectors. Names must match exactly,\n including letter case.\n\n ```json,options\n {\n     \"options\": {\n         \"disallowAttributes\": [\"class\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n [class*=\"button\"] {}\n ```\n\n #### Valid\n\n ```css,use_options\n input[type=\"text\"] {}\n ```\n\n ### `disallowAttributeMatchers`\n\n Default: `[]`\n\n Operators that aren't allowed in attribute selectors. Accepted values are `\"=\"`, `\"~=\"`,\n `\"|=\"`, `\"^=\"`, `\"$=\"`, and `\"*=\"`.\n\n ```json,options\n {\n     \"options\": {\n         \"disallowAttributeMatchers\": [\"*=\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n [class*=\"button\"] {}\n ```\n\n #### Valid\n\n ```css,use_options\n [class=\"button\"] {}\n ```\n\n ## See Also\n\n - To limit the number of classes in a selector, see [`noExcessiveSelectorClasses`](https://biomejs.dev/linter/rules/no-excessive-selector-classes/).\n\n"
+          },
           "noInvalidPropertyInitValue": {
             "deprecated": false,
             "version": "2.5.8",
@@ -309,6 +343,92 @@ export function GET() {
             "recommended": true,
             "fixKind": "none",
             "docs": " Checks that the `initial-value` of an `@property` rule follows the value format declared by its `syntax`.\n\n Browsers do not register a custom property when its `initial-value` does not follow this\n format.\n\n For function values, this rule checks the function name but does not check its arguments.\n It leaves the browser to validate:\n\n - indexed or unknown `env()` values, whose result may depend on an index or fallback;\n - math functions whose result depends on their arguments, such as `calc()`, `min()`, and\n   `max()`, used with `<angle>`, `<integer>`, `<length>`, `<length-percentage>`, `<number>`,\n   `<percentage>`, `<resolution>`, or `<time>`;\n - color functions such as `rgb()` and `color-mix()` used with `<color>`;\n - image functions such as `linear-gradient()` and `image-set()` used with `<image>`;\n - transform functions such as `rotate()` and `translateX()` used with\n   `<transform-function>` or `<transform-list>`.\n\n ## SCSS limitations\n\n An `initial-value` that requires SCSS evaluation is not validated. This includes values\n produced by variables, interpolation, arithmetic expressions, or user-defined functions.\n\n ## Examples\n\n ### Invalid\n\n `red` is a color, not a length, so the browser does not register `--size`.\n\n ```css,expect_diagnostic\n @property --size {\n   syntax: \"<length>\";\n   inherits: false;\n   initial-value: red;\n }\n ```\n\n `#fff` is a color, not an image, so the browser does not register `--background-image`.\n\n ```css,expect_diagnostic\n @property --background-image {\n   syntax: \"<image>\";\n   inherits: false;\n   initial-value: #fff;\n }\n ```\n\n `<color>#` requires one or more colors separated by commas. The browser does not register\n `--palette` because `red blue` has no comma.\n\n ```css,expect_diagnostic\n @property --palette {\n   syntax: \"<color>#\";\n   inherits: false;\n   initial-value: red blue;\n }\n ```\n\n ### Valid\n\n Both `1rem` and `calc(1px + 2px)` use length values, so they follow their declared formats.\n\n ```css\n @property --size {\n   syntax: \"<length>\";\n   inherits: false;\n   initial-value: 1rem;\n }\n\n @property --calculated-size {\n   syntax: \"<length>\";\n   inherits: false;\n   initial-value: calc(1px + 2px);\n }\n ```\n\n"
+          },
+          "noMissingScssInterpolation": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noMissingScssInterpolation",
+            "link": "https://biomejs.dev/linter/rules/no-missing-scss-interpolation/css",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "stylelintScss": "dollar-variable-no-missing-interpolation"
+                }
+              }
+            ],
+            "docs": " Disallow Sass variables and function calls in custom property values without `#{}` interpolation.\n\n Sass doesn't evaluate the value of a custom property (a property whose name starts with\n `--`), except for the parts wrapped in `#{}`. A variable or function call written there\n without interpolation is copied into the CSS as plain text, so the browser receives `$gap`\n instead of the variable's value, or `darken(#fff, 10%)` instead of a color. Sass reports no\n error.\n\n This applies wherever custom properties appear, including `@supports` and\n `@container style()` conditions. The rule only checks SCSS files.\n\n The rule reports these function calls:\n\n - module functions, such as `math.div()`;\n - Sass built-in functions, such as `darken()` and `map-get()`;\n - functions declared with `@function` in the same file, even when CSS has a function of the\n   same name, such as `rem()`;\n - `if()` calls with a `sass()` condition, such as `if(sass($flag): 1; else: 2)`.\n\n A reported call covers the variables inside it, so they aren't reported again. Other calls\n aren't reported, because they can be CSS functions or text that JavaScript reads, such as\n `spring(1, 100, 10)`. Variables inside them are still reported.\n\n Inside `url()`, only a variable at the start of the URL is reported, such as `url($path)`. A\n `$` elsewhere in a URL is treated as part of the address.\n\n The fix wraps a variable in `#{}`. It isn't offered for function calls, for a variable that\n starts a URL, such as `url($path)`, or for a variable in an `if()` condition. It also isn't\n offered for a variable inside a call that is neither a known CSS function nor reported by the\n rule, such as `bpx($size)`, because that call could be a Sass function from another file, and\n then the whole call needs `#{}`.\n\n :::note\n Sass built-in functions that share their name with a CSS function, such as `saturate()`,\n `invert()`, `min()` and `max()`, aren't reported, because the rule can't tell the two apart.\n Call them through their module, such as `math.max()`, so the rule can check them.\n\n Functions from other files that are called without a module name, after `@use ... as *` or\n `@import`, aren't reported either, because the rule only reads the current file.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```scss,expect_diagnostic\n $gap: 8px;\n\n :root {\n   --gap: $gap;\n }\n ```\n\n ```scss,expect_diagnostic\n @use \"sass:math\";\n\n :root {\n   --pi: math.$pi;\n }\n ```\n\n ```scss,expect_diagnostic\n :root {\n   --muted: darken(#fff, 10%);\n }\n ```\n\n ```scss,expect_diagnostic\n @use \"sass:math\";\n\n :root {\n   --half: math.div(8px, 2);\n }\n ```\n\n ### Valid\n\n ```scss\n @use \"sass:math\";\n\n $gap: 8px;\n\n :root {\n   --gap: #{$gap};\n   --half: #{math.div(8px, 2)};\n   --label: \"$gap\";\n   --width: calc(100% - var(--gutter));\n }\n\n a {\n   margin: $gap;\n }\n ```\n\n"
+          },
+          "noPseudoElementInFunctionalPseudoClass": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noPseudoElementInFunctionalPseudoClass",
+            "link": "https://biomejs.dev/linter/rules/no-pseudo-element-in-functional-pseudo-class/css",
+            "recommended": false,
+            "fixKind": "none",
+            "docs": " Disallow pseudo-elements inside `:is()`, `:where()`, `:not()` and `:has()`.\n\n These pseudo-classes only accept selectors that match elements. A pseudo-element such as\n `::before` isn't allowed inside them, so browsers drop the selector that contains it:\n `:is()` and `:where()` ignore that argument, while `:not()` and `:has()` make the whole\n selector invalid. Either way, the styles never apply to the pseudo-element.\n\n The rule also checks the older `:matches()`, and reports the single-colon forms `:before`,\n `:after`, `:first-line` and `:first-letter`, because browsers treat them as pseudo-elements\n too.\n\n Other functional pseudo-classes and pseudo-elements, such as `:host()` and `::slotted()`, and\n pseudo-classes whose name uses SCSS interpolation, aren't checked.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n .card:is(.featured::before) {\n   content: \"\";\n }\n ```\n\n ```css,expect_diagnostic\n li:not(::marker) {\n   color: red;\n }\n ```\n\n ### Valid\n\n ```css\n .card:is(.featured, .pinned)::before {\n   content: \"\";\n }\n\n li:not(.done)::marker {\n   color: red;\n }\n ```\n\n"
+          },
+          "noScssDeprecatedColorFunctions": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noScssDeprecatedColorFunctions",
+            "link": "https://biomejs.dev/linter/rules/no-scss-deprecated-color-functions/css",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "stylelintScss": "function-color-channel"
+                }
+              }
+            ],
+            "docs": " Disallow the deprecated Sass functions that read one channel of a color.\n\n Sass has deprecated functions such as `red()`, `color.hue()` and `opacity()`, and plans to\n remove them. `color.channel()` replaces all of them. The rule also reports `color.alpha()`,\n which isn't deprecated but fails for colors outside the `rgb`, `hsl` and `hwb` color\n spaces, and `blackness()`, which isn't a Sass function.\n\n The rule checks the values of properties and Sass variables. It doesn't check the `filter`\n property, where `opacity()` is the CSS filter function.\n\n :::note\n Module functions are only recognized through the `color` namespace, as in `color.hue()`.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```scss,expect_diagnostic\n @use \"sass:color\";\n\n a {\n   opacity: color.alpha($brand);\n }\n ```\n\n ```scss,expect_diagnostic\n a {\n   opacity: opacity($brand);\n }\n ```\n\n ```scss,expect_diagnostic\n $hue: hue($brand);\n ```\n\n ### Valid\n\n ```scss\n @use \"sass:color\";\n\n $hue: color.channel($brand, \"hue\", $space: hsl);\n\n a {\n   opacity: color.channel($brand, \"alpha\");\n   filter: opacity(50%);\n }\n ```\n\n"
+          },
+          "noScssNullComparison": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noScssNullComparison",
+            "link": "https://biomejs.dev/linter/rules/no-scss-null-comparison/css",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "stylelintScss": "at-if-no-null"
+                }
+              }
+            ],
+            "docs": " Disallow comparing values to `null` in Sass `@if` conditions.\n\n In Sass, `null` counts as false in a condition. Writing `$value == null` or `$value != null`\n in an `@if` condition is longer than needed: `not $value` and `$value` check the same thing\n in most cases.\n\n The rule checks the conditions of `@if` and `@else if`, including comparisons combined\n with `and`, `or` and `not`.\n\n A `!= null` check followed by `and`, as in `$value != null and $value > 1`, isn't reported.\n This is a common way to check that a value exists before using it in the rest of the\n condition.\n\n :::note\n `false` also counts as false in a condition. If a value can be `false` and your code needs\n to treat `false` differently from `null`, keep the comparison and suppress the rule for that\n line.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```scss,expect_diagnostic\n a {\n   @if $value == null {}\n }\n ```\n\n ```scss,expect_diagnostic\n a {\n   @if $value != null {}\n }\n ```\n\n ### Valid\n\n ```scss\n a {\n   @if $value {}\n   @if not $value {}\n   @if $value != null and $value > 1 {}\n }\n ```\n\n"
+          },
+          "noSelfNestedLayer": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noSelfNestedLayer",
+            "link": "https://biomejs.dev/linter/rules/no-self-nested-layer/css",
+            "recommended": false,
+            "fixKind": "none",
+            "docs": " Disallow nesting a cascade layer inside a layer with the same name.\n\n A layer name written inside an `@layer` block is relative to that block. Writing the\n enclosing layer's name again doesn't add styles to that layer: it creates a sublayer. For\n example, `@layer base { @layer base { ... } }` creates `base.base`, which has its own place in\n the cascade order. The styles still apply, so the mistake is easy to miss.\n\n The rule also reports names that start with an enclosing layer's name, such as `@layer base.reset`\n inside `@layer base`, which creates `base.base.reset` instead of `base.reset`.\n\n In SCSS, a name that uses interpolation only matches the same interpolation, such as\n `@layer #{$name}` inside `@layer #{$name}`.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n @layer components {\n   @layer components {\n     .button {\n       color: red;\n     }\n   }\n }\n ```\n\n ```css,expect_diagnostic\n @layer base {\n   @layer base.reset {\n     * {\n       margin: 0;\n     }\n   }\n }\n ```\n\n ### Valid\n\n ```css\n @layer base {\n   @layer reset {\n     * {\n       margin: 0;\n     }\n   }\n }\n ```\n\n"
+          },
+          "noShortTimeValues": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noShortTimeValues",
+            "link": "https://biomejs.dev/linter/rules/no-short-time-values/css",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "stylelint": "time-min-milliseconds"
+                }
+              }
+            ],
+            "docs": " Disallow animation and transition times that are shorter than a configured minimum.\n\n An animation or transition that is too short is hard to see, and can look\n like flickering instead of smooth motion. A delay that is too short is hard\n to notice at all.\n\n This rule checks the times in the `transition-duration`, `transition-delay`,\n `animation-duration`, and `animation-delay` properties, and in the\n `transition` and `animation` properties that combine them. It also checks\n these properties when they have a browser prefix, such as\n `-webkit-transition`.\n\n Times of zero or less are allowed.\n\n Each time is checked as it is written. The rule doesn't work out the result\n of a calculation, so `calc(10ms * 20)` is reported when `minimum` is `100`.\n\n In SCSS files, the rule also checks nested properties, such as\n `transition: { duration: 80ms; }`.\n\n This rule does nothing until the `minimum` option is set.\n\n ## Examples\n\n ### Invalid\n\n The following examples report a diagnostic when `minimum` is `100`:\n\n ```json,options\n {\n     \"options\": {\n         \"minimum\": 100\n     }\n }\n ```\n\n ```css,expect_diagnostic,use_options\n a { transition-duration: 80ms; }\n ```\n\n ```css,expect_diagnostic,use_options\n a { animation-delay: 0.01s; }\n ```\n\n ```css,expect_diagnostic,use_options\n a { transition: background-color 6ms linear; }\n ```\n\n ### Valid\n\n ```css,use_options\n a { transition-duration: 0.8s; }\n a { animation-delay: 100ms; }\n a { transition: background-color 600ms linear; }\n a { animation: slide 8s, fade 0s; }\n ```\n\n ## Options\n\n ### `minimum`\n\n Type: `number`\n\n Default: none. The rule does nothing until this option is set.\n\n The shortest time allowed, as a whole number of milliseconds. Times written in seconds are\n converted before they are compared, so `0.1s` is the same as `100ms`.\n\n ```json,options\n {\n     \"options\": {\n         \"minimum\": 200\n     }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n a { animation: slide 150ms ease-in; }\n ```\n\n #### Valid\n\n ```css,use_options\n a { animation: slide 0.2s ease-in; }\n ```\n\n"
           },
           "noUndeclaredCustomProperties": {
             "deprecated": false,
@@ -327,6 +447,74 @@ export function GET() {
             "recommended": false,
             "fixKind": "none",
             "docs": " Reports CSS class selectors that are never referenced in any JSX or HTML file.\n\n This rule checks all CSS class selectors (`.foo`) in a CSS file and verifies\n that each class name is referenced somewhere in a `class=` or `className=`\n attribute in an HTML or JSX file that imports (directly or transitively) the\n CSS file.\n\n Classes inside `:global(.foo)` are excluded from this check, as they are\n intended to be used by external consumers without explicit imports.\n\n ## SCSS limitations\n\n This rule does not evaluate SCSS. Interpolated class names are ignored, and `@extend`\n references are not treated as class references. Statically named classes inside mixin bodies\n are checked as authored even when the mixin is not included.\n\n ## Examples\n\n ### Invalid\n\n ```css,file=styles.css\n .unused { color: red; }  /* Class \"unused\" is never referenced */\n .used { color: blue; }\n ```\n\n ```jsx,file=App.jsx\n import \"./styles.css\";\n export default () => <div className=\"used\" />;\n ```\n\n ### Valid\n\n ```css,file=styles.css\n .button { color: blue; }\n .container { padding: 1rem; }\n ```\n\n ```jsx,file=App.jsx\n import \"./styles.css\";\n export default () => (\n     <div className=\"container\">\n         <button className=\"button\">Click</button>\n     </div>\n );\n ```\n\n"
+          },
+          "noZeroLengthUnit": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noZeroLengthUnit",
+            "link": "https://biomejs.dev/linter/rules/no-zero-length-unit/css",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "stylelint": "length-zero-no-unit"
+                }
+              }
+            ],
+            "docs": " Disallow units on zero lengths.\n\n A length of zero is the same distance in every unit, so `0px`, `0em`, and `0rem` all mean the same as `0`.\n CSS allows a zero length to be written without a unit, which is shorter and keeps zero values consistent.\n\n This rule checks length units, such as `px`, `em`, `rem`, `vw`, and `cm`.\n It doesn't report zeros with other kinds of units, such as `0s`, `0deg`, `0%`, and `0fr`, because only lengths can be written without a unit.\n\n The rule also doesn't report a zero length in the following places, where removing the unit changes the meaning of the value or makes it invalid:\n\n - Inside math functions, such as `calc()`, `min()`, `max()`, and `clamp()`.\n - In the `line-height` and `flex` properties, and in the line height of the `font` property, which is the value after the `/`.\n   In these places, a `0` without a unit is read as a plain number instead of a length.\n - In the value of a Sass variable, such as `$gap: 0px`.\n\n ## Custom properties\n\n The rule reports zero lengths in custom properties, such as `--gap: 0px`, but the fix is unsafe there.\n Removing the unit can break a `calc()` that uses the custom property:\n `calc(var(--gap) + 1px)` is valid when `--gap` is `0px`, and invalid when `--gap` is `0`.\n For the same reason, the fix is unsafe for values passed to or returned from custom functions, which are functions defined with `@function`.\n\n The fix is also unsafe in SCSS files, because Sass calculations treat `0px` and `0` differently.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n a {\n   top: 0px;\n }\n ```\n\n ```css,expect_diagnostic\n a {\n   margin: 0.0em auto;\n }\n ```\n\n ```css,expect_diagnostic\n @media (min-width: 0px) {}\n ```\n\n ```css,expect_diagnostic\n a {\n   --gap: 0px;\n }\n ```\n\n ### Valid\n\n ```css\n a {\n   top: 0;\n   left: 2px;\n   transition-delay: 0s;\n   width: calc(0px + 100%);\n   line-height: 0px;\n   flex: 1 1 0px;\n   font: 16px/0px sans-serif;\n }\n ```\n\n"
+          },
+          "useConsistentFontWeightNotation": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "useConsistentFontWeightNotation",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-font-weight-notation/css",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "stylelint": "font-weight-notation"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent notation for font weights.\n\n A font weight can be written as a number, such as `700`, or as a keyword, such as `bold`.\n The keywords `normal` and `bold` are the same as the numbers `400` and `700`. Writing font\n weights the same way everywhere makes styles easier to read and compare.\n\n This rule checks the `font-weight` property, including the two weights allowed in\n `@font-face`, and the weight in the `font` shorthand property. Values that come from\n variables, such as `var(--weight)` or Sass variables, are ignored.\n\n The keywords `bolder` and `lighter` set a weight relative to the parent element, so no\n single number replaces them. With the `\"numeric\"` notation, they are reported without a\n fix unless the `ignoreRelative` option is enabled.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n a { font-weight: bold; }\n ```\n\n ```css,expect_diagnostic\n a { font: italic normal 20px sans-serif; }\n ```\n\n ```css,expect_diagnostic\n a { font-weight: lighter; }\n ```\n\n ### Valid\n\n ```css\n a { font-weight: 700; }\n a { font: italic 400 20px sans-serif; }\n a { font-weight: var(--weight); }\n @font-face { font-weight: 400 700; }\n ```\n\n ## Options\n\n ### `notation`\n\n Default: `\"numeric\"`\n\n Whether font weights are written as numbers (`\"numeric\"`), or as keywords wherever a\n keyword exists (`\"namedWherePossible\"`). Only `400` and `700` have keywords, so\n `\"namedWherePossible\"` reports only those two numbers.\n\n ```json,options\n {\n   \"options\": {\n     \"notation\": \"namedWherePossible\"\n   }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n a { font-weight: 700; }\n ```\n\n ```css,expect_diagnostic,use_options\n a { font: italic 400 20px sans-serif; }\n ```\n\n #### Valid\n\n ```css,use_options\n a { font-weight: bold; }\n a { font-weight: 600; }\n a { font: italic normal 20px sans-serif; }\n ```\n\n ### `ignoreRelative`\n\n Default: `false`\n\n Whether to allow the keywords `bolder` and `lighter` when `notation` is `\"numeric\"`.\n\n ```json,options\n {\n   \"options\": {\n     \"ignoreRelative\": true\n   }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n a { font-weight: bold; }\n ```\n\n #### Valid\n\n ```css,use_options\n a { font-weight: bolder; }\n a { font: italic lighter 16px/3 cursive; }\n ```\n\n"
+          },
+          "useConsistentLightnessNotation": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useConsistentLightnessNotation",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-lightness-notation/css",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "stylelint": "lightness-notation"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent notation for the lightness of colors.\n\n The `lab()`, `lch()`, `oklab()`, and `oklch()` color functions accept their first value,\n the lightness, either as a percentage or as a number. Both notations describe the same\n color: `oklch(85% 0.17 88)` and `oklch(0.85 0.17 88)` are equal. Writing lightness the same\n way everywhere makes colors easier to read and compare.\n\n For `oklab()` and `oklch()`, the number `1` equals `100%`. For `lab()` and `lch()`, the\n number `100` equals `100%`.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n a { color: oklch(0.85 0.17 88); }\n ```\n\n ```css,expect_diagnostic\n a { color: lab(86 -40 30); }\n ```\n\n ### Valid\n\n ```css\n a { color: oklch(85% 0.17 88); }\n a { color: oklab(86% -0.2 0.15); }\n a { color: lch(85% 60 88); }\n a { color: lab(86% -40 30); }\n a { color: oklch(from red 50% c h); }\n ```\n\n ## Options\n\n ### `notation`\n\n Default: `\"percentage\"`\n\n Whether lightness is written as a percentage (`\"percentage\"`) or as a number (`\"number\"`).\n\n ```json,options\n {\n   \"options\": {\n     \"notation\": \"number\"\n   }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n a { color: oklch(85% 0.17 88); }\n ```\n\n #### Valid\n\n ```css,use_options\n a { color: oklch(0.85 0.17 88); }\n a { color: lab(86 -40 30); }\n ```\n\n"
+          },
+          "useConsistentUnicodeBom": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useConsistentUnicodeBom",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-unicode-bom/css",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "unicode-bom"
+                }
+              }
+            ],
+            "docs": " Require or disallow a Unicode byte order mark at the beginning of a file.\n\n A byte order mark (BOM) is the invisible U+FEFF character at the start of a file.\n UTF-8 does not need a BOM, so this rule disallows it by default.\n Set `bom` to `\"always\"` if your tools require one.\n U+FEFF characters elsewhere in the file are not checked by this rule.\n Embedded CSS is checked through the containing file.\n\n ## Examples\n\n ### Invalid\n\n The following example starts with an invisible U+FEFF character.\n\n ```css,expect_diagnostic\n ﻿p { color: red; }\n ```\n\n ### Valid\n\n ```css\n p { color: red; }\n ```\n\n ## Options\n\n ### `bom`\n\n Type: `\"always\" | \"never\"`\n\n Default: `\"never\"`\n\n Whether files must start with a BOM.\n Use `\"always\"` to require a BOM, including in empty files.\n\n ```json,options\n { \"options\": { \"bom\": \"always\" } }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n p { color: red; }\n ```\n\n #### Valid\n\n The following example starts with an invisible U+FEFF character.\n\n ```css,use_options\n ﻿p { color: red; }\n ```\n\n ## See Also\n\n - [`noIrregularWhitespace`](https://biomejs.dev/linter/rules/no-irregular-whitespace/) checks irregular whitespace elsewhere in code.\n\n"
           },
           "useLayeredStyles": {
             "deprecated": false,
@@ -352,7 +540,21 @@ export function GET() {
             "link": "https://biomejs.dev/linter/rules/use-logical-properties/css",
             "recommended": false,
             "fixKind": "unsafe",
-            "docs": " Prefer logical CSS properties over physical properties.\n\n Physical properties such as `left`, `margin-left`, and `width` describe fixed directions or\n dimensions. Logical properties such as `inset-inline-start`, `margin-inline-start`, and\n `inline-size` adapt when text runs right to left or uses a vertical writing mode.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n p {\n   width: 100%;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   top: 0;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   margin-left: 1rem;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   border-left: 1px solid;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   float: left;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   text-align: right;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   justify-content: left;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   inline-size: anchor-size(width);\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   inset-block-start: anchor(bottom);\n }\n ```\n\n ### Valid\n\n ```css\n p {\n   inline-size: 100%;\n   inset-block-start: 0;\n   margin-inline-start: 1rem;\n   border-inline-start: 1px solid;\n   float: inline-start;\n   text-align: end;\n   justify-content: start;\n   inline-size: anchor-size(self-inline);\n   block-size: anchor-size(self-block);\n   inset-block-start: anchor(end);\n }\n ```\n\n ## Options\n\n ### `direction`\n\n Sets the text direction used to replace left and right properties. Use `\"ltr\"` for\n left-to-right text or `\"rtl\"` for right-to-left text. Defaults to `\"ltr\"`.\n\n ```json,options\n {\n   \"options\": {\n     \"direction\": \"rtl\"\n   }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n p {\n   margin-left: 1rem;\n }\n ```\n\n #### Valid\n\n ```css,use_options\n p {\n   margin-inline-end: 1rem;\n }\n ```\n\n"
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "stylelint": "csstools/use-logical"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "stylelint": "liberty/use-logical-spec"
+                }
+              }
+            ],
+            "docs": " Prefer logical CSS properties over physical properties.\n\n Physical properties such as `left`, `margin-left`, and `width` describe fixed directions or\n dimensions. Logical properties such as `inset-inline-start`, `margin-inline-start`, and\n `inline-size` adapt when text runs right to left or uses a vertical writing mode.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n p {\n   margin: 1px 2px;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   padding: var(--spacing) 2px;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   margin-block-start: 1px;\n   margin-block-end: 2px;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   width: 100%;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   top: 0;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   margin-left: 1rem;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   border-left: 1px solid;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   float: left;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   text-align: right;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   justify-content: left;\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   inline-size: anchor-size(width);\n }\n ```\n\n ```css,expect_diagnostic\n p {\n   inset-block-start: anchor(bottom);\n }\n ```\n\n ### Valid\n\n ```css\n p {\n   inline-size: 100%;\n   inset-block-start: 0;\n   margin-inline-start: 1rem;\n   border-inline-start: 1px solid;\n   float: inline-start;\n   text-align: end;\n   justify-content: start;\n   inline-size: anchor-size(self-inline);\n   block-size: anchor-size(self-block);\n   inset-block-start: anchor(end);\n }\n ```\n\n A multi-value physical shorthand always applies values to physical sides. Use separate\n logical properties when values differ by axis. A four-sided shorthand is only equivalent\n when all four values are identical, so the rule does not combine differing axis values\n into one. Shorthands containing `var()`, `env()`, `attr()`, `if()`, or a SCSS variable are\n reported without an automatic fix because these values can expand to multiple values. Check the\n substitution before splitting the shorthand manually.\n\n ```css\n p {\n   margin: 1px;\n   margin: var(--spacing);\n   margin-block: 1px 2px;\n   color: red;\n }\n ```\n\n ```scss,expect_diagnostic\n $spacing: 1rem;\n\n p {\n   margin: $spacing 2px;\n }\n ```\n\n ## Options\n\n ### `direction`\n\n Sets the text direction used to replace left and right properties and to order the inline\n values when splitting a four-value physical shorthand. Use `\"ltr\"` for left-to-right text\n or `\"rtl\"` for right-to-left text. Defaults to `\"ltr\"`.\n\n ```json,options\n {\n   \"options\": {\n     \"direction\": \"rtl\"\n   }\n }\n ```\n\n #### Invalid\n\n ```css,expect_diagnostic,use_options\n p {\n   margin-left: 1rem;\n }\n ```\n\n ```css,expect_diagnostic,use_options\n p {\n   margin: 1px 2px 3px 4px;\n }\n ```\n\n #### Valid\n\n ```css,use_options\n p {\n   margin-inline-end: 1rem;\n }\n ```\n\n"
           },
           "useNamedLayer": {
             "deprecated": false,
@@ -388,7 +590,7 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Disallow lower-specificity selectors after higher-specificity selectors.\n\n Specificity is the priority score CSS calculates from a selector. When two selectors have\n the same specificity, the later declaration wins. A selector with higher specificity wins\n regardless of source order.\n\n A lower-specificity selector placed later can therefore look like an override even though it\n cannot replace the earlier style. Ordering selectors from lower to higher specificity makes\n the cascade easier to read.\n\n The rule reports likely conflicts between selectors that end with the same target under the\n same surrounding rules, such as `@media` or `@layer`. It cannot determine every case where\n two selectors match the same element.\n\n ## SCSS limitations\n\n This rule does not evaluate SCSS. It compares statically written selectors within the same\n SCSS block, but not selectors across mixin or include boundaries, or across mutually exclusive\n control-flow branches. Selectors containing interpolation or placeholders are ignored because\n their emitted selector and specificity depend on SCSS evaluation.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n b a { color: red; }\n a { color: red; }\n ```\n\n ```css,expect_diagnostic\n a {\n   & > b { color: red; }\n }\n b { color: red; }\n ```\n\n ```css,expect_diagnostic\n :root input {\n     color: red;\n }\n html input {\n     color: red;\n }\n ```\n\n ```css,expect_diagnostic\n .a th {\n   color: red;\n }\n\n .a .b .c th {\n   color: green;\n }\n\n .a .b th {\n   color: blue;\n }\n ```\n\n\n ### Valid\n\n ```css\n a { color: red; }\n b a { color: red; }\n ```\n\n ```css\n b { color: red; }\n a {\n   & > b { color: red; }\n }\n ```\n\n ```css\n a:hover { color: red; }\n a { color: red; }\n ```\n\n ```css\n a b {\n     color: red;\n }\n /* The rule cannot determine that these selectors target the same elements. */\n :where(a) :is(b) {\n     color: blue;\n }\n ```\n\n ```css\n .a th {\n   color: red;\n }\n\n @media print {\n   .a .b .c th {\n     color: green;\n   }\n }\n ```\n\n ```css\n @layer one {\n   b a { color: green; }\n }\n\n @layer two {\n   a { color: blue; }\n }\n ```\n\n"
+            "docs": " Disallow lower-specificity selectors after higher-specificity selectors.\n\n Specificity is the priority score CSS calculates from a selector. When two selectors have\n the same specificity, the later declaration wins. A selector with higher specificity wins\n regardless of source order.\n\n A lower-specificity selector placed later can therefore look like an override even though it\n cannot replace the earlier style. Ordering selectors from lower to higher specificity makes\n the cascade easier to read.\n\n The rule reports likely conflicts between selectors that end with the same target under the\n same surrounding rules, such as `@media` or `@layer`. It cannot determine every case where\n two selectors match the same element. Nested selectors are combined with their parent\n selectors before comparison, so `nav { a { &:hover {} } }` behaves like `nav a:hover {}`.\n\n Rules without declarations, such as a rule that only contains a comment or nested rules,\n are ignored. These rules set no styles, so their position doesn't matter.\n\n ## SCSS limitations\n\n This rule does not evaluate SCSS. It compares statically written selectors within the same\n SCSS block, but not selectors across mixin or include boundaries, or across mutually exclusive\n control-flow branches. Selectors containing interpolation or placeholders are ignored because\n their emitted selector and specificity depend on SCSS evaluation.\n\n In SCSS, an `@include` inserts the contents of a mixin. The rule can't see what the mixin\n contains, so it treats every `@include` as a declaration. Stylelint does this only for an\n `@include` with a `{ ... }` block, so this rule can report selectors that Stylelint doesn't.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n b a { color: red; }\n a { color: red; }\n ```\n\n ```css,expect_diagnostic\n a {\n   & > b { color: red; }\n }\n b { color: red; }\n ```\n\n ```css,expect_diagnostic\n :root input {\n     color: red;\n }\n html input {\n     color: red;\n }\n ```\n\n ```css,expect_diagnostic\n .a th {\n   color: red;\n }\n\n .a .b .c th {\n   color: green;\n }\n\n .a .b th {\n   color: blue;\n }\n ```\n\n\n ### Valid\n\n ```css\n a { color: red; }\n b a { color: red; }\n ```\n\n ```css\n b { color: red; }\n a {\n   & > b { color: red; }\n }\n ```\n\n ```css\n a { color: red; }\n a:hover { color: red; }\n ```\n\n ```css\n a b {\n     color: red;\n }\n /* The rule cannot determine that these selectors target the same elements. */\n :where(a) :is(b) {\n     color: blue;\n }\n ```\n\n ```css\n .a th {\n   color: red;\n }\n\n @media print {\n   .a .b .c th {\n     color: green;\n   }\n }\n ```\n\n ```css\n @layer one {\n   b a { color: green; }\n }\n\n @layer two {\n   a { color: blue; }\n }\n ```\n\n"
           },
           "noExcessiveLinesPerFile": {
             "deprecated": false,
@@ -702,7 +904,7 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Disallow CSS properties, values, at-rules, functions, and selectors that are not part of the configured Baseline.\n\n [Baseline](https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility)\n tracks the availability of web platform features across core browsers.\n This rule helps you avoid features that aren't supported in the browsers you need to target.\n\n Features are categorized into three tiers:\n - **Limited**: Not yet available in all core browsers.\n - **Newly available**: Available in all core browsers for less than 30 months.\n - **Widely available**: Available in all core browsers for at least 30 months.\n\n By default, the rule reports on anything that is not Baseline **widely available**.\n\n Code inside `@supports` blocks is exempt: if you feature-detect a capability before\n using it, the rule does not flag it.\n\n ## SCSS limitations\n\n This rule checks authored syntax without evaluating SCSS. Features produced only through\n interpolation or function evaluation may not be reported. Static syntax inside mixin\n definitions is checked even when the mixin is not included.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n a {\n   backdrop-filter: blur(4px);\n }\n ```\n\n ```css,expect_diagnostic\n a { width: abs(20% - 100px); }\n ```\n\n ```css,expect_diagnostic\n @media (inverted-colors: inverted) { a { color: red; } }\n ```\n\n ```css,expect_diagnostic\n details::details-content { background: red; }\n ```\n\n ### Valid\n\n ```css\n a { color: red; }\n ```\n\n ```css\n /* @supports exempts feature-detected code */\n @supports (backdrop-filter: blur(4px)) {\n   a { backdrop-filter: blur(4px); }\n }\n ```\n\n ## Options\n\n ### `available`\n\n Specifies the minimum Baseline availability tier to accept. Defaults to `\"widely\"`.\n\n - `\"widely\"`: Only accept features that are Baseline widely available (default).\n - `\"newly\"`: Accept features that are at least Baseline newly available.\n - A year number (e.g. `2023`): Accept features that became newly available in that year or earlier.\n\n Default: `\"widely\"`\n\n ```json,options\n {\n   \"options\": {\n     \"available\": \"newly\"\n   }\n }\n ```\n\n With `\"newly\"`, a property that is newly (but not yet widely) available doesn't trigger the rule:\n\n ```css,use_options\n a { backdrop-filter: blur(4px); }\n ```\n\n But a limited property still fails:\n\n ```css,expect_diagnostic,use_options\n a { accent-color: red; }\n ```\n\n ### `allowProperties`\n\n A list of CSS property names to exclude from checking (case-insensitive).\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"allowProperties\": [\"backdrop-filter\"]\n   }\n }\n ```\n\n ```css,use_options\n a { backdrop-filter: blur(4px); }\n ```\n\n ### `allowAtRules`\n\n A list of CSS at-rule names to exclude from checking (without `@`, case-insensitive).\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"allowAtRules\": [\"view-transition\"]\n   }\n }\n ```\n\n ```css,use_options\n @view-transition { navigation: auto; }\n ```\n\n ### `allowFunctions`\n\n A list of CSS value function names to exclude from checking (case-insensitive).\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"allowFunctions\": [\"abs\"]\n   }\n }\n ```\n\n ```css,use_options\n a { width: abs(20% - 100px); }\n ```\n\n ### `allowMediaConditions`\n\n A list of CSS media query condition names to exclude from checking (case-insensitive).\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"allowMediaConditions\": [\"inverted-colors\"]\n   }\n }\n ```\n\n ```css,use_options\n @media (inverted-colors: inverted) { a { color: red; } }\n ```\n\n ### `allowPropertyValues`\n\n An object mapping property names to arrays of allowed values (case-insensitive).\n\n Default: `{}`\n\n ```json,options\n {\n   \"options\": {\n     \"allowPropertyValues\": {\n       \"clip-path\": [\"fill-box\"]\n     }\n   }\n }\n ```\n\n ```css,use_options\n a { clip-path: fill-box; }\n ```\n\n ### `allowSelectors`\n\n A list of CSS pseudo-class or pseudo-element names to exclude from checking\n (without `:` or `::`, case-insensitive).\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"allowSelectors\": [\"has\"]\n   }\n }\n ```\n\n ```css,use_options\n h1:has(+ h2) { margin: 0; }\n ```\n\n"
+            "docs": " Disallow CSS properties, values, at-rules, functions, and selectors that are not part of the configured Baseline.\n\n [Baseline](https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility)\n tracks the availability of web platform features across core browsers.\n This rule helps you avoid features that aren't supported in the browsers you need to target.\n\n Features are categorized into three tiers:\n - **Limited**: Not yet available in all core browsers.\n - **Newly available**: Available in all core browsers for less than 30 months.\n - **Widely available**: Available in all core browsers for at least 30 months.\n\n By default, the rule reports on anything that is not Baseline **widely available**.\n\n Code inside `@supports` blocks is exempt: if you feature-detect a capability before\n using it, the rule does not flag it.\n\n ## SCSS limitations\n\n This rule checks authored syntax without evaluating SCSS. Features produced only through\n interpolation or function evaluation may not be reported. Static syntax inside mixin\n definitions is checked even when the mixin is not included.\n\n Functions that Sass calculates while compiling are still reported. For example,\n `round(1.6px, 1px)` is reported even though Sass replaces it with `2px` in the\n compiled CSS.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n a {\n   backdrop-filter: blur(4px);\n }\n ```\n\n ```css,expect_diagnostic\n a { width: abs(20% - 100px); }\n ```\n\n ```css,expect_diagnostic\n @media (inverted-colors: inverted) { a { color: red; } }\n ```\n\n ```css,expect_diagnostic\n details::details-content { background: red; }\n ```\n\n ### Valid\n\n ```css\n a { color: red; }\n ```\n\n ```css\n /* @supports exempts feature-detected code */\n @supports (backdrop-filter: blur(4px)) {\n   a { backdrop-filter: blur(4px); }\n }\n ```\n\n ## Options\n\n ### `available`\n\n Specifies the minimum Baseline availability tier to accept. Defaults to `\"widely\"`.\n\n - `\"widely\"`: Only accept features that are Baseline widely available (default).\n - `\"newly\"`: Accept features that are at least Baseline newly available.\n - A year number (e.g. `2023`): Accept features that became newly available in that year or earlier.\n\n Default: `\"widely\"`\n\n ```json,options\n {\n   \"options\": {\n     \"available\": \"newly\"\n   }\n }\n ```\n\n With `\"newly\"`, a property that is newly (but not yet widely) available doesn't trigger the rule:\n\n ```css,use_options\n a { backdrop-filter: blur(4px); }\n ```\n\n But a limited property still fails:\n\n ```css,expect_diagnostic,use_options\n a { accent-color: red; }\n ```\n\n ### `allowProperties`\n\n A list of CSS property names to exclude from checking (case-insensitive).\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"allowProperties\": [\"backdrop-filter\"]\n   }\n }\n ```\n\n ```css,use_options\n a { backdrop-filter: blur(4px); }\n ```\n\n ### `allowAtRules`\n\n A list of CSS at-rule names to exclude from checking (without `@`, case-insensitive).\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"allowAtRules\": [\"view-transition\"]\n   }\n }\n ```\n\n ```css,use_options\n @view-transition { navigation: auto; }\n ```\n\n ### `allowFunctions`\n\n A list of CSS value function names to exclude from checking (case-insensitive).\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"allowFunctions\": [\"abs\"]\n   }\n }\n ```\n\n ```css,use_options\n a { width: abs(20% - 100px); }\n ```\n\n ### `allowMediaConditions`\n\n A list of CSS media query condition names to exclude from checking (case-insensitive).\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"allowMediaConditions\": [\"inverted-colors\"]\n   }\n }\n ```\n\n ```css,use_options\n @media (inverted-colors: inverted) { a { color: red; } }\n ```\n\n ### `allowPropertyValues`\n\n An object mapping property names to arrays of allowed values (case-insensitive).\n\n Default: `{}`\n\n ```json,options\n {\n   \"options\": {\n     \"allowPropertyValues\": {\n       \"clip-path\": [\"fill-box\"]\n     }\n   }\n }\n ```\n\n ```css,use_options\n a { clip-path: fill-box; }\n ```\n\n ### `allowSelectors`\n\n A list of CSS pseudo-class or pseudo-element names to exclude from checking\n (without `:` or `::`, case-insensitive).\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"allowSelectors\": [\"has\"]\n   }\n }\n ```\n\n ```css,use_options\n h1:has(+ h2) { margin: 0; }\n ```\n\n"
           }
         }
       },
@@ -826,6 +1028,25 @@ export function GET() {
               }
             ],
             "docs": " Disallow an anonymous operation in a document with other operations.\n\n GraphQL allows the shorthand `{ field }` without an operation name only when it is the sole\n operation in the document. Name every operation when the document contains more than one.\n\n ## Examples\n\n ### Invalid\n\n ```graphql,expect_diagnostic\n query {\n   fieldA\n }\n\n query B {\n   fieldB\n }\n ```\n\n ### Valid\n\n ```graphql\n query A {\n   fieldA\n }\n\n query B {\n   fieldB\n }\n ```\n\n"
+          }
+        },
+        "nursery": {
+          "useConsistentUnicodeBom": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useConsistentUnicodeBom",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-unicode-bom/graphql",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "unicode-bom"
+                }
+              }
+            ],
+            "docs": " Require or disallow a Unicode byte order mark at the beginning of a file.\n\n A byte order mark (BOM) is the invisible U+FEFF character at the start of a file.\n UTF-8 does not need a BOM, so this rule disallows it by default.\n Set `bom` to `\"always\"` if your tools require one.\n U+FEFF characters elsewhere in the file are not checked by this rule.\n Embedded GraphQL is checked through the containing file.\n\n ## Examples\n\n ### Invalid\n\n The following example starts with an invisible U+FEFF character.\n\n ```graphql,expect_diagnostic\n ﻿query { field }\n ```\n\n ### Valid\n\n ```graphql\n query { field }\n ```\n\n ## Options\n\n ### `bom`\n\n Type: `\"always\" | \"never\"`\n\n Default: `\"never\"`\n\n Whether files must start with a BOM.\n Use `\"always\"` to require a BOM, including in empty files.\n\n ```json,options\n { \"options\": { \"bom\": \"always\" } }\n ```\n\n #### Invalid\n\n ```graphql,expect_diagnostic,use_options\n query { field }\n ```\n\n #### Valid\n\n The following example starts with an invisible U+FEFF character.\n\n ```graphql,use_options\n ﻿query { field }\n ```\n\n"
           }
         },
         "style": {
@@ -1778,9 +1999,15 @@ export function GET() {
                 "source": {
                   "eslintVueJs": "no-use-v-if-with-v-for"
                 }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-use-v-else-with-v-for"
+                }
               }
             ],
-            "docs": " Disallow using `v-if` and `v-for` directives on the same element.\n\n There are two common cases where this can be tempting:\n - To filter items in a list (e.g. `v-for=\"user in users\" v-if=\"user.isActive\"`). In these cases, replace users with a new computed property that returns your filtered list (e.g. activeUsers).\n - To avoid rendering a list if it should be hidden (e.g. `v-for=\"user in users\" v-if=\"shouldShowUsers\"`). In these cases, move the v-if to a container element.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <TodoItem\n     v-if=\"complete\"\n     v-for=\"todo in todos\"\n     :todo=\"todo\"\n />\n ```\n\n ### Valid\n\n ```vue\n <ul v-if=\"complete\">\n     <TodoItem\n         v-for=\"todo in todos\"\n         :todo=\"todo\"\n     />\n </ul>\n ```\n\n"
+            "docs": " Disallow using `v-if`, `v-else-if`, or `v-else` and `v-for` directives on the same element.\n\n There are two common cases where `v-if` and `v-for` on the same element can be tempting:\n - To filter items in a list (e.g. `v-for=\"user in users\" v-if=\"user.isActive\"`). In these cases, replace users with a new computed property that returns your filtered list (e.g. activeUsers).\n - To avoid rendering a list if it should be hidden (e.g. `v-for=\"user in users\" v-if=\"shouldShowUsers\"`). In these cases, move the v-if to a container element.\n\n Putting `v-else-if` or `v-else` on the same element as `v-for` works, but the condition\n is checked before the loop runs, which is hard to tell when reading the template.\n Move the `v-else-if` or `v-else` to a wrapper element, such as a `<template>`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <TodoItem\n     v-if=\"complete\"\n     v-for=\"todo in todos\"\n     :todo=\"todo\"\n />\n ```\n\n ```vue,expect_diagnostic\n <div v-if=\"loading\">Loading...</div>\n <TodoItem v-else v-for=\"todo in todos\" :todo=\"todo\" />\n ```\n\n ### Valid\n\n ```vue\n <ul v-if=\"complete\">\n     <TodoItem\n         v-for=\"todo in todos\"\n         :todo=\"todo\"\n     />\n </ul>\n <div v-if=\"loading\">Loading...</div>\n <template v-else>\n     <TodoItem v-for=\"todo in todos\" :todo=\"todo\" />\n </template>\n ```\n\n"
           },
           "noVueVOnNumberValues": {
             "deprecated": false,
@@ -1916,7 +2143,7 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Enforces valid `v-for` directives in Vue templates.\n\n This rule reports `v-for` directives in the following cases:\n - The directive has an argument. E.g. `<div v-for:aaa=\"item in items\"></div>`\n - The directive has a modifier. E.g. `<div v-for.bbb=\"item in items\"></div>`\n - The directive does not have a value. E.g. `<div v-for></div>`\n - The second or third aliases are empty or are not simple identifiers.\n - A custom component rendered with `v-for` is missing `v-bind:key`.\n - The `v-bind:key` expression does not use any variable introduced by the `v-for` directive.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <div v-for:aaa=\"item in items\"></div>\n ```\n\n ```vue,expect_diagnostic\n <div v-for=\"(item, { key }) in items\"></div>\n ```\n\n ```vue,expect_diagnostic\n <MyItem v-for=\"item in items\"></MyItem>\n ```\n\n ```vue,expect_diagnostic\n <div v-for=\"item in items\" :key=\"foo\"></div>\n ```\n\n ### Valid\n\n ```vue\n <div v-for=\"item in items\"></div>\n ```\n\n ```vue\n <MyItem v-for=\"item in items\" :key=\"item.id\" />\n ```\n\n ```vue\n <template v-for=\"item in items\">\n     <div :key=\"item.id\"></div>\n </template>\n ```\n\n Related rules:\n - [`useVueVForKey`](https://biomejs.dev/linter/rules/use-vue-v-for-key/)\n\n"
+            "docs": " Enforces valid `v-for` directives in Vue templates.\n\n This rule reports `v-for` directives in the following cases:\n - The directive has an argument. E.g. `<div v-for:aaa=\"item in items\"></div>`\n - The directive has a modifier. E.g. `<div v-for.bbb=\"item in items\"></div>`\n - The directive does not have a value. E.g. `<div v-for></div>`\n - The second or third aliases are empty or are not simple identifiers, for example because they use destructuring or a default value.\n - A custom component rendered with `v-for` is missing `v-bind:key`.\n - The `v-bind:key` expression does not use any variable introduced by the `v-for` directive.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <div v-for:aaa=\"item in items\"></div>\n ```\n\n ```vue,expect_diagnostic\n <div v-for=\"(item, { key }) in items\"></div>\n ```\n\n ```vue,expect_diagnostic\n <MyItem v-for=\"item in items\"></MyItem>\n ```\n\n ```vue,expect_diagnostic\n <div v-for=\"item in items\" :key=\"foo\"></div>\n ```\n\n ### Valid\n\n ```vue\n <div v-for=\"item in items\"></div>\n ```\n\n ```vue\n <MyItem v-for=\"item in items\" :key=\"item.id\" />\n ```\n\n ```vue\n <template v-for=\"item in items\">\n     <div :key=\"item.id\"></div>\n </template>\n ```\n\n Related rules:\n - [`useVueVForKey`](https://biomejs.dev/linter/rules/use-vue-v-for-key/)\n\n"
           },
           "useVueValidVHtml": {
             "deprecated": false,
@@ -2056,6 +2283,15 @@ export function GET() {
             ],
             "docs": " Disallow the use of Astro's `set:html` directive.\n\n `set:html` renders HTML without escaping it. Using `set:html` can introduce cross-site scripting vulnerabilities.\n When raw HTML is required, sanitize the value before passing it to `set:html`, then suppress the diagnostic with an explanation.\n\n ## Examples\n\n ### Invalid\n\n ```astro,expect_diagnostic\n <div set:html={content} />\n ```\n\n ### Valid\n\n ```astro\n <div>{content}</div>\n ```\n\n ## References\n\n - [Astro `set:html` directive](https://docs.astro.build/en/reference/directives-reference/#sethtml)\n - [OWASP HTML sanitization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#html-sanitization)\n"
           },
+          "noDisabledAttribute": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noDisabledAttribute",
+            "link": "https://biomejs.dev/linter/rules/no-disabled-attribute/html",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "docs": " Discourages the `disabled` attribute on form controls and on elements that act as buttons.\n\n This is an opinionated usability rule, not a Web Content Accessibility Guidelines (WCAG)\n requirement. A form control with the native `disabled` attribute can't receive keyboard\n focus, so people who move through a page with the Tab key skip over it. Keeping an\n unavailable control focusable can make it easier to discover with a keyboard or assistive\n technology.\n\n The rule reports the following elements when `disabled` is set:\n\n - Buttons: `button` elements, and `input` elements with the `button`, `submit`, `reset`,\n   or `image` type. A `button` is still reported when a role other than `button` is\n   assigned, because `disabled` continues to change its native behavior.\n - Fields that support the `readonly` attribute: `textarea` elements, and `input` elements\n   whose type accepts typed input, such as `text`, `email`, `number`, or `date`. An `input`\n   with no `type`, or with a `type` that browsers don't recognize, is a text field.\n - Other form controls: `select` elements, and `input` elements with the `checkbox`,\n   `radio`, `range`, `color`, or `file` type.\n - `fieldset` elements, because a disabled `fieldset` disables every form control inside it.\n - Built-in elements that aren't form controls and whose first valid explicit role is\n   `button`. The `disabled` attribute has no effect on these elements.\n\n The rule doesn't report `option` and `optgroup` elements, `input` elements with the\n `hidden` type, or `input` elements whose `type` is a dynamic expression or can come from\n a spread attribute.\n\n ## Replacing `disabled`\n\n The unsafe fix depends on the reported element:\n\n - For fields that support it, the fix replaces `disabled` with `readonly`. A read-only\n   field can receive focus and can't be edited. Unlike a disabled field, its value is\n   still submitted with the form, and browsers don't apply disabled styling to it.\n - For buttons, other form controls, and elements with the `button` role, the fix replaces\n   `disabled` with `aria-disabled`. The ARIA attribute only exposes the disabled state to\n   assistive technology. It does not prevent pointer or keyboard activation, change form\n   submission or validation, omit values from submitted data, or add disabled styling.\n   Implement those behaviors and provide disabled styling, including for forced-colors\n   mode.\n - A `fieldset` has no fix. Mark each form control inside it instead. Disabling a\n   `fieldset` can be appropriate when the whole group doesn't apply to the user, for\n   example the details of a second applicant when there is only one applicant. In that\n   case, suppress the diagnostic.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <button disabled>Save</button>\n ```\n\n ```html,expect_diagnostic\n <input type=\"email\" disabled>\n ```\n\n ```html,expect_diagnostic\n <select disabled><option>Monthly</option></select>\n ```\n\n ```html,expect_diagnostic\n <fieldset disabled><input type=\"text\"></fieldset>\n ```\n\n ```html,expect_diagnostic\n <div role=\"button\" disabled>Save</div>\n ```\n\n ### Valid\n\n ```html\n <button aria-disabled=\"true\">Save</button>\n <input type=\"email\" readonly>\n <select aria-disabled=\"true\"><option>Monthly</option></select>\n <input type=\"hidden\" disabled>\n ```\n\n ## References\n\n - [MDN: `aria-disabled`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled)\n - [MDN: `readonly`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly)\n - [Making Disabled Buttons More Inclusive](https://css-tricks.com/making-disabled-buttons-more-inclusive/)\n"
+          },
           "noInvalidFileInputAccept": {
             "deprecated": false,
             "version": "2.5.12",
@@ -2106,6 +2342,23 @@ export function GET() {
               }
             ],
             "docs": " Disallow disabling zoom with `user-scalable=no` in the `<meta name=\"viewport\">` element.\n\n Disabling zoom can make page content difficult to read for people with low vision.\n\n See [WCAG 1.4.4](https://www.w3.org/WAI/WCAG21/Understanding/resize-text.html) and the\n [html-eslint rule](https://html-eslint.org/docs/rules/no-non-scalable-viewport) for details.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <meta name=\"viewport\" content=\"width=device-width, user-scalable=no\" />\n ```\n\n ```html,expect_diagnostic\n <meta name=\"viewport\" content=\"user-scalable = no, width=device-width\" />\n ```\n\n ### Valid\n\n ```html\n <meta name=\"viewport\" content=\"width=device-width, user-scalable=yes\" />\n <meta name=\"viewport\" content=\"width=device-width\" />\n <meta name=\"viewport\" content=\"user-scalable=nope\" />\n ```\n\n"
+          },
+          "noObsoleteAttributes": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noObsoleteAttributes",
+            "link": "https://biomejs.dev/linter/rules/no-obsolete-attributes/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "htmlEslint": "no-obsolete-attrs"
+                }
+              }
+            ],
+            "docs": " Disallow obsolete attributes on HTML elements.\n\n The HTML specification marks these attributes as obsolete, so they should\n no longer be used. Browsers might ignore them or handle them differently\n from each other. Most of them changed how a page looks, which is now done\n with CSS. Others have a modern replacement, such as the `id` attribute\n instead of `name` on `<a>` elements.\n\n Attribute names are case-insensitive. Elements inside `<svg>` and custom\n components in template languages, such as `<Table />`, are ignored.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <table bgcolor=\"#ffffff\"></table>\n ```\n\n ```html,expect_diagnostic\n <div align=\"center\">Content</div>\n ```\n\n ```html,expect_diagnostic\n <a name=\"top\">Back to top</a>\n ```\n\n ```html,expect_diagnostic\n <iframe src=\"/page.html\" frameborder=\"0\"></iframe>\n ```\n\n ### Valid\n\n ```html\n <table style=\"background-color: #ffffff\"></table>\n <div style=\"text-align: center\">Content</div>\n <a id=\"top\">Back to top</a>\n <iframe src=\"/page.html\" style=\"border: 0\"></iframe>\n <input name=\"email\" />\n ```\n\n ## Resources\n\n - [HTML specification: Non-conforming features](https://html.spec.whatwg.org/multipage/obsolete.html#non-conforming-features)\n\n ## See Also\n\n - To disallow obsolete elements, such as `<font>` and `<center>`, see [`noObsoleteTags`](https://biomejs.dev/linter/rules/no-obsolete-tags/).\n\n"
           },
           "noObsoleteTags": {
             "deprecated": false,
@@ -2158,6 +2411,23 @@ export function GET() {
             ],
             "docs": " Disallow the use of Svelte's `{@html}` tag.\n\n The `{@html}` tag renders its value as unescaped HTML. This can lead to cross-site\n scripting (XSS) vulnerabilities when the value contains untrusted content.\n\n If raw HTML is required, sanitize the value before passing it to `{@html}`.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n {@html content}\n ```\n\n ### Valid\n\n ```svelte\n {content}\n ```\n\n ### References\n\n - [Svelte HTML tag](https://svelte.dev/docs/svelte/@html)\n\n"
           },
+          "noSvelteBindValueOnCheckableInputs": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noSvelteBindValueOnCheckableInputs",
+            "link": "https://biomejs.dev/linter/rules/no-svelte-bind-value-on-checkable-inputs/html",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintSvelte": "no-bind-value-on-checkable-inputs"
+                }
+              }
+            ],
+            "docs": " Disallow `bind:value` on checkbox and radio inputs.\n\n `bind:value` keeps a variable in sync with the `value` of an input. For most `<input>` types,\n `value` is what the user types or picks. Checkboxes and radio buttons are different: the\n user changes whether they are checked, and their `value` only describes what a checked\n input stands for. So `bind:value` on these inputs does not track the user's choice. On a\n checkbox, Svelte also throws an error during development.\n\n Use `bind:checked` to track whether a single checkbox is checked. Use `bind:group` to\n track which checkboxes or radio buttons in a group are selected.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n <input type=\"checkbox\" bind:value={accepted} />\n ```\n\n ```svelte,expect_diagnostic\n <input type=\"radio\" bind:value={size} />\n ```\n\n ### Valid\n\n ```svelte\n <input type=\"checkbox\" bind:checked={accepted} />\n <input type=\"checkbox\" value=\"cheese\" bind:group={toppings} />\n <input type=\"radio\" value=\"small\" bind:group={size} />\n <input type=\"text\" bind:value={name} />\n ```\n\n ### References\n\n - [Svelte `bind:checked`](https://svelte.dev/docs/svelte/bind#input-bind:checked)\n - [Svelte `bind:group`](https://svelte.dev/docs/svelte/bind#input-bind:group)\n\n"
+          },
           "noSvelteClassDirective": {
             "deprecated": false,
             "version": "2.6.0",
@@ -2207,6 +2477,46 @@ export function GET() {
             ],
             "docs": " Disallow arbitrary values in Tailwind CSS utility classes.\n\n Arbitrary values (e.g. `w-[400px]`, `text-[#555]`) and arbitrary properties\n (e.g. `[color:red]`) bypass Tailwind's configured theme scales. This rule reports\n them so teams can keep styling constrained to named utilities from their Tailwind\n configuration.\n\n Arbitrary variants, such as `[&_svg]:size-4`, and arbitrary modifiers, such as\n `/[0.5]` in `bg-black/[0.5]`, are not reported.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <div class=\"w-[400px]\"></div>\n ```\n\n ```html,expect_diagnostic\n <div class=\"text-[#555] bg-white\"></div>\n ```\n\n ```html,expect_diagnostic\n <div class=\"[color:red]\"></div>\n ```\n\n ### Valid\n\n ```html\n <div class=\"w-4 text-red-500 bg-white\"></div>\n <div class=\"[&:nth-child(3)]:px-2 bg-black/[0.5]\"></div>\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Options\n\n ### allowedCategories\n\n Default: `[]`\n\n Categories of utilities that may use arbitrary values:\n\n - `layout`, such as `w-[320px]`, `m-[13px]`, and `top-[3px]`\n - `color`, such as `bg-[#333]`\n - `typography`, such as `text-[13px]`\n - `spacing`, such as `p-[13px]` and `gap-[3px]`\n - `shape`, such as `rounded-[10px]` and `border-[3px]`\n - `effects`, such as `shadow-[0_1px_2px_black]` and `opacity-[0.15]`\n - `motion`, such as `duration-[250ms]`\n\n An arbitrary property belongs to the category of the CSS property it sets, so `[padding:13px]` is in `spacing`.\n\n ```json,options\n { \"options\": { \"allowedCategories\": [\"layout\"] } }\n ```\n\n ```html,use_options\n <div class=\"w-[320px] m-[13px]\"></div>\n ```\n\n ```html,expect_diagnostic,use_options\n <div class=\"p-[13px]\"></div>\n ```\n\n ### allowedClasses\n\n Default: `[]`\n\n Classes that may use arbitrary values. Write each class without variants or `!`.\n An allowed class is also allowed with variants and `!`, so allowing `p-[13px]`\n also allows `md:p-[13px]` and `p-[13px]!`.\n\n ```json,options\n { \"options\": { \"allowedClasses\": [\"p-[13px]\"] } }\n ```\n\n ```html,use_options\n <div class=\"p-[13px] md:p-[13px]\"></div>\n ```\n\n ```html,expect_diagnostic,use_options\n <div class=\"p-[15px]\"></div>\n ```\n\n"
           },
+          "noTailwindConflictingClasses": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noTailwindConflictingClasses",
+            "link": "https://biomejs.dev/linter/rules/no-tailwind-conflicting-classes/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintBetterTailwindcss": "no-conflicting-classes"
+                }
+              }
+            ],
+            "docs": " Disallow Tailwind CSS classes that set the same CSS properties on an element.\n\n When two classes in a class list set the same CSS properties, only one of them takes effect.\n The other class does nothing, and it hides which style you meant to apply.\n In a `class` attribute, Tailwind CSS decides which class wins from the order of the styles\n it generates, so changing the order of the classes doesn't change the result.\n\n Two classes only conflict when they have the same variants.\n For example, `flex` and `md:grid` don't conflict, because `md:grid` only applies on wider screens.\n A class that sets some of the properties of another class doesn't conflict with it either,\n so you can write `p-2 px-4` to change the horizontal padding.\n\n To make the rule aware of your own theme values and variants, point the\n [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option at the CSS file that holds your Tailwind CSS configuration. Without it, the rule\n only knows the default configuration, and skips classes that use your own theme values\n or variants.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <div class=\"flex grid\"></div>\n ```\n\n ```html,expect_diagnostic\n <div class=\"p-2 hover:text-red-500 hover:text-blue-500\"></div>\n ```\n\n ### Valid\n\n ```html\n <div class=\"flex w-full\"></div>\n <div class=\"flex md:grid\"></div>\n <div class=\"p-2 px-4\"></div>\n <div class=\"text-lg text-red-500\"></div>\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Known limitations\n\n This rule compares the classes of one string at a time.\n It doesn't report classes that conflict across strings:\n\n ```svelte\n <div class={clsx(\"flex\", isGrid && \"grid\")}></div>\n ```\n\n It only checks a class that your stylesheet declares with `@utility` when the\n `@utility` rule holds nothing but declarations, and the declarations that apply to\n the class each set a different property. It skips a class whose rule nests other\n rules or uses `@apply`, and a class that more than one utility defines, such as a\n name that two `@utility` rules declare.\n\n It doesn't compare classes whose variants are written in a different order,\n such as `sm:hover:flex` and `hover:sm:grid`.\n\n"
+          },
+          "noTailwindLegacyImportant": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noTailwindLegacyImportant",
+            "link": "https://biomejs.dev/linter/rules/no-tailwind-legacy-important/html",
+            "recommended": true,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintBetterTailwindcss": "enforce-consistent-important-position"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTailwindcss": "important-modifier-suffix"
+                }
+              }
+            ],
+            "docs": " Disallow the leading `!` important modifier in Tailwind CSS classes.\n\n The `!` modifier makes all the styles of a class `!important`.\n In Tailwind CSS v4, the `!` goes at the end of the class name, as in `flex!` or `hover:bg-red-500!`.\n Tailwind CSS v3 wrote it at the start of the utility name instead, as in `!flex` or `hover:!bg-red-500`.\n Tailwind CSS v4 still accepts the old form for backward compatibility, but it's deprecated.\n\n This rule reports classes that put the `!` at the start, and moves it to the end.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <div class=\"!flex\"></div>\n ```\n\n ```html,expect_diagnostic\n <div class=\"hover:!bg-red-500\"></div>\n ```\n\n ### Valid\n\n ```html\n <div class=\"flex! hover:bg-red-500! -m-4!\"></div>\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n"
+          },
           "noTailwindLegacyUtilities": {
             "deprecated": false,
             "version": "2.6.0",
@@ -2239,7 +2549,24 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Disallow Tailwind CSS utility classes that use raw palette colors.\n\n Palette colors such as `pink-500` and `slate-950` tie styles to specific\n colors instead of the role those colors play. Design system color names such as `primary`\n or `muted` let a design system change its palette without editing each component.\n This rule checks color utilities, including variants and opacity modifiers.\n It allows custom color names, `black`, `white`, `transparent`, `current`, and `inherit`.\n This rule does not check arbitrary values such as `bg-[#ff00aa]`.\n Giving a default palette name another value in your Tailwind CSS theme\n does not exempt it.\n\n When the [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option points at the CSS file that holds your Tailwind CSS configuration, the rule\n also lists up to three classes to use instead, such as `bg-brand` for `bg-pink-500`.\n Each one sets a color from your theme that looks similar to the reported one.\n It can only compare theme colors whose value is written out, such as\n `--color-brand: #00f`. It skips colors that refer to another value, such as\n `--color-brand: var(--brand)`.\n\n Biome scans your project when this rule is enabled, so that it can read the\n stylesheet and the files it imports. The scan happens even if `tailwind.stylesheet`\n isn't set.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <div class=\"bg-pink-500\"></div>\n ```\n\n ```html,expect_diagnostic\n <div class=\"hover:text-red-500/80\"></div>\n ```\n\n ### Valid\n\n ```html\n <div class=\"bg-primary hover:text-muted-foreground\"></div>\n ```\n\n ```html\n <div class=\"bg-white text-black border-transparent fill-current stroke-inherit\"></div>\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Options\n\n ### allowedColors\n\n Default: `[]`\n\n Exact palette colors to allow.\n Entries are case-sensitive color names, such as `slate-950` or `pink-500`,\n without utility prefixes, variants, or opacity modifiers.\n Allowing `pink-500` permits it in every color utility, including variants\n and opacity modifiers; it does not allow other pink shades.\n\n ```json,options\n { \"options\": { \"allowedColors\": [\"pink-500\"] } }\n ```\n\n ```html,use_options\n <div class=\"bg-pink-500 hover:text-pink-500/80 border-black\"></div>\n ```\n\n ## See Also\n\n - [noTailwindArbitraryValue](https://biomejs.dev/linter/rules/no-tailwind-arbitrary-value/)\n\n"
+            "docs": " Disallow Tailwind CSS utility classes that use raw palette colors.\n\n Palette colors such as `pink-500` and `slate-950` tie styles to specific\n colors instead of the role those colors play. Design system color names such as `primary`\n or `muted` let a design system change its palette without editing each component.\n This rule checks color utilities, including variants and opacity modifiers.\n It allows custom color names, `transparent`, `current`, and `inherit`.\n It also allows `black` and `white`, unless the `allowBlackAndWhite` option is turned off.\n This rule does not check arbitrary values such as `bg-[#ff00aa]`.\n Giving a default palette name another value in your Tailwind CSS theme\n does not exempt it.\n\n When the [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option points at the CSS file that holds your Tailwind CSS configuration, the rule\n also lists up to three classes to use instead, such as `bg-brand` for `bg-pink-500`.\n Each one sets a color from your theme that looks similar to the reported one.\n It can only compare theme colors whose value is written out, such as\n `--color-brand: #00f`. It skips colors that refer to another value, such as\n `--color-brand: var(--brand)`.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <div class=\"bg-pink-500\"></div>\n ```\n\n ```html,expect_diagnostic\n <div class=\"hover:text-red-500/80\"></div>\n ```\n\n ### Valid\n\n ```html\n <div class=\"bg-primary hover:text-muted-foreground\"></div>\n ```\n\n ```html\n <div class=\"bg-white text-black border-transparent fill-current stroke-inherit\"></div>\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Options\n\n ### allowedColors\n\n Default: `[]`\n\n Exact palette colors to allow.\n Entries are case-sensitive color names, such as `slate-950` or `pink-500`,\n without utility prefixes, variants, or opacity modifiers.\n Allowing `pink-500` permits it in every color utility, including variants\n and opacity modifiers; it does not allow other pink shades.\n\n ```json,options\n { \"options\": { \"allowedColors\": [\"pink-500\"] } }\n ```\n\n ```html,use_options\n <div class=\"bg-pink-500 hover:text-pink-500/80 border-black\"></div>\n ```\n\n ### allowBlackAndWhite\n\n Default: `true`\n\n Whether to allow `black` and `white`.\n Set it to `false` to report them like other palette colors, so that black and\n white also come from your design system, such as `bg-surface` instead of `bg-white`.\n You can still allow one of them with `allowedColors`, such as `[\"white\"]`.\n\n ```json,options\n { \"options\": { \"allowBlackAndWhite\": false } }\n ```\n\n #### Invalid\n\n ```html,expect_diagnostic,use_options\n <div class=\"hover:bg-white/80\"></div>\n ```\n\n #### Valid\n\n ```html,use_options\n <div class=\"bg-surface text-foreground border-transparent fill-current\"></div>\n ```\n\n ## See Also\n\n - [noTailwindArbitraryValue](https://biomejs.dev/linter/rules/no-tailwind-arbitrary-value/)\n\n"
+          },
+          "noTailwindRestrictedClasses": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noTailwindRestrictedClasses",
+            "link": "https://biomejs.dev/linter/rules/no-tailwind-restricted-classes/html",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintBetterTailwindcss": "no-restricted-classes"
+                }
+              }
+            ],
+            "docs": " Disallow Tailwind CSS classes and variants that your project doesn't allow.\n\n Teams often agree to avoid some Tailwind CSS classes, for example raw colors\n that have a named replacement in their design system, or layout utilities\n such as `float-left` that they've replaced with flexbox or grid.\n This rule reports the classes and variants that you list in its options,\n and shows the message you configure for each of them.\n Without any classes or variants configured, this rule doesn't report anything.\n\n ## Examples\n\n ```json,options\n {\n     \"options\": {\n         \"classes\": {\n             \"text-green-500\": \"Use the success color from the design system.\",\n             \"float-*\": \"Use flexbox or grid for layout.\"\n         }\n     }\n }\n ```\n\n ### Invalid\n\n ```html,expect_diagnostic,use_options\n <div class=\"text-green-500\"></div>\n ```\n\n ```html,expect_diagnostic,use_options\n <div class=\"md:float-left\"></div>\n ```\n\n ### Valid\n\n ```html,use_options\n <div class=\"text-success flex\"></div>\n ```\n\n ## How classes and variants are matched\n\n A class is matched without its variants, its `!`, or its modifier, which is the\n part after a `/`, such as `/50` in `bg-red-500/50`.\n So restricting `bg-red-500` also reports `hover:bg-red-500/50!`.\n To match the modifier as well, include it in the key, such as `bg-red-500/50`.\n A fraction such as `1/2` in `w-1/2` is part of the class, so restricting `w-1` doesn't report `w-1/2`.\n\n A key matches a negative value only when the key starts with `-`.\n So restricting `mt-4` doesn't report `-mt-4`.\n\n ## Wildcards\n\n In a key, `*` stands for a whole part of a class, not for any characters.\n A class such as `bg-red-500` has a utility name, `bg`, and a value, `red-500`.\n\n - `bg-*` matches every value of the `bg` utility, such as `bg-red-500` and `bg-[#fff]`.\n - `*-md` matches every utility whose value is `md`, such as `shadow-md` and `max-w-md`.\n - `[color:*]` matches every value of the `color` property written as an arbitrary property,\n   such as `[color:red]`.\n\n Since the value of `bg-red-500` is `red-500`, the key `bg-red-*` doesn't match it.\n To restrict a color in every utility, use `*-red-500`.\n\n In a variant key, `*` stands for one or more parts separated by `-`:\n\n - `group-*` matches variants that start with `group-`, such as `group-hover` and `group-focus`.\n - `*-hover` matches variants that end with `-hover`, such as `group-hover` and `peer-hover`.\n - `[*]` matches every arbitrary variant, such as `[&_p]`.\n\n Biome reports a configuration error for a `*` used in any other way, such as in `bg-*-500`.\n\n Biome splits a class into its utility name and value using the utilities that Tailwind CSS\n provides by default. When the\n [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option points at the CSS file that holds your Tailwind CSS configuration, Biome also uses\n the utilities defined there with `@utility`. For example, with `@utility slide-in-from-top-*`,\n the key `slide-in-from-top-*` matches `slide-in-from-top-4`.\n\n When several keys match the same class or variant, the rule uses the first one.\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Options\n\n ### `classes`\n\n Default: `{}`\n\n The classes to report. Each key is a class, written without variants or `!`.\n Each value is the message to show, or an object with these optional fields:\n\n - `message`: the message to show.\n - `use`: the class to use instead. When the key doesn't contain `*`,\n   the rule offers a fix that replaces the class with this value and keeps its variants, `!`, and modifier.\n   The rule doesn't offer the fix when this value is also restricted.\n\n ```json,options\n {\n     \"options\": {\n         \"classes\": {\n             \"bg-green-500\": {\n                 \"message\": \"Use the success color from the design system.\",\n                 \"use\": \"bg-success\"\n             }\n         }\n     }\n }\n ```\n\n #### Invalid\n\n ```html,expect_diagnostic,use_options\n <div class=\"hover:bg-green-500/50\"></div>\n ```\n\n #### Valid\n\n ```html,use_options\n <div class=\"hover:bg-success/50 bg-green-600\"></div>\n ```\n\n ### `variants`\n\n Default: `{}`\n\n The variants to report, such as `dark` or `group-hover`.\n Each key is a variant, written without the `:` that follows it.\n A variant is matched without its modifier, so `group-hover` also matches `group-hover/menu`.\n The values work the same way as in `classes`.\n\n ```json,options\n {\n     \"options\": {\n         \"variants\": {\n             \"dark\": \"This project doesn't support dark mode.\",\n             \"[*]\": \"Add a named variant to the Tailwind CSS configuration instead.\"\n         }\n     }\n }\n ```\n\n #### Invalid\n\n ```html,expect_diagnostic,use_options\n <div class=\"dark:bg-black\"></div>\n ```\n\n ```html,expect_diagnostic,use_options\n <div class=\"[&_p]:mt-2\"></div>\n ```\n\n #### Valid\n\n ```html,use_options\n <div class=\"hover:bg-black md:mt-2\"></div>\n ```\n\n"
           },
           "noTailwindRestyledComponents": {
             "deprecated": false,
@@ -2299,6 +2626,261 @@ export function GET() {
             ],
             "docs": " Disallow `allow-scripts` together with `allow-same-origin` in an iframe sandbox.\n\n `allow-scripts` lets the embedded document run JavaScript, while `allow-same-origin` keeps\n its original security origin. For same-origin content, combining both permissions can let the\n embedded script remove the iframe's `sandbox` attribute and escape its restrictions. Remove\n one of the two permissions.\n\n See [Play safely in sandboxed iframes](https://web.dev/articles/sandboxed-iframes) for more\n details.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <iframe src=\"https://example.com\" sandbox=\"allow-scripts allow-same-origin\"></iframe>\n ```\n\n ### Valid\n\n ```html\n <iframe src=\"https://example.com\" sandbox=\"allow-popups\"></iframe>\n ```\n\n"
           },
+          "noVueChildContent": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueChildContent",
+            "link": "https://biomejs.dev/linter/rules/no-vue-child-content/html",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-child-content"
+                }
+              }
+            ],
+            "docs": " Disallow content inside elements whose content is replaced by `v-html` or `v-text`.\n\n The `v-html` and `v-text` directives replace everything between the opening and closing\n tags of their element. Vue discards anything written there, including text, other\n elements, and comments, so it never appears on the page.\n\n Either remove the content, or remove the directive and keep the content.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div v-html=\"html\">Loading...</div>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <p v-text=\"message\"><span>{{ fallback }}</span></p>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div v-html=\"html\"><!-- The content goes here --></div>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div v-html=\"html\"></div>\n   <p v-text=\"message\" />\n   <div v-html=\"html\">\n   </div>\n   <div>Loading...</div>\n </template>\n ```\n\n ## Options\n\n ### `additionalDirectives`\n\n Other directives that replace the content of their element, such as the `v-t` directive\n of Vue I18n. Write the names without the `v-` prefix. `v-html` and `v-text` are always\n checked.\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"additionalDirectives\": [\"t\"]\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <p v-t=\"'greeting'\">Hello</p>\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <p v-t=\"'greeting'\"></p>\n </template>\n ```\n\n ## References\n\n - [Vue `v-html` directive](https://vuejs.org/api/built-in-directives.html#v-html)\n - [Vue `v-text` directive](https://vuejs.org/api/built-in-directives.html#v-text)\n"
+          },
+          "noVueContentOutsideBlock": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noVueContentOutsideBlock",
+            "link": "https://biomejs.dev/linter/rules/no-vue-content-outside-block/html",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-content-outside-block"
+                }
+              }
+            ],
+            "docs": " Disallow content outside of the top-level blocks in Vue components.\n\n A Vue component file is made of top-level blocks, such as `<template>`,\n `<script>`, `<style>`, and custom blocks like `<docs>`. Vue only reads\n what is inside these blocks and drops everything between them. Text or\n code placed outside of a block never renders or runs, so it is usually\n a leftover or a mistake.\n\n HTML comments outside of the blocks are allowed.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div>Hello</div>\n </template>\n\n console.log(\"hello\");\n\n <script>\n export default {};\n </script>\n ```\n\n ### Valid\n\n ```vue\n <!-- A comment between the blocks -->\n <template>\n   <div>Hello</div>\n </template>\n\n <script>\n console.log(\"hello\");\n export default {};\n </script>\n\n <docs>\n   Some documentation.\n </docs>\n ```\n\n"
+          },
+          "noVueDeprecatedFunctionalTemplate": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedFunctionalTemplate",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-functional-template/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-functional-template"
+                }
+              }
+            ],
+            "docs": " Disallow the deprecated `functional` attribute on the `<template>` of a Vue component.\n\n Vue 2 let you write `<template functional>` to turn a component into a\n functional component (a component without its own state). Vue 3 no\n longer supports this attribute, because functional components are no\n faster than regular components anymore. Remove the attribute and use a\n regular `<template>` instead.\n\n See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/functional-components.html) for more information.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template functional>\n   <div>{{ props.message }}</div>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div>{{ message }}</div>\n </template>\n ```\n\n"
+          },
+          "noVueDeprecatedHtmlElementIs": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedHtmlElementIs",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-html-element-is/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-html-element-is"
+                }
+              }
+            ],
+            "docs": " Disallow the `is` attribute on HTML elements in Vue templates.\n\n In Vue 2, you could add `is` to an HTML element, such as `<tr is=\"my-row\">`, to render a\n component in its place. Vue 3 removed this. On an HTML, SVG, or MathML element, Vue 3\n passes `is` to the browser as a regular attribute, so the component isn't rendered.\n\n To render a component in place of an HTML element, prefix the value with `vue:`, as in\n `<tr is=\"vue:my-row\">`. To choose the component while the app is running, use the\n built-in `<component>` element, as in `<component :is=\"current\">`.\n\n This rule doesn't report `is` on components, such as `<MyComponent>` or `<component>`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div is=\"my-component\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div :is=\"currentComponent\" />\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div />\n   <div is=\"vue:my-component\" />\n   <component is=\"my-component\" />\n   <component :is=\"currentComponent\" />\n   <MyComponent is=\"my-component\" />\n </template>\n ```\n\n ## References\n\n - [Vue 3 Migration Guide: Custom Elements Interop](https://v3-migration.vuejs.org/breaking-changes/custom-elements-interop.html#customized-built-in-elements)\n - [Vue `is` attribute](https://vuejs.org/api/built-in-special-attributes.html#is)\n"
+          },
+          "noVueDeprecatedInlineTemplate": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedInlineTemplate",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-inline-template/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-inline-template"
+                }
+              }
+            ],
+            "docs": " Disallow the `inline-template` attribute on Vue components.\n\n In Vue 2, the `inline-template` attribute made a component use the content between\n its tags as its own template. Vue 3 removed this feature. The content is now passed\n to the component like any other content between its tags, and the component only\n shows it if its template has a `<slot>`.\n\n Move the content into the component's own template instead. If the parent needs to\n decide what is shown, pass the content through a slot.\n\n Only the attribute written exactly as `inline-template` is reported.\n A bound value such as `:inline-template=\"value\"` is an ordinary prop and is allowed.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <my-component inline-template>\n     <div>{{ message }}</div>\n   </my-component>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <my-component>\n     <div>{{ message }}</div>\n   </my-component>\n   <my-component :inline-template=\"value\" />\n </template>\n ```\n\n ## References\n\n - [Vue 3 migration guide: `inline-template` attribute](https://v3-migration.vuejs.org/breaking-changes/inline-template-attribute.html)\n - [Vue slots](https://vuejs.org/guide/components/slots.html)\n"
+          },
+          "noVueDeprecatedRouterLinkTagProp": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noVueDeprecatedRouterLinkTagProp",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-router-link-tag-prop/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-router-link-tag-prop"
+                }
+              }
+            ],
+            "docs": " Disallow the `tag` prop on `RouterLink`.\n\n Vue Router 4, the version of Vue Router for Vue 3, doesn't support the `tag` prop on\n `<RouterLink>`. Writing `<RouterLink tag=\"li\">` doesn't render an `<li>` element: the\n prop is ignored, and the link still renders as an `<a>` element.\n\n To render a different element, add the `custom` prop and put your own element in the\n link's default slot. The slot gives you a `navigate` function to call when the element\n is clicked:\n\n ```vue\n <template>\n   <RouterLink to=\"/\" custom v-slot=\"{ navigate }\">\n     <li role=\"link\" @click=\"navigate\">Home</li>\n   </RouterLink>\n </template>\n ```\n\n This rule checks `<RouterLink>` and `<router-link>`. Use the `components` option to\n check other link components.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <RouterLink tag=\"li\" to=\"/\">Home</RouterLink>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <router-link :tag=\"element\" to=\"/\">Home</router-link>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <RouterLink to=\"/\">Home</RouterLink>\n   <router-link to=\"/\">\n     <div>Home</div>\n   </router-link>\n   <NuxtLink tag=\"li\" to=\"/\">Home</NuxtLink>\n </template>\n ```\n\n ## Options\n\n ### `components`\n\n Default: `[\"RouterLink\"]`\n\n The names of the link components to check. Each name matches both its PascalCase and\n kebab-case spelling, so `\"NuxtLink\"` matches `<NuxtLink>` and `<nuxt-link>`. Setting\n this option replaces the default list, so include `\"RouterLink\"` to keep checking it.\n\n ```json,options\n {\n     \"options\": {\n         \"components\": [\"RouterLink\", \"NuxtLink\"]\n     }\n }\n ```\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <nuxt-link tag=\"li\" to=\"/\">Home</nuxt-link>\n </template>\n ```\n\n ```vue,use_options\n <template>\n   <NuxtLink to=\"/\">Home</NuxtLink>\n </template>\n ```\n\n ## References\n\n - [Vue Router migration guide: removal of the `tag` prop](https://router.vuejs.org/guide/migration/#Removal-of-event-and-tag-props-in-router-link-)\n - [Extending `RouterLink`](https://router.vuejs.org/guide/advanced/extending-router-link.html)\n"
+          },
+          "noVueDeprecatedScopeAttribute": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noVueDeprecatedScopeAttribute",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-scope-attribute/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-scope-attribute"
+                }
+              }
+            ],
+            "docs": " Disallow the `scope` attribute on `<template>` elements in Vue templates.\n\n Old versions of Vue used the `scope` attribute to receive the values that a component\n passes to its slot, also called slot props.\n Current versions of Vue don't support this attribute: they ignore it, so the names it\n declares are never defined inside the `<template>`.\n\n Use the `v-slot` directive, or its `#` shorthand, to receive slot props instead.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <ListComponent>\n     <template scope=\"props\">\n       {{ props.title }}\n     </template>\n   </ListComponent>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <ListComponent>\n     <template v-slot=\"props\">\n       {{ props.title }}\n     </template>\n   </ListComponent>\n   <ListComponent>\n     <template #item=\"{ title }\">\n       {{ title }}\n     </template>\n   </ListComponent>\n </template>\n ```\n\n ## References\n\n - [Vue scoped slots](https://vuejs.org/guide/components/slots.html#scoped-slots)\n"
+          },
+          "noVueDeprecatedSlotAttribute": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedSlotAttribute",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-slot-attribute/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "no-deprecated-slot-attribute"
+                }
+              }
+            ],
+            "docs": " Disallow the deprecated `slot` attribute in Vue templates.\n\n Vue 3 removed the `slot` attribute, which Vue 2 used to send content to a\n named slot of a component. Vue 3 treats it as a regular attribute, so the\n content ends up in the component's default slot instead of the named slot.\n\n Use the `v-slot` directive on a `<template>` element instead, for example\n `<template v-slot:header>` or its shorter form `<template #header>`.\n\n The rule checks `slot=\"...\"`, `:slot=\"...\"`, and `v-bind:slot=\"...\"`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent>\n     <template slot=\"header\">Title</template>\n   </MyComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent>\n     <div slot=\"header\">Title</div>\n   </MyComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent>\n     <template :slot=\"slotName\">Title</template>\n   </MyComponent>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <MyComponent>\n     <template v-slot:header>Title</template>\n   </MyComponent>\n   <MyComponent>\n     <template #header>Title</template>\n   </MyComponent>\n   <MyComponent>\n     <template #[slotName]>Title</template>\n   </MyComponent>\n </template>\n ```\n\n ## Options\n\n ### `ignore`\n\n Type: `string[]`\n\n Default: `[]`\n\n Names of elements that can use the `slot` attribute. Case and hyphens are\n ignored, so `my-component` also matches `MyComponent`.\n\n ```json,options\n {\n   \"options\": {\n     \"ignore\": [\"my-component\"]\n   }\n }\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <ListComponent>\n     <MyComponent slot=\"header\">Title</MyComponent>\n   </ListComponent>\n </template>\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <ListComponent>\n     <OtherComponent slot=\"header\">Title</OtherComponent>\n   </ListComponent>\n </template>\n ```\n\n ### `ignoreParents`\n\n Type: `string[]`\n\n Default: `[]`\n\n Names of elements whose direct children can use the `slot` attribute. Case\n and hyphens are ignored, so `my-web-component` also matches `MyWebComponent`.\n\n This is useful for [web components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components),\n where `slot` is a standard HTML attribute that places a child into a named slot\n of the web component.\n\n ```json,options\n {\n   \"options\": {\n     \"ignoreParents\": [\"my-web-component\"]\n   }\n }\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <my-web-component>\n     <span slot=\"header\">Title</span>\n   </my-web-component>\n </template>\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <OtherComponent>\n     <span slot=\"header\">Title</span>\n   </OtherComponent>\n </template>\n ```\n\n ## References\n\n - [Vue named slots](https://vuejs.org/guide/components/slots.html#named-slots)\n - [Vue `v-slot` directive](https://vuejs.org/api/built-in-directives.html#v-slot)\n"
+          },
+          "noVueDeprecatedSlotScope": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedSlotScope",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-slot-scope/html",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-slot-scope-attribute"
+                }
+              }
+            ],
+            "docs": " Disallow the deprecated `slot-scope` attribute in Vue templates.\n\n Vue 2.6 replaced `slot-scope` with the `v-slot` directive, and Vue 3 removed\n `slot-scope`. In Vue 3, the variables that `slot-scope` declares are never\n set, so the slot content can't read the values the component passes to it.\n\n Use `v-slot` on a `<template>` element inside the component instead. You can\n also write `v-slot` as `#`, for example `#default=\"props\"`.\n\n The fix replaces `slot-scope` with `v-slot` when the result is valid. If\n `slot-scope` is on an element other than `<template>`, the fix wraps that\n element in a `<template v-slot>`. There is no fix when the element also has a\n `slot` attribute or a `v-for` directive, or when the component has other\n content for its default slot.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <ListComponent>\n     <template slot-scope=\"props\">\n       {{ props.title }}\n     </template>\n   </ListComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <ListComponent>\n     <span slot-scope=\"props\">{{ props.title }}</span>\n   </ListComponent>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <ListComponent>\n     <template v-slot=\"props\">\n       {{ props.title }}\n     </template>\n   </ListComponent>\n   <ListComponent>\n     <template #item=\"{ title }\">\n       {{ title }}\n     </template>\n   </ListComponent>\n </template>\n ```\n\n ## References\n\n - [Vue scoped slots](https://vuejs.org/guide/components/slots.html#scoped-slots)\n - [Vue `v-slot` directive](https://vuejs.org/api/built-in-directives.html#v-slot)\n"
+          },
+          "noVueDeprecatedVBindSync": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedVBindSync",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-v-bind-sync/html",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-v-bind-sync"
+                }
+              }
+            ],
+            "docs": " Disallow the `.sync` modifier on Vue `v-bind` directives.\n\n In Vue 2, adding `.sync` to a `v-bind` directive let a child component update the\n value it received from its parent. Vue 3 removed the `.sync` modifier. The value is\n still passed to the child component, but changes made by the child are no longer\n sent back to the parent.\n\n Use `v-model` with an argument instead. For example, replace `:title.sync=\"pageTitle\"`\n with `v-model:title=\"pageTitle\"`. If `.sync` is used on a whole object, as in\n `v-bind.sync=\"page\"`, use a separate `v-model` for each property of the object.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <MyComponent v-bind:title.sync=\"pageTitle\" />\n ```\n\n ```vue,expect_diagnostic\n <MyComponent :title.sync=\"pageTitle\" />\n ```\n\n ```vue,expect_diagnostic\n <MyComponent v-bind.sync=\"page\" />\n ```\n\n ### Valid\n\n ```vue\n <MyComponent v-model:title=\"pageTitle\" />\n <MyComponent :title=\"pageTitle\" />\n <MyComponent v-bind=\"page\" />\n ```\n\n ## References\n\n - [Vue 3 migration guide: `v-model`](https://v3-migration.vuejs.org/breaking-changes/v-model.html)\n"
+          },
+          "noVueDeprecatedVIs": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noVueDeprecatedVIs",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-v-is/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-v-is"
+                }
+              }
+            ],
+            "docs": " Disallow the deprecated Vue `v-is` directive.\n\n The `v-is` directive renders a component in place of a native HTML element.\n It is deprecated since Vue 3.1.\n\n Use the `is` attribute with a `vue:` prefix instead, for example `is=\"vue:MyComponent\"`.\n Unlike `v-is`, the value of `is` is plain text, so the component name doesn't need extra quotes.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div v-is=\"'MyComponent'\"></div>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div is=\"vue:MyComponent\"></div>\n   <component is=\"MyComponent\"></component>\n </template>\n ```\n\n ## References\n\n - [Vue `is` attribute](https://vuejs.org/api/built-in-special-attributes.html#is)\n - [Vue 3 migration guide: custom elements](https://v3-migration.vuejs.org/breaking-changes/custom-elements-interop.html)\n"
+          },
+          "noVueDeprecatedVOnNativeModifier": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedVOnNativeModifier",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-v-on-native-modifier/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-v-on-native-modifier"
+                }
+              }
+            ],
+            "docs": " Disallow the `.native` modifier on Vue's `v-on` directive.\n\n In Vue 2, the `.native` modifier made `v-on` listen to an event on the\n root element of a component, instead of an event sent by the component itself.\n Vue 3 removed this modifier.\n A listener for an event that the component does not declare in its `emits`\n option is now added to the component's root element automatically,\n so the modifier is no longer needed.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <MyComponent v-on:click.native=\"onClick\" />\n ```\n\n ```vue,expect_diagnostic\n <MyComponent @click.native=\"onClick\" />\n ```\n\n ### Valid\n\n ```vue\n <MyComponent v-on:click=\"onClick\" />\n <MyComponent @click=\"onClick\" />\n <input @keyup.enter=\"submit\" />\n ```\n\n ## References\n\n - [Vue 3 migration guide: `v-on.native` modifier removed](https://v3-migration.vuejs.org/breaking-changes/v-on-native-modifier-removed.html)\n"
+          },
+          "noVueLoneTemplate": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueLoneTemplate",
+            "link": "https://biomejs.dev/linter/rules/no-vue-lone-template/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-lone-template"
+                }
+              }
+            ],
+            "docs": " Disallow `<template>` elements in a Vue template that don't use `v-if`, `v-else-if`, `v-else`, `v-for`, or `v-slot`.\n\n Inside a Vue template, a `<template>` element is an invisible wrapper only\n when it has one of these directives. Without one, Vue renders it as a\n regular HTML `<template>` element, and the browser doesn't show its\n content on the page.\n\n The `<template>` at the top level of a `.vue` file isn't checked.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <template>\n     <p>Hello</p>\n   </template>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <template class=\"greeting\">\n     <p>Hello</p>\n   </template>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <template v-if=\"visible\">\n     <p>Hello</p>\n   </template>\n   <template v-else>\n     <p>Goodbye</p>\n   </template>\n   <template v-for=\"item in items\">\n     <p>{{ item }}</p>\n   </template>\n   <MyList>\n     <template #item>\n       <p>Item</p>\n     </template>\n   </MyList>\n </template>\n ```\n\n ## Options\n\n ### `ignoreAccessible`\n\n Default: `false`\n\n When `true`, a `<template>` without one of these directives is allowed\n if it has an `id` or `ref` attribute, written plainly or bound with\n `v-bind`. Use this when your code reads the `<template>` element on purpose,\n for example to copy its content.\n\n ```json,options\n {\n   \"options\": {\n     \"ignoreAccessible\": true\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <template class=\"row\">\n     <p>Cell</p>\n   </template>\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <template id=\"row\">\n     <p>Cell</p>\n   </template>\n   <template ref=\"rowTemplate\">\n     <p>Cell</p>\n   </template>\n </template>\n ```\n\n"
+          },
+          "noVueNegationElse": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noVueNegationElse",
+            "link": "https://biomejs.dev/linter/rules/no-vue-negation-else/html",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "no-negated-v-if-condition"
+                }
+              }
+            ],
+            "docs": " Disallow negated conditions in `v-if` and `v-else-if` when a `v-else` branch follows.\n\n A condition that starts with `!`, or that compares with `!=` or `!==`, makes the\n reader reverse the logic. When a `v-else` branch follows, the reader has to reverse\n it a second time to understand when the `v-else` content shows. Removing the\n negation and swapping the two branches shows the same content in the same cases,\n and is easier to read.\n\n A negated condition without a `v-else` branch is allowed, because there is no\n branch to swap with. A double negation such as `!!value` is also allowed, because it\n converts the value to `true` or `false` instead of reversing it.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div v-if=\"!isLoading\">Content</div>\n   <div v-else>Loading...</div>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div v-if=\"status !== 'done'\">Working</div>\n   <div v-else>Done</div>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div v-if=\"isAdmin\">Admin</div>\n   <div v-else-if=\"!isMember\">Guest</div>\n   <div v-else>Member</div>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div v-if=\"isLoading\">Loading...</div>\n   <div v-else>Content</div>\n\n   <div v-if=\"!isLoading\">Content</div>\n\n   <div v-if=\"!isAdmin\">Guest</div>\n   <div v-else-if=\"isMember\">Member</div>\n\n   <div v-if=\"!!user\">Signed in</div>\n   <div v-else>Signed out</div>\n </template>\n ```\n\n ## See Also\n\n - To disallow negated conditions in JavaScript `if` statements and ternaries, see [`noNegationElse`](https://biomejs.dev/linter/rules/no-negation-else/).\n"
+          },
+          "noVueRestrictedVOn": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueRestrictedVOn",
+            "link": "https://biomejs.dev/linter/rules/no-vue-restricted-v-on/html",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-restricted-v-on"
+                }
+              }
+            ],
+            "docs": " Disallow configured event listeners in `v-on` directives.\n\n Projects sometimes want to stop certain events from being listened to in templates. For\n example, a design system might ask developers to use a component's own `select` event\n instead of listening to `click` on it, or a project might want form submissions to go\n through a shared component instead of `@submit`.\n This rule reports `v-on` directives, including the `@` shorthand, that match one of the\n configured listeners. Without listeners configured, this rule doesn't do anything.\n\n Event names, modifiers, and element names are matched exactly, including their casing.\n Event names that are computed when the page runs, such as `@[eventName]`, are never\n reported, because the rule can't know their value.\n\n ## Examples\n\n The examples below use this configuration:\n\n ```json,options\n {\n     \"options\": {\n         \"listeners\": [\n             { \"event\": \"focusin\" },\n             { \"event\": \"submit\", \"message\": \"Use the onSave prop instead.\" }\n         ]\n     }\n }\n ```\n\n ### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n     <input @focusin=\"onFocus\" />\n </template>\n ```\n\n ```vue,expect_diagnostic,use_options\n <template>\n     <form v-on:submit=\"save\"></form>\n </template>\n ```\n\n ### Valid\n\n ```vue,use_options\n <template>\n     <input @focus=\"onFocus\" />\n     <form @[eventName]=\"save\"></form>\n </template>\n ```\n\n ## Options\n\n ### `listeners`\n\n Default: `[]`\n\n A list of event listeners to disallow. A `v-on` directive is reported when it matches\n every field of an entry. Each entry accepts these fields:\n\n - `event`: the event name, such as `\"click\"` for `@click` and `v-on:click`. Leave it out\n   to disallow `v-on` used without an event name, such as `v-on=\"handlers\"`.\n - `modifiers`: a list of modifiers, such as `[\"prevent\"]`. The entry only applies when\n   the directive uses all of these modifiers. The directive can use other modifiers too.\n - `element`: the element or component name, such as `\"MyButton\"`. The entry only applies\n   to directives on that element.\n - `message`: an extra message to show in the diagnostic, such as an explanation or an\n   alternative to use.\n\n #### `event` left out\n\n ```json,options\n {\n     \"options\": {\n         \"listeners\": [{}]\n     }\n }\n ```\n\n ##### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n     <div v-on=\"handlers\"></div>\n </template>\n ```\n\n ##### Valid\n\n ```vue,use_options\n <template>\n     <div @click=\"onClick\"></div>\n </template>\n ```\n\n #### `modifiers`\n\n ```json,options\n {\n     \"options\": {\n         \"listeners\": [{ \"event\": \"click\", \"modifiers\": [\"prevent\"] }]\n     }\n }\n ```\n\n ##### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n     <a @click.stop.prevent=\"onClick\"></a>\n </template>\n ```\n\n ##### Valid\n\n ```vue,use_options\n <template>\n     <a @click=\"onClick\"></a>\n     <a @click.stop=\"onClick\"></a>\n </template>\n ```\n\n #### `element`\n\n ```json,options\n {\n     \"options\": {\n         \"listeners\": [{ \"event\": \"click\", \"element\": \"MyButton\" }]\n     }\n }\n ```\n\n ##### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n     <MyButton @click=\"onClick\" />\n </template>\n ```\n\n ##### Valid\n\n ```vue,use_options\n <template>\n     <button @click=\"onClick\"></button>\n     <MyLink @click=\"onClick\" />\n </template>\n ```\n\n"
+          },
           "noVueRootVIf": {
             "deprecated": false,
             "version": "2.6.0",
@@ -2316,6 +2898,57 @@ export function GET() {
             ],
             "docs": " Disallow `v-if` on the root element of a Vue component template.\n\n When the only root element of a template has a `v-if` and no `v-else`,\n that element disappears whenever the condition is false. Making the\n component conditional is clearer in the parent component, by putting\n the `v-if` where the component is used.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div v-if=\"visible\">Content</div>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div v-if=\"visible\">Content</div>\n   <div v-else>Fallback</div>\n </template>\n ```\n\n"
           },
+          "noVueTemplateKey": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueTemplateKey",
+            "link": "https://biomejs.dev/linter/rules/no-vue-template-key/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-template-key"
+                }
+              }
+            ],
+            "docs": " Disallow the `key` attribute on `<template>` elements in Vue.\n\n A `<template>` element groups other elements without adding anything to the page.\n Vue uses `key` to tell elements apart when it updates the page, but a `<template>`\n isn't an element on the page, so a `key` written on it does nothing.\n Put the `key` on the elements inside the `<template>` instead.\n\n A `key` on a `<template>` that also has `v-for` is allowed, because Vue uses that `key`\n to keep track of each item in the list.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <template key=\"foo\"><div /></template>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <template :key=\"item.id\"><div /></template>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div key=\"foo\"></div>\n   <template v-for=\"item in list\" :key=\"item.id\"><div /></template>\n </template>\n ```\n\n ## References\n\n - [Vue `key` attribute](https://vuejs.org/api/built-in-special-attributes.html#key)\n"
+          },
+          "noVueTemplateShadow": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueTemplateShadow",
+            "link": "https://biomejs.dev/linter/rules/no-vue-template-shadow/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-template-shadow"
+                }
+              }
+            ],
+            "docs": " Disallow template variables that reuse the name of a variable from an outer scope.\n\n `v-for` and `v-slot` create variables that only exist inside their element. When\n one of these variables has the same name as a variable the template can already\n see, the new variable hides the old one. Inside the element, the name always refers\n to the new variable, so the outer value can't be used there, and readers can easily\n confuse the two.\n\n The variables that can be hidden are:\n\n - variables created by an enclosing `v-for` or `v-slot`;\n - top-level variables and imports of `<script setup>`;\n - what the component exposes to its template: props, models created with\n   `defineModel()`, `data`, `asyncData`, computed properties, methods, injected\n   values, and the values returned by `setup()`.\n\n Types declared in `<script setup lang=\"ts\">` are not variables, so a template\n variable can reuse their names.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div v-for=\"item in groups\">\n     <span v-for=\"item in item.children\">{{ item }}</span>\n   </div>\n </template>\n ```\n\n ```vue,ignore\n <script setup>\n const item = \"selected\";\n </script>\n\n <template>\n   <div v-for=\"item in items\">{{ item }}</div>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div v-for=\"group in groups\">\n     <span v-for=\"child in group.children\">{{ child }}</span>\n   </div>\n   <div v-for=\"group in otherGroups\">{{ group }}</div>\n </template>\n ```\n\n ## Options\n\n ### `allow`\n\n Type: `string[]`\n\n Default: `[]`\n\n A list of names that template variables may reuse. A variable with one of these\n names is never reported.\n\n ```json,options\n {\n     \"options\": {\n         \"allow\": [\"item\"]\n     }\n }\n ```\n\n #### Valid (using `allow`)\n\n ```vue,use_options\n <template>\n   <div v-for=\"item in groups\">\n     <span v-for=\"item in item.children\">{{ item }}</span>\n   </div>\n </template>\n ```\n\n"
+          },
+          "noVueTextareaMustache": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueTextareaMustache",
+            "link": "https://biomejs.dev/linter/rules/no-vue-textarea-mustache/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-textarea-mustache"
+                }
+              }
+            ],
+            "docs": " Disallow `{{ }}` text interpolation inside a Vue `<textarea>`.\n\n In most elements, Vue replaces `{{ expression }}` with the value of the expression.\n Vue doesn't support this inside a `<textarea>`. To show a value in a textarea and keep\n it up to date, bind it with `v-model` instead.\n\n Vue doesn't process `{{ }}` inside an element that has `v-pre`, or inside its children,\n so the rule ignores those textareas.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <textarea>{{ message }}</textarea>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <textarea v-model=\"message\"></textarea>\n   <textarea v-pre>{{ message }}</textarea>\n </template>\n ```\n\n ## References\n\n - [Vue guide: multiline text in forms](https://vuejs.org/guide/essentials/forms.html#multiline-text)\n"
+          },
           "noVueUndeclaredDirectives": {
             "deprecated": false,
             "version": "2.5.14",
@@ -2323,7 +2956,100 @@ export function GET() {
             "link": "https://biomejs.dev/linter/rules/no-vue-undeclared-directives/html",
             "recommended": false,
             "fixKind": "none",
-            "docs": " Disallow custom Vue directives that are not declared.\n\n Vue resolves a custom directive such as `v-highlight` at runtime. When nothing\n registers it, Vue logs a warning and the element silently loses the behavior the\n directive was supposed to add.\n\n A custom directive is considered declared when any of the following registers it:\n\n - a top-level `<script setup>` binding named after the directive, using the\n   camelCase form prefixed with `v`, such as `vHighlight` for `v-highlight`;\n - the component's `directives` option, written either in `export default`,\n   in `defineComponent(...)`, or in `defineOptions(...)`;\n - the rule's [`globals`](#globals) option, which is how a directive registered\n   globally with `app.directive(...)` is declared to Biome.\n\n Built-in directives such as `v-if` are never reported. Nothing is reported either\n when the component's options cannot be resolved statically, which happens when they\n use `extends`, `mixins`, a spread, or a default export that is not an object literal,\n or when a `<script>` block uses `src=\"...\"` to load its content from another file.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n     <div v-highlight></div>\n </template>\n ```\n\n ### Valid\n\n A `<script setup>` binding declares the directive:\n\n ```vue,ignore\n <script setup>\n const vHighlight = {};\n </script>\n\n <template><div v-highlight></div></template>\n ```\n\n So does the component's `directives` option:\n\n ```vue,ignore\n <script>\n export default {\n     directives: { highlight: {} },\n };\n </script>\n\n <template><div v-highlight></div></template>\n ```\n\n ## Options\n\n ### `globals`\n\n A list of directive names that are registered globally with `app.directive(...)`.\n Write each name in kebab-case, exactly as it appears in the template without the\n `v-` prefix: `click-outside` for `v-click-outside`. Other spellings such as\n `clickOutside` or `vClickOutside` do not match.\n\n Default: `[]`\n\n ```json,options\n {\n     \"options\": {\n         \"globals\": [\"click-outside\"]\n     }\n }\n ```\n\n #### Valid (using `globals`)\n\n ```vue,use_options\n <template>\n     <div v-click-outside></div>\n </template>\n ```\n"
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-undef-directives"
+                }
+              }
+            ],
+            "docs": " Disallow custom Vue directives that are not declared.\n\n Vue resolves a custom directive such as `v-highlight` at runtime. When nothing\n registers it, Vue logs a warning and the element silently loses the behavior the\n directive was supposed to add.\n\n A custom directive is considered declared when any of the following registers it:\n\n - a top-level `<script setup>` binding named after the directive, using the\n   camelCase form prefixed with `v`, such as `vHighlight` for `v-highlight`;\n - the component's `directives` option, written either in `export default`,\n   in `defineComponent(...)`, or in `defineOptions(...)`;\n - the rule's [`globals`](#globals) option, which is how a directive registered\n   globally with `app.directive(...)` is declared to Biome.\n\n Built-in directives such as `v-if` are never reported. Nothing is reported either\n when the component's options cannot be resolved statically, which happens when they\n use `extends`, `mixins`, a spread, or a default export that is not an object literal,\n or when a `<script>` block uses `src=\"...\"` to load its content from another file.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n     <div v-highlight></div>\n </template>\n ```\n\n ### Valid\n\n A `<script setup>` binding declares the directive:\n\n ```vue\n <script setup>\n const vHighlight = {};\n </script>\n\n <template><div v-highlight></div></template>\n ```\n\n So does the component's `directives` option:\n\n ```vue\n <script>\n export default {\n     directives: { highlight: {} },\n };\n </script>\n\n <template><div v-highlight></div></template>\n ```\n\n ## Options\n\n ### `globals`\n\n A list of directive names that are registered globally with `app.directive(...)`.\n Write each name in kebab-case, exactly as it appears in the template without the\n `v-` prefix: `click-outside` for `v-click-outside`. Other spellings such as\n `clickOutside` or `vClickOutside` do not match.\n\n Default: `[]`\n\n ```json,options\n {\n     \"options\": {\n         \"globals\": [\"click-outside\"]\n     }\n }\n ```\n\n #### Valid (using `globals`)\n\n ```vue,use_options\n <template>\n     <div v-click-outside></div>\n </template>\n ```\n"
+          },
+          "noVueUndeclaredSlots": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueUndeclaredSlots",
+            "link": "https://biomejs.dev/linter/rules/no-vue-undeclared-slots/html",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "require-explicit-slots"
+                }
+              }
+            ],
+            "docs": " Disallow `<slot>` elements whose slot isn't declared in the component's types.\n\n In a Vue component written in TypeScript, the slots the component renders can be\n declared with types. The types describe which slots a parent component can fill, and\n the data each slot passes to that content. Editors and type checkers use them to check\n the content parent components pass in. A slot that is rendered but not declared isn't\n checked at all.\n\n Slots are declared in one of two ways:\n\n - with `defineSlots()` in `<script setup>`;\n - with the `slots` option of the component, written as `Object as SlotsType<...>`.\n\n A `<slot>` element without a `name` attribute renders the slot named `default`.\n\n The rule only checks components that have a `<script lang=\"ts\">` or\n `<script lang=\"tsx\">` block, because slots can only be declared with types.\n It doesn't report a slot when its name is computed with an expression, or when the\n declared slots come from a type that Biome can't read, such as an imported type or an\n interface that extends another one.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n defineSlots<{\n     default(props: { msg: string }): any;\n }>();\n </script>\n\n <template>\n     <slot name=\"footer\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <script lang=\"ts\">\n import { defineComponent, type SlotsType } from \"vue\";\n\n export default defineComponent({\n     slots: Object as SlotsType<{\n         header: { title: string };\n     }>,\n });\n </script>\n\n <template>\n     <slot />\n </template>\n ```\n\n ### Valid\n\n ```vue,ignore\n <script setup lang=\"ts\">\n defineSlots<{\n     default(props: { msg: string }): any;\n     footer(props: {}): any;\n }>();\n </script>\n\n <template>\n     <slot msg=\"hello\" />\n     <slot name=\"footer\" />\n </template>\n ```\n"
+          },
+          "noVueUnusedRefs": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noVueUnusedRefs",
+            "link": "https://biomejs.dev/linter/rules/no-vue-unused-refs/html",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-unused-refs"
+                }
+              }
+            ],
+            "docs": " Disallow template refs that are never used.\n\n A `ref` attribute gives a name to an element of the template, so that the\n component's code can reach that element through `$refs` or `useTemplateRef()`.\n When nothing reads that name, the attribute has no effect. It is usually left\n behind after the code that used it was removed.\n\n A template ref counts as used when:\n\n - the template or the script reads it from `$refs`, as in `$refs.input` or\n   `this.$refs.input`;\n - the script passes its name to `useTemplateRef()`, as in `useTemplateRef(\"input\")`;\n - the component exposes a variable with the same name from `<script setup>` or\n   from the object that `setup()` returns. Vue stores the element in that variable.\n\n Only refs written as plain text, such as `ref=\"input\"`, are checked. A ref bound\n with `:ref` is never reported.\n\n :::note\n This rule needs to read both the template and the scripts of the component,\n which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`.\n :::\n\n The rule reports nothing when it can't know which refs are used. That is the case\n when:\n\n - a ref is read with a name that is not written as a string, as in `$refs[name]`\n   or `useTemplateRef(name)`;\n - `$refs` itself is stored or handed to other code, as in `const refs = this.$refs`;\n - a `<script src>` block loads part of the component from another file.\n\n Refs read from another component, for example through `$parent.$refs`, are not\n detected.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <input ref=\"input\" />\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <script>\n export default {\n   mounted() {\n     this.$refs.input.focus();\n   },\n };\n </script>\n\n <template>\n   <input ref=\"input\" />\n   <button ref=\"submit\">Submit</button>\n </template>\n ```\n\n ### Valid\n\n ```vue,ignore\n <script setup>\n import { ref, useTemplateRef } from \"vue\";\n\n const input = useTemplateRef(\"input\");\n const submit = ref(null);\n </script>\n\n <template>\n   <input ref=\"input\" />\n   <button ref=\"submit\">Submit</button>\n   <span ref=\"label\" @click=\"$refs.label.focus()\"></span>\n </template>\n ```\n\n"
+          },
+          "noVueUselessTemplateAttributes": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueUselessTemplateAttributes",
+            "link": "https://biomejs.dev/linter/rules/no-vue-useless-template-attributes/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-useless-template-attributes"
+                }
+              }
+            ],
+            "docs": " Disallow attributes and directives that have no effect on `<template>` elements.\n\n Inside a Vue template, a `<template>` element with `v-if`, `v-else-if`, `v-else`, `v-for`,\n or `v-slot` (or its `#` shorthand) is only a wrapper: Vue renders its content, but not the\n `<template>` element itself. Any other attribute or directive on it, such as `class`,\n `ref`, `:title`, or `@click`, has nowhere to go, so Vue ignores it.\n\n Move the attribute or directive to an element inside the `<template>`, or remove it.\n\n This rule doesn't report:\n - `key`, `:key`, or `v-bind:key`, which Vue uses to tell the rendered items apart.\n - `v-memo` on a `<template>` that has `v-for`, which Vue uses to skip updating unchanged items.\n - `v-once` on a `<template>` that has `v-if`, `v-else-if`, `v-else`, or `v-for`, which makes\n   Vue render the content only once.\n - Any attribute on a `<template>` that has none of the directives listed above. Vue keeps\n   such an element as a regular HTML `<template>` element, so its attributes aren't ignored.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <template v-if=\"visible\" class=\"heading\">Title</template>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <template v-for=\"item in items\" :title=\"item.name\">{{ item.name }}</template>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyList>\n     <template #item=\"{ name }\" @click=\"select\">{{ name }}</template>\n   </MyList>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <template v-if=\"visible\">\n     <h1 class=\"heading\">Title</h1>\n   </template>\n   <template v-else-if=\"loading\">Loading</template>\n   <template v-else v-once>Hidden</template>\n   <template v-for=\"item in items\" :key=\"item.id\" v-memo=\"[item.name]\">\n     <span :title=\"item.name\">{{ item.name }}</span>\n   </template>\n   <MyList>\n     <template #item=\"{ name }\">{{ name }}</template>\n   </MyList>\n   <template class=\"heading\" ref=\"content\">Content</template>\n </template>\n ```\n\n ## References\n\n - [Vue `<template>` element](https://vuejs.org/api/built-in-special-elements.html#template)\n"
+          },
+          "noVueUselessVBind": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueUselessVBind",
+            "link": "https://biomejs.dev/linter/rules/no-vue-useless-v-bind/html",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "no-useless-v-bind"
+                }
+              }
+            ],
+            "docs": " Disallow `v-bind` directives whose value is a fixed string.\n\n A `v-bind` directive, written as `v-bind:name` or `:name`, sets an attribute to the result of\n a JavaScript expression. When that expression is a fixed string, such as `'foo'`, the\n directive always produces the same value. A plain attribute like `id=\"foo\"` does the same\n thing and is easier to read.\n\n The rule doesn't report directives with modifiers, such as `:id.prop=\"'foo'\"`, because\n modifiers change how Vue applies the value. It also skips elements inside a `v-pre`\n element, where Vue leaves the template as written.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div :id=\"'foo'\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div v-bind:title=\"`Hello`\" />\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div id=\"foo\" />\n   <div :id=\"foo\" />\n   <div :id=\"'foo' + bar\" />\n   <div :id=\"`foo-${bar}`\" />\n   <div :id.prop=\"'foo'\" />\n </template>\n ```\n\n ## Options\n\n ### `ignoreComments`\n\n Default: `false`\n\n When `true`, the rule doesn't report a directive whose value contains a comment.\n\n ```json,options\n {\n   \"options\": {\n     \"ignoreComments\": true\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <div :id=\"'foo'\" />\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <div :id=\"'foo' /* used by the tests */\" />\n </template>\n ```\n\n ### `ignoreStringEscapes`\n\n Default: `false`\n\n When `true`, the rule doesn't report a directive whose string contains an escape sequence\n for a special character, such as `\\n` for a line break or `\\x41` for a character code. A\n plain attribute can't contain these escape sequences.\n\n ```json,options\n {\n   \"options\": {\n     \"ignoreStringEscapes\": true\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <div :title=\"'It\\'s here'\" />\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <div :title=\"'Line 1\\nLine 2'\" />\n </template>\n ```\n\n"
+          },
+          "noVueVForTemplateKeyOnChild": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueVForTemplateKeyOnChild",
+            "link": "https://biomejs.dev/linter/rules/no-vue-v-for-template-key-on-child/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-v-for-template-key-on-child"
+                }
+              }
+            ],
+            "docs": " Disallow placing the `key` of a `<template v-for>` on its child elements.\n\n When a `<template>` tag repeats its content with `v-for`, Vue expects the `key`\n on the `<template>` tag itself. A `key` on a child element that uses the loop\n variables belongs on the `<template>` tag instead.\n\n Child elements that have their own `v-if`, `v-else-if`, `v-else`, or `v-for`\n are not reported, and neither are keys that don't use any variable from the\n `<template>`'s `v-for`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <template v-for=\"todo in todos\">\n     <TodoItem :key=\"todo.id\" />\n   </template>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <template v-for=\"todo in todos\" :key=\"todo.id\">\n     <TodoItem />\n   </template>\n   <template v-for=\"todo in todos\" :key=\"todo.id\">\n     <TodoItem v-if=\"todo.visible\" :key=\"todo.id\" />\n   </template>\n </template>\n ```\n\n"
           },
           "noVueVHtml": {
             "deprecated": false,
@@ -2358,6 +3084,23 @@ export function GET() {
               }
             ],
             "docs": " Disallow the use of Vue's `v-text` directive.\n\n The `v-text` directive fills an element with text from a value, and replaces anything written between the element's tags.\n Because the text is set from an attribute, someone reading the template cannot see where it ends up.\n\n Put the value between double curly braces (`{{ }}`) instead.\n Vue calls this text interpolation. It shows the text exactly where it appears in the template,\n and it can be mixed with other text in the same element.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <div v-text=\"message\"></div>\n ```\n\n ### Valid\n\n ```vue\n <div>{{ message }}</div>\n <p>Hello, {{ name }}!</p>\n ```\n\n ## References\n\n - [Vue `v-text` directive](https://vuejs.org/api/built-in-directives.html#v-text)\n - [Vue text interpolation](https://vuejs.org/guide/essentials/template-syntax.html#text-interpolation)\n"
+          },
+          "noVueVTextVHtmlOnComponent": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noVueVTextVHtmlOnComponent",
+            "link": "https://biomejs.dev/linter/rules/no-vue-v-text-v-html-on-component/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-v-text-v-html-on-component"
+                }
+              }
+            ],
+            "docs": " Disallow `v-text` and `v-html` on components.\n\n When `v-text` or `v-html` is used on a component, Vue doesn't put the value in the\n component's slot. Instead, it replaces everything inside the component's root element.\n Anything the component renders inside that element, such as icons, wrappers, or other\n components, is lost. If the component has more than one root element, Vue drops the\n value and shows a warning.\n\n To pass content to a component, put it between the component's opening and closing\n tags. To use `v-text` or `v-html`, put the directive on an HTML element inside them.\n\n This rule treats an element as a component when its name isn't a known HTML, SVG, or\n MathML element, for example `<MyComponent>`, `<my-component>`, or `<component>`. An\n element with an `is` attribute that starts with `vue:`, such as\n `<tr is=\"vue:my-row\">`, is also a component.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent v-text=\"content\"></MyComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent v-html=\"html\"></MyComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <component :is=\"tag\" v-text=\"content\"></component>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <tr is=\"vue:my-row\" v-text=\"content\"></tr>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div v-text=\"content\"></div>\n   <div v-html=\"html\"></div>\n   <svg><text v-text=\"content\" /></svg>\n   <math><mi v-text=\"content\" /></math>\n   <MyComponent>{{ content }}</MyComponent>\n   <MyComponent><span v-html=\"html\"></span></MyComponent>\n </template>\n ```\n\n ## References\n\n - [Vue `v-text` directive](https://vuejs.org/api/built-in-directives.html#v-text)\n - [Vue `v-html` directive](https://vuejs.org/api/built-in-directives.html#v-html)\n - [Vue fallthrough attributes](https://vuejs.org/guide/components/attrs.html)\n"
           },
           "useAstroClientOnlyDirectiveValue": {
             "deprecated": false,
@@ -2399,6 +3142,23 @@ export function GET() {
             ],
             "docs": " Enforce which languages the top-level blocks of Vue and Svelte components use.\n\n A top-level block is an element at the root of a component file, such as\n `<script>`, `<style>`, or `<template>`. Its `lang` attribute tells the build\n tool which language the block is written in, such as `lang=\"ts\"` for\n TypeScript or `lang=\"scss\"` for SCSS. Without `lang`, a `<script>` block\n is JavaScript and a `<style>` block is CSS.\n\n Using the same languages in every component keeps a codebase consistent.\n For example, this rule can make sure that every component is written in\n TypeScript, or that no component uses a CSS preprocessor that the project\n doesn't support.\n\n This rule checks the `lang` attribute of the top-level blocks listed in the\n [`blocks`](#blocks) option, and can require that a block is present.\n Elements nested inside other elements aren't checked.\n Without `blocks` configured, this rule doesn't check anything.\n\n ## Options\n\n ### `blocks`\n\n The top-level blocks to check. Each key is the tag name of a block, without\n angle brackets, such as `script`, `style`, or a Vue custom block like `i18n`.\n Blocks that aren't listed aren't checked.\n\n Each block accepts the following properties:\n\n - `lang`: the values allowed for the `lang` attribute. When set, it must\n   contain at least one value. Values must match exactly, so `\"ts\"` doesn't\n   allow `lang=\"TS\"`. When omitted, the `lang` attribute of the block isn't\n   checked.\n - `allowNoLang`: when `true`, the block may also omit the `lang` attribute.\n   Only applies when `lang` is set. Default: `false`.\n - `required`: when `true`, every component must contain at least one block\n   with this tag name. Works with or without `lang`. Default: `false`.\n\n The rule doesn't check a `lang` attribute whose value is computed, such as\n `lang={language}` in Svelte.\n\n The following configuration requires a TypeScript `<script>` block in every\n component, and allows `<style>` blocks to use SCSS or plain CSS:\n\n ```json,options\n {\n   \"options\": {\n     \"blocks\": {\n       \"script\": { \"lang\": [\"ts\"], \"required\": true },\n       \"style\": { \"lang\": [\"scss\"], \"allowNoLang\": true }\n     }\n   }\n }\n ```\n\n ## Examples\n\n ### Invalid\n\n The `<script>` block doesn't specify `lang=\"ts\"`:\n\n ```vue,expect_diagnostic,use_options\n <script>\n </script>\n ```\n\n The `<style>` block uses Less, which isn't allowed:\n\n ```svelte,expect_diagnostic,use_options\n <script lang=\"ts\">\n </script>\n\n <style lang=\"less\">\n </style>\n ```\n\n The component has no `<script>` block:\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <div></div>\n </template>\n ```\n\n ### Valid\n\n ```vue,use_options\n <script lang=\"ts\">\n </script>\n\n <style>\n </style>\n\n <style lang=\"scss\">\n </style>\n ```\n\n"
           },
+          "useConsistentUnicodeBom": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useConsistentUnicodeBom",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-unicode-bom/html",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "unicode-bom"
+                }
+              }
+            ],
+            "docs": " Require or disallow a Unicode byte order mark at the beginning of a file.\n\n A byte order mark (BOM) is the invisible U+FEFF character at the start of a file.\n UTF-8 does not need a BOM, so this rule disallows it by default.\n Set `bom` to `\"always\"` if your tools require one.\n U+FEFF characters elsewhere in the file are not checked by this rule.\n\n ## Examples\n\n ### Invalid\n\n The following example starts with an invisible U+FEFF character.\n\n ```html,expect_diagnostic\n ﻿<div>text</div>\n ```\n\n ### Valid\n\n ```html\n <div>text</div>\n ```\n\n ## Options\n\n ### `bom`\n\n Type: `\"always\" | \"never\"`\n\n Default: `\"never\"`\n\n Whether files must start with a BOM.\n Use `\"always\"` to require a BOM, including in empty files.\n\n ```json,options\n { \"options\": { \"bom\": \"always\" } }\n ```\n\n #### Invalid\n\n ```html,expect_diagnostic,use_options\n <div>text</div>\n ```\n\n #### Valid\n\n The following example starts with an invisible U+FEFF character.\n\n ```html,use_options\n ﻿<div>text</div>\n ```\n\n"
+          },
           "useControlLabel": {
             "deprecated": false,
             "version": "2.5.9",
@@ -2432,23 +3192,6 @@ export function GET() {
               }
             ],
             "docs": " Require internal navigation in SvelteKit apps to use paths built with `resolve()`.\n\n SvelteKit's `resolve()` from `$app/paths` prefixes a route with the app's\n [base path](https://svelte.dev/docs/kit/configuration#paths) and checks it against the\n app's routes. A hand-written `href` breaks navigation when the app is served from a\n sub-path, and lets typos in routes go unnoticed.\n\n Links are accepted when their `href` is an absolute URL, such as `https://svelte.dev`\n or `mailto:hello@example.com`, a protocol-relative URL such as `//cdn.example.com`, a\n fragment such as `#top`, or when the `<a>` element has `rel=\"external\"`.\n\n This rule only checks `href` values it can read statically. Expressions such as\n `href={url}` aren't checked.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n <a href=\"/foo\">Click me!</a>\n ```\n\n ```svelte,expect_diagnostic\n <a href={\"/foo\"}>Click me!</a>\n ```\n\n ```svelte,expect_diagnostic\n <a href=\"/posts/{id}\">Click me!</a>\n ```\n\n ### Valid\n\n ```svelte\n <a href={resolve(\"/foo\")}>Click me!</a>\n <a href=\"https://svelte.dev\">Click me!</a>\n <a href=\"/foo\" rel=\"external\">Click me!</a>\n <a href=\"#top\">Click me!</a>\n ```\n\n ## Options\n\n ### `ignoreLinks`\n\n Whether to ignore all `<a>` elements. Default: `false`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreLinks\": true\n     }\n }\n ```\n\n ```svelte,use_options\n <a href=\"/foo\">Click me!</a>\n ```\n\n ## References\n\n - [`resolve()` documentation](https://svelte.dev/docs/kit/$app-paths#resolve)\n"
-          },
-          "useSvelteRequireEachKey": {
-            "deprecated": false,
-            "version": "2.5.0",
-            "name": "useSvelteRequireEachKey",
-            "link": "https://biomejs.dev/linter/rules/use-svelte-require-each-key/html",
-            "recommended": true,
-            "fixKind": "none",
-            "sources": [
-              {
-                "kind": "sameLogic",
-                "source": {
-                  "eslintSvelte": "require-each-key"
-                }
-              }
-            ],
-            "docs": " Require keyed `{#each}` blocks in Svelte templates.\n\n Svelte uses keyed each blocks to track list items across updates. Without a key, Svelte\n updates items by position, which can cause state to move between items when the list changes.\n\n For more information, see the Svelte documentation on [keyed each blocks](https://svelte.dev/docs/svelte/each#Keyed-each-blocks).\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n {#each items as item}\n   <div>{item}</div>\n {/each}\n ```\n\n ### Valid\n\n ```svelte\n {#each items as item (item.id)}\n   <div>{item}</div>\n {/each}\n ```\n\n"
           },
           "useSvelteShorthandDirective": {
             "deprecated": false,
@@ -2497,7 +3240,7 @@ export function GET() {
             "link": "https://biomejs.dev/linter/rules/use-tailwind-sorted-classes/html",
             "recommended": false,
             "fixKind": "unsafe",
-            "docs": " Enforce the sorting of Tailwind CSS classes.\n\n Classes are sorted in the same order as the official [Tailwind CSS Prettier plugin](https://github.com/tailwindlabs/prettier-plugin-tailwindcss),\n which is the order in which Tailwind CSS writes their CSS. Classes that Tailwind CSS\n doesn't know, such as your own CSS classes, come first and keep their original order.\n\n To make the rule aware of your own theme values, utilities, and variants, point the\n [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option at the CSS file that holds your Tailwind CSS configuration. Without it, the rule\n only knows the default configuration, and treats classes that use your own theme values,\n utilities, or variants like classes that Tailwind CSS doesn't know.\n\n Biome scans your project when this rule is enabled, so that it can read the stylesheet\n and the files it imports. The scan happens even if `tailwind.stylesheet` isn't set,\n although the rule then only uses the default configuration.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <div class=\"px-2 foo p-4 bar\"></div>\n ```\n\n ```html,expect_diagnostic\n <div class=\"hover:focus:m-2 foo hover:px-2 p-4\"></div>\n ```\n\n ### Valid\n\n ```html\n <div class=\"bar foo p-4 px-2\"></div>\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n"
+            "docs": " Enforce the sorting of Tailwind CSS classes.\n\n Classes are sorted in the same order as the official [Tailwind CSS Prettier plugin](https://github.com/tailwindlabs/prettier-plugin-tailwindcss),\n which is the order in which Tailwind CSS writes their CSS. Classes that Tailwind CSS\n doesn't know, such as your own CSS classes, come first and keep their original order.\n\n To make the rule aware of your own theme values, utilities, and variants, point the\n [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option at the CSS file that holds your Tailwind CSS configuration. Without it, the rule\n only knows the default configuration, and treats classes that use your own theme values,\n utilities, or variants like classes that Tailwind CSS doesn't know.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <div class=\"px-2 foo p-4 bar\"></div>\n ```\n\n ```html,expect_diagnostic\n <div class=\"hover:focus:m-2 foo hover:px-2 p-4\"></div>\n ```\n\n ### Valid\n\n ```html\n <div class=\"bar foo p-4 px-2\"></div>\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n"
           },
           "useTailwindStaticClassStrings": {
             "deprecated": false,
@@ -2512,9 +3255,83 @@ export function GET() {
                 "source": {
                   "eslintShadcn": "require-static-classes"
                 }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintBetterTailwindcss": "no-concatenated-classes"
+                }
               }
             ],
             "docs": " Require complete, statically written class names.\n\n Tailwind detects class names in source text. Dynamic string construction\n can hide complete class names from its source scanner. Choose between\n complete class names instead. Class strings containing interpolation are\n reported, including interpolations separated by whitespace.\n\n This rule checks Svelte class attribute interpolation. JavaScript expressions\n inside HTML attributes, including Vue bindings and Astro expressions, are not inspected.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n <div class=\"bg-{color}\"></div>\n ```\n\n ```svelte,expect_diagnostic\n <div class=\"p-4 {classes}\"></div>\n ```\n\n ### Valid\n\n ```svelte\n <div class=\"p-4 text-white\"></div>\n <div class={active ? \"bg-red-500\" : \"bg-blue-500\"}></div>\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n"
+          },
+          "useTailwindVariablesShorthand": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useTailwindVariablesShorthand",
+            "link": "https://biomejs.dev/linter/rules/use-tailwind-variables-shorthand/html",
+            "recommended": true,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintBetterTailwindcss": "enforce-consistent-variable-syntax"
+                }
+              }
+            ],
+            "docs": " Enforce the shorthand syntax for CSS variables in Tailwind CSS classes.\n\n Tailwind CSS has a shorthand for a class whose value is a single CSS variable.\n You write the variable in parentheses, and Tailwind CSS adds `var()` for you.\n For example, `bg-(--brand)` generates the same CSS as `bg-[var(--brand)]`.\n This rule reports the longer form, so that every class in a project\n reads CSS variables the same way.\n\n The rule checks the value of a class and the part after `/`,\n such as `[var(--opacity)]` in `bg-red-500/[var(--opacity)]`.\n A fallback value is kept, so `bg-[var(--brand,#000)]` becomes `bg-(--brand,#000)`.\n\n The rule only reports a value that is a single `var()` with nothing around it.\n It doesn't report `w-[calc(var(--width)+1rem)]` or `text-[length:var(--size)]`.\n It also doesn't report classes that set a CSS property directly,\n such as `[color:var(--brand)]`.\n\n The shorthand requires Tailwind CSS v4.0 or later.\n\n ## Examples\n\n ### Invalid\n\n ```html,expect_diagnostic\n <div class=\"bg-[var(--brand)]\"></div>\n ```\n\n ```html,expect_diagnostic\n <div class=\"hover:bg-red-500/[var(--opacity)]\"></div>\n ```\n\n ### Valid\n\n ```html\n <div class=\"bg-(--brand) hover:bg-red-500/(--opacity)\"></div>\n <div class=\"w-[calc(var(--width)+1rem)] [color:var(--brand)]\"></div>\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n"
+          },
+          "useVueBlockOrder": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueBlockOrder",
+            "link": "https://biomejs.dev/linter/rules/use-vue-block-order/html",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "block-order"
+                }
+              }
+            ],
+            "docs": " Enforce the order of the top-level blocks in Vue components.\n\n A Vue component file is made of top-level blocks, such as `<script>`,\n `<template>`, and `<style>`. Putting these blocks in the same order in\n every component makes components easier to read, because you always\n know where to look for each part.\n\n By default, `<script>` and `<template>` blocks come first, in any order,\n followed by `<style>` blocks. Blocks whose tag name isn't part of the\n configured order, such as a custom `<docs>` block, can appear anywhere.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <style></style>\n <script></script>\n ```\n\n ### Valid\n\n ```vue\n <template></template>\n <script></script>\n <docs></docs>\n <style></style>\n ```\n\n ## Options\n\n ### `order`\n\n Default: `[[\"script\", \"template\"], \"style\"]`\n\n The order of the top-level blocks. Each entry is either a tag name, or a\n list of tag names whose blocks may appear in any order relative to each\n other. If a tag name is listed more than once, its first position is used.\n\n The following configuration puts `<template>` first, then `<script>`,\n then `<style>`:\n\n ```json,options\n {\n   \"options\": {\n     \"order\": [\"template\", \"script\", \"style\"]\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <script></script>\n <template></template>\n <style></style>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template></template>\n <script></script>\n <style></style>\n ```\n\n"
+          },
+          "useVueComponentIs": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useVueComponentIs",
+            "link": "https://biomejs.dev/linter/rules/use-vue-component-is/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-component-is"
+                }
+              }
+            ],
+            "docs": " Require `<component>` elements to bind the `is` attribute.\n\n Vue's built-in `<component>` element renders the component passed to its\n `is` attribute, which lets you switch between components in one place.\n The value must be bound with `:is` or `v-bind:is`. Without it, Vue has\n no component to render.\n\n A plain `is=\"...\"` attribute is also reported, because it always renders\n the same component. Use that component directly instead.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <component />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <component is=\"MyComponent\" />\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <component :is=\"currentView\" />\n   <component v-bind:is=\"currentView\" />\n </template>\n ```\n\n"
+          },
+          "useVueConsistentBooleanPropStyle": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueConsistentBooleanPropStyle",
+            "link": "https://biomejs.dev/linter/rules/use-vue-consistent-boolean-prop-style/html",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "prefer-true-attribute-shorthand"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent style for component props set to `true`.\n\n In Vue, a `Boolean` prop written without a value receives `true`. This means\n `<MyComponent disabled />` passes the same value as `<MyComponent :disabled=\"true\" />`, and\n the shorthand form is easier to read.\n\n This rule only checks components. On native HTML elements, an attribute without a value\n isn't always the same as `true`: for example, `<div data-active>` sets `data-active` to an\n empty string.\n\n :::caution\n In Vue, the shorthand form passes `true` only to props declared with the `Boolean` type.\n It passes an empty string instead when the prop isn't declared as `Boolean`, when its type\n lists `String` before `Boolean`, such as `type: [String, Boolean]`, or when the component\n doesn't declare the prop and Vue adds it to the component's root element as an HTML\n attribute. Check how the component declares the prop before applying the fix. To catch\n props that list another type before `Boolean`, use\n [`useVueBooleanPropTypeFirst`](https://biomejs.dev/linter/rules/use-vue-boolean-prop-type-first/).\n :::\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent :disabled=\"true\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent v-bind:disabled=\"true\" />\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <MyComponent disabled />\n   <MyComponent :disabled=\"false\" />\n   <MyComponent :disabled=\"isDisabled\" />\n   <MyComponent disabled=\"true\" />\n   <input :disabled=\"true\" />\n </template>\n ```\n\n ## Options\n\n ### `style`\n\n Default: `\"shorthand\"`\n\n How a prop set to `true` should be written:\n\n - `\"shorthand\"`: write only the name of the prop, such as `disabled`.\n - `\"longhand\"`: write the value `true` explicitly, such as `:disabled=\"true\"`.\n\n ```json,options\n {\n   \"options\": {\n     \"style\": \"longhand\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <MyComponent disabled />\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <MyComponent :disabled=\"true\" />\n   <MyComponent v-bind:disabled=\"true\" />\n </template>\n ```\n\n ### `except`\n\n Default: `[]`\n\n A list of prop names that must use the opposite of [`style`](#style). Names must match\n exactly, as written in the template. With the default `style`, the following configuration\n requires `value` to be written in the longhand form:\n\n ```json,options\n {\n   \"options\": {\n     \"except\": [\"value\"]\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <MyComponent value />\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <MyComponent :value=\"true\" disabled />\n </template>\n ```\n\n ## See Also\n\n - If you want a consistent style for `v-bind` in Vue, see [`useVueConsistentVBindStyle`](https://biomejs.dev/linter/rules/use-vue-consistent-v-bind-style/).\n - If you want `Boolean` to be listed first in the type of a prop, see [`useVueBooleanPropTypeFirst`](https://biomejs.dev/linter/rules/use-vue-boolean-prop-type-first/).\n\n"
           },
           "useVueConsistentEventHyphenation": {
             "deprecated": false,
@@ -2532,6 +3349,210 @@ export function GET() {
               }
             ],
             "docs": " Enforce a consistent hyphenation style for event names in `v-on` directives on custom components.\n\n Vue converts event names between camelCase and kebab-case automatically, so\n `@custom-event` and `@customEvent` both listen to an event emitted as `customEvent`.\n Mixing both styles makes templates harder to read and search. The\n [Vue documentation](https://vuejs.org/guide/components/events.html#emitting-and-listening-to-events)\n recommends kebab-cased event listeners in templates.\n\n The rule only checks components, such as `<MyComponent>`, `<my-component>` and\n `<Foo.Bar>`. Native elements such as `<div>` are ignored, even when they have an `is`\n attribute.\n Dynamic event names, such as `@[event]`, are ignored as well.\n\n The fix is unsafe: Vue doesn't convert event names on custom elements (web components)\n declared with `isCustomElement`, so renaming their event listeners can stop them from\n receiving events.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent @customEvent=\"handleEvent\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent v-on:update:modelValue=\"handleEvent\" />\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <MyComponent @custom-event=\"handleEvent\" />\n   <MyComponent v-on:update:model-value=\"handleEvent\" />\n   <div @customEvent=\"handleEvent\" />\n </template>\n ```\n\n ## Options\n\n ### `hyphenation`\n\n Whether event names must be hyphenated (`\"always\"`) or must not contain hyphens (`\"never\"`).\n\n Default: `\"always\"`\n\n ```json,options\n {\n   \"options\": {\n     \"hyphenation\": \"never\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <MyComponent @custom-event=\"handleEvent\" />\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <MyComponent @customEvent=\"handleEvent\" />\n </template>\n ```\n\n ### `ignore`\n\n A list of event names that aren't checked.\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"ignore\": [\"customEvent\"]\n   }\n }\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <MyComponent @customEvent=\"handleEvent\" />\n </template>\n ```\n\n ### `ignoreTags`\n\n A list of tag names whose events aren't checked. Tag names are matched exactly.\n\n Default: `[]`\n\n ```json,options\n {\n   \"options\": {\n     \"ignoreTags\": [\"MyComponent\"]\n   }\n }\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <MyComponent @customEvent=\"handleEvent\" />\n </template>\n ```\n\n"
+          },
+          "useVueConsistentVForDelimiter": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueConsistentVForDelimiter",
+            "link": "https://biomejs.dev/linter/rules/use-vue-consistent-v-for-delimiter/html",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "v-for-delimiter-style"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent delimiter between the item and the list in `v-for` directives.\n\n In a `v-for` directive, Vue accepts both `in` and `of` between the item and the\n list, and treats them the same way: `item in items` and `item of items` render\n the same list. Using the same word everywhere makes templates easier to read\n and search.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div v-for=\"item of items\"></div>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div v-for=\"item in items\"></div>\n   <div v-for=\"(item, index) in items\"></div>\n </template>\n ```\n\n ## Options\n\n ### `delimiter`\n\n The word to use between the item and the list: `\"in\"` or `\"of\"`.\n\n Default: `\"in\"`\n\n ```json,options\n {\n   \"options\": {\n     \"delimiter\": \"of\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <div v-for=\"item in items\"></div>\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <div v-for=\"item of items\"></div>\n </template>\n ```\n\n"
+          },
+          "useVueConsistentVSlotStyle": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueConsistentVSlotStyle",
+            "link": "https://biomejs.dev/linter/rules/use-vue-consistent-v-slot-style/html",
+            "recommended": true,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "v-slot-style"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent style for `v-slot` in Vue templates.\n\n Vue lets you write the same slot in three ways:\n\n - the shorthand `#`, as in `#header`;\n - the longhand `v-slot:`, as in `v-slot:header`;\n - `v-slot` without a slot name, which only works for the default slot.\n\n Mixing these styles makes templates harder to read. This rule reports slots that\n don't use the configured style.\n\n By default, the rule expects:\n\n - `v-slot` for the default slot when it's placed directly on a component, as in\n   `<MyComponent v-slot=\"props\">`;\n - `#default` for the default slot on a `<template>` element;\n - `#name` for named slots.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent #default=\"data\">{{ data }}</MyComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent>\n     <template v-slot>content</template>\n   </MyComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent>\n     <template v-slot:header>content</template>\n   </MyComponent>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <MyComponent v-slot=\"data\">{{ data }}</MyComponent>\n   <MyComponent>\n     <template #default>content</template>\n     <template #header>content</template>\n   </MyComponent>\n </template>\n ```\n\n ## Options\n\n The `atComponent` and `default` options accept `\"shorthand\"`, `\"longhand\"`, or\n `\"v-slot\"`. The `named` option accepts `\"shorthand\"` or `\"longhand\"`, because a named\n slot always needs its name.\n\n - `\"shorthand\"`: write `#`, as in `#default` or `#header`.\n - `\"longhand\"`: write `v-slot:`, as in `v-slot:default` or `v-slot:header`.\n - `\"v-slot\"`: write `v-slot` without a slot name.\n\n ### `atComponent`\n\n Default: `\"v-slot\"`\n\n The style for the default slot when `v-slot` is placed directly on a component, as in\n `<MyComponent v-slot=\"data\">`.\n\n ```json,options\n {\n   \"options\": {\n     \"atComponent\": \"shorthand\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <MyComponent v-slot=\"data\">{{ data }}</MyComponent>\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <MyComponent #default=\"data\">{{ data }}</MyComponent>\n </template>\n ```\n\n ### `default`\n\n Default: `\"shorthand\"`\n\n The style for the default slot on a `<template>` element, as in\n `<template #default>`.\n\n ```json,options\n {\n   \"options\": {\n     \"default\": \"v-slot\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <MyComponent>\n     <template #default>content</template>\n   </MyComponent>\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <MyComponent>\n     <template v-slot>content</template>\n   </MyComponent>\n </template>\n ```\n\n ### `named`\n\n Default: `\"shorthand\"`\n\n The style for named slots, as in `<template #header>`. A slot with a dynamic name,\n such as `#[name]`, is a named slot.\n\n ```json,options\n {\n   \"options\": {\n     \"named\": \"longhand\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <MyComponent>\n     <template #header>content</template>\n   </MyComponent>\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <MyComponent>\n     <template v-slot:header>content</template>\n   </MyComponent>\n </template>\n ```\n\n ## References\n\n - [Vue style guide: directive shorthands](https://vuejs.org/style-guide/rules-strongly-recommended.html#directive-shorthands)\n - [Vue slots](https://vuejs.org/guide/components/slots.html)\n"
+          },
+          "useVueSlotNameCasing": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueSlotNameCasing",
+            "link": "https://biomejs.dev/linter/rules/use-vue-slot-name-casing/html",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "slot-name-casing"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent casing for the names of Vue slots.\n\n A component declares its slots with `<slot name=\"...\">` elements, and the parent fills\n them with `v-slot:name` or `#name`. Vue doesn't convert slot names between camelCase and\n kebab-case, so the parent must spell the name exactly as the component does. Using one\n casing for every slot name makes the names easier to remember and to search for.\n\n Only `<slot>` elements with a static `name` attribute are checked. Dynamic names, such as\n `:name=\"slotName\"`, are ignored.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <slot name=\"foo-bar\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <slot name=\"foo_bar\" />\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <slot name=\"foo\" />\n   <slot name=\"fooBar\" />\n   <slot :name=\"slotName\" />\n </template>\n ```\n\n ## Options\n\n ### `casing`\n\n Default: `\"camelCase\"`\n\n The casing that slot names must follow:\n\n - `\"camelCase\"`: slot names must be in camelCase, such as `fooBar`.\n - `\"kebab-case\"`: slot names must be in kebab-case, such as `foo-bar`.\n - `\"singleword\"`: slot names must only contain lowercase letters from `a` to `z`, such as `foo`.\n\n ```json,options\n {\n   \"options\": {\n     \"casing\": \"kebab-case\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <slot name=\"fooBar\" />\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <slot name=\"foo\" />\n   <slot name=\"foo-bar\" />\n </template>\n ```\n\n ```json,options\n {\n   \"options\": {\n     \"casing\": \"singleword\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <template>\n   <slot name=\"fooBar\" />\n </template>\n ```\n\n #### Valid\n\n ```vue,use_options\n <template>\n   <slot name=\"foo\" />\n </template>\n ```\n\n"
+          },
+          "useVueToggleInsideTransition": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useVueToggleInsideTransition",
+            "link": "https://biomejs.dev/linter/rules/use-vue-toggle-inside-transition/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-toggle-inside-transition"
+                }
+              }
+            ],
+            "docs": " Require the element inside a Vue `<Transition>` to be shown and hidden with `v-if` or `v-show`.\n\n A `<Transition>` plays its animation when the element inside it is added,\n removed, shown, or hidden. An element that is always shown never changes,\n so the animation never plays.\n\n The rule checks the first element inside each `<Transition>`. That element\n is accepted when one of the following is true:\n\n - it has a `v-if` or `v-show` directive;\n - it has a `key` bound with `:key` or `v-bind:key`, because Vue replaces the\n   element when the key changes;\n - it is a component, a `<component>`, a `<slot>`, or an element with an `is`\n   attribute, because the rule can't see what they render;\n - the `<Transition>` has the `appear` attribute, which plays the animation\n   when the element is first shown. `:appear=\"false\"` doesn't count.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <Transition>\n     <div>Content</div>\n   </Transition>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <Transition>\n     <div v-if=\"visible\">Content</div>\n   </Transition>\n   <Transition>\n     <div v-show=\"visible\">Content</div>\n   </Transition>\n   <Transition>\n     <div :key=\"step\">Content</div>\n   </Transition>\n   <Transition>\n     <MyComponent />\n   </Transition>\n   <Transition appear>\n     <div>Content</div>\n   </Transition>\n </template>\n ```\n\n"
+          },
+          "useVueVModel": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueVModel",
+            "link": "https://biomejs.dev/linter/rules/use-vue-v-model/html",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "prefer-v-model"
+                }
+              }
+            ],
+            "docs": " Enforce `v-model` instead of a prop binding paired with an `update:` listener that writes the value back.\n\n A component that supports [`v-model`](https://vuejs.org/guide/components/v-model.html)\n receives a prop, and emits an `update:` event with the new value when it changes. Binding\n the prop and writing the new value back by hand, as in\n `:title=\"title\" @update:title=\"title = $event\"`, does the same thing as\n `v-model:title=\"title\"`. The `v-model` form is shorter, and the prop and its listener can't\n get out of sync.\n\n For the `modelValue` prop, the rule suggests the shorter `v-model=\"value\"` form.\n\n The rule only checks components. It reports a pair when the listener does nothing but\n assign the new value to the bound expression, written either as `value = $event` or as\n `(newValue) => value = newValue`. Bindings and listeners with modifiers are ignored.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <MyComponent :modelValue=\"text\" @update:modelValue=\"text = $event\" />\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <MyComponent :title=\"title\" @update:title=\"title = $event\" />\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <MyComponent v-bind:title=\"title\" v-on:update:title=\"(value) => title = value\" />\n </template>\n ```\n\n ### Valid\n\n ```vue,ignore\n <template>\n   <MyComponent v-model=\"text\" />\n   <MyComponent v-model:title=\"title\" />\n   <MyComponent :title=\"title\" @update:title=\"otherTitle = $event\" />\n   <MyComponent :title=\"title\" @update:title=\"setTitle($event)\" />\n   <MyComponent :title=\"title\" @update:title=\"title = $event; save()\" />\n </template>\n ```\n\n"
+          },
+          "useVueVOnExact": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useVueVOnExact",
+            "link": "https://biomejs.dev/linter/rules/use-vue-v-on-exact/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "use-v-on-exact"
+                }
+              }
+            ],
+            "docs": " Enforce the `.exact` modifier on `v-on` directives when another listener for the same event needs more modifier keys.\n\n In Vue, a listener with modifier keys such as `.ctrl` or `.shift` runs when those keys are\n held down, even if other keys are held down too. A listener without modifier keys runs no\n matter which keys are held down. So when an element has both `@click=\"select\"` and\n `@click.ctrl=\"open\"`, a Ctrl+click runs both `select` and `open`.\n\n The [`.exact` modifier](https://vuejs.org/guide/essentials/event-handling.html#exact-modifier)\n makes a listener run only when exactly its modifier keys are held down. This rule reports\n `v-on` directives that also run for the modifier keys of another listener for the same\n event on the same element.\n\n The modifier keys are `.ctrl`, `.shift`, `.alt` and `.meta`.\n\n Components, such as `<MyComponent>`, `<component>` and `<tr is=\"vue:my-row\">`, are ignored,\n because their listeners usually handle events emitted by the component.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <button @click=\"select\" @click.ctrl=\"open\"></button>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <input @keydown.enter=\"submit\" @keydown.enter.shift=\"addLine\" />\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <button @click.exact=\"select\" @click.ctrl=\"open\"></button>\n   <input @keydown.enter.exact=\"submit\" @keydown.enter.shift=\"addLine\" />\n   <button @click=\"select\" @click.stop=\"track\"></button>\n   <button @click=\"select\"></button>\n   <button @click.ctrl=\"open\"></button>\n </template>\n ```\n\n"
+          },
+          "useVueValidAttributeName": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueValidAttributeName",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-attribute-name/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "valid-attribute-name"
+                }
+              }
+            ],
+            "docs": " Require valid attribute names in Vue templates.\n\n An attribute name must start with a letter, an underscore (`_`), or a colon (`:`).\n The rest of the name can only contain letters, digits, hyphens (`-`), underscores,\n periods (`.`), and colons. Names such as `0abc` or `-def` break these rules.\n Vue sets attributes from JavaScript when it renders a template, and browsers can\n throw an error when asked to set an attribute with an invalid name.\n\n The rule checks plain attributes, such as `<p foo>`, and the names bound with\n `v-bind`, such as `<p v-bind:foo=\"value\">` or `<p :foo=\"value\">`.\n Dynamic names, such as `<p :[name]=\"value\">`, aren't checked because their value\n is only known when the template runs.\n\n Attributes on components, such as `<MyComponent 0abc=\"value\">`, aren't checked\n either, because Vue passes them to the component as props instead of setting\n them on an HTML element.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <p 0abc></p>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <p -def></p>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <p v-bind:0abc=\"value\"></p>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <p :0abc=\"value\"></p>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <p foo></p>\n   <p foo-bar=\"value\"></p>\n   <p _foo-bar></p>\n   <p :foo-bar=\"value\"></p>\n   <p :[name]=\"value\"></p>\n   <MyComponent 0abc=\"value\" />\n   <MyComponent :0abc=\"value\" />\n </template>\n ```\n\n"
+          },
+          "useVueValidVIs": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueValidVIs",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-v-is/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "valid-v-is"
+                }
+              }
+            ],
+            "docs": " Enforce valid `v-is` Vue directives.\n\n The `v-is` directive tells Vue to render a component in place of a native HTML element,\n such as `<tr v-is=\"'my-row'\">`. Its value is a JavaScript expression, so a fixed\n component name needs its own quotes inside the attribute value.\n\n This rule reports `v-is` directives in the following cases:\n - The directive has an argument. E.g. `<div v-is:aaa=\"'my-row'\"></div>`\n - The directive has any modifiers. E.g. `<div v-is.bbb=\"'my-row'\"></div>`\n - The directive does not have a value. E.g. `<div v-is></div>`\n - The directive is on a component instead of a native HTML element. E.g. `<MyComponent v-is=\"'my-row'\"></MyComponent>`\n\n An element counts as a component when its name isn't a known HTML, SVG, or MathML\n element, for example `<MyComponent>`, `<my-component>`, or `<component>`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <tr v-is:row=\"'my-row'\"></tr>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <tr v-is.lazy=\"'my-row'\"></tr>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <tr v-is></tr>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent v-is=\"'my-row'\"></MyComponent>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <tr v-is=\"'my-row'\"></tr>\n   <div v-is=\"componentName\"></div>\n </template>\n ```\n\n ## References\n\n - [Vue `is` attribute](https://vuejs.org/api/built-in-special-attributes.html#is)\n"
+          },
+          "useVueValidVMemo": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueValidVMemo",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-v-memo/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "valid-v-memo"
+                }
+              }
+            ],
+            "docs": " Enforce valid `v-memo` Vue directives.\n\n `v-memo` takes an array of values. Vue skips updating the element and its\n children until one of those values changes.\n\n This rule reports `v-memo` directives in the following cases:\n - The directive has an argument. E.g. `<div v-memo:aaa=\"[x]\"></div>`\n - The directive has a modifier. E.g. `<div v-memo.bbb=\"[x]\"></div>`\n - The directive has no value, or an empty value. E.g. `<div v-memo></div>`\n - The directive is on an element inside another element that has `v-for`. `v-memo` doesn't work there. To use `v-memo` with `v-for`, put both on the same element.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <div v-memo:aaa=\"[x]\"></div>\n ```\n\n ```vue,expect_diagnostic\n <div v-memo.bbb=\"[x]\"></div>\n ```\n\n ```vue,expect_diagnostic\n <div v-memo></div>\n ```\n\n ```vue,expect_diagnostic\n <template>\n     <div v-for=\"item in items\">\n         <div v-memo=\"[item.id]\"></div>\n     </div>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n     <div v-memo=\"[valueA, valueB]\"></div>\n     <div v-memo=\"dependencies\"></div>\n     <div v-for=\"item in items\" :key=\"item.id\" v-memo=\"[item.id === selected]\"></div>\n </template>\n ```\n\n"
+          },
+          "useVueValidVModel": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueValidVModel",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-v-model/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "valid-v-model"
+                }
+              }
+            ],
+            "docs": " Enforce valid `v-model` directives.\n\n `v-model` keeps a form field and a variable in sync: when the user\n types, Vue writes the new value back to the variable. This only works\n in some places, and only with a value that Vue can write to.\n\n This rule reports `v-model` directives that:\n\n - are placed on an element other than `<input>`, `<select>`,\n   `<textarea>`, or a component, such as `<div v-model=\"foo\">`;\n - are placed on a file input, such as `<input type=\"file\" v-model=\"foo\">`;\n   the browser doesn't let code set the file of a file input;\n - have an argument on a native element, such as `<input v-model:foo=\"bar\">`;\n   only components accept an argument;\n - have a modifier other than `.lazy`, `.number`, or `.trim` on a native\n   element, such as `<input v-model.foo=\"bar\">`;\n - have no value, such as `<input v-model>`;\n - have a value that can't be assigned to, such as `<input v-model=\"foo + bar\">`;\n - read their value with optional chaining (`?.`), such as `<input v-model=\"foo?.bar\">`;\n - read a property of a value that may be `null` or `undefined`, such as\n   `<input v-model=\"(foo?.bar).baz\">`;\n - write to a variable of a `v-for` or `v-slot`, such as\n   `<input v-for=\"item in items\" v-model=\"item\">`; a new value for these\n   variables wouldn't reach the list or the slot data they were read from.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div v-model=\"foo\"></div>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <input v-model:foo=\"bar\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <input v-model />\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <input v-model=\"foo + bar\" />\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <input v-model=\"foo?.bar\" />\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <div v-for=\"todo in todos\">\n     <input v-model=\"todo\" />\n   </div>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <input v-model=\"foo\" />\n   <input v-model.lazy=\"foo\" />\n   <textarea v-model=\"foo\"></textarea>\n   <MyComponent v-model=\"foo\" />\n   <MyComponent v-model:propName.modifier=\"foo\" />\n   <div v-for=\"todo in todos\">\n     <input v-model=\"todo.name\" />\n   </div>\n </template>\n ```\n\n"
+          },
+          "useVueValidVShow": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueValidVShow",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-v-show/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "valid-v-show"
+                }
+              }
+            ],
+            "docs": " Enforce valid `v-show` directives.\n\n The `v-show` directive shows or hides an element depending on whether its value is true or false.\n It takes only a value, and it must be placed on an element that appears on the page.\n\n This rule reports `v-show` directives in the following cases:\n - The directive has an argument. E.g. `<div v-show:aaa=\"foo\"></div>`\n - The directive has a modifier. E.g. `<div v-show.bbb=\"foo\"></div>`\n - The directive does not have a value. E.g. `<div v-show></div>`\n - The directive is on a `<template>` element. E.g. `<template v-show=\"foo\"></template>`\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <div v-show:aaa=\"foo\"></div>\n ```\n\n ```vue,expect_diagnostic\n <div v-show.bbb=\"foo\"></div>\n ```\n\n ```vue,expect_diagnostic\n <div v-show></div>\n ```\n\n ```vue,expect_diagnostic\n <template v-show=\"foo\"><div></div></template>\n ```\n\n ### Valid\n\n ```vue\n <div v-show=\"isVisible\"></div>\n <template v-if=\"isVisible\"><div></div></template>\n ```\n\n ## References\n\n - [Vue `v-show` directive](https://vuejs.org/api/built-in-directives.html#v-show)\n - [Conditional rendering with `v-show`](https://vuejs.org/guide/essentials/conditional.html#v-show)\n"
+          },
+          "useVueValidVSlot": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueValidVSlot",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-v-slot/html",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "valid-v-slot"
+                }
+              }
+            ],
+            "docs": " Enforce valid `v-slot` directives in Vue templates.\n\n A `v-slot` directive (or its `#` shorthand) passes content to a slot of a component.\n Vue only accepts it in specific places, and a misplaced or duplicated `v-slot`\n is either rejected when the template is compiled or silently drops content.\n\n This rule reports `v-slot` directives in the following cases:\n\n - The directive isn't on a component, or on a `<template>` placed directly inside a component.\n   For example, `<div v-slot=\"props\"></div>`.\n - A named slot is written on the component itself instead of on a `<template>` inside it.\n   For example, `<MyComponent v-slot:header></MyComponent>`.\n - The default slot is written on the component itself while the component also has\n   `<template>` elements with `v-slot`.\n - An element has more than one `v-slot` directive.\n - Two `<template>` elements inside the same component fill the same slot.\n   Elements in the same `v-if`, `v-else-if`, `v-else` sequence are allowed to fill the same slot,\n   because only one of them is shown at a time.\n - A `<template>` with `v-for` fills a slot whose name doesn't change between repetitions.\n - The directive has modifiers, such as `v-slot.foo`.\n - The default slot is written on the component itself without a value.\n   For example, `<MyComponent v-slot></MyComponent>`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div v-slot=\"{ item }\">{{ item }}</div>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent v-slot:header>Title</MyComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent v-slot=\"{ item }\">\n     {{ item }}\n     <template #header>Title</template>\n   </MyComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent>\n     <template #header>First title</template>\n     <template #header>Second title</template>\n   </MyComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent>\n     <template v-for=\"item in items\" #header>{{ item }}</template>\n   </MyComponent>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <MyComponent v-slot>Content</MyComponent>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <MyComponent v-slot=\"{ item }\">{{ item }}</MyComponent>\n   <MyComponent>\n     <template #default=\"{ item }\">{{ item }}</template>\n     <template #header>Title</template>\n   </MyComponent>\n   <MyComponent>\n     <template v-if=\"isAdmin\" #header>Admin title</template>\n     <template v-else #header>Title</template>\n   </MyComponent>\n   <MyComponent>\n     <template v-for=\"item in items\" #[item.slot]>{{ item.text }}</template>\n   </MyComponent>\n </template>\n ```\n\n ## References\n\n - [Vue slots](https://vuejs.org/guide/components/slots.html)\n - [Vue `v-slot` directive](https://vuejs.org/api/built-in-directives.html#v-slot)\n"
           }
         },
         "performance": {
@@ -3294,9 +4315,15 @@ export function GET() {
                 "source": {
                   "eslintVueJs": "no-useless-concat"
                 }
+              },
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "no-useless-concat"
+                }
               }
             ],
-            "docs": " Disallow unnecessary concatenation of string or template literals.\n\n This rule aims to flag concatenation of string or template literals when they could be combined into a single literal.\n Notably, this also includes concatenating a string with a number (unlike the derivative ESLint rule).\n\n Concatenations split across multiple lines are allowed (such as ones used to prevent exceeding the maximum line width).\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const a = \"a\" + \"b\";\n ```\n\n ```js,expect_diagnostic\n const foo = \"string\" + 123;\n ```\n\n ```js,expect_diagnostic\n const a = \"a\" + \"b\" + \"c\";\n ```\n\n ```js,expect_diagnostic\n const a = (foo + \"a\") + (\"b\" + \"c\");\n ```\n\n ### Valid\n\n ```js\n const a = 1 + 1;\n ```\n\n ```js\n const a = 1 * '2';\n ```\n\n ```js\n const a = 1 - 2;\n ```\n\n ```js\n const a = foo + bar;\n ```\n\n ```js\n const a = 'foo' + bar;\n ```\n\n Multi-line strings are ignored:\n\n ```js\n const multiline = 'foo' + // formatting\n           'bar'\n ```\n\n ```js\n const alsoMultiline = 'foo'\n           + 'bar'\n           + `baz`\n ```\n"
+            "docs": " Disallow unnecessary concatenation of string or template literals.\n\n This rule aims to flag concatenation of string or template literals when they could be combined into a single literal.\n Notably, this also includes concatenating a string with a number (unlike the derivative ESLint rule).\n\n Concatenations split across multiple lines are allowed (such as ones used to prevent exceeding the maximum line width).\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const a = \"a\" + \"b\";\n ```\n\n ```js,expect_diagnostic\n const foo = \"string\" + 123;\n ```\n\n ```js,expect_diagnostic\n const a = \"a\" + \"b\" + \"c\";\n ```\n\n ```js,expect_diagnostic\n const a = (foo + \"a\") + (\"b\" + \"c\");\n ```\n\n ```js,expect_diagnostic\n const path = directory + \"/\" + \"file.js\";\n ```\n\n ```js,expect_diagnostic\n const greeting = `Hello, ${name}` + \"! Welcome.\";\n ```\n\n ### Valid\n\n ```js\n const a = 1 + 1;\n ```\n\n ```js\n const a = 1 * '2';\n ```\n\n ```js\n const a = 1 - 2;\n ```\n\n ```js\n const a = foo + bar;\n ```\n\n ```js\n const a = 'foo' + bar;\n ```\n\n Multi-line strings are ignored:\n\n ```js\n const multiline = 'foo' + // formatting\n           'bar'\n ```\n\n ```js\n const alsoMultiline = 'foo'\n           + 'bar'\n           + `baz`\n ```\n\n Strings that would join into text that looks like a template literal placeholder are ignored,\n because they are usually split on purpose:\n\n ```js\n const placeholder = '$' + '{name}';\n ```\n"
           },
           "noUselessStringRaw": {
             "deprecated": false,
@@ -3548,6 +4575,12 @@ export function GET() {
                 "source": {
                   "eslintTypeScript": "dot-notation"
                 }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "dot-notation"
+                }
               }
             ],
             "docs": " Enforce the usage of a literal access to properties over computed property access.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n a.b[\"c\"];\n ```\n\n ```js,expect_diagnostic\n a.c[`d`]\n ```\n\n ```js,expect_diagnostic\n a.c[`d`] = \"something\"\n ```\n\n ```js,expect_diagnostic\n a = {\n \t['b']: d\n }\n ```\n\n ### Valid\n\n ```js\n a[\"c\" + \"d\"];\n a[d.c];\n ```\n\n"
@@ -3693,13 +4726,13 @@ export function GET() {
             "fixKind": "safe",
             "sources": [
               {
-                "kind": "sameLogic",
+                "kind": "inspired",
                 "source": {
                   "eslintSonarJs": "prefer-while"
                 }
               }
             ],
-            "docs": " Enforce the use of `while` loops instead of `for` loops when the initializer and update expressions are not needed.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n for (; x.running;) {\n     x.step();\n }\n ```\n\n ### Valid\n\n ```js\n for (let x = 0; x < 10; i++) {}\n ```\n\n ```js\n let x = 0\n for (; x < 10; i++) {}\n ```\n\n ```js\n for (let x = 0; x < 10;) {\n     i++\n }\n ```\n"
+            "docs": " Enforce the use of `while` loops instead of `for` loops when the initializer and update expressions are not needed.\n\n A `for` loop without a condition, such as `for (;;)`, is reported as well,\n and the fix replaces it with `while (true)`.\n\n The fix removes comments placed inside the initializer and update parts\n of the loop header. For example, `for (/* a */; x; /* b */)` becomes\n `while (x)`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n for (; x.running;) {\n     x.step();\n }\n ```\n\n ```js,expect_diagnostic\n for (;;) {\n     x.step();\n }\n ```\n\n ### Valid\n\n ```js\n for (let x = 0; x < 10; i++) {}\n ```\n\n ```js\n let x = 0\n for (; x < 10; i++) {}\n ```\n\n ```js\n for (let x = 0; x < 10;) {\n     i++\n }\n ```\n"
           }
         },
         "correctness": {
@@ -3755,6 +4788,12 @@ export function GET() {
                 "kind": "sameLogic",
                 "source": {
                   "clippy": "min_max"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "bad-min-max-func"
                 }
               }
             ],
@@ -3863,6 +4902,12 @@ export function GET() {
                 "kind": "sameLogic",
                 "source": {
                   "eslint": "no-inner-declarations"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintSvelte": "no-inner-declarations"
                 }
               }
             ],
@@ -4534,6 +5579,14 @@ export function GET() {
             "link": "https://biomejs.dev/linter/rules/use-import-extensions/javascript",
             "recommended": false,
             "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintImport": "extensions"
+                }
+              }
+            ],
             "docs": " Enforce file extensions for relative imports.\n\n Browsers, Deno, and Node.js do not natively support importing files\n without extensions from JavaScript modules. This rule enforces the use\n of file extensions for relative imports to make the code more\n consistent -- and correct.\n\n In some cases, tooling can also benefit from explicit file extensions,\n because they do not need to guess which file to resolve.\n\n The rule checks both static imports (`import ... from \"...\"`) as well as\n dynamic imports such as `import(...)` and `require(...)`.\n\n ## Examples\n\n ### Invalid\n\n The following examples assume these imports will resolve to a file with\n an extension. Imports that don't resolve at all will not trigger a\n diagnostic.\n\n ```js\n import \"./foo\";\n ```\n ```js\n import \"./foo/\";\n ```\n ```js\n import \"../\";\n ```\n ```js\n import \"../.\";\n ```\n ```js\n import(\"./foo\");\n ```\n ```js\n require(\"./foo\");\n ```\n\n ### Valid\n\n ```js\n import \"biome\";\n ```\n ```js\n import \"./foo.js\";\n ```\n ```js\n import \"./bar/index.js\";\n ```\n ```js\n import(\"./foo.js\");\n ```\n ```js\n require(\"./foo.js\");\n ```\n\n ## Options\n\n The rule provides the options described below.\n\n ### extensionMappings\n\n A map of file extensions to their suggested replacements. This allows you\n to specify custom mappings for import extensions. For example, you can\n map TypeScript imports to JavaScript extensions.\n\n This is useful if you are bundling your code to JavaScript into a package\n and want to make sure all imports of TypeScript files use the `.js` extension\n instead.\n\n If no mapping is found for a given extension, and the import is missing an extension,\n the rule will suggest using the actual extension of the resolved file.\n\n Default: `{}` (empty object)\n\n ```json,options\n {\n     \"options\": {\n         \"extensionMappings\": {\n             \"ts\": \"js\",\n             \"tsx\": \"js\"\n         }\n     }\n }\n ```\n\n ### forceJsExtensions\n\n Normally, this rule suggests to use the extension of the module that is\n found in your project. For instance, `.ts` or `.tsx` for a TypeScript\n file. If this option is set to `true`, the rule will always suggest to\n use `.js` regardless of the extension in your project.\n\n This is useful if you use the `\"module\": \"node16\"` setting when building\n your code with `tsc`.\n\n Default: `false`\n\n ```json,options\n {\n     \"options\": {\n         \"forceJsExtensions\": true\n     }\n }\n ```\n\n ## Editor Configuration\n\n If you use Visual Studio Code, you can ensure that it adds the file\n extension when automatically importing a variable by configuring\n `javascript.preferences.importModuleSpecifierEnding` and\n `typescript.preferences.importModuleSpecifierEnding`\n in your [settings](https://code.visualstudio.com/docs/getstarted/settings).\n"
           },
           "useIsNan": {
@@ -4594,7 +5647,7 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Enforce valid `describe()` callback.\n\n Using an improper `describe()` callback function can lead to unexpected test errors.\n This rule validates that describe callbacks are proper synchronous functions without parameters.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n test.describe('suite', async () => {\n     test('one', async ({ page }) => {});\n });\n ```\n\n ```js,expect_diagnostic\n test.describe('suite', (done) => {\n     test('one', async ({ page }) => {});\n });\n ```\n\n ### Valid\n\n ```js\n test.describe('suite', () => {\n     test('one', async ({ page }) => {});\n     test('two', async ({ page }) => {});\n });\n ```\n\n ```js\n describe('suite', function() {\n     test('one', async ({ page }) => {});\n });\n ```\n\n"
+            "docs": " Enforce valid `describe()` callback.\n\n Using an improper `describe()` callback function can lead to unexpected test errors.\n This rule validates that describe callbacks are proper synchronous functions without parameters.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n test.describe('suite', async () => {\n     test('one', async ({ page }) => {});\n });\n ```\n\n ```js,expect_diagnostic\n test.describe('suite', (done) => {\n     test('one', async ({ page }) => {});\n });\n ```\n\n ### Valid\n\n ```js\n test.describe('suite', () => {\n     test('one', async ({ page }) => {});\n     test('two', async ({ page }) => {});\n });\n ```\n\n ```js\n describe('suite', function() {\n     test('one', async ({ page }) => {});\n });\n ```\n\n A group without a title is also valid:\n\n ```js\n test.describe(() => {\n     test.use({ colorScheme: 'dark' });\n     test('one', async ({ page }) => {});\n });\n ```\n\n"
           },
           "useQwikLoaderLocation": {
             "deprecated": false,
@@ -4742,9 +5795,32 @@ export function GET() {
                 "source": {
                   "eslintUnicorn": "no-accidental-bitwise-operator"
                 }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "bad-bitwise-operator"
+                }
               }
             ],
             "docs": " Disallow bitwise operators where a logical operator was likely intended.\n\n The bitwise operators `&`, `|`, and `|=` look a lot like the logical\n operators `&&`, `||`, and `||=`, so it is easy to type one when you meant\n the other. The two behave very differently:\n\n - Bitwise operators always evaluate both sides. In `obj & obj.prop`,\n   `obj.prop` is read even when `obj` is `null` or `undefined`, which\n   throws an error.\n - Bitwise operators turn both sides into whole numbers. In\n   `options | {}`, the object becomes `0`, so the result is a number\n   instead of `options` or `{}`.\n\n This rule only reports cases where a logical operator was clearly\n intended:\n\n - `&` between a variable and a property of that same variable, such as\n   `obj & obj.prop`.\n - `|` or `|=` with a right side that can never be a useful number: an\n   object, an array, a class, a function, a string, a template string, or\n   `true`/`false`.\n\n Bitwise math such as `flags & MASK` or `value | 0` is not reported.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n if (obj & obj.prop) {}\n ```\n\n ```js,expect_diagnostic\n options = options | {};\n ```\n\n ```js,expect_diagnostic\n input |= \"\";\n ```\n\n ### Valid\n\n ```js\n if (obj && obj.prop) {}\n options = options || {};\n input ||= \"\";\n const masked = flags & MASK;\n const truncated = value | 0;\n ```\n\n ## See Also\n\n - If you want to disallow bitwise operators entirely, see [`noBitwiseOperators`](https://biomejs.dev/linter/rules/no-bitwise-operators/).\n\n"
+          },
+          "noAmd": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noAmd",
+            "link": "https://biomejs.dev/linter/rules/no-amd/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintImport": "no-amd"
+                }
+              }
+            ],
+            "docs": " Disallow AMD `require()` and `define()` calls.\n\n AMD (Asynchronous Module Definition) is an older way to split code into modules. It needs a\n loader library, such as RequireJS, and declares the modules a file depends on as a list of\n names passed to `define()` or `require()`. Standard `import` and `export` statements work\n in all modern browsers and Node.js without an extra library, and editors and bundlers can\n understand them without running the code.\n\n This rule reports calls to `define()` and `require()` that receive exactly two arguments\n when the first one is an array, such as `define([\"a\"], function (a) {})`. It only reports\n calls at the top level of a file, outside of functions and blocks. Calls to a `define` or\n `require` function declared in your own code aren't reported, and neither are CommonJS\n calls such as `require(\"a\")`.\n\n This rule is useful while moving a codebase from AMD to standard modules.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n define([\"a\", \"b\"], function (a, b) {});\n ```\n\n ```js,expect_diagnostic\n require([\"a\", \"b\"], function (a, b) {});\n ```\n\n ### Valid\n\n ```js\n import a from \"a\";\n const b = require(\"b\");\n ```\n\n ## See Also\n\n - If you want to disallow CommonJS `require()` and `module.exports` too, see [`noCommonJs`](https://biomejs.dev/linter/rules/no-common-js/).\n\n"
           },
           "noArgumentsCallerOrCallee": {
             "deprecated": false,
@@ -4763,6 +5839,142 @@ export function GET() {
             ],
             "docs": " Disallow the use of `arguments.caller` and `arguments.callee`.\n\n These deprecated properties prevent JavaScript optimizations and are forbidden in strict mode.\n Refer to a function by name for recursion, and pass the caller explicitly if you need to access it.\n\n This rule checks dot access, including optional chaining.\n It also reports these properties on local variables named `arguments`.\n Computed access such as `arguments[\"callee\"]` is not checked.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function factorial(n) {\n     return n <= 1 ? 1 : n * arguments.callee(n - 1);\n }\n ```\n\n ```js,expect_diagnostic\n function getCaller() {\n     return arguments.caller;\n }\n ```\n\n ### Valid\n\n ```js\n function factorial(n) {\n     return n <= 1 ? 1 : n * factorial(n - 1);\n }\n ```\n\n ## See Also\n\n - To disallow the use of `arguments` entirely, see [`noArguments`](https://biomejs.dev/linter/rules/no-arguments/).\n\n"
           },
+          "noArrayDelete": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noArrayDelete",
+            "link": "https://biomejs.dev/linter/rules/no-array-delete/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "no-array-delete"
+                }
+              }
+            ],
+            "docs": " Disallow using the `delete` operator on array elements.\n\n The `delete` operator removes a property from an object.\n When you use it on an array element, the element is removed, but the array doesn't get shorter\n and the elements after it don't move.\n The array is left with an empty slot, also called a \"hole\", at that position:\n\n ```ts,ignore\n const array = [1, 2, 3];\n delete array[1];\n console.log(array); // [1, <1 empty item>, 3]\n console.log(array.length); // 3\n ```\n\n Array methods treat holes in different ways. For example, `forEach()` skips them, while\n `for...of` loops and `includes()` treat them as `undefined`.\n To remove elements from an array, use the\n [`splice()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice)\n method instead.\n\n The rule needs type information to know whether a value is an array, so it only reports\n values that are known to be arrays or tuples.\n\n The fix replaces `delete array[index]` with `array.splice(index, 1)`. It's unsafe, because\n `splice()` moves the elements after the removed one to lower positions, and it returns the\n removed elements instead of `true`.\n The fix isn't offered when the expression contains comments, or when the code doesn't use\n semicolons and removing `delete` would join the statement to the previous line.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-array.ts\n declare const array: number[];\n delete array[0];\n ```\n\n ```ts,expect_diagnostic,file=invalid-tuple.ts\n declare const tuple: [string, number];\n delete tuple[1];\n ```\n\n ### Valid\n\n ```ts,file=valid.ts\n declare const array: number[];\n array.splice(0, 1);\n\n declare const object: Record<string, number>;\n delete object[\"key\"];\n ```\n\n ## See Also\n\n - To report `delete` on the properties of any object, without type information, see\n   [`noDelete`](https://biomejs.dev/linter/rules/no-delete/). That rule avoids `delete`\n   because it can make code slower. It doesn't report keys that are variables, such as\n   `delete array[index]`, and its fix assigns `undefined`, which leaves the array length\n   unchanged. Both rules report `delete array[0]`.\n\n"
+          },
+          "noArrayForEach": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noArrayForEach",
+            "link": "https://biomejs.dev/linter/rules/no-array-for-each/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "no-for-each"
+                }
+              }
+            ],
+            "docs": " Disallow the `forEach()` method in favor of `for...of` loops.\n\n A `for...of` loop runs the same code for each item of an array, and it has several\n advantages over passing a function to `forEach()`:\n - `break` stops the loop early, and `continue` skips to the next item.\n - `return` and `await` apply to the surrounding function, so you can leave that function\n   or wait for a promise from inside the loop.\n - In TypeScript, a type checked before the loop is still known inside the loop,\n   because the loop body is not a separate function.\n\n Use `array.entries()` when you also need the index of each item:\n `for (const [index, item] of array.entries())`.\n\n This rule doesn't report calls when the value is known not to be an array,\n such as a `Map` or a `Set`, either because it is created with `new Map()`\n or because its type annotation says so.\n It also ignores `forEach()` from the following libraries,\n because they take the list as an argument instead of looping over the value they're called on:\n `React.Children`, `Children`, `R` (Ramda), `pIteration`, `Effect`,\n and namespace imports of `strict-callbag-basics`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n array.forEach((element) => {\n     bar(element);\n });\n ```\n\n ```js,expect_diagnostic\n array?.forEach((element) => {\n     bar(element);\n });\n ```\n\n ```js,expect_diagnostic\n array.forEach((element, index) => {\n     bar(element, index);\n });\n ```\n\n ### Valid\n\n ```ts\n for (const element of array) {\n     bar(element);\n }\n\n for (const [index, element] of array.entries()) {\n     bar(element, index);\n }\n\n const map = new Map();\n map.forEach((value, key) => bar(key, value));\n\n function log(set: Set<string>) {\n     set.forEach((value) => console.log(value));\n }\n ```\n\n ## See Also\n\n - [`noForEach`](https://biomejs.dev/linter/rules/no-for-each/) also reports `forEach()` calls,\n   but allows callbacks that use the index of each item.\n"
+          },
+          "noArrayMethodsOnArguments": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "noArrayMethodsOnArguments",
+            "link": "https://biomejs.dev/linter/rules/no-array-methods-on-arguments/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "bad-array-method-on-arguments"
+                }
+              }
+            ],
+            "docs": " Disallow calling array methods on the `arguments` object.\n\n Inside a regular function, `arguments` holds the values the function was called with.\n It has a `length` and its values can be read by index, like an array, but it isn't an array.\n It doesn't have array methods such as `map()`, `filter()`, or `reduce()`,\n so calling one of them throws a `TypeError` when the code runs.\n\n Declare a rest parameter, such as `...args`, to receive the values as a real array.\n If you can't change the function's parameters, convert `arguments` to an array first,\n for example with `Array.from(arguments)`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function sum() {\n     return arguments.reduce((total, value) => total + value, 0);\n }\n ```\n\n ```js,expect_diagnostic\n function first() {\n     return arguments[\"at\"](0);\n }\n ```\n\n ### Valid\n\n ```js\n function sum(...values) {\n     return values.reduce((total, value) => total + value, 0);\n }\n\n function first() {\n     return Array.from(arguments).at(0);\n }\n\n function list() {\n     return Array.prototype.slice.call(arguments);\n }\n ```\n\n Outside strict mode, you can name a parameter or variable `arguments`.\n When it has a value, it replaces the `arguments` object, so the rule ignores it:\n\n ```cjs\n function count(arguments) {\n     return arguments.filter(Boolean).length;\n }\n ```\n\n A `var arguments;` declaration without a value doesn't replace the `arguments` object,\n so the rule still reports it:\n\n ```cjs,expect_diagnostic\n function count() {\n     var arguments;\n     return arguments.filter(Boolean).length;\n }\n ```\n\n ## See Also\n\n - To disallow the use of `arguments` entirely, see [`noArguments`](https://biomejs.dev/linter/rules/no-arguments/).\n\n"
+          },
+          "noArrayReduce": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noArrayReduce",
+            "link": "https://biomejs.dev/linter/rules/no-array-reduce/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-array-reduce"
+                }
+              }
+            ],
+            "docs": " Disallow the `reduce()` and `reduceRight()` array methods.\n\n The function passed to `reduce()` receives the result of its previous call along with\n the next item, and it has to return the result for the following call.\n This makes it hard to see what the code computes, especially when the result is an object\n or an array that is built up step by step.\n A `for...of` loop, or methods such as `map()` and `filter()`, usually express the same\n thing more clearly.\n\n This rule also reports `reduce()` and `reduceRight()` when they are borrowed from\n `Array.prototype` or `[]` with `call()` or `apply()`.\n\n Calls whose function only returns the result of a single arithmetic, comparison, or\n bitwise operation, such as `(total, item) => total + item`, are allowed, because they are\n short and easy to read. Logical operations, such as `(found, item) => found || item`, are\n still reported.\n\n This rule doesn't report calls when the value is known not to be an array,\n such as a `Map` or a `Set`, either because it is created with `new Map()`\n or because its type annotation says so.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const counts = words.reduce((counts, word) => {\n     counts[word] = (counts[word] ?? 0) + 1;\n     return counts;\n }, {});\n ```\n\n ```js,expect_diagnostic\n const result = array.reduceRight(reducer, initialValue);\n ```\n\n ```js,expect_diagnostic\n const result = Array.prototype.reduce.call(array, reducer);\n ```\n\n ```js,expect_diagnostic\n const result = [].reduce.apply(array, [reducer, initialValue]);\n ```\n\n ### Valid\n\n ```js\n const counts = {};\n for (const word of words) {\n     counts[word] = (counts[word] ?? 0) + 1;\n }\n\n const total = array.reduce((total, item) => total + item, 0);\n\n const product = array.reduce(function (product, item) {\n     return product * item;\n });\n ```\n"
+          },
+          "noArraySortForMinMax": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noArraySortForMinMax",
+            "link": "https://biomejs.dev/linter/rules/no-array-sort-for-min-max/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-array-sort-for-min-max"
+                }
+              }
+            ],
+            "docs": " Disallow sorting an array only to read its smallest or largest value.\n\n Sorting puts every item of an array in order, which takes far more work than finding\n the smallest or largest value. `Math.min()` and `Math.max()` look at each item only once.\n In addition, `sort()` changes the order of the original array, which is often unintended.\n\n This rule reports reading the first item (`[0]` or `.at(0)`) or the last item (`.at(-1)`)\n of an array that was just sorted with `sort()` or `toSorted()`, when the comparison\n function only subtracts one number from the other, such as `(a, b) => a - b`.\n Sorting without a comparison function, or with any other comparison, is not reported.\n\n The suggested fix replaces the expression with `Math.min(...array)` or `Math.max(...array)`.\n The fix is unsafe because the result can differ:\n - an empty array gives `undefined` when sorted, but `Infinity` or `-Infinity` with `Math.min()` or `Math.max()`;\n - `sort()` changes the original array, and the replacement does not;\n - arrays containing `NaN` or empty slots can give different results;\n - spreading a very large array into a function call can throw an error.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const minimum = array.sort((a, b) => a - b)[0];\n ```\n\n ```js,expect_diagnostic\n const minimum = array.toSorted((a, b) => a - b).at(0);\n ```\n\n ```js,expect_diagnostic\n const maximum = array.sort((a, b) => a - b).at(-1);\n ```\n\n ```js,expect_diagnostic\n const maximum = array.toSorted((a, b) => b - a)[0];\n ```\n\n ### Valid\n\n ```js\n const minimum = Math.min(...array);\n const maximum = Math.max(...array);\n const sorted = array.toSorted((a, b) => a - b);\n const first = array.toSorted((a, b) => a.value - b.value)[0];\n const second = array.toSorted((a, b) => a - b)[1];\n ```\n\n"
+          },
+          "noAstroComponentDefaultExport": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noAstroComponentDefaultExport",
+            "link": "https://biomejs.dev/linter/rules/no-astro-component-default-export/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintAstro": "no-exports-from-components"
+                }
+              }
+            ],
+            "docs": " Disallow runtime default exports in Astro component frontmatter.\n\n Astro generates the runtime default export for each component. Defining another\n runtime default export in the component frontmatter conflicts with that generated export.\n Named exports and type-only default exports are allowed.\n\n ## Examples\n\n ### Invalid\n\n ```astro,expect_diagnostic\n ---\n export default function render() {}\n ---\n ```\n\n ### Valid\n\n ```astro\n ---\n export function helper() {}\n export default interface Props {}\n ---\n ```\n\n"
+          },
+          "noAsyncPromiseFinally": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noAsyncPromiseFinally",
+            "link": "https://biomejs.dev/linter/rules/no-async-promise-finally/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-async-promise-finally"
+                }
+              }
+            ],
+            "docs": " Disallow async functions as `.finally()` callbacks.\n\n The function passed to a promise's `.finally()` method runs after the promise settles,\n whether it succeeded or failed. When this function is async, it returns a promise of its own.\n If that promise is rejected, the promise returned by `.finally()` is rejected with that new error,\n and the original value or error is lost.\n\n This rule reports async functions written directly inside `.finally()`,\n and names that refer to an async function declared in the same file,\n either with a `function` declaration or a `const` variable.\n Imported functions and functions accessed through an object are not checked.\n\n ## Examples\n\n ### Invalid\n\n The following code logs `cleanup` instead of `original`:\n\n ```js,expect_diagnostic\n try {\n     await Promise.reject(new Error(\"original\")).finally(async () => {\n         throw new Error(\"cleanup\");\n     });\n } catch (error) {\n     console.log(error.message); // \"cleanup\"\n }\n ```\n\n ```js,expect_diagnostic\n promise.finally(async () => {\n     await cleanup();\n });\n ```\n\n ```js,expect_diagnostic\n async function cleanup() {}\n\n promise.finally(cleanup);\n ```\n\n ```js,expect_diagnostic\n const cleanup = async () => {};\n\n promise.finally(cleanup);\n ```\n\n ### Valid\n\n ```js\n promise.finally(() => {\n     cleanupSynchronously();\n });\n\n function cleanup() {}\n promise.finally(cleanup);\n\n // If the cleanup has to be asynchronous, handle its errors so they can't replace the original result.\n promise.finally(() => {\n     return asyncCleanup().catch((error) => {\n         logCleanupError(error);\n     });\n });\n ```\n\n"
+          },
+          "noAwaitInPromiseMethods": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noAwaitInPromiseMethods",
+            "link": "https://biomejs.dev/linter/rules/no-await-in-promise-methods/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-await-in-promise-methods"
+                }
+              }
+            ],
+            "docs": " Disallow using `await` inside the array passed to `Promise.all()`, `Promise.allSettled()`, `Promise.any()`, or `Promise.race()`.\n\n These methods wait for several promises at the same time.\n Using `await` while building the array pauses the code until that promise finishes.\n The rest of the array, and the method call itself, can only run after that,\n so the promises no longer run at the same time.\n\n If an element needs an awaited value, move the `await` into an async function and call it right away,\n or use `.then()`. Both create a promise without pausing the code.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n Promise.all([await promise, anotherPromise]);\n ```\n\n ```js,expect_diagnostic\n Promise.race([condition ? await promise : fallbackPromise, anotherPromise]);\n ```\n\n ```js,expect_diagnostic\n Promise.all([(await fetch(url)).json(), anotherPromise]);\n ```\n\n ### Valid\n\n ```js\n Promise.all([promise, anotherPromise]);\n Promise.allSettled([promise.then((value) => value.foo), anotherPromise]);\n Promise.any([(async () => (await fetch(url)).json())(), anotherPromise]);\n ```\n\n"
+          },
           "noBaseToString": {
             "deprecated": false,
             "version": "2.4.15",
@@ -4780,6 +5992,63 @@ export function GET() {
             ],
             "docs": " Require stringification to avoid values that only use the default object representation.\n\n JavaScript coerces values to strings in several places, such as `String(value)`,\n `value.toString()`, string concatenation, template interpolation, and `Array#join()`.\n When the value only inherits the default object stringification, that often produces\n `\"[object Object]\"` instead of something intentionally readable.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-string.ts\n const value: {} = {};\n String(value);\n ```\n\n ```ts,expect_diagnostic,file=invalid-template.ts\n const value: {} = {};\n `${value}`;\n ```\n\n ```ts,expect_diagnostic,file=invalid-join.ts\n const values: {}[] = [{}];\n values.join(\",\");\n ```\n\n ### Valid\n\n ```ts\n String(1);\n ```\n\n ```ts\n class CustomToString {\n     toString() {\n         return \"ok\";\n     }\n }\n\n `${new CustomToString()}`;\n ```\n"
           },
+          "noBooleanSortComparator": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noBooleanSortComparator",
+            "link": "https://biomejs.dev/linter/rules/no-boolean-sort-comparator/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-boolean-sort-comparator"
+                }
+              }
+            ],
+            "docs": " Disallow sort comparators that return a boolean.\n\n `Array#sort()` and `Array#toSorted()` accept a comparator: a function that receives two items and returns a number.\n A negative number puts the first item before the second, a positive number puts it after, and zero keeps their current order.\n\n When a comparator returns `true` or `false`, the sort method treats `true` as `1` and `false` as `0`.\n The comparator can then never say that the first item comes first, so the items aren't sorted correctly,\n and the result can differ between browsers and JavaScript runtimes.\n\n Return a number instead: subtract numbers from each other, or use `String#localeCompare()` for strings.\n\n This rule checks comparators whose body is a single expression or a single `return` statement,\n comparators with a `boolean` return type, and references to functions that return a boolean,\n such as `Boolean` or `Number.isNaN`. It doesn't check comparators that contain several `return` statements.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n array.sort((a, b) => a > b);\n ```\n\n ```js,expect_diagnostic\n array.toSorted((a, b) => a.score >= b.score);\n ```\n\n ```js,expect_diagnostic\n strings.sort((a, b) => a === b);\n ```\n\n ```ts,expect_diagnostic\n array.sort((a: number, b: number): boolean => compare(a, b));\n ```\n\n ### Valid\n\n ```js\n array.sort((a, b) => a - b);\n array.toSorted((a, b) => a.score - b.score);\n strings.sort((a, b) => a.localeCompare(b));\n array.sort((a, b) => (a > b ? 1 : a < b ? -1 : 0));\n ```\n\n"
+          },
+          "noBreakInNestedLoop": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noBreakInNestedLoop",
+            "link": "https://biomejs.dev/linter/rules/no-break-in-nested-loop/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-break-in-nested-loop"
+                }
+              }
+            ],
+            "docs": " Disallow `break` statements inside nested loops and inside `switch` statements in loops.\n\n When a loop or a `switch` statement is inside another loop, it's easy to misread which\n one a `break` statement exits. Move the inner loop or `switch` statement into a separate\n function, so that each `break` statement clearly belongs to one loop.\n\n A `break` or `continue` statement with a label, such as `break outer;`, isn't reported,\n because the label names the statement it applies to. Statements inside a function that is\n written inside a loop are checked separately from that loop.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n for (const item of items) {\n     for (const child of item.children) {\n         if (child.done) {\n             break;\n         }\n     }\n }\n ```\n\n ```js,expect_diagnostic\n for (const item of items) {\n     switch (item.type) {\n         case \"hidden\":\n             break;\n         default:\n             process(item);\n     }\n }\n ```\n\n ### Valid\n\n ```js\n function processChildren(item) {\n     for (const child of item.children) {\n         if (child.done) {\n             break;\n         }\n     }\n }\n\n for (const item of items) {\n     processChildren(item);\n }\n\n for (const item of items) {\n     for (const child of item.children) {\n         check(child);\n     }\n }\n\n outer: for (const item of items) {\n     for (const child of item.children) {\n         if (child.done) {\n             break outer;\n         }\n     }\n }\n ```\n\n ## Options\n\n ### `checkContinue`\n\n Type: `boolean`\n\n Default: `false`\n\n Also report `continue` statements without a label inside nested loops and inside\n `switch` statements in loops. It's off by default so that early `continue` statements in\n an inner loop, such as `if (!item.isValid) continue;`, are allowed.\n\n A `continue` statement inside a `switch` statement doesn't move to the next `case`: it\n skips to the next iteration of the loop around the `switch` statement. When this option is\n enabled, add a label to that loop and use it in the `continue` statement to make this clear.\n\n ```json,options\n {\n     \"options\": {\n         \"checkContinue\": true\n     }\n }\n ```\n\n #### Invalid\n\n ```js,use_options,expect_diagnostic\n for (const group of groups) {\n     for (const item of group) {\n         if (!item.isValid) {\n             continue;\n         }\n         save(item);\n     }\n }\n ```\n\n ```js,use_options,expect_diagnostic\n for (const item of items) {\n     switch (item.type) {\n         case \"hidden\":\n             continue;\n     }\n     process(item);\n }\n ```\n\n #### Valid\n\n ```js,use_options\n itemsLoop: for (const item of items) {\n     switch (item.type) {\n         case \"hidden\":\n             continue itemsLoop;\n     }\n     process(item);\n }\n ```\n\n ## See Also\n\n - The [`useEarlyContinue`](https://biomejs.dev/linter/rules/use-early-continue/) rule\n   suggests early `continue` statements, which `checkContinue` reports inside nested loops.\n\n"
+          },
+          "noBufferConstructor": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noBufferConstructor",
+            "link": "https://biomejs.dev/linter/rules/no-buffer-constructor/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "no-buffer-constructor"
+                }
+              },
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintN": "no-deprecated-api"
+                }
+              }
+            ],
+            "docs": " Disallow the deprecated `Buffer()` constructor in Node.js.\n\n In Node.js, `Buffer()` and `new Buffer()` do different things depending on the type\n of the value you pass in. A number creates a buffer of that size, while a string or an\n array creates a buffer that holds a copy of that data. If the value comes from user input\n and its type isn't checked, an attacker can pick the type. This can expose data that was\n left in memory, or make the program use a lot of memory.\n\n For this reason, Node.js deprecated the `Buffer` constructor. Use one of these functions\n instead, which each do only one thing:\n\n - `Buffer.from()` creates a buffer from existing data, such as a string or an array.\n - `Buffer.alloc()` creates a buffer of a given size, filled with zeros.\n - `Buffer.allocUnsafe()` creates a buffer of a given size faster, but it may contain\n   old data from memory.\n\n The rule reports the global `Buffer`, including `globalThis.Buffer`, and `Buffer` when it\n comes from the `buffer`, `node:buffer`, or `safe-buffer` modules through `import`,\n `require()`, or `process.getBuiltinModule()`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n new Buffer(5);\n ```\n\n ```js,expect_diagnostic\n Buffer([1, 2, 3]);\n ```\n\n ```js,expect_diagnostic\n import { Buffer } from \"node:buffer\";\n\n new Buffer(res.body.amount);\n ```\n\n ```js,expect_diagnostic\n const buffer = require(\"buffer\");\n\n new buffer.Buffer(res.body.values);\n ```\n\n ### Valid\n\n ```js\n Buffer.alloc(5);\n Buffer.allocUnsafe(5);\n Buffer.from([1, 2, 3]);\n\n Buffer.alloc(res.body.amount);\n Buffer.from(res.body.values);\n ```\n\n"
+          },
           "noBunModules": {
             "deprecated": false,
             "version": "2.5.12",
@@ -4788,6 +6057,261 @@ export function GET() {
             "recommended": false,
             "fixKind": "none",
             "docs": " Forbid the use of Bun builtin modules.\n\n This can be useful for client-side web projects that don't have access to those modules.\n\n The rule doesn't trigger if there are dependencies declared in the `package.json` that match\n the name of a built-in Bun module.\n\n Type-only imports are ignored.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { Database } from \"bun:sqlite\";\n ```\n\n ### Valid\n\n ```js\n import { Database } from \"custom-sqlite\";\n ```\n\n ```ts\n import type { DatabaseOptions } from \"bun:sqlite\";\n ```\n"
+          },
+          "noCanvasToImage": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noCanvasToImage",
+            "link": "https://biomejs.dev/linter/rules/no-canvas-to-image/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-canvas-to-image"
+                }
+              }
+            ],
+            "docs": " Disallow converting a canvas to an image only to draw it onto another canvas.\n\n [`drawImage()`](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/drawImage)\n accepts a canvas as the image to draw.\n Turning a canvas into a data URL and loading that URL as an image does extra work\n that `drawImage()` doesn't need: the browser encodes the pixels into an image file\n and then decodes the file back into pixels.\n Copying pixels with `getImageData()` and writing them back with `putImageData()` also\n copies every pixel through JavaScript, when `drawImage()` can copy them directly.\n\n The rule reports two patterns:\n\n - the first argument of `drawImage()` is the result of `loadImage(canvas.toDataURL())`.\n   The rule only checks a `toDataURL()` call on a variable or property whose name contains `canvas`,\n   in any letter case, such as `canvas`, `sourceCanvas`, or `this.canvas`.\n - the first argument of `putImageData()` is the result of a `getImageData()` call.\n\n The result can be passed directly, after `await`, or through a `const` variable that\n is declared before the call and used only once.\n The rule recognizes these patterns by their names; it doesn't check whether the objects\n really are canvases.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const image = await loadImage(canvas.toDataURL());\n context.drawImage(image, 0, 0);\n ```\n\n ```js,expect_diagnostic\n const imageData = sourceContext.getImageData(0, 0, width, height);\n targetContext.putImageData(imageData, 0, 0);\n ```\n\n ### Valid\n\n ```js\n context.drawImage(canvas, 0, 0);\n targetContext.drawImage(sourceCanvas, 0, 0);\n\n // The pixels are changed before they're written back.\n const imageData = context.getImageData(0, 0, width, height);\n imageData.data[0] = 0;\n context.putImageData(imageData, 0, 0);\n ```\n\n"
+          },
+          "noChainedComparison": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noChainedComparison",
+            "link": "https://biomejs.dev/linter/rules/no-chained-comparison/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "oxc": "bad-comparison-sequence"
+                }
+              }
+            ],
+            "docs": " Disallow chaining comparisons, as in `a < b < c`.\n\n A comparison such as `a < b` always produces `true` or `false`. When you write\n `a < b < c`, JavaScript first compares `a` with `b`, and then compares that `true` or\n `false` with `c`. It never compares `b` with `c`. For example, `3 > 2 > 1` is `false`,\n because `3 > 2` is `true`, and `true > 1` is `false`.\n\n The same happens with equality checks: `a === b === c` compares `a` with `b`, and then\n compares the result with `c`. It doesn't check that all three values are equal.\n\n To compare each pair of values, join separate comparisons with `&&`, as in\n `a < b && b < c`.\n\n The rule reports two comparisons in a row that both use `<`, `>`, `<=`, or `>=`, or that\n both use `==`, `===`, `!=`, or `!==`. Parentheses don't change the result, so\n `(a === b) === c` is also reported.\n\n The rule ignores an equality check when the value on its right is also `true` or\n `false`: the `true` and `false` literals, another comparison, or an expression that\n starts with `!`. Checking whether two booleans are equal is usually intended, as in\n `(a === null) === (b === null)`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n if (a < b < c) {}\n ```\n\n ```js,expect_diagnostic\n if (a === b === c) {}\n ```\n\n ```js,expect_diagnostic\n if ((a == b) != c) {}\n ```\n\n ### Valid\n\n ```js\n if (a < b && b < c) {}\n if (a === b && b === c) {}\n if (a < b === c) {}\n if ((a === null) === (b === null)) {}\n if ((a === b) === false) {}\n ```\n\n"
+          },
+          "noCollectionBracketAccess": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noCollectionBracketAccess",
+            "link": "https://biomejs.dev/linter/rules/no-collection-bracket-access/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-collection-bracket-access"
+                }
+              }
+            ],
+            "docs": " Disallow using square brackets to read, write, or delete the entries of a `Map`, `Set`, `WeakMap`, or `WeakSet`.\n\n A `Map`, `Set`, `WeakMap`, or `WeakSet` doesn't store its entries as properties.\n Square brackets, as in `map[\"key\"]`, read or change a property of the collection object,\n so they don't find, add, or remove any entry. This is almost always a mistake.\n\n Use the methods of the collection instead:\n\n - to read: `get()` and `has()` for a `Map`, `has()` for a `Set`;\n - to write: `set()` for a `Map`, `add()` for a `Set`;\n - to delete: `delete()`.\n\n The rule only reports values that it knows are one of these collections: values\n created with `new Map()`, `new Set()`, `new WeakMap()`, or `new WeakSet()`, `const`\n variables that hold such a value, and variables or parameters whose type is one of\n these collections.\n\n Square brackets that access a real property or method of the collection, such as\n `map[\"size\"]` or `map[Symbol.iterator]`, aren't reported.\n\n The fix replaces `map[key] = value;` with `map.set(key, value);`, and `delete map[key];`\n with `map.delete(key);`. It's unsafe, because the fixed code changes the entries of the\n collection instead of its properties.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const map = new Map();\n map[\"foo\"] = \"bar\";\n ```\n\n ```js,expect_diagnostic\n const map = new Map();\n const value = map[\"foo\"];\n ```\n\n ```js,expect_diagnostic\n const map = new Map();\n delete map[\"foo\"];\n ```\n\n ```js,expect_diagnostic\n const set = new Set();\n if (set[\"foo\"]) {}\n ```\n\n ### Valid\n\n ```js\n const map = new Map();\n map.set(\"foo\", \"bar\");\n const value = map.get(\"foo\");\n map.delete(\"foo\");\n const count = map[\"size\"];\n\n const set = new Set();\n if (set.has(\"foo\")) {}\n ```\n\n"
+          },
+          "noConfusingArraySplice": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noConfusingArraySplice",
+            "link": "https://biomejs.dev/linter/rules/no-confusing-array-splice/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-confusing-array-splice"
+                }
+              }
+            ],
+            "docs": " Disallow `splice()` and `toSpliced()` calls that are harder to read than the operation they perform.\n\n A `splice()` call that removes one element and adds one element back replaces a single element.\n Assigning to the index, as in `array[index] = element`, says the same thing more directly.\n In the same way, `toSpliced()` with these arguments creates a copy of the array with one element replaced,\n which is what `with()` does.\n\n A `splice()` or `toSpliced()` call that inserts at index `-1` without removing anything adds the elements\n before the last element. When the array is empty, it adds them at the start instead.\n Readers can easily mistake this for adding at the end, so it is clearer to work out the index explicitly.\n\n The rule ignores calls with spread arguments (`...`), and calls that use optional chaining (`?.`)\n to read or call the method, such as `array?.splice(index, 1, element)` or `array.splice?.(index, 1, element)`.\n\n The fixes are unsafe, because the replacements don't behave the same for every index:\n\n - `splice()` and `toSpliced()` count a negative index from the end of the array,\n   while `array[-1] = element` creates a property named `-1`.\n - `splice()` and `toSpliced()` add the element at the end when the index is past the end,\n   while an assignment leaves empty slots before the new element, and `with()` throws an error.\n - `splice()` returns the removed elements, while an assignment returns the new element.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n array.splice(index, 1, element);\n ```\n\n ```js,expect_diagnostic\n const result = array.toSpliced(index, 1, element);\n ```\n\n ```js,expect_diagnostic\n array.splice(-1, 0, element);\n ```\n\n ```js,expect_diagnostic\n const result = array.toSpliced(-1, 0, element);\n ```\n\n ### Valid\n\n ```js\n array[index] = element;\n const result = array.with(index, element);\n const insertionIndex = Math.max(array.length - 1, 0);\n array.splice(insertionIndex, 0, element);\n array.splice(index, 2, element);\n array.splice(-1, 0, element, otherElement);\n array?.splice(index, 1, element);\n ```\n\n"
+          },
+          "noConsoleSpaces": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noConsoleSpaces",
+            "link": "https://biomejs.dev/linter/rules/no-console-spaces/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-console-spaces"
+                }
+              }
+            ],
+            "docs": " Disallow leading and trailing spaces in `console` method arguments.\n\n `console.log()`, `console.debug()`, `console.info()`, `console.warn()`, and `console.error()`\n put a space between their arguments when printing them.\n A string argument that starts or ends with a space next to another argument\n prints two spaces instead of one.\n\n The first argument may start with a space, and the last argument may end with one,\n because nothing is printed before or after them.\n Strings that contain only one space, or that start or end with two or more spaces,\n are allowed because the extra spacing is likely intentional.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n console.log(\"abc \", \"def\");\n ```\n\n ```js,expect_diagnostic\n console.error(\"abc\", \" def\");\n ```\n\n ```js,expect_diagnostic\n console.warn(`abc `, \"def\");\n ```\n\n ### Valid\n\n ```js\n console.log(\"abc\", \"def\");\n console.log(\" abc\", \"def \");\n console.log(\"abc  \", \"def\");\n console.log(\"abc\\t\", \"def\");\n console.log(\"abc\", \" \", \"def\");\n ```\n\n"
+          },
+          "noConstantComparisons": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "noConstantComparisons",
+            "link": "https://biomejs.dev/linter/rules/no-constant-comparisons/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "oxc": "const-comparisons"
+                }
+              }
+            ],
+            "docs": " Disallow conditions that are always true, can never be true, or contain a check with no effect.\n\n The rule reports `&&` and `||` expressions in these cases:\n\n - Two comparisons of the same value against numbers can never both be true, as in\n   `x <= 400 && x > 500`.\n   The whole condition is always false.\n - One comparison already implies the other, as in `x < 200 && x <= 299`.\n   Every value below 200 is also at most 299, so the second comparison has no effect.\n - Both sides make the same check, as in `a === b && b === a` or `!done || !done`.\n - One side is the opposite of the other, as in `a === b && a !== b` or `ready || !ready`.\n   With `&&`, the condition can never be true. With `||`, it is always true.\n\n Such conditions are usually mistakes: a flipped comparison operator, a wrong number, or\n the wrong variable.\n\n The first two cases only apply to `&&`, and only to comparisons against numbers written\n directly in the code, such as `500` or `-1`. In a chain such as\n `x > 5 && isReady && x < 3`, the rule compares the last comparison with the earlier\n comparisons in the chain. It stops at a part of the chain that assigns a new value, such\n as `(x = 10)`, because the earlier comparisons may have checked another value.\n\n The rule treats two values as the same when they are the same variable, property, `this`,\n or literal. It never treats two function calls as the same value, because each call can\n return something different.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n if (statusCode <= 400 && statusCode > 500) {}\n ```\n\n ```js,expect_diagnostic\n if (statusCode < 200 && statusCode <= 299) {}\n ```\n\n ```js,expect_diagnostic\n if (statusCode > 500 && statusCode >= 500) {}\n ```\n\n ```js,expect_diagnostic\n if (a === b && b === a) {}\n ```\n\n ```js,expect_diagnostic\n if (a === b && a !== b) {}\n ```\n\n ```js,expect_diagnostic\n if (ready || !ready) {}\n ```\n\n ### Valid\n\n ```js\n if (statusCode >= 400 && statusCode < 500) {}\n if (500 <= statusCode && 600 > statusCode) {}\n if (statusCode >= 500 && statusCode <= 500) {}\n if (a === b && b === c) {}\n if (ready || !done) {}\n ```\n\n ## See Also\n\n - If you want to disallow comparing a value with itself, such as `a < a`, see\n   [`noSelfCompare`](https://biomejs.dev/linter/rules/no-self-compare/).\n\n"
+          },
+          "noConvexCollectInQuery": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noConvexCollectInQuery",
+            "link": "https://biomejs.dev/linter/rules/no-convex-collect-in-query/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintConvex": "no-collect-in-query"
+                }
+              }
+            ],
+            "docs": " Disallow loading every result of a Convex database query with `.collect()`.\n\n As a table grows, `.collect()` returns more and more documents, until the query fails\n at the [Convex query limits](https://docs.convex.dev/production/state/limits).\n Use `.take()` or `.paginate()` instead.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const messages = await ctx.db.query(\"messages\").collect();\n ```\n\n ```js,expect_diagnostic\n const messages = await ctx.db\n     .query(\"messages\")\n     .withIndex(\"by_channel\", (q) => q.eq(\"channel\", channel))\n     .order(\"desc\")\n     .collect();\n ```\n\n ### Valid\n\n ```js\n const latest = await ctx.db.query(\"messages\").order(\"desc\").take(10);\n const page = await ctx.db.query(\"messages\").paginate(paginationOpts);\n const first = await ctx.db.query(\"messages\").first();\n ```\n\n"
+          },
+          "noConvexDuplicateIndexes": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noConvexDuplicateIndexes",
+            "link": "https://biomejs.dev/linter/rules/no-convex-duplicate-indexes/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintConvex": "no-duplicate-indexes"
+                }
+              }
+            ],
+            "docs": " Disallow Convex database indexes whose fields are the first fields of another index on the same table.\n\n A query can use a Convex index to filter on any number of its first fields, so an index on\n `[\"author\", \"channel\"]` already answers every query that an index on `[\"author\"]` can. Every\n index slows down writes to the table and takes up storage, so the shorter index only adds\n cost. Indexes with identical fields are reported too.\n\n Staged indexes (`staged: true`) are ignored: staging the longer index while the shorter one\n is still in use is how you replace one with the other.\n\n Convex appends `_creationTime` to every index. If you need results sorted by the shorter\n index's fields followed by `_creationTime`, keep both and suppress this rule on the shorter one.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { defineTable } from \"convex/server\";\n import { v } from \"convex/values\";\n\n defineTable({ author: v.string(), channel: v.string() })\n     .index(\"by_author\", [\"author\"])\n     .index(\"by_author_and_channel\", [\"author\", \"channel\"]);\n ```\n\n ```js,expect_diagnostic\n import { defineTable } from \"convex/server\";\n import { v } from \"convex/values\";\n\n defineTable({ author: v.string() })\n     .index(\"by_author\", [\"author\"])\n     .index(\"by_writer\", [\"author\"]);\n ```\n\n ### Valid\n\n ```js\n import { defineTable } from \"convex/server\";\n import { v } from \"convex/values\";\n\n // Neither index starts with all the fields of the other one.\n defineTable({ author: v.string(), channel: v.string() })\n     .index(\"by_channel\", [\"channel\"])\n     .index(\"by_author_and_channel\", [\"author\", \"channel\"]);\n\n // The longer index is staged, so the shorter one is still needed until it's ready.\n defineTable({ author: v.string(), channel: v.string() })\n     .index(\"by_author\", [\"author\"])\n     .index(\"by_author_and_channel\", { fields: [\"author\", \"channel\"], staged: true });\n\n // To query by `author` alone, use the longer index and filter only on its first field.\n await ctx.db\n     .query(\"messages\")\n     .withIndex(\"by_author_and_channel\", (q) => q.eq(\"author\", author))\n     .collect();\n ```\n\n"
+          },
+          "noConvexOldRegisteredFunctionSyntax": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noConvexOldRegisteredFunctionSyntax",
+            "link": "https://biomejs.dev/linter/rules/no-convex-old-registered-function-syntax/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintConvex": "no-old-registered-function-syntax"
+                }
+              }
+            ],
+            "docs": " Require the object syntax when registering Convex queries, mutations, and actions.\n\n Passing the handler directly, as in `query(async (ctx) => {})`, leaves no place for an\n `args` validator, so Convex can't check the arguments that clients send. Pass an object\n with `args` and `handler` properties instead.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n export const list = query(async (ctx) => {\n     return await ctx.db.query(\"messages\").collect();\n });\n ```\n\n ```js,expect_diagnostic\n export const send = mutation(async (ctx, { body }) => {\n     await ctx.db.insert(\"messages\", { body });\n });\n ```\n\n ### Valid\n\n ```js\n export const list = query({\n     args: {},\n     handler: async (ctx) => {\n         return await ctx.db.query(\"messages\").collect();\n     },\n });\n\n export const send = mutation({\n     args: { body: v.string() },\n     handler: async (ctx, { body }) => {\n         await ctx.db.insert(\"messages\", { body });\n     },\n });\n ```\n\n"
+          },
+          "noConvexProcessEnv": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noConvexProcessEnv",
+            "link": "https://biomejs.dev/linter/rules/no-convex-process-env/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintConvex": "no-process-env"
+                }
+              }
+            ],
+            "docs": " Disallow `process.env` in Convex functions.\n\n Convex can give you a typed `env` object for your environment variables. To get it,\n declare the variables in `convex/convex.config.ts`, and then import `env` from\n `_generated/server`. With `env`, TypeScript reports misspelled variable names,\n tells you which variables are optional, and a deploy fails early when a required\n variable is missing. With `process.env`, every variable has the type\n `string | undefined`, and misspelled names are only found when the code runs.\n\n This rule only checks files inside the `convex` folder of a package, which is the\n folder next to its `package.json`. Other code, such as frontend code, keeps using\n `process.env`. Files inside the `convex/_generated` folder are not checked.\n\n The fix replaces `process.env` with `env`, and imports `env` from `_generated/server`\n when the file doesn't import it yet. The fix is unsafe, because the code only\n compiles once the variable is declared in `convex/convex.config.ts`.\n\n ## Examples\n\n ### Invalid\n\n ```json,file=package.json\n {\n   \"dependencies\": { \"convex\": \"*\" }\n }\n ```\n\n ```ts,file=convex/giphy.ts,expect_diagnostic\n const apiKey = process.env.GIPHY_KEY;\n ```\n\n ```ts,file=convex/keys.ts,expect_diagnostic\n const { GIPHY_KEY } = process.env;\n ```\n\n ### Valid\n\n ```json,file=package.json\n {\n   \"dependencies\": { \"convex\": \"*\" }\n }\n ```\n\n ```ts,file=convex/giphy.ts\n import { env } from \"./_generated/server\";\n\n const apiKey = env.GIPHY_KEY;\n ```\n\n The variable is declared in `convex/convex.config.ts`:\n\n ```ts,file=convex/convex.config.ts\n import { defineApp } from \"convex/server\";\n import { v } from \"convex/values\";\n\n const app = defineApp({\n   env: { GIPHY_KEY: v.string() },\n });\n\n export default app;\n ```\n\n ## See Also\n\n - If you want to disallow `process.env` in every file, see [`noProcessEnv`](https://biomejs.dev/linter/rules/no-process-env/).\n\n"
+          },
+          "noConvexQueryFilter": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noConvexQueryFilter",
+            "link": "https://biomejs.dev/linter/rules/no-convex-query-filter/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintConvex": "no-filter-in-query"
+                }
+              }
+            ],
+            "docs": " Disallow calling `.filter()` on a Convex database query.\n\n When a Convex query uses `.filter()`, the database still reads every document in the\n table (or in the range selected by an index), and only then drops the ones that don't\n match. As the table grows, the query gets slower and uses more of your database bandwidth.\n\n Use `.withIndex()` with an index on the fields you want to match, so the database only\n reads the matching documents. When an index isn't worth adding, collect the results and\n filter them in your own code: this reads the same documents as `.filter()`, but makes the\n cost visible in the code.\n\n The rule recognizes queries that start with `ctx.db.query()`, `db.query()`, or\n `db.privateSystem.query()`, including queries stored in a `const` variable.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const messages = await ctx.db\n     .query(\"messages\")\n     .filter((q) => q.eq(q.field(\"author\"), args.author))\n     .collect();\n ```\n\n ```js,expect_diagnostic\n const query = ctx.db.query(\"messages\");\n const messages = await query.filter((q) => q.eq(q.field(\"author\"), args.author)).collect();\n ```\n\n ### Valid\n\n ```js\n const messages = await ctx.db\n     .query(\"messages\")\n     .withIndex(\"by_author\", (q) => q.eq(\"author\", args.author))\n     .collect();\n\n const allMessages = await ctx.db.query(\"messages\").collect();\n const authorMessages = allMessages.filter((message) => message.author === args.author);\n ```\n\n"
+          },
+          "noConvexTimeOrRandomInQueries": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noConvexTimeOrRandomInQueries",
+            "link": "https://biomejs.dev/linter/rules/no-convex-time-or-random-in-queries/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintConvex": "no-time-or-random-in-queries"
+                }
+              }
+            ],
+            "docs": " Disallow reading the current time or generating random values in Convex queries.\n\n Convex caches query results, so a query that reads the current time can return an\n outdated time, and a query that generates a random value keeps returning the same one.\n\n This rule checks `query()` and `internalQuery()` handlers, including the callbacks they\n pass and the functions in the same file they call, for calls such as `Date.now()`,\n `new Date()`, and `Math.random()`.\n\n Pass the time to the query as an argument instead, and generate random values in a\n mutation or an action. See the\n [Convex best practices](https://docs.convex.dev/understanding/best-practices/#date-in-queries).\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n export const listRecentPosts = query({\n     args: {},\n     handler: async (ctx) => {\n         const since = Date.now() - 24 * 60 * 60 * 1000;\n         return await ctx.db\n             .query(\"posts\")\n             .withIndex(\"by_creation_time\", (q) => q.gt(\"_creationTime\", since))\n             .collect();\n     },\n });\n ```\n\n ```js,expect_diagnostic\n export const pickWinner = query({\n     args: {},\n     handler: async (ctx) => {\n         const entries = await ctx.db.query(\"entries\").collect();\n         return entries[Math.floor(Math.random() * entries.length)];\n     },\n });\n ```\n\n ```js,expect_diagnostic\n function isExpired(session) {\n     return session.expiresAt < Date.now();\n }\n\n export const getSession = query({\n     args: {},\n     handler: async (ctx, args) => {\n         const session = await ctx.db.get(args.sessionId);\n         return isExpired(session) ? null : session;\n     },\n });\n ```\n\n ### Valid\n\n ```js\n export const listRecentPosts = query({\n     args: { since: v.number() },\n     handler: async (ctx, args) => {\n         return await ctx.db\n             .query(\"posts\")\n             .withIndex(\"by_creation_time\", (q) => q.gt(\"_creationTime\", args.since))\n             .collect();\n     },\n });\n\n export const formatDate = query({\n     args: { timestamp: v.number() },\n     handler: async (ctx, args) => new Date(args.timestamp).toISOString(),\n });\n\n export const createPost = mutation({\n     args: { body: v.string() },\n     handler: async (ctx, args) => {\n         await ctx.db.insert(\"posts\", { body: args.body, publishedAt: Date.now() });\n     },\n });\n ```\n\n"
+          },
+          "noConvexTopOfHourCrons": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noConvexTopOfHourCrons",
+            "link": "https://biomejs.dev/linter/rules/no-convex-top-of-hour-crons/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintConvex": "no-top-of-hour-crons"
+                }
+              }
+            ],
+            "docs": " Disallow scheduling Convex cron jobs at the start of the hour.\n\n Many apps receive the most traffic, webhooks, and scheduled work right at the start of\n the hour (minute `:00`). A cron job that runs at that time competes with this peak, so\n it's more likely to hit your app's limits.\n\n When you leave out `minuteUTC`, Convex picks a minute for you and spreads the runs\n across the hour. You can also choose a specific minute other than `0` when the job needs\n to run at a predictable time.\n\n This rule reports:\n - calls to `hourly()`, `daily()`, `weekly()`, and `monthly()` whose schedule sets\n   `minuteUTC` to `0`;\n - calls to `cron()` whose cron expression runs at minute `0`, for example `\"0 3 * * *\"`,\n   `\"0,30 * * * *\"`, or `\"0-5 * * * *\"`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n crons.hourly(\"cleanup\", { minuteUTC: 0 }, internal.tasks.cleanup);\n ```\n\n ```js,expect_diagnostic\n crons.daily(\"report\", { hourUTC: 9, minuteUTC: 0 }, internal.tasks.report);\n ```\n\n ```js,expect_diagnostic\n crons.cron(\"nightly\", \"0 3 * * *\", internal.tasks.nightly);\n ```\n\n ### Valid\n\n ```js\n crons.hourly(\"cleanup\", internal.tasks.cleanup);\n crons.daily(\"nightly\", { hourUTC: 3 }, internal.tasks.nightly);\n crons.hourly(\"cleanup\", { minuteUTC: 37 }, internal.tasks.cleanup);\n crons.cron(\"nightly\", \"17 3 * * *\", internal.tasks.nightly);\n crons.interval(\"sync\", { minutes: 15 }, internal.tasks.sync);\n ```\n\n"
+          },
+          "noConvexWrongRuntimeImports": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noConvexWrongRuntimeImports",
+            "link": "https://biomejs.dev/linter/rules/no-convex-wrong-runtime-imports/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintConvex": "import-wrong-runtime"
+                }
+              }
+            ],
+            "docs": " Disallow importing Node.js runtime files from Convex runtime files.\n\n Files in your `convex` folder that start with `\"use node\"` run in Node.js. All other\n files run in the Convex runtime, which doesn't support Node.js APIs. If a Convex runtime\n file imports a `\"use node\"` file, that code runs in the Convex runtime too, and can fail.\n\n Move the shared code into a file without `\"use node\"`, or add `\"use node\"` to the\n importing file if it only defines actions.\n\n Type-only imports are allowed. Files that Convex doesn't deploy as functions, such as\n `schema.ts`, test files, and files in `_generated`, are not checked.\n\n ## Examples\n\n ### Invalid\n\n ```ts,file=convex/stripe.ts\n \"use node\";\n\n export function formatAmount(amount: number) {\n     return `$${amount.toFixed(2)}`;\n }\n ```\n\n ```ts,expect_diagnostic,file=convex/payments.ts\n import { formatAmount } from \"./stripe\";\n ```\n\n ### Valid\n\n ```ts,file=convex/format.ts\n export function formatAmount(amount: number) {\n     return `$${amount.toFixed(2)}`;\n }\n ```\n\n ```ts,file=convex/payments.ts\n import { formatAmount } from \"./format\";\n ```\n\n"
+          },
+          "noDanglingUnderscore": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noDanglingUnderscore",
+            "link": "https://biomejs.dev/linter/rules/no-dangling-underscore/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslint": "no-underscore-dangle"
+                }
+              }
+            ],
+            "docs": " Disallow names that start or end with an underscore.\n\n An underscore at the start or end of a name, as in `_count` or `count_`,\n is often used to say that something is private and shouldn't be used\n outside of its own code. The underscore doesn't change how the code\n works: a property named `_id` can still be read and changed from\n anywhere. Readers may wrongly assume the underscore has some meaning\n to the language.\n\n This rule reports:\n\n - variable names, such as `const _count = 0`;\n - names of function declarations, such as `function _init() {}`;\n - property names written after a dot, such as `user._id` or `this._count`.\n\n These names are allowed:\n\n - `_` on its own, which is often the name of a utility library;\n - `__proto__` when written after a dot;\n - variables created by destructuring, such as `const { _id } = user`;\n - function parameters and names of function expressions;\n - names written where a class member or object key is declared, such as\n   `class A { _reset() {} }`;\n - private class members, whose names start with `#`, such as `this.#_count`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n let _count = 0;\n ```\n\n ```js,expect_diagnostic\n function init_() {}\n ```\n\n ```js,expect_diagnostic\n user._id;\n ```\n\n ```js,expect_diagnostic\n this._count = 0;\n ```\n\n ### Valid\n\n ```js\n let count = 0;\n const _ = require(\"underscore\");\n const { _id } = user;\n function init(_options) {}\n const handler = function _handler() {};\n obj.__proto__;\n\n class Counter {\n     #count = 0;\n     _reset() {}\n }\n ```\n\n"
           },
           "noDoubleComparison": {
             "deprecated": false,
@@ -4802,9 +6326,155 @@ export function GET() {
                 "source": {
                   "eslintUnicorn": "no-double-comparison"
                 }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "double-comparisons"
+                }
               }
             ],
             "docs": " Disallow two comparisons of the same values that can be combined into one.\n\n When `||` or `&&` joins two comparisons of the same two values, a single comparison\n often means the same thing. For example, `x === y || x < y` is the same as `x <= y`.\n A single comparison is shorter, easier to read, and evaluates each value only once.\n\n The values can appear in either order: `x === y || y < x` is the same as `x >= y`.\n\n The rule reports these pairs:\n\n | Code | Combined |\n | --- | --- |\n | `x === y \\|\\| x < y` | `x <= y` |\n | `x === y \\|\\| x > y` | `x >= y` |\n | `x < y \\|\\| x > y` | `x !== y` |\n | `x <= y && x >= y` | `x === y` |\n | `x <= y && x !== y` | `x < y` |\n | `x >= y && x !== y` | `x > y` |\n\n The rule only checks comparisons of variables, properties, `this`, and literal values\n such as numbers and strings. It ignores comparisons that use `==` or `!=`, call a\n function, or use optional chaining (`?.`).\n\n The fix is unsafe because the combined comparison can give a different result when the\n two values are of different types, or when a value is `undefined` or `NaN`. For example,\n `undefined === undefined || undefined < undefined` is `true`, but\n `undefined <= undefined` is `false`. With `x = \"5\"`, `x === 5 || x < 5` is `false`, but\n `x <= 5` is `true`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n x === y || x < y;\n ```\n\n ```js,expect_diagnostic\n x <= y && x >= y;\n ```\n\n ```js,expect_diagnostic\n x <= y && x !== y;\n ```\n\n ```js,expect_diagnostic\n x === y || y < x;\n ```\n\n ### Valid\n\n ```js\n x <= y;\n x >= y;\n x === y;\n x < y;\n x <= y || x < y;\n x === y || x < z;\n ```\n\n"
+          },
+          "noDrizzleDbObjectInsideTransaction": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noDrizzleDbObjectInsideTransaction",
+            "link": "https://biomejs.dev/linter/rules/no-drizzle-db-object-inside-transaction/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "docs": " Disallow using a Drizzle ORM instance inside its own transaction callback.\n\n Inside `db.transaction(async (tx) => { ... })`, queries must use the transaction object `tx`.\n Queries made with `db` run outside the transaction: they aren't rolled back when the\n transaction fails, they don't see its uncommitted changes, and they can wait forever for\n rows that the transaction has locked.\n\n ## Options\n\n Use the `drizzleObjectName` option to specify the variable names that represent Drizzle\n ORM instances. This option has no default value, and the rule reports nothing until it's set.\n\n ```json,options\n {\n   \"options\": {\n     \"drizzleObjectName\": [\"db\"]\n   }\n }\n ```\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic,use_options\n await db.transaction(async (tx) => {\n     await db.insert(users).values({ name: \"John\" });\n });\n ```\n\n ### Valid\n\n ```js,use_options\n await db.transaction(async (tx) => {\n     await tx.insert(users).values({ name: \"John\" });\n });\n ```\n\n"
+          },
+          "noDuplicateExports": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noDuplicateExports",
+            "link": "https://biomejs.dev/linter/rules/no-duplicate-exports/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintImport": "export"
+                }
+              }
+            ],
+            "docs": " Disallow exporting the same name more than once.\n\n A module can export each name, including `default`, only once.\n Otherwise, JavaScript refuses to load the module, or one of the exports\n is silently lost.\n\n The rule also checks TypeScript namespaces and `declare module` blocks,\n and the names that `export * from \"...\"` brings in from other modules.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n export const foo = 1;\n function bar() {}\n export { bar as foo };\n ```\n\n ```js,expect_diagnostic\n const foo = 1;\n export { foo };\n export { foo };\n ```\n\n ```js,expect_diagnostic\n const foo = 1;\n export default function bar() {}\n export { foo as default };\n ```\n\n ```js,expect_diagnostic\n export { foo } from \"./foo.js\";\n export { bar as foo } from \"./bar.js\";\n ```\n\n ```ts,expect_diagnostic\n const foo = 1;\n type Foo = string;\n export { foo as Foo };\n export type { Foo };\n ```\n\n ```js,file=a.js\n export const foo = 1;\n ```\n\n ```js,file=b.js\n export const foo = 2;\n ```\n\n ```js,expect_diagnostic,file=index.js\n export * from \"./a.js\";\n export * from \"./b.js\";\n ```\n\n ```js,file=c.js\n export const foo = 1;\n ```\n\n ```js,expect_diagnostic,file=main.js\n export * from \"./c.js\";\n export const foo = 2;\n ```\n\n ### Valid\n\n ```ts\n const foo = 1;\n export { foo, foo as bar };\n export default foo;\n export * as utils from \"./utils.js\";\n\n const shape = { size: 1 };\n export { shape as Shape };\n export type Shape = { size: number };\n\n export namespace Inner {\n     export const foo = 2;\n }\n ```\n\n ## See Also\n\n - To report declarations that reuse the name of another declaration in\n   the same scope, including exported ones, see\n   [`noRedeclare`](https://biomejs.dev/linter/rules/no-redeclare/).\n"
+          },
+          "noDuplicateIfBranches": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noDuplicateIfBranches",
+            "link": "https://biomejs.dev/linter/rules/no-duplicate-if-branches/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "no-duplicate-if-branches"
+                }
+              }
+            ],
+            "docs": " Disallow two branches next to each other in an `if` statement from running the same code.\n\n When two branches that follow each other in an `if`, `else if`, `else` chain contain the same code,\n the condition that chooses between them makes no difference.\n This is often a copy-paste mistake, or a leftover from an unfinished change.\n\n Only branches next to each other are compared.\n Two branches with the same code that are separated by a different branch are allowed,\n because the branch in between can change which one runs.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n if (isAdmin) {\n     showDashboard();\n     loadStats();\n } else {\n     showDashboard();\n     loadStats();\n }\n ```\n\n ```js,expect_diagnostic\n if (value === \"a\") {\n     doThing();\n } else if (value === \"b\") {\n     doThing();\n }\n ```\n\n ### Valid\n\n ```js\n if (isAdmin) {\n     showDashboard();\n     loadStats();\n } else {\n     showLogin();\n }\n\n if (value === \"a\" || value === \"b\") {\n     doThing();\n }\n\n if (format === \"json\") {\n     parseJson();\n } else if (format === \"yaml\") {\n     parseYaml();\n } else {\n     parseJson();\n }\n ```\n\n ## See Also\n\n - If you want to disallow the same condition appearing twice in an `if` statement, see [`noDuplicateElseIf`](https://biomejs.dev/linter/rules/no-duplicate-else-if/).\n - If you want to disallow the same code at the start or end of every branch of an `if` statement, see [`noSharedBranchCode`](https://biomejs.dev/linter/rules/no-shared-branch-code/).\n\n"
+          },
+          "noDynamicDelete": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noDynamicDelete",
+            "link": "https://biomejs.dev/linter/rules/no-dynamic-delete/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "no-dynamic-delete"
+                }
+              }
+            ],
+            "docs": " Disallow using the `delete` operator with a property name that is computed at runtime.\n\n The `delete` operator removes a property from an object. When the property name\n is written inside square brackets and comes from a variable, a function call, or\n another expression, the code is using a plain object to store a changing set of keys.\n It is hard to tell which property gets removed just by reading the code.\n\n A [`Map`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map)\n or a [`Set`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set)\n is built for this use. Both have a `delete()` method for removing entries.\n\n This rule allows square brackets that contain a string literal, a number literal,\n or a negative number literal, because the property name is fixed in the code.\n\n In Node.js, `process.env` holds the environment variables of the running program,\n and it can't be replaced with a `Map`. The rule still reports `delete process.env[name]`,\n and suggests deleting each environment variable by its name instead.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const name = \"name\";\n delete container[name];\n ```\n\n ```js,expect_diagnostic\n delete container[name.toUpperCase()];\n ```\n\n ```js,expect_diagnostic\n const variable = \"API_KEY\";\n delete process.env[variable];\n ```\n\n ### Valid\n\n ```js\n delete container.aaa;\n delete container[7];\n delete container[-1];\n delete container[\"aaa\"];\n delete container[\"Infinity\"];\n\n const map = new Map();\n map.delete(name);\n\n delete process.env.API_KEY;\n ```\n\n ## See Also\n\n - If you want to disallow the `delete` operator on fixed property names, see [`noDelete`](https://biomejs.dev/linter/rules/no-delete/).\n\n"
+          },
+          "noDynamicRequire": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noDynamicRequire",
+            "link": "https://biomejs.dev/linter/rules/no-dynamic-require/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintImport": "no-dynamic-require"
+                }
+              }
+            ],
+            "docs": " Disallow `require()` calls whose module name isn't a fixed string.\n\n `require()` accepts any value as the module name, including names built while the\n program runs, such as `require(\"./locales/\" + language)`. When the name is built this\n way, editors, bundlers, and other tools can't tell which file gets loaded. They can't\n check that the file exists, include it in a bundle, or find every place that uses it.\n\n This rule reports calls to `require()` whose first argument is anything other than a plain\n value written in the code, such as a string or a template literal without `${}`\n placeholders. Calls without arguments aren't reported. Calls to a `require` function\n declared in your own code aren't reported either.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n require(name);\n ```\n\n ```js,expect_diagnostic\n require(\"../\" + name);\n ```\n\n ```js,expect_diagnostic\n require(`../${name}`);\n ```\n\n ```js,expect_diagnostic\n require(getName());\n ```\n\n ### Valid\n\n ```js\n require(\"../name\");\n require(`../name`);\n ```\n\n ## Options\n\n ### `checkDynamicImports`\n\n Default: `false`\n\n When `true`, the rule also reports `import()` calls whose module name isn't a fixed string.\n\n ```json,options\n {\n     \"options\": {\n         \"checkDynamicImports\": true\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n import(`./locales/${language}.js`);\n ```\n\n #### Valid\n\n ```js,use_options\n import(\"./locales/en.js\");\n ```\n\n ## See Also\n\n - If you want to disallow `require()` entirely, see [`noCommonJs`](https://biomejs.dev/linter/rules/no-common-js/).\n\n"
+          },
+          "noEagerArrayMethodsInLoops": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noEagerArrayMethodsInLoops",
+            "link": "https://biomejs.dev/linter/rules/no-eager-array-methods-in-loops/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-duplicate-loops"
+                }
+              }
+            ],
+            "docs": " Disallow `.map()` and `.filter()` calls in the header of `for...of` loops.\n\n Calling `.map()` or `.filter()` on an array in the header of a `for...of` or\n `for await...of` loop goes through the items twice.\n The method visits every item to build a new array, and then the loop visits every item of that new array.\n Doing the same work inside the loop body avoids the extra array and the second pass.\n\n The rule only checks calls written directly in the loop header.\n It doesn't report an array that is stored in a variable before the loop.\n\n The rule ignores calls on iterators. An iterator is an object that produces its values one at a time,\n so its `.map()` and `.filter()` methods don't build an array.\n The rule treats the following as iterators:\n\n - The result of `.values()`, `.keys()`, or `.entries()` called without arguments, or of `.matchAll()`.\n - The result of `Iterator.from()`, `Iterator.concat()`, `Iterator.zip()`, or `Iterator.zipKeyed()`.\n - The result of calling `.map()`, `.filter()`, `.flatMap()`, `.take()`, or `.drop()` on an iterator.\n - The result of calling a generator function declared in the same file.\n - A `const` variable that is assigned one of the values above.\n - In TypeScript, a value whose type annotation or type assertion names a built-in iterator type,\n   such as `Iterator<string>` or `Generator<number>`, or a type alias for one.\n   This includes the result of calling a function declared in the same file with such a return type.\n\n :::caution\n Moving an asynchronous callback into the loop body changes when the work starts.\n `urls.map(async (url) => fetch(url))` starts every request before the loop begins,\n while `await fetch(url)` inside the loop body starts each request only after the previous one finishes.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n for (const name of users.map((user) => user.name)) {\n     console.log(name);\n }\n ```\n\n ```js,expect_diagnostic\n for (const user of users.filter((user) => user.isActive)) {\n     console.log(user);\n }\n ```\n\n ### Valid\n\n ```js\n for (const user of users) {\n     console.log(user.name);\n }\n\n for (const user of users) {\n     if (user.isActive) {\n         console.log(user);\n     }\n }\n\n // `.values()` returns an iterator, so `.map()` doesn't build an array.\n for (const name of users.values().map((user) => user.name)) {\n     console.log(name);\n }\n\n // The array is created before the loop.\n const names = users.map((user) => user.name);\n for (const name of names) {\n     console.log(name);\n }\n ```\n\n"
+          },
+          "noErasingOperation": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "noErasingOperation",
+            "link": "https://biomejs.dev/linter/rules/no-erasing-operation/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "erasing-op"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "clippy": "erasing_op"
+                }
+              },
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "no-constant-zero-expression"
+                }
+              }
+            ],
+            "docs": " Disallow operations with zero that always result in zero.\n\n Multiplying a number by `0`, combining it with `0` using the bitwise AND operator (`&`),\n or dividing `0` by a number gives `0` no matter what the other number is. The other\n number has no effect on the result, so code like `x * 0` is most likely a mistake,\n such as a leftover from debugging or a typo. If the result should be zero, write `0`\n directly.\n\n A few special values produce a different result. For example, `NaN * 0` and\n `Infinity * 0` are both `NaN`, and `-5 * 0` is `-0`.\n\n The rule only reports a `0` that is written as a number, such as `0` or `0.0`. It\n doesn't report variables that contain zero, `0n` (a `BigInt` zero), or `0 / 0`,\n which results in `NaN` instead of zero.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const total = price * 0;\n ```\n\n ```js,expect_diagnostic\n const flags = options & 0;\n ```\n\n ```js,expect_diagnostic\n const ratio = 0 / count;\n ```\n\n ### Valid\n\n ```js\n const total = price * quantity;\n const flags = options | 0;\n const ratio = count / 0;\n const zero = 0;\n ```\n\n"
+          },
+          "noExcessiveNestedBlocks": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noExcessiveNestedBlocks",
+            "link": "https://biomejs.dev/linter/rules/no-excessive-nested-blocks/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "max-depth"
+                }
+              }
+            ],
+            "docs": " Enforce a maximum depth that blocks can be nested.\n\n Deeply nested code is difficult to read and follow, because every level adds another\n condition the reader has to keep in mind. This rule reports `if`, `switch`, `try`, and\n loop statements nested beyond the configured limit.\n\n An `else if` doesn't add a level of nesting. Each function, method, and `static {}` block\n in a class starts counting from zero again.\n\n Only the outermost statement exceeding the limit is reported: statements nested inside it\n aren't reported again.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function foo() {\n     for (const item of items) {\n         if (item.enabled) {\n             while (item.next()) {\n                 try {\n                     if (item.done) {\n                         break;\n                     }\n                 } catch {}\n             }\n         }\n     }\n }\n ```\n\n ### Valid\n\n ```js\n function foo() {\n     for (const item of items) {\n         if (!item.enabled) {\n             continue;\n         }\n         processItem(item);\n     }\n }\n\n function processItem(item) {\n     while (item.next()) {\n         try {\n             if (item.done) {\n                 break;\n             }\n         } catch {}\n     }\n }\n\n if (a) {\n     if (b) {\n         if (c) {\n             if (d) {\n             } else if (e) {\n             } else if (f) {\n             }\n         }\n     }\n }\n ```\n\n ## Options\n\n ### max\n\n Default: 4\n\n The maximum block nesting depth allowed.\n\n ```json,options\n {\n     \"options\": {\n         \"max\": 2\n     }\n }\n ```\n\n #### Invalid\n\n ```js,use_options,expect_diagnostic\n if (a) {\n     if (b) {\n         if (c) {}\n     }\n }\n ```\n\n #### Valid\n\n ```js,use_options\n if (a) {\n     if (b) {}\n }\n ```\n\n"
           },
           "noExcessiveStatementsPerFunction": {
             "deprecated": false,
@@ -4823,6 +6493,23 @@ export function GET() {
             ],
             "docs": " Enforce a maximum number of statements allowed in a function.\n\n Functions with many statements tend to do too many things at once,\n which makes them harder to read, test, and maintain.\n\n The rule checks every kind of function: function declarations and expressions,\n arrow functions, methods, getters, setters, and constructors.\n\n The rule counts every statement in the function body, including the statements\n inside braces (`{ }`), such as the body of an `if` statement, a loop, or a `try`/`catch`.\n A statement without braces, such as `b` in `if (a) b;`, or a statement in a `switch` case,\n doesn't add to the count.\n The statements of a nested function count towards the nested function only.\n\n Class static blocks (`static { }` inside a class) aren't checked,\n and their statements don't count towards the function that contains the class.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function foo() {\n     const foo1 = 1;\n     const foo2 = 2;\n     const foo3 = 3;\n     const foo4 = 4;\n     const foo5 = 5;\n     const foo6 = 6;\n     const foo7 = 7;\n     const foo8 = 8;\n     const foo9 = 9;\n     const foo10 = 10;\n     const foo11 = 11;\n }\n ```\n\n ```js,expect_diagnostic\n function foo(items) {\n     const result = [];\n     for (const item of items) {\n         if (item.enabled) {\n             const value = item.value;\n             const label = item.label;\n             const description = item.description;\n             result.push({ value, label, description });\n         } else {\n             const fallback = item.fallback;\n             const reason = item.reason;\n             result.push({ fallback, reason });\n         }\n     }\n     return result;\n }\n ```\n\n ### Valid\n\n ```js\n function foo() {\n     const foo1 = 1;\n     const foo2 = 2;\n     const foo3 = 3;\n     const foo4 = 4;\n     const foo5 = 5;\n     const foo6 = 6;\n     const foo7 = 7;\n     const foo8 = 8;\n     const foo9 = 9;\n     return function () {\n         // The statements of this function don't count towards `foo`.\n         let bar;\n         let baz;\n         return 42;\n     };\n }\n ```\n\n ## Options\n\n ### `max`\n\n The maximum number of statements allowed in a function.\n\n Default: `10`\n\n ```json,options\n {\n     \"options\": {\n         \"max\": 2\n     }\n }\n ```\n\n #### Invalid\n\n ```js,use_options,expect_diagnostic\n function foo() {\n     const a = 1;\n     const b = 2;\n     return a + b;\n }\n ```\n\n #### Valid\n\n ```js,use_options\n function foo() {\n     const a = 1;\n     return a + 2;\n }\n ```\n\n ### `ignoreTopLevelFunctions`\n\n When set to `true`, a top-level function (a function that isn't nested in another function)\n isn't checked, as long as it's the only top-level function in the file.\n This is useful for files whose code is entirely wrapped in a single function,\n such as `(function () { ... })()` or `define(function () { ... })`.\n If the file contains several top-level functions, all of them are checked.\n\n Default: `false`\n\n ```json,options\n {\n     \"options\": {\n         \"max\": 2,\n         \"ignoreTopLevelFunctions\": true\n     }\n }\n ```\n\n #### Invalid\n\n ```js,use_options,expect_diagnostic\n (function () {\n     const a = 1;\n     const b = 2;\n     const c = 3;\n })();\n\n (function () {\n     const a = 1;\n })();\n ```\n\n #### Valid\n\n ```js,use_options\n (function () {\n     const a = 1;\n     const b = 2;\n     const c = 3;\n })();\n ```\n\n"
           },
+          "noExpectToHaveBeenCalledOnce": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noExpectToHaveBeenCalledOnce",
+            "link": "https://biomejs.dev/linter/rules/no-expect-to-have-been-called-once/javascript",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "prefer-called-times"
+                }
+              }
+            ],
+            "docs": " Disallow `toHaveBeenCalledOnce()` in favor of `toHaveBeenCalledTimes(1)`.\n\n Vitest provides `toHaveBeenCalledOnce()` and its alias `toBeCalledOnce()` to check that\n a mock function (a fake function that records how it is called) was called exactly once.\n `toHaveBeenCalledTimes(1)` and `toBeCalledTimes(1)` make the same check.\n\n `toHaveBeenCalledTimes()` works for any number of calls, so using it for a single call\n keeps every check of a call count in the same form.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n expect(sendEmail).toHaveBeenCalledOnce();\n ```\n\n ```js,expect_diagnostic\n expect(sendEmail).toBeCalledOnce();\n ```\n\n ### Valid\n\n ```js\n expect(sendEmail).toHaveBeenCalledTimes(1);\n expect(sendEmail).toBeCalledTimes(1);\n expect(sendEmail).not.toHaveBeenCalledTimes(1);\n ```\n\n"
+          },
           "noExtendNative": {
             "deprecated": false,
             "version": "2.5.7",
@@ -4839,6 +6526,23 @@ export function GET() {
               }
             ],
             "docs": " Disallow extending the prototype of built-in objects.\n\n Adding properties to the prototype of a built-in such as `Object`,\n `Array`, or `Error` leaks into every value of that type. The new\n property shows up in every `for...in`, collides with other libraries\n that patch the same prototype, and breaks assumptions across the whole\n program. Extend a subclass or use a standalone helper instead.\n\n This rule flags a direct prototype assignment\n (`Builtin.prototype.x = ...`), computed prototype access\n (`Builtin[\"prototype\"].x = ...`), and\n `Object.defineProperty`/`Object.defineProperties` targeting a\n built-in prototype.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n Object.prototype.extra = \"a\";\n ```\n\n ```js,expect_diagnostic\n Array.prototype.times = function () {};\n ```\n\n ```js,expect_diagnostic\n Object.defineProperty(Array.prototype, \"times\", { value: 999 });\n ```\n\n ### Valid\n\n ```js\n class CustomArray extends Array {}\n ```\n\n ```js\n const obj = {};\n obj.extra = \"a\";\n ```\n\n"
+          },
+          "noImmediateMutation": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noImmediateMutation",
+            "link": "https://biomejs.dev/linter/rules/no-immediate-mutation/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "no-immediate-mutation"
+                }
+              }
+            ],
+            "docs": " Disallow changing a value right after it is created.\n\n Adding to an array, object, `Set`, or `Map` in the statement after it is created splits its\n initial contents in two. The same goes for declaring a variable and assigning it in the next\n statement. Put the contents in the initial value instead.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const array = [1, 2];\n array.push(3, 4);\n ```\n\n ```js,expect_diagnostic\n const array = [3, 4];\n array.unshift(1, 2);\n ```\n\n ```js,expect_diagnostic\n const object = { foo: 1 };\n object.bar = 2;\n ```\n\n ```js,expect_diagnostic\n const object = { foo: 1 };\n Object.assign(object, { bar: 2 });\n ```\n\n ```js,expect_diagnostic\n const set = new Set([1, 2]);\n set.add(3);\n ```\n\n ```js,expect_diagnostic\n const map = new Map([[\"foo\", 1]]);\n map.set(\"bar\", 2);\n ```\n\n ```js,expect_diagnostic\n let foo;\n foo = 1;\n ```\n\n ### Valid\n\n ```js\n const array = [1, 2, 3, 4];\n\n const object = { foo: 1, bar: 2, ...other };\n\n const set = new Set([1, 2, 3]);\n\n const map = new Map([\n     [\"foo\", 1],\n     [\"bar\", 2],\n ]);\n\n const items = [];\n items.push(items.length);\n\n let foo = 1;\n ```\n\n"
           },
           "noImpliedEval": {
             "deprecated": false,
@@ -4869,6 +6573,40 @@ export function GET() {
             ],
             "docs": " Disallow the use of `eval()`-like methods.\n\n The `eval()` function evaluates the passed string as a _JavaScript_ code.\n Calling `setTimeout`, `setInterval`, or `setImmediate` with a string argument,\n or using the global `Function` constructor, is an implied `eval()` because code\n is created from strings at runtime.\n\n Using implied `eval()` is considered a bad practice because:\n 1. It exposes your code to security risks and performance issues\n 2. The code is evaluated in the global scope rather than the local scope\n 3. It prevents the JavaScript engine from optimizing the code\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n setTimeout(\"alert('Hello world!');\", 100);\n ```\n\n ```js,expect_diagnostic\n setInterval(\"alert('Hello world!');\", 100);\n ```\n\n ```js,expect_diagnostic\n setImmediate(\"alert('Hello world!');\");\n ```\n\n ```js,expect_diagnostic\n window.setTimeout(\"count = 5\", 10);\n ```\n\n ```js,expect_diagnostic\n window.setInterval(\"foo = bar\", 10);\n ```\n\n ```js,expect_diagnostic\n Function(\"a\", \"b\", \"return a + b\");\n ```\n\n ```js,expect_diagnostic\n new Function(\"a\", \"b\", \"return a + b\");\n ```\n\n ### Valid\n\n ```js\n setTimeout(function() {\n     alert('Hello world!');\n }, 100);\n ```\n\n ```js\n setInterval(() => {\n     alert('Hello world!');\n }, 100);\n ```\n\n ```js\n // setTimeout is shadowed by a local variable\n function foo(setTimeout) {\n     setTimeout(\"alert('Hello world!');\", 100);\n }\n ```\n\n ```js\n function foo(Function) {\n     Function(\"a\", \"b\", \"return a + b\");\n }\n ```\n\n ## Resources\n\n - [MDN setTimeout() documentation](https://developer.mozilla.org/en-US/docs/Web/API/setTimeout#the_string_problem)\n - [MDN eval() documentation](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/eval#never_use_direct_eval!)\n\n"
           },
+          "noInvalidFetchOptions": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noInvalidFetchOptions",
+            "link": "https://biomejs.dev/linter/rules/no-invalid-fetch-options/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "no-invalid-fetch-options"
+                }
+              }
+            ],
+            "docs": " Disallow a request body in `fetch()` and `new Request()` when the method is `GET` or `HEAD`.\n\n [`fetch()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch) and\n [`new Request()`](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request)\n throw a `TypeError` when the options contain a `body` and the `method` is `GET` or `HEAD`.\n When the options don't contain a `method`, the request uses `GET`.\n\n The rule checks options written as an object directly in the call.\n It reports a `method` only when its value is known without running the code,\n for example a string, or a `const` variable that holds a string.\n A `body` set to `undefined` or `null` counts as no body.\n A spread, such as `...options`, placed after `body` or `method` can replace them,\n so the rule doesn't check those options.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n await fetch(\"/\", { body: \"foo=bar\" });\n ```\n\n ```js,expect_diagnostic\n new Request(\"/\", { method: \"GET\", body: \"foo=bar\" });\n ```\n\n ```js,expect_diagnostic\n await fetch(\"/\", { method: \"HEAD\", body: \"foo=bar\" });\n ```\n\n ### Valid\n\n ```js\n await fetch(\"/\", { method: \"HEAD\" });\n await fetch(\"/\", { method: \"POST\", body: \"foo=bar\" });\n new Request(\"/\", { method: \"POST\", body: \"foo=bar\" });\n await fetch(\"/\", { body: undefined });\n ```\n\n"
+          },
+          "noInvalidRemoveEventListener": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noInvalidRemoveEventListener",
+            "link": "https://biomejs.dev/linter/rules/no-invalid-remove-event-listener/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-invalid-remove-event-listener"
+                }
+              }
+            ],
+            "docs": " Disallow passing a newly created function to `removeEventListener()`.\n\n `removeEventListener()` only removes a listener when it receives the exact same function\n that was passed to `addEventListener()`. An inline function, or the result of calling\n `.bind()`, creates a new function every time the code runs. Such a function was never\n added as a listener, so the call does nothing and the original listener stays attached.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n window.removeEventListener(\"click\", listener.bind(window));\n ```\n\n ```js,expect_diagnostic\n window.removeEventListener(\"click\", () => {});\n ```\n\n ```js,expect_diagnostic\n window.removeEventListener(\"click\", function () {});\n ```\n\n ```js,expect_diagnostic\n class MyElement extends HTMLElement {\n     handler() {}\n\n     disconnectedCallback() {\n         this.removeEventListener(\"click\", this.handler.bind(this));\n     }\n }\n ```\n\n ### Valid\n\n ```js\n const listener = () => {};\n window.addEventListener(\"click\", listener);\n window.removeEventListener(\"click\", listener);\n\n window.removeEventListener(\"click\", getListener());\n\n class MyElement extends HTMLElement {\n     constructor() {\n         super();\n         this.handler = this.handler.bind(this);\n     }\n\n     handler() {}\n\n     disconnectedCallback() {\n         this.removeEventListener(\"click\", this.handler);\n     }\n }\n ```\n\n"
+          },
           "noInvalidThis": {
             "deprecated": false,
             "version": "2.6.0",
@@ -4885,6 +6623,23 @@ export function GET() {
               }
             ],
             "docs": " Disallow `this` in places where it is `undefined`.\n\n Inside a function, the value of `this` depends on how the function is called. When the\n function is called as a method, as in `obj.foo()`, `this` is `obj`. When it's called on its\n own, as in `foo()`, `this` is `undefined` in modules and classes. At the top level of a\n module, `this` is always `undefined`. Reading a property of `undefined` throws an error, so\n using `this` in these places is usually a mistake.\n\n This rule reports `this` at the top level of a module and in functions that are unlikely to\n be called as a method. It allows `this` in:\n\n - class members and object methods;\n - functions assigned to an object property, such as `obj.foo = function () {}`;\n - functions whose name starts with an uppercase letter, and functions without a name that\n   are assigned to a variable whose name starts with an uppercase letter, because they're\n   likely constructors called with `new`;\n - functions called with `.call()`, `.apply()`, or `.bind()` and an object to use as `this`,\n   such as `(function () {}).call(obj)`;\n - functions passed to `Reflect.apply()`, `Array.from()`, or array methods such as\n   `.forEach()` together with an object to use as `this`;\n - functions that declare the type of `this` with a TypeScript `this` parameter, such as\n   `function foo(this: Obj) {}`;\n - functions in CommonJS files (`.cjs`) that don't start with `\"use strict\"`, because `this`\n   is the global object there.\n\n Arrow functions don't have their own `this`. They use the `this` of the code around them,\n so the rule checks them against that code.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n this.a = 0;\n ```\n\n ```js,expect_diagnostic\n function foo() {\n     this.a = 0;\n }\n ```\n\n ```js,expect_diagnostic\n foo(function () {\n     this.a = 0;\n });\n ```\n\n ```js,expect_diagnostic\n const foo = () => {\n     this.a = 0;\n };\n ```\n\n ### Valid\n\n ```ts\n function Foo() {\n     this.a = 0;\n }\n\n const Bar = function () {\n     this.a = 0;\n };\n\n const obj = {\n     foo() {\n         this.a = 0;\n     },\n     bar: function () {\n         this.a = 0;\n     },\n };\n\n obj.baz = function () {\n     this.a = 0;\n };\n\n class Baz {\n     a = this;\n\n     constructor() {\n         this.a = 0;\n     }\n }\n\n list.forEach(function () {\n     this.a = 0;\n }, obj);\n\n (function () {\n     this.a = 0;\n }).call(obj);\n\n function qux(this: Obj) {\n     this.a = 0;\n }\n ```\n\n ## See Also\n\n - [`noThisOutsideOfClass`](https://biomejs.dev/linter/rules/no-this-outside-of-class/)\n\n"
+          },
+          "noJasmineGlobals": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noJasmineGlobals",
+            "link": "https://biomejs.dev/linter/rules/no-jasmine-globals/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "no-jasmine-globals"
+                }
+              }
+            ],
+            "docs": " Disallow Jasmine globals in Jest tests.\n\n Jest can run tests with a runner called `jest-jasmine2`, which is built on the Jasmine\n test framework. That runner makes the `jasmine` object and the functions `spyOn()`,\n `spyOnProperty()`, `fail()`, and `pending()` available in every test file.\n\n Jest doesn't document these globals, and `jest-circus`, the default runner since\n Jest 27, doesn't provide them. Tests that use them fail with the default runner.\n\n This rule reports:\n\n - calls to `spyOn()`, `spyOnProperty()`, `fail()`, and `pending()`;\n - every access to a property of the `jasmine` object, such as `jasmine.createSpy()`\n   or `jasmine[\"createSpy\"]()`.\n\n The rule ignores a name that the file declares or imports itself, such as a parameter\n called `fail`.\n\n Jest has its own replacement for most Jasmine globals:\n\n | Jasmine global | Replacement in Jest |\n | --- | --- |\n | `spyOn()` and `spyOnProperty()` | `jest.spyOn()` |\n | `fail()` | Throw an error |\n | `pending()` | `test.skip()` |\n | `jasmine.any()`, `jasmine.anything()`, `jasmine.arrayContaining()`, `jasmine.objectContaining()`, and `jasmine.stringMatching()` | The function with the same name on `expect`, such as `expect.any()` |\n | `jasmine.addMatchers()` | `expect.extend()` |\n | `jasmine.createSpy()` | `jest.fn()` |\n | `jasmine.DEFAULT_TIMEOUT_INTERVAL = value` | `jest.setTimeout(value)` |\n\n Biome only offers a fix for the `jasmine` functions that have the same name on\n `expect`, and for assignments to `jasmine.DEFAULT_TIMEOUT_INTERVAL`. The fix is unsafe\n because Biome can't check that the file runs in Jest, where `expect` and `jest` exist.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n jasmine.DEFAULT_TIMEOUT_INTERVAL = 5000;\n ```\n\n ```js,expect_diagnostic\n test(\"saves the user\", () => {\n     spyOn(database, \"save\");\n });\n ```\n\n ```js,expect_diagnostic\n test(\"rejects invalid input\", () => {\n     fail();\n });\n ```\n\n ```js,expect_diagnostic\n test(\"supports dark mode\", () => {\n     pending();\n });\n ```\n\n ```js,expect_diagnostic\n test(\"returns a number\", () => {\n     expect(getTotal()).toEqual(jasmine.any(Number));\n });\n ```\n\n ```js,expect_diagnostic\n const onSave = jasmine.createSpy();\n ```\n\n ### Valid\n\n ```js\n jest.setTimeout(5000);\n\n test(\"saves the user\", () => {\n     jest.spyOn(database, \"save\");\n });\n\n test(\"rejects invalid input\", () => {\n     throw new Error(\"The input was accepted\");\n });\n\n test.skip(\"supports dark mode\", () => {});\n\n test(\"returns a number\", () => {\n     expect(getTotal()).toEqual(expect.any(Number));\n });\n\n const onSave = jest.fn();\n\n function onError(fail) {\n     fail();\n }\n ```\n\n"
           },
           "noJsRestrictedProperties": {
             "deprecated": false,
@@ -4903,6 +6658,74 @@ export function GET() {
             ],
             "docs": " Disallow specific object properties.\n\n This rule lets you ban property access for exact object/property pairs, all properties on a\n given object, or a property name everywhere except for a short allowlist of objects.\n\n It also reports restricted properties when they appear in object destructuring.\n\n This rule requires explicit configuration to specify which properties are restricted, so it does not report anything by default.\n\n ## Examples\n\n ### Exact object/property restriction\n\n ```json,options\n {\n   \"options\": {\n     \"entries\": [\n       {\n         \"object\": \"require\",\n         \"property\": \"ensure\",\n         \"message\": \"Use dynamic import() instead.\"\n       }\n     ]\n   }\n }\n ```\n\n In this example, the rule reports the access of the `ensure` property on the `require` object, and emits the message \"Use dynamic import() instead.\":\n ```js,use_options,expect_diagnostic\n require.ensure(\"./entry\")\n ```\n\n ### Property-wide restriction with an allowlist\n\n ```json,options\n {\n   \"options\": {\n     \"entries\": [\n       {\n         \"property\": \"__defineGetter__\",\n         \"message\": \"Use Object.defineProperty() instead.\",\n         \"allowObjects\": [\"Object\"]\n       }\n     ]\n   }\n }\n ```\n\n In this example, the rule reports any access to the property `__defineGetter__`, except for `Object` object, and it emits the message \"Use Object.defineProperty() instead.\":\n ```js,use_options,expect_diagnostic\n foo.__defineGetter__\n ```\n\n ```js,use_options\n Object.__defineGetter__\n ```\n\n ### Object-wide restriction with allowed exceptions\n\n ```json,options\n {\n   \"options\": {\n     \"entries\": [\n       {\n         \"object\": \"arguments\",\n         \"message\": \"Avoid accessing arbitrary arguments properties.\",\n         \"allowProperties\": [\"length\"]\n       }\n     ]\n   }\n }\n ```\n\n In the following example, when the rule encounters the object `arguments`, it reports all properties except for `length` with the message \"Avoid accessing arbitrary arguments properties.\":\n ```js,use_options,expect_diagnostic\n arguments.callee\n ```\n\n ```js,use_options\n arguments.length\n ```\n\n ## Options\n\n ### `entries`\n\n An array of restricted object/property combinations. Depending on the provided options, each entry can:\n - Restrict a specific property on a specific object.\n - Restrict all properties on a specific object except for an allowlist of properties.\n - Restrict a specific property everywhere except for an allowlist of objects.\n - Provide a custom message to include in the diagnostic when the restriction is violated.\n\n ### `entries[].object`\n\n The object for which the restriction applies. If not provided, the restriction applies to all objects. If combined with `property`, it restricts only that property on the specified object.\n\n ### `entries[].property`\n\n The property for which the restriction applies. If not provided, the restriction applies to all properties. If combined with `object`, it restricts that property only on that object.\n\n ### `entries[].allowObjects`\n\n When restricting a property, an optional allowlist of objects that are exempt from the restriction. Only applicable when `property` is provided and `object` is not provided.\n\n It conflicts with `allowProperties`.\n\n ### `entries[].allowProperties`\n\n When restricting an object, an optional allowlist of properties that are exempt from the restriction. Only applicable when `object` is provided and `property` is not provided.\n\n It conflicts with `allowObjects`.\n\n ### `entries[].message`\n\n An optional custom message to include in the diagnostic when this restriction is violated. If not provided, a default message will be used.\n\n Use this to give context and explain why the property is restricted, and to suggest an alternative.\n\n"
           },
+          "noLateCurrentTargetAccess": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noLateCurrentTargetAccess",
+            "link": "https://biomejs.dev/linter/rules/no-late-current-target-access/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "no-late-current-target-access"
+                }
+              }
+            ],
+            "docs": " Disallow reading `event.currentTarget` after the browser has finished handling the event.\n\n `event.currentTarget` is the element that the event handler was added to. The browser\n only sets it while it runs the event handlers for the event, one after another. When a\n handler pauses, the browser moves on without waiting for it and resets `currentTarget`\n to `null`. Reading `currentTarget` afterwards gives `null` instead of the element.\n\n Code in a handler reads `currentTarget` too late in these cases:\n\n - The code comes after an `await`, a `yield`, or a `for await` loop in the handler.\n - The code is in a function nested inside the handler, such as a `setTimeout()` or `.then()` callback. The nested function can run after the handler has finished.\n\n Save `event.currentTarget` to a variable before the handler pauses, and use that variable instead.\n\n The rule checks a function parameter whose name looks like an event, such as `e`,\n `event`, `evt`, or a camelCase name ending with `Event` like `clickEvent`. In TypeScript,\n it also checks parameters with an event type, such as `MouseEvent` or React's\n `SyntheticEvent`, and ignores parameters with a type that isn't an event, such as `string`.\n\n The rule has these limitations:\n\n - Every `currentTarget` read inside a nested function is reported, even when the nested function runs right away, like the callback of `array.map()`. Save `currentTarget` to a variable in the handler to make it clear that it's read in time.\n - The rule doesn't follow the order in which code runs. A read is reported when an `await` appears earlier in the handler, even if the `await` is in a branch that never runs together with the read.\n - When the event is passed to another function, reads inside that function are not checked.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n element.addEventListener(\"click\", async (event) => {\n     await save();\n     event.currentTarget.disabled = false;\n });\n ```\n\n ```js,expect_diagnostic\n element.addEventListener(\"click\", (event) => {\n     setTimeout(() => {\n         event.currentTarget.focus();\n     });\n });\n ```\n\n ### Valid\n\n ```js\n element.addEventListener(\"click\", async (event) => {\n     const button = event.currentTarget;\n     button.disabled = true;\n     await save();\n     button.disabled = false;\n });\n\n element.addEventListener(\"click\", (event) => {\n     const { currentTarget } = event;\n     setTimeout(() => {\n         currentTarget.focus();\n     });\n });\n ```\n\n"
+          },
+          "noLateEventControl": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noLateEventControl",
+            "link": "https://biomejs.dev/linter/rules/no-late-event-control/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-late-event-control"
+                }
+              }
+            ],
+            "docs": " Disallow calling `preventDefault()`, `stopPropagation()`, or `stopImmediatePropagation()` after the browser has finished handling the event.\n\n When an event happens, the browser runs each event handler for it, one after another.\n `preventDefault()`, `stopPropagation()`, and `stopImmediatePropagation()` only work while\n the browser is still running these handlers. When a handler pauses, the browser moves on\n without waiting for it, so calling these methods afterwards does nothing: the browser still\n performs the default action, such as following a link, and other handlers still receive\n the event.\n\n Code in a handler runs too late in these cases:\n\n - The code comes after an `await` or a `for await` loop in an `async` function.\n - The code is in a function nested inside the handler, such as a `setTimeout()` or `.then()` callback. The nested function can run after the handler has finished.\n - The handler is a generator function (`function*`). Calling a generator function doesn't run its body.\n\n Call these methods directly in the handler, before the first `await`.\n\n The rule checks calls on a function parameter whose name looks like an event, such as `e`,\n `event`, `evt`, or a camelCase name ending with `Event` like `clickEvent`. In TypeScript,\n it also checks parameters with an event type, such as `MouseEvent` or React's\n `SyntheticEvent`, and ignores parameters with a type that isn't an event, such as `string`.\n\n The rule has these limitations:\n\n - Every call inside a nested function is reported, even when the nested function runs right away, like the callback of `array.map()`. Move the call to the handler itself to make it clear that it runs in time.\n - The rule doesn't follow the order in which code runs. A call is reported when an `await` appears earlier in the handler, even if the `await` is in a branch that never runs together with the call.\n - When the event is passed to another function, calls inside that function are not checked.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n element.addEventListener(\"click\", async (event) => {\n     await save();\n     event.preventDefault();\n });\n ```\n\n ```js,expect_diagnostic\n element.addEventListener(\"click\", (event) => {\n     setTimeout(() => {\n         event.stopPropagation();\n     });\n });\n ```\n\n ```js,expect_diagnostic\n element.onclick = function* (event) {\n     event.preventDefault();\n };\n ```\n\n ### Valid\n\n ```js\n element.addEventListener(\"click\", async (event) => {\n     event.preventDefault();\n     await save();\n });\n\n element.addEventListener(\"click\", (event) => {\n     event.stopPropagation();\n     setTimeout(() => {\n         update();\n     });\n });\n ```\n\n"
+          },
+          "noMagicArrayFlatDepth": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noMagicArrayFlatDepth",
+            "link": "https://biomejs.dev/linter/rules/no-magic-array-flat-depth/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-magic-array-flat-depth"
+                }
+              }
+            ],
+            "docs": " Disallow unexplained numbers as the depth argument of `Array.prototype.flat()`.\n\n The depth passed to [`flat()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat)\n is usually `1` (the default) or `Infinity`.\n Any other number doesn't say why the array needs to be flattened to that exact depth.\n Store the depth in a variable with a descriptive name, or add a comment inside the parentheses that explains it.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const items = array.flat(2);\n ```\n\n ```js,expect_diagnostic\n const items = array.flat(99);\n ```\n\n ### Valid\n\n ```js\n const items = array.flat();\n const allItems = array.flat(Infinity);\n const allValues = array.flat(Number.POSITIVE_INFINITY);\n const rows = array.flat(depth);\n const cells = array.flat(/* The grid is always two levels deep. */ 2);\n ```\n\n"
+          },
+          "noMapSpread": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noMapSpread",
+            "link": "https://biomejs.dev/linter/rules/no-map-spread/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "no-map-spread"
+                }
+              }
+            ],
+            "docs": " Disallow spreading objects or arrays in the values returned by `map()` and `flatMap()` callbacks.\n\n A spread (`...`) inside an object or array literal creates a new object or\n array and copies every property or element into it. When the callback of\n `map()` or `flatMap()` does this, the copy happens once for each item in the\n array, which is slow and uses extra memory for large arrays.\n\n When it's fine to change the original items, use\n [`Object.assign()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/assign)\n or assign the new properties directly. For arrays, add the new elements with\n [`push()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push).\n\n Copying is still useful when other code needs the original items to stay\n unchanged. To avoid reporting those cases, the rule ignores `map()` and\n `flatMap()` calls on:\n\n - arrays read from `this`, such as `this.items.map(...)`;\n - variables that are read again after the call (see the `ignoreRereads` option);\n - function parameters (see the `ignoreArgs` option).\n\n The rule follows variables that the callback declares and returns, so it also\n reports `const copy = { ...item }; return copy;`.\n\n The fix replaces an object that starts with a spread and has at least one\n other property with a call to `Object.assign()`. This changes the first\n spread object in place, so the fix is unsafe. The fix isn't offered for an\n object that only contains a spread, such as `{ ...item }`, or for an object\n that contains comments.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const users = getUsers();\n const rows = users.map((user) => ({ ...user, role: getRole(user) }));\n ```\n\n ```js,expect_diagnostic\n const groups = getGroups();\n const lists = groups.flatMap((group) => [...group.members, group.owner]);\n ```\n\n ### Valid\n\n ```js\n const users = getUsers();\n const rows = users.map((user) => Object.assign(user, { role: getRole(user) }));\n\n class UsersStore {\n   #users = [];\n   get users() {\n     // Each caller gets its own copies, so changing them can't change the store.\n     return this.#users.map((user) => ({ ...user }));\n   }\n }\n ```\n\n ## Options\n\n ### `ignoreRereads`\n\n Default: `true`\n\n Ignores `map()` and `flatMap()` calls on a variable that is read again after\n the call. Code that reads the original array later may rely on the copies to\n keep the original items unchanged.\n\n ```js\n const users = getUsers();\n const rows = users.map((user) => ({ ...user, role: getRole(user) }));\n console.log(users);\n ```\n\n Set it to `false` to report these calls too.\n\n ```json,options\n {\n   \"options\": {\n     \"ignoreRereads\": false\n   }\n }\n ```\n\n ```js,expect_diagnostic,use_options\n const users = getUsers();\n const rows = users.map((user) => ({ ...user, role: getRole(user) }));\n console.log(users);\n ```\n\n ### `ignoreArgs`\n\n Default: `true`\n\n Ignores `map()` and `flatMap()` calls on a function parameter. The caller\n owns the array, so changing its items in place could affect code outside the\n function.\n\n ```js\n function withRoles(users) {\n   return users.map((user) => ({ ...user, role: getRole(user) }));\n }\n ```\n\n Set it to `false` to report these calls too.\n\n ```json,options\n {\n   \"options\": {\n     \"ignoreArgs\": false\n   }\n }\n ```\n\n ```js,expect_diagnostic,use_options\n function withRoles(users) {\n   return users.map((user) => ({ ...user, role: getRole(user) }));\n }\n ```\n\n ## See Also\n\n - If you want to disallow spreading the accumulator of `reduce()`, see [`noAccumulatingSpread`](https://biomejs.dev/linter/rules/no-accumulating-spread/).\n\n"
+          },
           "noMeaninglessVoidOperator": {
             "deprecated": false,
             "version": "2.5.15",
@@ -4919,6 +6742,131 @@ export function GET() {
               }
             ],
             "docs": " Disallow `void` when it does not discard a call's return value or a thenable.\n\n Using `void` communicates that a value is deliberately ignored. Applying it to\n a call that already returns `void` or `undefined` obscures that intent and can\n hide changes to the called API. Non-call operands are also reported, except\n for thenables and the common `void 0` idiom.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-call.ts\n declare function log(): void;\n void log();\n ```\n\n ```js,expect_diagnostic,file=invalid-value.js\n void 1;\n ```\n\n ### Valid\n\n ```ts,file=valid.ts\n declare function value(): number;\n void value();\n void Promise.resolve();\n void 0;\n ```\n"
+          },
+          "noMismatchedMapKey": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noMismatchedMapKey",
+            "link": "https://biomejs.dev/linter/rules/no-mismatched-map-key/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "no-mismatched-map-key"
+                }
+              }
+            ],
+            "docs": " Disallow checking a map for one key and then using a different key.\n\n After `map.has(key)` checks whether a key exists, the code that runs because\n of that check usually reads or writes the same key with `map.get(key)` or\n `map.set(key, value)`. Using a different key there is almost always a copy-paste\n mistake.\n\n This rule checks the branches of `if` statements, `while` loops, ternaries\n (`? :`), and the right side of `&&` and `||` that run because of a `has()` check.\n It only reports simple cases where the keys are clearly different: two different\n literal values, or two different variables or properties.\n\n A branch that is a block with more than one statement isn't checked.\n A branch that assigns a new value to the map isn't checked either, because the\n `get()` or `set()` call may use a different map.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const value = map.has(key) ? map.get(otherKey) : fallback;\n ```\n\n ```js,expect_diagnostic\n if (!map.has(key)) {\n     map.set(otherKey, value);\n }\n ```\n\n ```js,expect_diagnostic\n function getUser(cache) {\n     if (cache.has(\"user\")) {\n         return cache.get(\"users\");\n     }\n }\n ```\n\n ### Valid\n\n ```js\n const value = map.has(key) ? map.get(key) : fallback;\n\n if (!map.has(key)) {\n     map.set(key, value);\n }\n\n if (map.has(key)) {\n     otherMap.get(otherKey);\n }\n ```\n\n"
+          },
+          "noMissingThrow": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noMissingThrow",
+            "link": "https://biomejs.dev/linter/rules/no-missing-throw/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "oxc": "missing-throw"
+                }
+              }
+            ],
+            "docs": " Disallow creating an error with `new` without throwing it.\n\n Writing `new Error()` as a statement, without using its result, creates\n an error object and then discards it. Nothing happens: the code keeps running as if no error\n occurred. This is almost always a mistake where the `throw` keyword was\n forgotten.\n\n The rule checks constructors whose name starts with an uppercase letter\n and ends with `Error`, such as `Error`, `TypeError`, or `ValidationError`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function check(value) {\n     if (!value) {\n         new Error(\"Missing value\");\n     }\n }\n ```\n\n ```js,expect_diagnostic\n const fail = () => {\n     new TypeError(\"Unexpected type\");\n };\n ```\n\n ### Valid\n\n ```js\n function check(value) {\n     if (!value) {\n         throw new Error(\"Missing value\");\n     }\n }\n\n const createError = () => new Error(\"Something went wrong\");\n\n const error = new Error(\"Something went wrong\");\n\n reject(new Error(\"Something went wrong\"));\n ```\n\n"
+          },
+          "noMisusedSpread": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noMisusedSpread",
+            "link": "https://biomejs.dev/linter/rules/no-misused-spread/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "no-misused-spread"
+                }
+              }
+            ],
+            "docs": " Disallow spreading values in ways that can cause unexpected results.\n\n The spread syntax (`...`) copies values into a new array, object, or\n list of arguments. For some values the copy doesn't contain what you\n might expect:\n\n - Spreading a string into an array, as in `[...text]`, splits it into\n   Unicode code points. Characters made of several code points, such as\n   many emoji, end up split into separate pieces.\n - Spreading a `Promise` into an object copies nothing. The value it\n   resolves to is only available after awaiting it.\n - Spreading a function into an object copies nothing, unless the\n   function has properties of its own.\n - Spreading a `Map` into an object creates an empty object, because the\n   entries of a map aren't properties.\n - Spreading an array into an object creates properties named after its\n   indexes, such as `0` and `1`.\n - Spreading another iterable value, such as a `Set`, into an object\n   doesn't copy the values it contains.\n - Spreading a class instance into an object creates a plain object\n   without the methods and getters of the class.\n - Spreading a class into an object only copies its static properties.\n\n This rule uses type information to find these values.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-string.ts\n declare const text: string;\n const characters = [...text];\n ```\n\n ```ts,expect_diagnostic,file=invalid-promise.ts\n declare function getUser(): Promise<{ name: string }>;\n const user = { ...getUser() };\n ```\n\n ```ts,expect_diagnostic,file=invalid-map.ts\n declare const scores: Map<string, number>;\n const copy = { ...scores };\n ```\n\n ```ts,expect_diagnostic,file=invalid-class-instance.ts\n class Point {\n     constructor(public x: number, public y: number) {}\n     length() {\n         return Math.hypot(this.x, this.y);\n     }\n }\n const copy = { ...new Point(1, 2) };\n ```\n\n ### Valid\n\n ```ts,file=valid.ts\n declare const text: string;\n const words = text.split(\" \");\n\n declare const items: number[];\n const copy = [...items];\n\n declare function getUser(): Promise<{ name: string }>;\n async function loadUser() {\n     return { ...(await getUser()) };\n }\n\n declare const scores: Map<string, number>;\n const entries = Object.fromEntries(scores);\n ```\n"
+          },
+          "noMixedReturns": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noMixedReturns",
+            "link": "https://biomejs.dev/linter/rules/no-mixed-returns/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "consistent-return"
+                }
+              },
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintTypeScript": "consistent-return"
+                }
+              }
+            ],
+            "docs": " Require `return` statements in a function to either always or never return a value.\n\n When only some `return` statements in a function return a value, code that calls the\n function can get `undefined` when it doesn't expect it.\n\n This only looks at syntax, not types. Typescript has a built in check\n [`noImplicitReturns`](https://www.typescriptlang.org/tsconfig/#noImplicitReturns),\n which is recommended if you want type information to be taken into account.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function doSomething(condition) {\n     if (condition) {\n         return true;\n     } else {\n         return;\n     }\n }\n ```\n\n ```js,expect_diagnostic\n function doSomethingElse(condition) {\n     if (condition) {\n         return true;\n     }\n }\n ```\n\n ### Valid\n\n ```js\n function doSomething(condition) {\n     if (condition) {\n         return true;\n     } else {\n         return false;\n     }\n }\n\n function doSomethingElse(condition) {\n     if (condition) {\n         return true;\n     }\n     return undefined;\n }\n\n function Foo() {\n     if (!(this instanceof Foo)) {\n         return new Foo();\n     }\n     this.a = 0;\n }\n ```\n\n"
+          },
+          "noMutableExports": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noMutableExports",
+            "link": "https://biomejs.dev/linter/rules/no-mutable-exports/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintImport": "no-mutable-exports"
+                }
+              }
+            ],
+            "docs": " Disallow exporting variables declared with `let` or `var`.\n\n A variable declared with `let` or `var` can be reassigned. When a module exports such\n a variable, every module that imports it sees the new value after a reassignment. Values\n that change from far away make code harder to follow and debug.\n\n Exporting a `const` variable, a function, or a class is allowed. If a value has to\n change over time, export functions that read and update it instead.\n\n Type declaration files (`.d.ts`) and ambient `declare` code only describe code that\n lives elsewhere, so they are ignored.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n export let count = 1;\n ```\n\n ```js,expect_diagnostic\n export var count = 1;\n ```\n\n ```js,expect_diagnostic\n let count = 1;\n export { count };\n ```\n\n ```js,expect_diagnostic\n let count = 1;\n export default count;\n ```\n\n ### Valid\n\n ```js\n export const count = 1;\n export function getCount() {}\n export class Counter {}\n\n const total = 1;\n export { total as default };\n ```\n\n"
+          },
+          "noNegatedArrayPredicate": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "noNegatedArrayPredicate",
+            "link": "https://biomejs.dev/linter/rules/no-negated-array-predicate/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-negated-array-predicate"
+                }
+              }
+            ],
+            "docs": " Disallow negating the result of `Array#some()` or `Array#every()`.\n\n `!array.some(callback)` checks that no item passes the test, which is the same as checking\n that every item fails it: `array.every((item) => !callback(item))`. In the same way,\n `!array.every(callback)` is the same as `array.some((item) => !callback(item))`.\n\n Putting the `!` inside the callback function keeps the condition next to the test it changes,\n and two `!` operators that cancel each other out, as in `!array.some((item) => !item.done)`,\n can be removed entirely: `array.every((item) => item.done)`.\n\n The rule only reports calls whose callback function returns a single expression, either\n directly, as in `(item) => item.done`, or with one `return` statement.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const isMissing = !array.some((item) => isUnicorn(item));\n ```\n\n ```js,expect_diagnostic\n const isNotEveryUnicorn = !array.every((item) => isUnicorn(item));\n ```\n\n ```js,expect_diagnostic\n if (!array.some((item) => !isUnicorn(item))) {}\n ```\n\n ### Valid\n\n ```js\n const isMissing = array.every((item) => !isUnicorn(item));\n\n const isNotEveryUnicorn = array.some((item) => !isUnicorn(item));\n\n if (array.every((item) => isUnicorn(item))) {}\n\n // The callback function isn't written inline, so there's nothing to negate.\n if (!array.every(Boolean)) {}\n ```\n\n"
+          },
+          "noNegatedComparison": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noNegatedComparison",
+            "link": "https://biomejs.dev/linter/rules/no-negated-comparison/javascript",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-negated-comparison"
+                }
+              }
+            ],
+            "docs": " Disallow negating a whole equality comparison.\n\n Code such as `!(a === b)` makes the reader work out the comparison first and then\n reverse the result. The opposite operator gives the same result and reads more\n directly: `a !== b`.\n\n This rule checks the equality operators `===`, `!==`, `==`, and `!=`.\n Negated `<`, `>`, `<=`, and `>=` comparisons are allowed, because the opposite\n operator doesn't always give the same result. For example, `!(value > 0)` is `true`\n when `value` is `NaN` or `undefined`, but `value <= 0` is `false`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const isDifferent = !(a === b);\n ```\n\n ```js,expect_diagnostic\n if (!(typeof value === \"undefined\")) {}\n ```\n\n ### Valid\n\n ```js\n const isDifferent = a !== b;\n if (typeof value !== \"undefined\") {}\n if (!(a === b && c === d)) {}\n if (!(a > b)) {}\n ```\n\n"
           },
           "noNegationInEqualityCheck": {
             "deprecated": false,
@@ -4971,6 +6919,80 @@ export function GET() {
             ],
             "docs": " Disallow template literals inside other template literals.\n\n Template literals (strings written with backticks, like `` `Hello ${name}` ``) make it easy to\n build strings. When one template literal is written inside the `${...}` part of another,\n the code becomes hard to read, because it is no longer clear which backtick closes\n which string.\n\n Move the inner template literal into its own variable instead.\n\n A nested template literal is allowed when it starts on a different line than the outer\n template literal starts, and ends on a different line than the outer template literal ends.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const message = `I have ${color ? `${count} ${color}` : count} apples`;\n ```\n\n ```js,expect_diagnostic\n const message = html`<p>${`${count} apples`}</p>`;\n ```\n\n ### Valid\n\n ```js\n const apples = color ? `${count} ${color}` : count;\n const message = `I have ${apples} apples`;\n\n const list = `\n   ${items.map((item) => `<li>${item}</li>`)}\n `;\n ```\n\n"
           },
+          "noNewArray": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noNewArray",
+            "link": "https://biomejs.dev/linter/rules/no-new-array/javascript",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "no-new-array"
+                }
+              }
+            ],
+            "docs": " Disallow `new Array()` with a single argument.\n\n `new Array()` with one argument does two different things depending on the argument.\n If the argument is a number, it creates an empty array of that length.\n Otherwise, it creates an array that holds the argument as its only item.\n Because of this, readers can't tell from the code alone which one was intended.\n\n Use an array literal, such as `[value]`, to create an array that holds a value.\n Use `Array.from({ length })` to create an array of a given length.\n Note that `new Array(length)` creates an array of empty slots,\n while `Array.from({ length })` creates an array filled with `undefined`.\n Some array methods, such as `forEach()` and `filter()`, skip empty slots.\n\n When the argument is never a number, such as a string or an object,\n Biome replaces the call with an array literal.\n Biome doesn't offer a fix when the call has comments that the fix would remove.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const length = 10;\n const array = new Array(length);\n ```\n\n ```js,expect_diagnostic\n const array = new Array(\"value\");\n ```\n\n ### Valid\n\n ```js\n const length = 10;\n const empty = Array.from({ length });\n const array = [\"value\"];\n const pair = new Array(1, 2);\n ```\n\n ## See Also\n\n - To use array literals instead of `Array()` with no arguments, several arguments, or a spread argument such as `new Array(...items)`, see [`useArrayLiterals`](https://biomejs.dev/linter/rules/use-array-literals/).\n\n"
+          },
+          "noNewRequire": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noNewRequire",
+            "link": "https://biomejs.dev/linter/rules/no-new-require/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "no-new-require"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintN": "no-new-require"
+                }
+              }
+            ],
+            "docs": " Disallow calling `require` with the `new` operator.\n\n Code like `new require(\"app-header\")` looks like it loads a module and creates a new\n object from what the module exports, all in one step. It doesn't. `new` applies to\n `require` itself, not to the value that `require` returns. The result is whatever the\n module exports, such as a class, instead of a new object created from that class.\n\n Store the result of `require` in a variable first, then use `new` on that variable.\n\n The rule doesn't report `require` when it's a variable, parameter, or function declared\n in your own code.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const appHeader = new require(\"app-header\");\n ```\n\n ### Valid\n\n ```js\n const AppHeader = require(\"app-header\");\n const appHeader = new AppHeader();\n ```\n\n ## See Also\n\n - If you want to disallow `require` entirely, see [`noCommonJs`](https://biomejs.dev/linter/rules/no-common-js/).\n\n"
+          },
+          "noNull": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noNull",
+            "link": "https://biomejs.dev/linter/rules/no-null/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-null"
+                }
+              }
+            ],
+            "docs": " Disallow the use of the `null` literal.\n\n JavaScript has two values that mean \"no value\": `null` and `undefined`.\n Code that uses both has to check for both, and it's easy to forget one of them.\n Using only `undefined` keeps missing values consistent across a codebase.\n\n Strict comparisons such as `foo === null` are allowed, because code often needs to check for `null` values that come from other libraries or from APIs such as `JSON.parse()`.\n\n Some common APIs require `null` as an argument and are allowed:\n - `Object.create(null)`, which creates an object with no prototype.\n - `useRef(null)` and `React.useRef(null)`, the usual way to create a React ref for an element.\n - `parent.insertBefore(node, null)`, which adds `node` at the end of `parent`.\n\n The fix replaces `null` with `undefined`.\n It isn't applied automatically, because other code may check for `null` with `===`, and TypeScript types that include `null` may not accept `undefined`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n let foo = null;\n ```\n\n ```js,expect_diagnostic\n if (bar == null) {}\n ```\n\n ```js,expect_diagnostic\n function getUser() {\n     return null;\n }\n ```\n\n ```js,expect_diagnostic\n foo(null);\n ```\n\n ### Valid\n\n ```js\n let foo;\n if (bar == undefined) {}\n if (bar === null) {}\n const dictionary = Object.create(null);\n const ref = useRef(null);\n parent.insertBefore(node, null);\n ```\n\n ## See Also\n\n - To remove `undefined` that is assigned to a variable when it is declared, see [`noUselessUndefinedInitialization`](https://biomejs.dev/linter/rules/no-useless-undefined-initialization/).\n\n"
+          },
+          "noNumberArgumentOutOfRange": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "noNumberArgumentOutOfRange",
+            "link": "https://biomejs.dev/linter/rules/no-number-argument-out-of-range/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "oxc": "number-arg-out-of-range"
+                }
+              }
+            ],
+            "docs": " Disallow number method arguments that are outside the range the method accepts.\n\n Some methods of numbers only accept a limited range of values as their first argument,\n and throw a `RangeError` when called with anything else:\n\n - [`toString()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toString) accepts a base (radix) between 2 and 36.\n - [`toFixed()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed) accepts between 0 and 100 digits after the decimal point.\n - [`toExponential()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toExponential) accepts between 0 and 100 digits after the decimal point.\n - [`toPrecision()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toPrecision) accepts between 1 and 100 significant digits.\n\n The fractional part of the argument is dropped before the range is checked,\n so `toString(36.5)` is the same as `toString(36)`.\n\n This rule only checks arguments written as number literals.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const binary = value.toString(1);\n ```\n\n ```js,expect_diagnostic\n const text = value.toString(64);\n ```\n\n ```js,expect_diagnostic\n const price = value.toFixed(-1);\n ```\n\n ```js,expect_diagnostic\n const rounded = value.toPrecision(0);\n ```\n\n ### Valid\n\n ```js\n const hex = value.toString(16);\n const price = value.toFixed(2);\n const scientific = value.toExponential(100);\n const rounded = value.toPrecision(3);\n const text = value.toString(base);\n ```\n\n ## Caveats\n\n This rule assumes that these methods are called on a number.\n It doesn't check the type of the value the method is called on.\n\n"
+          },
           "noObjectConstructor": {
             "deprecated": false,
             "version": "2.6.0",
@@ -4994,6 +7016,23 @@ export function GET() {
             ],
             "docs": " Disallow calling `Object` without arguments to create an empty object.\n\n `Object()` and `new Object()` without arguments both create an empty object, the same as `{}`.\n Writing `{}` is shorter and clearer, and it always creates a plain object,\n even if other code replaces the global `Object`.\n\n Calls with an argument, such as `Object(value)`, are allowed because they convert `value` to an object.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const obj = Object();\n ```\n\n ```js,expect_diagnostic\n const obj = new Object();\n ```\n\n ```js,expect_diagnostic\n const obj = new Object;\n ```\n\n ### Valid\n\n ```js\n const obj = {};\n const wrapped = Object(value);\n const alsoWrapped = new Object(value);\n // Here, `Object` is a parameter, not the built-in `Object`.\n const createObject = (Object) => new Object();\n ```\n\n ## See Also\n\n - To use `[]` instead of the `Array` constructor, see [`useArrayLiterals`](https://biomejs.dev/linter/rules/use-array-literals/).\n - To require `new` when calling built-in constructors such as `Object`, see [`useConsistentBuiltinInstantiation`](https://biomejs.dev/linter/rules/use-consistent-builtin-instantiation/).\n   This rule reports both `Object()` and `new Object()` when they have no arguments.\n\n"
           },
+          "noObjectLiteralComparison": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noObjectLiteralComparison",
+            "link": "https://biomejs.dev/linter/rules/no-object-literal-comparison/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "bad-object-literal-comparison"
+                }
+              }
+            ],
+            "docs": " Disallow comparing a value with an empty object `{}` or an empty array `[]`.\n\n Code like `value === {}` or `list === []` looks like it checks whether a value is empty, but it doesn't.\n Each `{}` and `[]` creates a new object, and JavaScript compares objects and arrays by reference,\n not by their contents. With `===`, the comparison is always `false`, and with `!==`, it's always `true`.\n With `==` and `!=`, JavaScript first converts `{}` to the string `\"[object Object]\"` and `[]` to the\n empty string `\"\"` when the other value isn't an object, so `\"\" == []` and `0 == []` are both `true`,\n even though neither value is an empty array.\n\n To check whether an object has no properties, use `Object.keys(value).length === 0`.\n To check whether an array is empty, use `value.length === 0`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n if (value === {}) {}\n ```\n\n ```js,expect_diagnostic\n if (list !== []) {}\n ```\n\n ```js,expect_diagnostic\n if (value == {}) {}\n ```\n\n ### Valid\n\n ```js\n if (value !== null && typeof value === \"object\" && Object.keys(value).length === 0) {}\n if (Array.isArray(list) && list.length === 0) {}\n if (value === null) {}\n ```\n\n ## See Also\n\n - To report more comparisons that always give the same result, see [`noConstantBinaryExpressions`](https://biomejs.dev/linter/rules/no-constant-binary-expressions/).\n\n"
+          },
           "noOctal": {
             "deprecated": false,
             "version": "2.6.0",
@@ -5016,6 +7055,74 @@ export function GET() {
               }
             ],
             "docs": " Disallow numbers written with an extra leading zero.\n\n A leading zero can make a number use base 8 instead of base 10. For example,\n `071` represents the decimal value `57`. This notation is deprecated and\n forbidden in strict mode. Use the explicit `0o` prefix for octal numbers.\n\n This rule also reports decimal numbers with leading zeros, such as `08`\n and `09.1`, because their notation can be confused with octal numbers.\n Strings and octal numbers with the `0o` or `0O` prefix are allowed.\n\n ## Examples\n\n ### Invalid\n\n ```cjs,expect_diagnostic\n const number = 071;\n ```\n\n ```cjs,expect_diagnostic\n const number = 08;\n ```\n\n ### Valid\n\n ```js\n const octal = 0o71;\n const decimal = 57;\n const text = \"071\";\n ```\n"
+          },
+          "noOuterScopeInIsolatedFunctions": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noOuterScopeInIsolatedFunctions",
+            "link": "https://biomejs.dev/linter/rules/no-outer-scope-in-isolated-functions/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "isolated-functions"
+                }
+              }
+            ],
+            "docs": " Disallow using variables, `this`, and `super` from outside an isolated function.\n\n Some functions don't run where they're written. A library can convert a function\n to text and run that text somewhere else, such as in a worker, in another process,\n or inside a browser page. A function that runs this way is called an isolated function.\n Variables declared outside an isolated function don't exist where it runs,\n so using one throws an error. For the same reason, `this` and `super` don't refer\n to the object or class around the function.\n\n The rule treats these functions as isolated:\n\n - Functions passed to `makeSynchronous()` or `workerize()`.\n - The first function passed to `browser.execute()` or `page.evaluate()`.\n - The `func` function passed to `chrome.scripting.executeScript()` or `browser.scripting.executeScript()`.\n - Functions, variables holding a function, and object or class members (methods, getters,\n   setters, and constructors) that have an `@isolated` comment right before them. The comment can contain only the tag, or the tag followed by\n   ` - ` and an explanation, such as `// @isolated - runs in a worker`.\n\n The rule only checks variables declared in the same file, including imports.\n It ignores global variables, such as `Array` or `fetch`, types,\n and variables declared with TypeScript's `declare` keyword.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import makeSynchronous from \"make-synchronous\";\n\n const url = \"https://example.com\";\n\n const getText = makeSynchronous(async () => {\n     const response = await fetch(url);\n     return response.text();\n });\n ```\n\n ```js,expect_diagnostic\n const greeting = \"hi\";\n\n /** @isolated */\n function greet() {\n     return greeting.toUpperCase();\n }\n ```\n\n ```js,expect_diagnostic\n const counter = {\n     count: 0,\n     /** @isolated */\n     increment() {\n         return this.count + 1;\n     },\n };\n ```\n\n ### Valid\n\n ```js\n import makeSynchronous from \"make-synchronous\";\n\n const getText = makeSynchronous(async () => {\n     const url = \"https://example.com\";\n     const response = await fetch(url);\n     return response.text();\n });\n\n const getTextFrom = makeSynchronous(async (url) => {\n     const response = await fetch(url);\n     return response.text();\n });\n\n /** @isolated */\n function greet(greeting) {\n     return greeting.toUpperCase();\n }\n ```\n\n ## See Also\n\n - If you use Playwright and only want to check the functions passed to `page.evaluate()`, see [`noPlaywrightUnsafeReferences`](https://biomejs.dev/linter/rules/no-playwright-unsafe-references/).\n\n"
+          },
+          "noPathConcat": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noPathConcat",
+            "link": "https://biomejs.dev/linter/rules/no-path-concat/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintN": "no-path-concat"
+                }
+              }
+            ],
+            "docs": " Disallow building file paths and URLs by joining strings to `__dirname`, `__filename`, or `import.meta` values.\n\n In Node.js, `__dirname` and `__filename` hold the folder and the path of the current file.\n `import.meta.dirname` and `import.meta.filename` hold the same values in ES modules.\n Adding a string to one of them is a common way to point at another file,\n but the character that separates folders depends on the operating system:\n Windows uses `\\`, while Linux and macOS use `/`.\n Joining strings can also leave two separators in a row.\n\n Use `path.join()` or `path.resolve()` from the `node:path` module instead.\n They insert the right separator for the system the code runs on.\n\n `import.meta.url` is a URL such as `file:///project/src/index.js`, not a file path.\n Adding `/foo.js` to it gives `file:///project/src/index.js/foo.js`, which doesn't point to a file next to the current one.\n Use `new URL()` to build a URL that is relative to `import.meta.url`.\n\n The rule reports one of these values only when the text added right after it starts with `/`, `\\`,\n or the `sep` value of the `node:path` module.\n Adding other text, such as a file extension, is allowed.\n The rule doesn't look up the value of a variable that is added, so `__dirname + suffix` is never reported.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const fullPath = __dirname + \"/foo.js\";\n ```\n\n ```js,expect_diagnostic\n const fullPath = `${__filename}/foo.js`;\n ```\n\n ```js,expect_diagnostic\n const fullPath = import.meta.dirname + \"/foo.js\";\n ```\n\n ```js,expect_diagnostic\n import path from \"node:path\";\n const fullPath = __dirname + path.sep + \"foo.js\";\n ```\n\n ```js,expect_diagnostic\n const fullUrl = import.meta.url + \"/foo.js\";\n ```\n\n ### Valid\n\n ```js\n import path from \"node:path\";\n\n const fullPath1 = path.join(__dirname, \"foo.js\");\n const fullPath2 = path.resolve(import.meta.dirname, \"foo.js\");\n const fullPath3 = __filename + \".map\";\n const fullPath4 = `${__dirname}_backup`;\n const fullUrl = new URL(\"./foo.js\", import.meta.url);\n ```\n\n ## See Also\n\n - If you want to disallow `__dirname` and `__filename` in ES modules, see [`noGlobalDirnameFilename`](https://biomejs.dev/linter/rules/no-global-dirname-filename/).\n\n"
+          },
+          "noPlaywrightNthMethods": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noPlaywrightNthMethods",
+            "link": "https://biomejs.dev/linter/rules/no-playwright-nth-methods/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPlaywright": "no-nth-methods"
+                }
+              }
+            ],
+            "docs": " Disallow selecting Playwright elements by position with `first()`, `last()`, and `nth()`.\n\n In Playwright, a locator describes how to find elements on the page.\n When a locator matches several elements, `first()`, `last()`, and `nth()`\n pick one of them by its position.\n The position of an element can change when matching elements are added,\n removed, or reordered, so the test can end up acting on a different\n element without any error.\n A locator that matches only the element you want keeps working when the\n rest of the page changes.\n\n This rule reports every call to a method named `first`, `last`, or `nth`,\n whatever object the method is called on.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n await page.locator(\"button\").first().click();\n ```\n\n ```js,expect_diagnostic\n await page.locator(\"button\").last().click();\n ```\n\n ```js,expect_diagnostic\n await page.locator(\"button\").nth(3).click();\n ```\n\n ### Valid\n\n ```js\n await page.getByRole(\"button\", { name: \"Submit\" }).click();\n await page.getByTestId(\"submit-button\").click();\n await page.getByRole(\"listitem\").filter({ hasText: \"Product 2\" }).click();\n ```\n\n"
+          },
+          "noPlaywrightUnsafeReferences": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noPlaywrightUnsafeReferences",
+            "link": "https://biomejs.dev/linter/rules/no-playwright-unsafe-references/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPlaywright": "no-unsafe-references"
+                }
+              }
+            ],
+            "docs": " Disallow using variables from outside the function passed to `page.evaluate()` and `page.addInitScript()`.\n\n Playwright doesn't run the function passed to `page.evaluate()` or `page.addInitScript()`\n in your test. It converts the function to text, sends it to the browser page, and runs it there.\n Variables declared in your test file don't exist in the browser page,\n so using them inside the function throws an error when the test runs.\n\n To use a value from your test inside the function, pass it as the second argument\n of `page.evaluate()` or `page.addInitScript()`, and read it from the function's parameter.\n Playwright copies the value to the browser page for you.\n\n The rule only checks variables declared in the same file.\n It ignores global variables, such as `document` or `Promise`, and variables\n declared with TypeScript's `declare` keyword.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const x = 7;\n const y = 8;\n await page.evaluate(() => x * y);\n ```\n\n ```js,expect_diagnostic\n const theme = \"dark\";\n await page.addInitScript(() => {\n     localStorage.setItem(\"theme\", theme);\n });\n ```\n\n ### Valid\n\n ```js\n const x = 7;\n const y = 8;\n await page.evaluate(([x, y]) => x * y, [x, y]);\n\n const theme = \"dark\";\n await page.addInitScript((theme) => {\n     localStorage.setItem(\"theme\", theme);\n }, theme);\n\n await page.evaluate(() => document.title);\n ```\n\n"
           },
           "noProcessExit": {
             "deprecated": false,
@@ -5063,6 +7170,35 @@ export function GET() {
             ],
             "docs": " Disallow returning values from the function passed to `new Promise()`.\n\n When you create a Promise with `new Promise()`, you pass it a function called the _executor_.\n The executor usually starts an asynchronous task, such as reading a file.\n When the task finishes, the executor calls `resolve` with the result, or `reject` with an error.\n\n `new Promise()` ignores the value that the executor returns, so returning a value has no effect on the Promise.\n This is usually a mistake: the code most likely meant to call `resolve` or `reject` instead.\n\n A `return` statement without a value is allowed, because it only stops the executor early.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n new Promise((resolve, reject) => {\n     if (someCondition) {\n         return defaultResult;\n     }\n     getSomething((err, result) => {\n         if (err) {\n             reject(err);\n         } else {\n             resolve(result);\n         }\n     });\n });\n ```\n\n An arrow function without braces returns the value of its body:\n\n ```js,expect_diagnostic\n new Promise((resolve, reject) => getSomething((err, data) => {\n     if (err) {\n         reject(err);\n     } else {\n         resolve(data);\n     }\n }));\n ```\n\n ```js,expect_diagnostic\n new Promise(() => {\n     return 1;\n });\n ```\n\n ```js,expect_diagnostic\n new Promise(r => r(1));\n ```\n\n ### Valid\n\n ```js\n new Promise((resolve, reject) => {\n     if (someCondition) {\n         resolve(defaultResult);\n         return;\n     }\n     getSomething((err, result) => {\n         if (err) {\n             reject(err);\n         } else {\n             resolve(result);\n         }\n     });\n });\n\n new Promise(r => { r(1) });\n\n Promise.resolve(1);\n ```\n\n ## See Also\n\n - To disallow `async` functions as the executor, see [`noAsyncPromiseExecutor`](https://biomejs.dev/linter/rules/no-async-promise-executor/).\n\n"
           },
+          "noReactDirectStateMutation": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noReactDirectStateMutation",
+            "link": "https://biomejs.dev/linter/rules/no-react-direct-state-mutation/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintReact": "no-direct-mutation-state"
+                }
+              },
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintReactX": "no-direct-mutation-state"
+                }
+              },
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintReactXyz": "no-direct-mutation-state"
+                }
+              }
+            ],
+            "docs": " Disallow mutating `this.state` directly in React class components.\n\n State should only be updated through `this.setState()` so React can correctly schedule a\n re-render and combine state updates.\n Writing to `this.state` is only allowed in the constructor of a class component, to set the\n initial state.\n This rule applies to classes that extend `Component` or `PureComponent`, including\n `React.Component` and `React.PureComponent`.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n class Counter extends React.Component {\n   increment() {\n     this.state.count = this.state.count + 1;\n   }\n }\n ```\n\n ```jsx,expect_diagnostic\n class Counter extends React.Component {\n   constructor(props) {\n     super(props);\n     loadCount((count) => {\n       this.state = { count };\n     });\n   }\n }\n ```\n\n ### Valid\n\n ```jsx\n class Counter extends React.Component {\n   constructor(props) {\n     super(props);\n     this.state = { count: 0 };\n   }\n\n   increment() {\n     this.setState({ count: this.state.count + 1 });\n   }\n }\n ```\n\n"
+          },
           "noReactObjectTypeAsDefaultProp": {
             "deprecated": false,
             "version": "2.5.15",
@@ -5097,6 +7233,23 @@ export function GET() {
             ],
             "docs": " Disallow dependencies that are known to have better alternatives.\n\n This rule checks static imports, dynamic `import()`, and `require()` calls\n and suggests modern, native, or more maintainable alternatives based on\n [e18e](https://e18e.dev/)'s replacement data.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import glob from \"globby\";\n ```\n\n ```js,expect_diagnostic\n const glob = require(\"globby\");\n ```\n\n ```js,expect_diagnostic\n const glob = await import(\"globby\");\n ```\n\n ### Valid\n\n ```js\n import glob from \"tinyglobby\";\n ```\n\n ```js\n const glob = require(\"tinyglobby\");\n ```\n\n ```js\n const glob = await import(\"tinyglobby\");\n ```\n\n See [the e18e docs](https://e18e.dev/docs/replacements/) for the full list of replacements.\n\n"
           },
+          "noReturnArrayPush": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noReturnArrayPush",
+            "link": "https://biomejs.dev/linter/rules/no-return-array-push/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-return-array-push"
+                }
+              }
+            ],
+            "docs": " Disallow using the return value of `Array.prototype.push()` and `Array.prototype.unshift()`.\n\n `push()` and `unshift()` add items to an array and return the new length of the array.\n They don't return the added item or the array itself.\n Returning or storing this length is almost always a mistake, because the code reads as if\n the result were meaningful when it says nothing about what was added.\n\n To add an item and stop the function, call `push()` or `unshift()` before `return`.\n If you need the new length, read the `length` property of the array after adding the item.\n\n The rule only reports calls with at least one argument.\n It ignores calls whose result is discarded with the `void` operator, such as `void items.push(item)`,\n and calls whose result is accessed with `.` or `[]`, such as `router.push(to).catch(handleError)`,\n because this usually means `push()` is a custom method that returns something other than a length.\n\n The rule also ignores `push()` calls on objects that are commonly not arrays:\n `stream`, `router`, `this`, `this.stream`, `this.router`, `this.$router`,\n `process.stdin`, `process.stdout`, and `process.stderr`.\n It ignores `push()` and `unshift()` calls on values that are known not to be arrays:\n literals such as strings, objects (`{}`), functions, classes, template strings,\n `new` expressions other than `new Array()` and typed arrays such as `new Uint8Array()`,\n and variables whose type annotation or `const` value is one of those, such as a `Map` or a `Set`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function add(item) {\n     return items.push(item);\n }\n ```\n\n ```js,expect_diagnostic\n const add = (item) => items.push(item);\n ```\n\n ```js,expect_diagnostic\n const length = items.unshift(item);\n ```\n\n An arrow function without braces returns its body, even when the caller ignores the result:\n\n ```js,expect_diagnostic\n source.forEach((item) => target.push(item));\n ```\n\n ### Valid\n\n ```js\n function add(item) {\n     items.push(item);\n     return;\n }\n\n const addItem = (item) => {\n     items.push(item);\n };\n\n items.unshift(item);\n const length = items.length;\n\n function getNextLength(item) {\n     items.push(item);\n     return items.length;\n }\n\n target.push(...source);\n\n void items.push(item);\n ```\n\n"
+          },
           "noReturnInFinally": {
             "deprecated": false,
             "version": "2.5.14",
@@ -5113,6 +7266,35 @@ export function GET() {
               }
             ],
             "docs": " Disallow return statements in `Promise.prototype.finally()` callbacks.\n\n Returning a value from a `Promise.prototype.finally()` callback is ignored, which can be confusing.\n Returned promises and thenables are awaited, and their rejection rejects\n the resulting promise.\n\n Returns inside nested blocks, including conditional branches and loops,\n are also disallowed. Returns inside nested functions are ignored by the rule.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n Promise.resolve(1).finally(() => { return 2 });\n ```\n\n ```js,expect_diagnostic\n myPromise.finally(() => { return 2 });\n ```\n\n ```js,expect_diagnostic\n myPromise.finally(() => {\n     if (condition) {\n         return 2;\n     }\n });\n ```\n\n ### Valid\n\n ```js\n Promise.resolve(1).finally(() => { console.log(2) });\n myPromise.finally(() => {});\n\n myPromise.finally(function () {\n     function nested() {\n         return 2;\n     }\n     console.log(nested());\n });\n ```\n\n ## References\n\n - MDN: [`Promise.prototype.finally` documentation](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/finally)\n\n"
+          },
+          "noReturnInTest": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noReturnInTest",
+            "link": "https://biomejs.dev/linter/rules/no-return-in-test/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "no-test-return-statement"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "no-test-return-statement"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPlaywright": "no-test-return-statement"
+                }
+              }
+            ],
+            "docs": " Disallow `return` statements in tests.\n\n A test doesn't need to return a value.\n The only returned value that test runners make use of is a promise: the runner waits for it before it finishes the test.\n Using `await` inside an `async` test function does the same thing, and it makes the waiting easier to see.\n Unlike `return`, `await` also lets the test continue with more code afterwards.\n\n This rule reports a `return` statement that is directly inside the body of a test function, whether or not it returns a value.\n It also checks functions that are declared elsewhere in the file and passed to a test by name.\n\n The rule doesn't report:\n\n - `return` statements inside another statement, such as an `if` statement, or inside a nested function.\n - Arrow functions that consist of a single expression, such as `() => expect(1).toBe(1)`.\n - Functions passed to Playwright's `test.step()`, because `test.step()` gives the returned value back to the code that called it.\n - Functions passed to fast-check's `test.prop()`, because the returned value decides whether the test passes.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n test(\"adds two numbers\", () => {\n     return expect(add(1, 2)).toBe(3);\n });\n ```\n\n ```js,expect_diagnostic\n it(\"loads the user\", function () {\n     return loadUser().then((user) => expect(user.name).toBe(\"Ada\"));\n });\n ```\n\n ```js,expect_diagnostic\n it(\"loads the user\", loadsTheUser);\n\n function loadsTheUser() {\n     return loadUser().then((user) => expect(user.name).toBe(\"Ada\"));\n }\n ```\n\n ### Valid\n\n ```js\n test(\"adds two numbers\", () => {\n     expect(add(1, 2)).toBe(3);\n });\n\n test(\"subtracts two numbers\", () => expect(subtract(3, 2)).toBe(1));\n\n it(\"loads the user\", async () => {\n     const user = await loadUser();\n     expect(user.name).toBe(\"Ada\");\n });\n\n it(\"saves the user\", async () => {\n     if (isReadOnly) {\n         return;\n     }\n     await saveUser();\n });\n ```\n\n"
           },
           "noSelfImport": {
             "deprecated": false,
@@ -5131,6 +7313,57 @@ export function GET() {
             ],
             "docs": " Forbid a module from importing itself.\n\n A module that imports itself is almost always the result of a mistake\n made while refactoring. It creates a circular dependency on the module\n itself, which can leave the imported value `undefined` during evaluation\n and cause some bundlers to emit a warning or fail.\n\n This rule reports both static `import` statements and dynamic imports\n such as `import()` and `require()` calls that resolve to the file they\n appear in.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic,file=foo.js\n import foo from \"./foo.js\";\n ```\n\n ```js,expect_diagnostic,file=bar.js\n const bar = require(\"./bar.js\");\n ```\n\n ### Valid\n\n ```js,file=foo.js\n import bar from \"./bar.js\";\n ```\n"
           },
+          "noSharedBranchCode": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "noSharedBranchCode",
+            "link": "https://biomejs.dev/linter/rules/no-shared-branch-code/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "oxc": "branches-sharing-code"
+                }
+              }
+            ],
+            "docs": " Disallow the same code at the start or end of every branch of an `if` statement.\n\n When every branch of an `if` statement starts or ends with the same code,\n that code runs no matter which branch is taken.\n Repeating it in each branch makes the code longer, and a later change to it has to be made in every copy.\n Move the shared code before or after the `if` statement instead.\n\n The rule only checks `if` statements that end with an `else` branch,\n including chains of `else if` branches, where every branch is a block wrapped in curly braces.\n The rule doesn't report shared code that can't be moved out of the branches without changing what it does:\n\n - shared code that uses a variable declared elsewhere in the same branch;\n - shared code at the start of the branches that assigns a variable, or a property of a variable, used in a condition of the `if` statement,\n   because moving it before the `if` statement changes the result of the condition.\n\n Moving shared code before the `if` statement makes it run before the conditions are checked, instead of after.\n When a condition calls a function, check that the function doesn't depend on the shared code before moving it.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n if (condition) {\n     console.log(\"Hello\");\n     doSomething();\n } else {\n     console.log(\"Hello\");\n     doSomethingElse();\n }\n ```\n\n ```js,expect_diagnostic\n if (condition) {\n     doSomething();\n     cleanup();\n } else {\n     doSomethingElse();\n     cleanup();\n }\n ```\n\n ### Valid\n\n ```js\n console.log(\"Hello\");\n if (condition) {\n     doSomething();\n } else {\n     doSomethingElse();\n }\n\n if (condition) {\n     doSomething();\n } else {\n     doSomethingElse();\n }\n cleanup();\n\n if (condition) {\n     const message = \"yes\";\n     console.log(message);\n } else {\n     const message = \"no\";\n     console.log(message);\n }\n ```\n\n"
+          },
+          "noSinglePromiseInPromiseMethods": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noSinglePromiseInPromiseMethods",
+            "link": "https://biomejs.dev/linter/rules/no-single-promise-in-promise-methods/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-single-promise-in-promise-methods"
+                }
+              }
+            ],
+            "docs": " Disallow passing an array with a single element to `Promise.all()`, `Promise.any()`, or `Promise.race()`.\n\n `Promise.all()`, `Promise.any()`, and `Promise.race()` are meant to combine several promises into one.\n When the array contains only one element, there is nothing to combine.\n The array only makes the code harder to read, and it often means that another promise is missing from it.\n\n If the call is awaited, await the value directly.\n Otherwise, if you need a promise, pass the value to `Promise.resolve()`.\n `Promise.all()` is an exception, because it returns an array that holds the value.\n Await the value directly instead, and update the code that reads the array.\n\n The fix for `Promise.any()` changes the error that is thrown when the promise is rejected.\n `Promise.any()` rejects with an `AggregateError` that holds the original error in its `errors` property,\n while awaiting the value directly throws the original error.\n Check that no code depends on `AggregateError` before you apply the fix.\n\n `Promise.allSettled()` is not reported, because its result has a different shape than the promise it receives.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const foo = await Promise.all([promise]);\n ```\n\n ```js,expect_diagnostic\n const foo = await Promise.any([promise]);\n ```\n\n ```js,expect_diagnostic\n const foo = await Promise.race([promise]);\n ```\n\n ```js,expect_diagnostic\n const promise = Promise.race([nonPromise]);\n ```\n\n ### Valid\n\n ```js\n const foo = await promise;\n const promise = Promise.resolve(nonPromise);\n const foo = await Promise.all(promises);\n const foo = await Promise.any([promise, anotherPromise]);\n const [{ value: foo, reason: error }] = await Promise.allSettled([promise]);\n ```\n\n"
+          },
+          "noSubtractionComparison": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "noSubtractionComparison",
+            "link": "https://biomejs.dev/linter/rules/no-subtraction-comparison/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-subtraction-comparison"
+                }
+              }
+            ],
+            "docs": " Disallow subtracting two values only to compare the result with `0`.\n\n Code such as `a - b > 0` subtracts one value from another, then checks whether the\n difference is above, below, or equal to `0`. Comparing the two values directly, as in\n `a > b`, is shorter and states the intent more clearly.\n\n This pattern often remains after code is copied from a sort comparison function such as\n `(a, b) => a - b`.\n\n The rule checks the operators `>`, `>=`, `<`, `<=`, `===`, `!==`, `==`, and `!=`, with\n `0` on either side. When `0` is on the left, the fix flips the operator, so `0 < a - b`\n becomes `a > b`.\n\n :::caution\n The fix gives the same result only when both values are numbers, so it is unsafe:\n\n - Strings are compared character by character instead of as numbers.\n   `\"10\" - \"5\" > 0` is `true`, but `\"10\" > \"5\"` is `false`.\n - `===` and `!==` check whether two objects, such as two dates, are the same object.\n   `start - end === 0` checks whether two dates hold the same time, but `start === end`\n   checks whether they are the same date object.\n - `Infinity - Infinity` is `NaN` (\"not a number\"), and every comparison with `NaN` is\n   `false`. `Infinity - Infinity >= 0` is `false`, but `Infinity >= Infinity` is `true`.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n if (a - b > 0) {}\n ```\n\n ```js,expect_diagnostic\n if (a - b <= 0) {}\n ```\n\n ```js,expect_diagnostic\n if (0 < a - b) {}\n ```\n\n ```js,expect_diagnostic\n if (a - b === 0) {}\n ```\n\n ### Valid\n\n ```js\n if (a > b) {}\n if (a - b > 1) {}\n if (a + b > 0) {}\n if (a - b > 0n) {}\n ```\n\n"
+          },
           "noSvelteAddEventListener": {
             "deprecated": false,
             "version": "2.6.0",
@@ -5148,6 +7381,23 @@ export function GET() {
             ],
             "docs": " Disallow `addEventListener` in Svelte files.\n\n Svelte relies on event delegation for performance and to guarantee the order in which\n event handlers run. Listeners attached with `addEventListener` bypass this mechanism, so\n they may run before or after delegated handlers in an unexpected order. The `on`\n function from `svelte/events` attaches listeners that cooperate with event delegation,\n and it returns a function that removes the listener.\n\n The rule provides a fix when `on` is already imported from `svelte/events`.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n <script>\n window.addEventListener(\"resize\", handler);\n </script>\n ```\n\n ```svelte,expect_diagnostic\n <script>\n addEventListener(\"message\", handler);\n </script>\n ```\n\n ### Valid\n\n ```svelte\n <script>\n import { on } from \"svelte/events\";\n\n on(window, \"resize\", handler);\n </script>\n ```\n\n ### References\n\n - [Svelte event delegation](https://svelte.dev/docs/svelte/basic-markup#Events-Event-delegation)\n - [`on` from `svelte/events`](https://svelte.dev/docs/svelte/svelte-events#on)\n"
           },
+          "noSvelteAsyncStore": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noSvelteAsyncStore",
+            "link": "https://biomejs.dev/linter/rules/no-svelte-async-store/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintSvelte": "no-store-async"
+                }
+              }
+            ],
+            "docs": " Disallow passing async functions to Svelte stores.\n\n The `writable()`, `readable()`, and `derived()` functions from `svelte/store` accept a\n function as their second argument, and Svelte uses the value that this function returns.\n An async function always returns a promise instead:\n\n - For `writable()` and `readable()`, Svelte calls the returned value when the store is no\n   longer used, for example when a component that reads the store is removed from the page.\n   Calling a promise throws an error.\n - For `derived()`, Svelte ignores the promise, so the cleanup never runs. If the function\n   takes a single parameter, the store holds the promise instead of the result.\n\n To do async work, keep the function synchronous and start the work inside it, then call\n `set()` once the result is ready.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { writable } from \"svelte/store\";\n const user = writable(null, async (set) => {\n     set(await fetchUser());\n });\n ```\n\n ```js,expect_diagnostic\n import { readable } from \"svelte/store\";\n const time = readable(new Date(), async function (set) {\n     set(await fetchTime());\n });\n ```\n\n ```js,expect_diagnostic\n import { derived } from \"svelte/store\";\n const profile = derived(user, async ($user) => await fetchProfile($user));\n ```\n\n ### Valid\n\n ```js\n import { derived, writable } from \"svelte/store\";\n const user = writable(null, (set) => {\n     fetchUser().then(set);\n });\n const profile = derived(user, ($user, set) => {\n     fetchProfile($user).then(set);\n });\n ```\n\n ## References\n\n - [`svelte/store`](https://svelte.dev/docs/svelte/svelte-store)\n"
+          },
           "noSvelteExportLet": {
             "deprecated": false,
             "version": "2.5.15",
@@ -5156,6 +7406,23 @@ export function GET() {
             "recommended": true,
             "fixKind": "none",
             "docs": " Disallow declaring Svelte component props with `export let`.\n\n Svelte 5 declares component props with the `$props()` rune. Exporting a `let` or `var`\n binding from the instance `<script>` is the legacy way of declaring props: it opts the\n component into legacy mode, and it is a compile error in runes mode.\n\n Exports from a `<script module>` block are regular module exports, not props, so they\n are ignored.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n <script>\n export let name;\n </script>\n ```\n\n ```svelte,expect_diagnostic\n <script>\n let className;\n export { className as class };\n </script>\n ```\n\n ### Valid\n\n ```svelte\n <script>\n let { name, class: className } = $props();\n </script>\n ```\n\n ```svelte\n <script module>\n export let count = 0;\n </script>\n ```\n\n ### References\n\n - [Svelte `$props`](https://svelte.dev/docs/svelte/$props)\n - [Svelte 5 migration guide](https://svelte.dev/docs/svelte/v5-migration-guide#Let-exports-become-$props)\n"
+          },
+          "noSvelteIgnoredUnsubscribe": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "noSvelteIgnoredUnsubscribe",
+            "link": "https://biomejs.dev/linter/rules/no-svelte-ignored-unsubscribe/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintSvelte": "no-ignored-unsubscribe"
+                }
+              }
+            ],
+            "docs": " Disallow ignoring the function returned by a store's `subscribe()` method.\n\n Calling `subscribe()` on a Svelte store returns a function that stops the subscription.\n If you don't keep this function, you can never stop the subscription: the store keeps\n calling your callback and keeps it in memory after you no longer need it. This is a\n memory leak.\n\n The rule reports a `subscribe()` call when its result is not used, for example when it\n isn't saved in a variable, returned, or passed to another function.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n <script>\n import { count } from \"./stores.js\";\n\n count.subscribe((value) => {\n     console.log(value);\n });\n </script>\n ```\n\n ### Valid\n\n ```svelte\n <script>\n import { onDestroy } from \"svelte\";\n import { count } from \"./stores.js\";\n\n const unsubscribe = count.subscribe((value) => {\n     console.log(value);\n });\n\n onDestroy(unsubscribe);\n </script>\n ```\n\n ### References\n\n - [Svelte stores](https://svelte.dev/docs/svelte/stores)\n"
           },
           "noSvelteInspect": {
             "deprecated": false,
@@ -5173,6 +7440,23 @@ export function GET() {
               }
             ],
             "docs": " Disallow the use of the `$inspect` rune.\n\n `$inspect` is a debugging aid: it logs values to the console every time they change.\n It only works during development and becomes a no-op in production builds, so calls\n to it are usually leftovers from a debugging session that clutter the console and\n the code.\n\n The rule reports every use of `$inspect`, including `$inspect(...).with(...)` and\n `$inspect.trace()`.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n <script>\n let count = $state(0);\n $inspect(count);\n </script>\n ```\n\n ```svelte,expect_diagnostic\n <script>\n $effect(() => {\n     $inspect.trace();\n });\n </script>\n ```\n\n ### Valid\n\n ```svelte\n <script>\n let count = $state(0);\n </script>\n ```\n\n ### References\n\n - [Svelte `$inspect`](https://svelte.dev/docs/svelte/$inspect)\n"
+          },
+          "noSvelteInternal": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noSvelteInternal",
+            "link": "https://biomejs.dev/linter/rules/no-svelte-internal/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintSvelte": "no-svelte-internal"
+                }
+              }
+            ],
+            "docs": " Disallow importing from `svelte/internal`.\n\n The `svelte/internal` module and its submodules, such as `svelte/internal/client`, hold\n code that Svelte uses for itself. They aren't part of the public API, so they can change\n without warning in any release. In Svelte 5, importing from `svelte/internal` itself\n throws an error, because that module only existed for Svelte 4.\n\n Import from public modules such as `svelte` instead.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { get_current_component } from \"svelte/internal\";\n ```\n\n ```js,expect_diagnostic\n import { inspect } from \"svelte/internal/client\";\n ```\n\n ```js,expect_diagnostic\n export * from \"svelte/internal/server\";\n ```\n\n ```js,expect_diagnostic\n await import(\"svelte/internal\");\n ```\n\n ### Valid\n\n ```js\n import { mount } from \"svelte\";\n import { writable } from \"svelte/store\";\n ```\n\n"
           },
           "noSvelteObjectInTextMustaches": {
             "deprecated": false,
@@ -5225,6 +7509,126 @@ export function GET() {
             ],
             "docs": " Disallow `$derived.by()` when `$derived()` is sufficient.\n\n `$derived.by()` is only needed when a derivation requires statements, such as loops,\n intermediate variables, or side effects. When the function passed to `$derived.by()` only\n returns a single expression, passing that expression to `$derived()` directly is shorter\n and behaves the same way.\n\n The rule reports functions that take no parameters, are neither async nor generators, and\n whose body is either a single expression or a single `return` statement.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n <script>\n let count = $state(0);\n const doubled = $derived.by(() => count * 2);\n </script>\n ```\n\n ```svelte,expect_diagnostic\n <script>\n let count = $state(0);\n const doubled = $derived.by(() => {\n     return count * 2;\n });\n </script>\n ```\n\n ### Valid\n\n ```svelte\n <script>\n let count = $state(0);\n const doubled = $derived(count * 2);\n const doubledPlusOne = $derived.by(() => {\n     const doubled = count * 2;\n     return doubled + 1;\n });\n </script>\n ```\n\n"
           },
+          "noSyncMethods": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noSyncMethods",
+            "link": "https://biomejs.dev/linter/rules/no-sync-methods/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintN": "no-sync"
+                }
+              }
+            ],
+            "docs": " Disallow calling synchronous methods, such as `fs.readFileSync()`.\n\n Many Node.js functions come in two versions. For example, `fs.readFile()` reads a file\n in the background and lets the program keep running, while `fs.readFileSync()` stops\n everything else until the file is read. By convention, the names of the blocking versions\n end with `Sync`.\n\n Blocking calls are fine in a command-line script that does one thing at a time. In a web\n server, a single blocking call holds up every other request until it finishes.\n\n This rule reports every call to a function or method whose name ends with `Sync`,\n including calls made through `.call()` and `.apply()`. It only looks at names, so it also\n reports functions that don't come from Node.js.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n fs.existsSync(somePath);\n ```\n\n ```js,expect_diagnostic\n function foo() {\n     var contents = fs.readFileSync(somePath).toString();\n }\n ```\n\n ### Valid\n\n ```js\n obj.sync();\n\n const contents = await fs.promises.readFile(somePath);\n\n const readFile = fs.readFileSync;\n ```\n\n ## Options\n\n ### `allowAtRootLevel`\n\n Default: `false`\n\n When `true`, the rule allows synchronous calls at the top level of a file, outside of\n any function. Code at the top level runs once, when the file is first loaded, so blocking\n there doesn't slow down later work. Calls inside functions and methods are still\n reported, and so are calls in the values of class properties that aren't `static`,\n because those values are computed each time the class creates an object.\n\n ```json,options\n {\n     \"options\": {\n         \"allowAtRootLevel\": true\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n const read = (file) => fs.readFileSync(file);\n ```\n\n #### Valid\n\n ```js,use_options\n const config = fs.readFileSync(\"config.json\").toString();\n ```\n\n ### `ignore`\n\n Default: `[]`\n\n A list of function names that the rule doesn't report.\n\n ```json,options\n {\n     \"options\": {\n         \"ignore\": [\"readFileSync\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n fs.readdirSync(somePath);\n ```\n\n #### Valid\n\n ```js,use_options\n fs.readFileSync(somePath);\n ```\n\n"
+          },
+          "noTanstackQueryRestDestructuring": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noTanstackQueryRestDestructuring",
+            "link": "https://biomejs.dev/linter/rules/no-tanstack-query-rest-destructuring/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTanstackQuery": "no-rest-destructuring"
+                }
+              }
+            ],
+            "docs": " Disallow rest destructuring and object spread on TanStack Query results.\n\n The object returned by a TanStack Query function such as `useQuery` keeps track of the\n properties that a component reads. The component only updates when one of those\n properties changes.\n\n Collecting the remaining properties with a rest element (`...rest`), or copying the\n result into another object with a spread (`...query`), reads every property. The\n component then updates each time any part of the query changes, even the parts that\n the component doesn't use.\n\n This rule checks the results of the following functions, when they are imported from a\n TanStack Query package such as `@tanstack/react-query` or `@tanstack/svelte-query`:\n\n - `useQuery`, `useInfiniteQuery`, `useSuspenseQuery` and `useSuspenseInfiniteQuery`\n - `useQueries` and `useSuspenseQueries`\n - `createQuery`, `createInfiniteQuery` and `createQueries`, the names that\n   `@tanstack/svelte-query` uses\n\n :::note\n The rule only checks direct calls to these functions. It doesn't check the result of a\n custom function that wraps one of them.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { useQuery } from \"@tanstack/react-query\";\n\n const { data, ...rest } = useQuery({ queryKey: [\"todos\"], queryFn: fetchTodos });\n ```\n\n ```js,expect_diagnostic\n import { useQuery } from \"@tanstack/react-query\";\n\n const query = useQuery({ queryKey: [\"todos\"], queryFn: fetchTodos });\n const { data, ...rest } = query;\n ```\n\n ```js,expect_diagnostic\n import { useQuery } from \"@tanstack/react-query\";\n\n const query = useQuery({ queryKey: [\"todos\"], queryFn: fetchTodos });\n const result = { ...query, todos: query.data };\n ```\n\n ```js,expect_diagnostic\n import { useQueries } from \"@tanstack/react-query\";\n\n const [{ data, ...rest }] = useQueries({\n     queries: [{ queryKey: [\"todos\"], queryFn: fetchTodos }],\n });\n ```\n\n ```svelte,expect_diagnostic\n <script>\n import { createQuery } from \"@tanstack/svelte-query\";\n\n const query = createQuery(() => ({ queryKey: [\"todos\"], queryFn: fetchTodos }));\n const { data, ...rest } = query;\n </script>\n ```\n\n ### Valid\n\n ```js\n import { useQueries, useQuery } from \"@tanstack/react-query\";\n\n const { data, isPending } = useQuery({ queryKey: [\"todos\"], queryFn: fetchTodos });\n\n const query = useQuery({ queryKey: [\"users\"], queryFn: fetchUsers });\n const users = query.data;\n\n const [first, { data: posts }, ...others] = useQueries({\n     queries: [\n         { queryKey: [\"todos\"], queryFn: fetchTodos },\n         { queryKey: [\"posts\"], queryFn: fetchPosts },\n         { queryKey: [\"users\"], queryFn: fetchUsers },\n     ],\n });\n ```\n\n ```svelte\n <script>\n import { createQuery } from \"@tanstack/svelte-query\";\n\n const query = createQuery(() => ({ queryKey: [\"todos\"], queryFn: fetchTodos }));\n </script>\n\n <p>{query.data.length} todos</p>\n ```\n\n"
+          },
+          "noTanstackQueryUnstableDeps": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noTanstackQueryUnstableDeps",
+            "link": "https://biomejs.dev/linter/rules/no-tanstack-query-unstable-deps/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTanstackQuery": "no-unstable-deps"
+                }
+              }
+            ],
+            "docs": " Disallow using the result of a TanStack Query hook as a React hook dependency.\n\n TanStack Query hooks such as `useQuery` and `useMutation` can return a new object on every\n render. When that object is a dependency of `useEffect`, `useMemo` or `useCallback`, the hook\n runs again on every render. List the values you need from the object instead.\n\n `useQueries` and `useSuspenseQueries` are allowed when they are called with a `combine` option.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { useCallback } from \"react\";\n import { useMutation } from \"@tanstack/react-query\";\n\n function Component() {\n     const mutation = useMutation({ mutationFn: (value) => value });\n     const callback = useCallback(() => {\n         mutation.mutate(\"hello\");\n     }, [mutation]);\n }\n ```\n\n ```js,expect_diagnostic\n import { useEffect } from \"react\";\n import { useQuery } from \"@tanstack/react-query\";\n\n function useTodos() {\n     return useQuery({ queryKey: [\"todos\"], queryFn: fetchTodos });\n }\n\n function Component() {\n     const todos = useTodos();\n     useEffect(() => {\n         console.log(todos.data);\n     }, [todos]);\n }\n ```\n\n ### Valid\n\n ```js\n import { useCallback, useEffect, useMemo } from \"react\";\n import { useMutation, useQueries, useQuery } from \"@tanstack/react-query\";\n\n function Component() {\n     const { mutate } = useMutation({ mutationFn: (value) => value });\n     const callback = useCallback(() => {\n         mutate(\"hello\");\n     }, [mutate]);\n\n     const { data } = useQuery({ queryKey: [\"todos\"], queryFn: fetchTodos });\n     useEffect(() => {\n         console.log(data);\n     }, [data]);\n\n     const combined = useQueries({\n         queries: [{ queryKey: [\"users\"], queryFn: fetchUsers }],\n         combine: (results) => results.map((result) => result.data),\n     });\n     const count = useMemo(() => combined.length, [combined]);\n }\n ```\n\n"
+          },
+          "noTanstackQueryVoidQueryFn": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noTanstackQueryVoidQueryFn",
+            "link": "https://biomejs.dev/linter/rules/no-tanstack-query-void-query-fn/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTanstackQuery": "no-void-query-fn"
+                }
+              }
+            ],
+            "docs": " Disallow TanStack Query functions that don't return any data.\n\n A query function is the function that you give to TanStack Query as `queryFn`, for\n example in the options of `useQuery`. TanStack Query saves the value that this function\n returns as the data of the query. If the function returns a promise, TanStack Query waits\n for the promise and saves its result instead.\n\n TanStack Query doesn't accept `undefined` as data. When a query function returns\n `undefined`, the query fails with an error. This usually happens because a `return`\n statement is missing, or because the function returns a value in some cases but not in\n others.\n\n This rule checks every object property named `queryFn`. It reports the property when the\n function can return `undefined`, or a promise whose result is `undefined`.\n\n When the function is written in the property itself, the rule checks every `return`\n statement and whether the end of the function can be reached. When the property refers to\n a function that is defined somewhere else, the rule only reports it if the function never\n returns any data.\n\n If a query has no data to return, return `null` instead.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic,file=invalid-missing-return.js\n import { useQuery } from \"@tanstack/react-query\";\n\n useQuery({\n     queryKey: [\"todos\"],\n     queryFn: async () => {\n         await fetch(\"/api/todos\");\n     },\n });\n ```\n\n ```js,expect_diagnostic,file=invalid-missing-return-in-one-path.js\n import { useQuery } from \"@tanstack/react-query\";\n\n useQuery({\n     queryKey: [\"todos\"],\n     queryFn: async () => {\n         const response = await fetch(\"/api/todos\");\n         if (response.ok) {\n             return response.json();\n         }\n     },\n });\n ```\n\n ```ts,expect_diagnostic,file=invalid-void-function.ts\n import { queryOptions } from \"@tanstack/react-query\";\n\n async function refreshTodos(): Promise<void> {\n     await fetch(\"/api/todos/refresh\");\n }\n\n const options = queryOptions({\n     queryKey: [\"todos\"],\n     queryFn: refreshTodos,\n });\n ```\n\n ### Valid\n\n ```ts,file=valid.ts\n import { queryOptions, useQuery } from \"@tanstack/react-query\";\n\n useQuery({\n     queryKey: [\"todos\"],\n     queryFn: async () => {\n         const response = await fetch(\"/api/todos\");\n         return response.json();\n     },\n });\n\n useQuery({\n     queryKey: [\"selected-todo\"],\n     queryFn: () => null,\n });\n\n async function countTodos(): Promise<number> {\n     return 3;\n }\n\n const options = queryOptions({\n     queryKey: [\"todo-count\"],\n     queryFn: countTodos,\n });\n ```\n\n"
+          },
+          "noTestGlobals": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noTestGlobals",
+            "link": "https://biomejs.dev/linter/rules/no-test-globals/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintJest": "prefer-importing-jest-globals"
+                }
+              },
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVitest": "prefer-importing-vitest-globals"
+                }
+              }
+            ],
+            "docs": " Disallow using test APIs as global variables.\n\n Test runners such as Jest and Vitest can provide `describe`, `it`, `expect`, and their other test APIs as global variables.\n Whether these global variables exist depends on the configuration of the test runner, and nothing in a test file shows where they come from.\n Importing the test APIs works with any configuration.\n\n The rule reports a test API that a file uses without importing or declaring it.\n It ignores a test API that is only used as a type, or only as the operand of `typeof`, as in `typeof jest === \"undefined\"`.\n\n Biome reads the nearest `package.json` file to choose the test runner:\n\n - If `vitest` is listed as a dependency, the rule checks the global variables of Vitest, which are imported from `vitest`.\n - Otherwise, the rule checks the global variables of Jest, which are imported from `@jest/globals`.\n\n The fix adds an `import` declaration.\n It is unsafe because Biome can't know whether the test runner loads the file as an ES module, which is the only kind of file that allows `import` declarations.\n Biome doesn't offer the fix in files that it treats as CommonJS, such as `.cjs` files.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n describe(\"sum\", () => {});\n ```\n\n ```js,expect_diagnostic\n jest.useFakeTimers();\n ```\n\n ### Valid\n\n ```js\n import { describe, expect, it } from \"@jest/globals\";\n\n describe(\"sum\", () => {\n     it(\"adds two numbers\", () => {\n         expect(1 + 2).toBe(3);\n     });\n });\n\n if (typeof jest !== \"undefined\") {\n     console.log(\"Running inside Jest.\");\n }\n ```\n\n"
+          },
+          "noTestHooks": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noTestHooks",
+            "link": "https://biomejs.dev/linter/rules/no-test-hooks/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "no-hooks"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "no-hooks"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPlaywright": "no-hooks"
+                }
+              }
+            ],
+            "docs": " Disallow setup and teardown hooks in tests.\n\n Test frameworks provide hooks, which are functions that run code before or after tests:\n `beforeAll`, `beforeEach`, `afterEach` and `afterAll`, and the `before` and `after` hooks of `node:test` and Mocha.\n\n Hooks usually prepare variables that several tests share.\n To understand one test, the reader has to find every hook that runs around it.\n A test can also pass or fail depending on what an earlier test left in the shared variables.\n Calling the setup code inside each test keeps the test complete on its own.\n\n The rule reports a hook that is called as a function, such as `beforeEach()`, when the hook is\n a global function or when the file loads it from `@jest/globals`, `bun:test`, `mocha`, `node:test` or `vitest`.\n A hook that the file loads under another name is reported too.\n A function that has the name of a hook but comes from anywhere else, such as a function\n that the file declares, is not reported.\n\n The rule also reports `beforeAll`, `beforeEach`, `afterEach` and `afterAll` when they are called\n on `test`, `it`, `describe` or `suite`, such as `test.beforeEach()`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n describe(\"cart\", () => {\n     let cart;\n\n     beforeEach(() => {\n         cart = createCart();\n     });\n\n     it(\"starts empty\", () => {\n         expect(cart.items).toHaveLength(0);\n     });\n });\n ```\n\n ```js,expect_diagnostic\n test.afterAll(async () => {\n     await server.close();\n });\n ```\n\n ### Valid\n\n ```js\n describe(\"cart\", () => {\n     it(\"starts empty\", () => {\n         const cart = createCart();\n         expect(cart.items).toHaveLength(0);\n     });\n });\n\n // This function is declared in the file, so it isn't a hook.\n function before(message) {\n     console.log(message);\n }\n before(\"starting\");\n ```\n\n"
+          },
           "noThisOutsideOfClass": {
             "deprecated": false,
             "version": "2.5.12",
@@ -5241,6 +7645,23 @@ export function GET() {
               }
             ],
             "docs": " Disallow `this` outside of classes.\n\n `this` can make its value difficult to understand. The rule allows `this` in class members and\n in TypeScript functions with an explicit `this` parameter.\n\n An arrow function uses `this` from the code around it. Therefore, `this` is allowed in an\n arrow function inside a class member or a TypeScript function with an explicit `this`\n parameter.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function Person(name) {\n     this.name = name;\n }\n ```\n\n ```js,expect_diagnostic\n const getName = function () {\n     return this.name;\n };\n ```\n\n ```js,expect_diagnostic\n (function () {\n     this.initialize();\n })();\n ```\n\n ```js,expect_diagnostic\n const person = {\n     getName() {\n         return this.name;\n     },\n };\n ```\n\n ### Valid\n\n ```js\n class Person {\n     constructor(name) {\n         this.name = name;\n     }\n\n     getName = () => this.name;\n }\n ```\n\n ```ts\n function getName(this: Person) {\n     return this.name;\n }\n ```\n\n"
+          },
+          "noTripleSlashReference": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noTripleSlashReference",
+            "link": "https://biomejs.dev/linter/rules/no-triple-slash-reference/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "triple-slash-reference"
+                }
+              }
+            ],
+            "docs": " Disallow triple-slash reference comments that can be replaced by imports.\n\n A triple-slash reference is a special TypeScript comment at the top of a file, such as\n `/// <reference path=\"./globals.d.ts\" />`. It tells TypeScript to load another file,\n package, or built-in library before checking the current file. This was the main way to\n share code between files before JavaScript had `import` statements.\n\n An `import` statement shows which file or package the code depends on, and every modern\n tool understands it. A triple-slash reference adds types to the whole file without making\n the dependency visible in the code.\n\n By default, this rule reports:\n - every `/// <reference path=\"...\" />` comment;\n - every `/// <reference types=\"...\" />` comment for a package that the file also imports,\n   because the import already loads the package's types.\n\n Only comments at the very top of the file are checked, before any code. TypeScript treats\n `///` comments that come later as ordinary comments.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n /// <reference path=\"./globals.d.ts\" />\n ```\n\n ```ts,expect_diagnostic\n /// <reference types=\"lodash\" />\n import { debounce } from \"lodash\";\n ```\n\n ### Valid\n\n ```ts\n /// <reference types=\"vite/client\" />\n /// <reference lib=\"dom\" />\n import \"./globals\";\n ```\n\n ## Options\n\n Each option controls one kind of reference. `\"always\"` allows the reference and\n `\"never\"` reports it.\n\n ### `lib`\n\n Type: `\"always\" | \"never\"`\n\n Default: `\"always\"`\n\n Controls `/// <reference lib=\"...\" />` comments, which load a built-in TypeScript library\n such as `dom` or `es2020`.\n\n ```json,options\n {\n     \"options\": {\n         \"lib\": \"never\"\n     }\n }\n ```\n\n #### Invalid\n\n ```ts,expect_diagnostic,use_options\n /// <reference lib=\"dom\" />\n ```\n\n ### `path`\n\n Type: `\"always\" | \"never\"`\n\n Default: `\"never\"`\n\n Controls `/// <reference path=\"...\" />` comments, which load another file.\n\n ```json,options\n {\n     \"options\": {\n         \"path\": \"always\"\n     }\n }\n ```\n\n #### Valid\n\n ```ts,use_options\n /// <reference path=\"./globals.d.ts\" />\n ```\n\n ### `types`\n\n Type: `\"always\" | \"never\" | \"preferImport\"`\n\n Default: `\"preferImport\"`\n\n Controls `/// <reference types=\"...\" />` comments, which load the types of a package.\n With `\"preferImport\"`, the comment is reported only when the file also imports the same\n package. With `\"never\"`, every such comment is reported.\n\n ```json,options\n {\n     \"options\": {\n         \"types\": \"never\"\n     }\n }\n ```\n\n #### Invalid\n\n ```ts,expect_diagnostic,use_options\n /// <reference types=\"vite/client\" />\n ```\n\n"
           },
           "noUndeclaredClasses": {
             "deprecated": false,
@@ -5260,6 +7681,23 @@ export function GET() {
             "fixKind": "none",
             "docs": " Reports custom properties used with `var()` that have no visible declaration.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <div style=\"color: var(--text-color)\" />\n ```\n\n ### Valid\n\n ```jsx\n <div style=\"--text-color: blue; color: var(--text-color)\" />\n ```\n\n"
           },
+          "noUninvokedArrayCallback": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "noUninvokedArrayCallback",
+            "link": "https://biomejs.dev/linter/rules/no-uninvoked-array-callback/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "oxc": "uninvoked-array-callback"
+                }
+              }
+            ],
+            "docs": " Disallow array methods with callbacks on arrays that only have empty slots.\n\n Calling `new Array(5)` or `Array(5)` with a single number doesn't create an array of five\n `undefined` values. It creates an array with a `length` of `5` and five empty slots, which\n hold no value at all. Methods such as `map()`, `filter()`, and `forEach()` skip empty slots,\n so the callback passed to them never runs. For example, `new Array(3).map(() => 0)` gives\n an array with three empty slots, not `[0, 0, 0]`.\n\n This rule reports calls to `every()`, `filter()`, `flatMap()`, `forEach()`, `map()`,\n `reduce()`, `reduceRight()`, `some()`, `sort()`, and `toSorted()` with a callback, directly\n on an array created by calling `Array` with a single number.\n\n To run the callback for every slot, fill the array first with `fill()`, or create it with\n `Array.from({ length: 5 }, callback)`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const list = new Array(5).map(() => createElement());\n ```\n\n ```js,expect_diagnostic\n const list = Array(5).filter(function (item) {\n     return item !== undefined;\n });\n ```\n\n ```js,expect_diagnostic\n new Array(5).forEach((_, index) => console.log(index));\n ```\n\n ### Valid\n\n ```js\n const list = new Array(5).fill().map(() => createElement());\n const items = Array.from({ length: 5 }, () => createElement());\n const values = new Array(1, 2, 3).map((value) => value * 2);\n const index = new Array(5).findIndex((item) => item === undefined);\n ```\n\n"
+          },
           "noUnmodifiedLoopCondition": {
             "deprecated": false,
             "version": "2.5.12",
@@ -5276,6 +7714,74 @@ export function GET() {
               }
             ],
             "docs": " Disallow loop conditions whose variables are never modified in the loop.\n\n A variable in a loop condition usually changes during the loop. If it does not,\n the loop may never terminate or may not run as intended.\n\n Binary and conditional expressions are checked as a group. The condition is\n considered modified when any variable in the group changes in the loop.\n References inside dynamic expressions, such as function calls and property accesses,\n are ignored because their values may change without a local assignment. A binary or\n conditional expression containing a dynamic expression is ignored as a group.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n let node = getNode();\n while (node) {\n     process(node);\n }\n ```\n\n ```js,expect_diagnostic\n for (let index = 0; index < 5;) {\n     process(index);\n }\n ```\n\n ### Valid\n\n ```js\n let node = getNode();\n while (node) {\n     process(node);\n     node = node.parent;\n }\n ```\n\n ```js\n for (let index = 0; index < items.length; index++) {\n     process(items[index]);\n }\n ```\n\n ```js\n while (object.ready) {\n     process(object);\n }\n ```\n\n"
+          },
+          "noUnnecessaryStringTrim": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noUnnecessaryStringTrim",
+            "link": "https://biomejs.dev/linter/rules/no-unnecessary-string-trim/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-unnecessary-string-trim"
+                }
+              }
+            ],
+            "docs": " Disallow `trim()` before `startsWith()` or `endsWith()` when only one side of the string matters.\n\n `startsWith()` only looks at the start of a string, so whitespace removed from the end by `trim()`\n can't change its result. The same is true for `endsWith()` and whitespace at the start.\n Use `trimStart()` before `startsWith()` and `trimEnd()` before `endsWith()` to remove only the\n whitespace that matters.\n\n The rule only reports calls where the searched text is known and the change can't affect the\n result. It ignores these calls:\n\n - `startsWith()` calls whose searched text ends with whitespace, and `endsWith()` calls whose\n   searched text starts with whitespace.\n - Calls whose searched text is a variable or expression that the rule can't work out.\n - Calls with a second argument, which sets the position to search from.\n - Calls that use optional chaining (`?.`).\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n value.trim().startsWith(\"-\");\n ```\n\n ```js,expect_diagnostic\n value.trim().endsWith(\"-\");\n ```\n\n ### Valid\n\n ```js\n value.trimStart().startsWith(\"-\");\n value.trimEnd().endsWith(\"-\");\n value.trim().startsWith(\"-\", 1);\n value.trim().startsWith(\"foo \");\n value.trim().endsWith(suffix);\n ```\n\n"
+          },
+          "noUnreadableForOfExpression": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noUnreadableForOfExpression",
+            "link": "https://biomejs.dev/linter/rules/no-unreadable-for-of-expression/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-unreadable-for-of-expression"
+                }
+              }
+            ],
+            "docs": " Disallow complex expressions as the value that a `for...of` loop goes through.\n\n The parentheses of a `for...of` or `for await...of` loop hold two things: the variable\n that receives each item, and the value that the loop goes through.\n When that value is a long or nested expression, it is harder to see what the loop works on.\n Storing the value in a variable before the loop gives it a name and keeps the loop easy to scan.\n\n The rule accepts these expressions as the value to loop over:\n\n - A variable, `this`, an array such as `[first, second]`, or a literal such as a string\n   in quotes. A template string (a string in backticks) is not accepted here.\n - A property read with a dot, such as `object.items`, when the part before the dot is\n   also in this list.\n - A call such as `getItems(argument)` or `object.getItems(argument)`. The function must be\n   a variable or a property that is in this list, and every argument must be short.\n   A short argument is a variable, a literal, a template string, a property read with a dot,\n   a call without arguments, or an array of those.\n\n The rule reports every other expression. Examples are a call that takes another call with\n arguments, a `new` expression, an `await` expression, a condition such as `first || second`,\n optional chaining (`items?.values()`), and a property read with brackets (`items[index]`).\n A method call on such an expression is also reported, as in `(first || second).values()`.\n\n Two kinds of method calls follow their own rules:\n\n - A call to `.map()` or `.filter()` that produces the value to loop over is not reported,\n   whatever its arguments are.\n - A call to `.map()`, `.filter()`, `.flatMap()`, `.take()`, or `.drop()` on an iterator is\n   always reported. An iterator is an object that produces its values one at a time.\n   The rule recognizes the iterators returned by `.entries()`, `.keys()`, `.values()`,\n   `.matchAll()`, methods called on `Iterator` itself such as `Iterator.from()`, and generator\n   functions (`function*`) declared in the same file. It also follows a `const` variable\n   declared before the loop to the value that the variable holds.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n for (const item of getItems(createArgument(seed))) {\n     console.log(item);\n }\n ```\n\n ```js,expect_diagnostic\n for (const key of Object.keys(Object.fromEntries(entries))) {\n     console.log(key);\n }\n ```\n\n ```js,expect_diagnostic\n for (const item of new Set(items)) {\n     console.log(item);\n }\n ```\n\n ```js,expect_diagnostic\n for (const value of items.values().map(callback)) {\n     console.log(value);\n }\n ```\n\n ### Valid\n\n ```js\n const argument = createArgument(seed);\n for (const item of getItems(argument)) {\n     console.log(item);\n }\n\n for (const item of object.items) {\n     console.log(item);\n }\n\n for (const value of Object.values(object)) {\n     console.log(value);\n }\n\n for (const [index, item] of [first, second].entries()) {\n     console.log(index, item);\n }\n\n for (const item of items.filter(item => item.isEnabled)) {\n     console.log(item);\n }\n ```\n\n"
+          },
+          "noUnreadableIife": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noUnreadableIife",
+            "link": "https://biomejs.dev/linter/rules/no-unreadable-iife/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-unreadable-iife"
+                }
+              }
+            ],
+            "docs": " Disallow immediately called arrow functions whose body is wrapped in parentheses.\n\n An immediately invoked function expression, or IIFE, is a function that is called\n right where it is defined, such as `(() => value)()`.\n\n When the body of such an arrow function is also wrapped in parentheses, the code\n contains several nested pairs of parentheses. This makes the function look like\n a grouped expression and hides where the function body starts and ends.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const foo = (bar => (bar ? bar.baz : baz))(getBar());\n ```\n\n ```js,expect_diagnostic\n const foo = ((bar, baz) => ({ bar, baz }))(bar, baz);\n ```\n\n ### Valid\n\n ```js\n const bar = getBar();\n const foo = bar ? bar.baz : baz;\n\n const getBaz = bar => (bar ? bar.baz : baz);\n const qux = getBaz(getBar());\n\n const quux = (bar => {\n     return bar ? bar.baz : baz;\n })(getBar());\n ```\n\n"
+          },
+          "noUnresolvedDefaultImport": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noUnresolvedDefaultImport",
+            "link": "https://biomejs.dev/linter/rules/no-unresolved-default-import/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintImport": "default"
+                }
+              }
+            ],
+            "docs": " Disallow default imports from modules that have no default export.\n\n A default import such as `import foo from \"./foo.js\"` only works when\n `./foo.js` has a default export. Otherwise, the import fails when the\n code runs, or `foo` ends up `undefined`, depending on the tool that\n loads the code. This usually happens when the module only has named\n exports, for example after a refactor that removed its default export.\n\n This rule only checks modules that use `import` or `export` syntax.\n Imports of CommonJS modules, such as files that assign\n `module.exports`, aren't reported, because those modules have no\n default export that Biome can check.\n\n Imports of TypeScript declaration files, such as `.d.ts` files, aren't\n reported either. A declaration file often describes a CommonJS module,\n so its default export can exist even if the file doesn't declare one.\n\n Imports that Biome can't resolve to a file aren't reported.\n\n ## Examples\n\n ### Invalid\n\n ```js,file=foo.js\n export function foo() {}\n ```\n\n ```js,expect_diagnostic,file=bar.js\n import foo from \"./foo.js\";\n ```\n\n ### Valid\n\n ```js,file=foo.js\n export default function foo() {}\n export function bar() {}\n ```\n\n ```js,file=baz.js\n import foo, { bar } from \"./foo.js\";\n ```\n\n ## See Also\n\n - To report imports of names that a module doesn't export, and imports\n   that can't be resolved, see\n   [`noUnresolvedImports`](https://biomejs.dev/linter/rules/no-unresolved-imports/).\n"
           },
           "noUnsafeIframeSandbox": {
             "deprecated": false,
@@ -5317,6 +7823,23 @@ export function GET() {
             ],
             "docs": " Disallow `+` operations with operands that are known to be unsafe.\n\n This rule uses type information to report `+` and `+=` operations that are\n very likely mistakes at runtime, such as mixing `number` with `bigint` or\n using object-like, `symbol`, `unknown`, or `never` values as operands.\n\n This port intentionally does not support the original rule's options.\n It keeps the upstream default behavior for no-option usage and always checks\n compound `+=` assignments.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-bigint-plus-number.ts\n const value = 1n + 1;\n ```\n\n ```ts,expect_diagnostic,file=invalid-number-plus-bigint.ts\n const value = 1 + 1n;\n ```\n\n ```ts,expect_diagnostic,file=invalid-bigint-add-assign.ts\n declare let count: number;\n count += 1n;\n ```\n\n ### Valid\n\n ```ts,file=valid-number-plus-number.ts\n const sum = 1 + 2;\n ```\n\n ```ts,file=valid-string-plus-number.ts\n const message = \"value: \" + 1;\n ```\n\n ```ts,file=valid-bigint-add-assign.ts\n let total = 1n;\n total += 2n;\n ```\n"
           },
+          "noUnsafeSqliteInterpolation": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noUnsafeSqliteInterpolation",
+            "link": "https://biomejs.dev/linter/rules/no-unsafe-sqlite-interpolation/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-unsafe-sqlite-interpolation"
+                }
+              }
+            ],
+            "docs": " Disallow inserting values into SQL strings passed to the `exec()` and `prepare()` methods of `node:sqlite` databases.\n\n The `DatabaseSync` class of the built-in `node:sqlite` module runs SQL code with its `exec()` and `prepare()` methods.\n When a template literal inserts a value with `${}`, the value becomes part of the SQL code itself.\n A value that contains SQL, such as text typed by a user, can then change what the query does.\n This is called SQL injection, and it can leak or destroy data.\n Even harmless values can break the query, for example a name that contains a quote.\n\n The rule also reports tagged templates, such as ``String.raw`SELECT 1` ``, passed to these methods.\n The tag function turns the template into a plain string before the method receives it,\n so the inserted values are never sent separately from the SQL code.\n\n Instead, write a `?` placeholder in the SQL string and pass the values when you run the prepared statement:\n\n ```js\n import { DatabaseSync } from \"node:sqlite\";\n\n const database = new DatabaseSync(\":memory:\");\n const query = database.prepare(\"SELECT * FROM users WHERE id = ?\");\n query.get(id);\n ```\n\n Starting from Node.js 24.9.0, you can also use the tagged templates of `createTagStore()`.\n They send each inserted value separately from the SQL code:\n\n ```js\n import { DatabaseSync } from \"node:sqlite\";\n\n const database = new DatabaseSync(\":memory:\");\n const sql = database.createTagStore();\n sql.get`SELECT * FROM users WHERE id = ${id}`;\n ```\n\n The rule only checks databases created with `new` from the `DatabaseSync` class imported from `node:sqlite` with an `import` statement.\n It follows variables declared with `const`, such as `const sql = ...; database.exec(sql)`,\n but not variables declared with `let` or `var`, values returned by functions, or modules loaded with `require()`.\n It doesn't report SQL strings joined with `+`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { DatabaseSync } from \"node:sqlite\";\n\n const database = new DatabaseSync(\":memory:\");\n database.exec(`SELECT * FROM users WHERE id = ${id}`);\n ```\n\n ```js,expect_diagnostic\n import { DatabaseSync } from \"node:sqlite\";\n\n const database = new DatabaseSync(\":memory:\");\n const sql = `SELECT * FROM users WHERE id = ${id}`;\n database.prepare(sql);\n ```\n\n ```js,expect_diagnostic\n import { DatabaseSync } from \"node:sqlite\";\n\n const database = new DatabaseSync(\":memory:\");\n database.prepare(String.raw`SELECT * FROM users WHERE id = ${id}`);\n ```\n\n ### Valid\n\n ```js\n import { DatabaseSync } from \"node:sqlite\";\n\n const database = new DatabaseSync(\":memory:\");\n database.exec(\"CREATE TABLE users (id INTEGER)\");\n database.exec(`SELECT 1`);\n database.prepare(\"SELECT * FROM users WHERE id = ?\").get(id);\n ```\n\n"
+          },
           "noUnsafeUnaryMinus": {
             "deprecated": false,
             "version": "2.6.0",
@@ -5350,6 +7873,40 @@ export function GET() {
               }
             ],
             "docs": " Disallow assignments whose value is never read.\n\n If a variable gets a value that is never read before the variable is assigned\n again, or before the variable stops being used, the assignment has no effect.\n This often hints at a mistake: the value may have been meant to be used, or to\n be assigned to a different variable.\n\n ```js,expect_diagnostic\n let id = \"x1234\"; // this value is never read\n id = generateId();\n doSomethingWith(id);\n ```\n\n The rule checks every way the code can run, including loops, `break`,\n `continue`, `return`, and errors caught by `try` statements.\n\n Variables that are never read are reported by [`noUnusedVariables`](https://biomejs.dev/linter/rules/no-unused-variables/)\n instead. The rule also ignores variables that are used inside nested functions,\n because it can't know when those functions run. Exported variables and\n top-level variables of Astro, Svelte, and Vue files are ignored too, because\n other files or the component template can read them.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function fn() {\n     let v = \"used\";\n     doSomething(v);\n     v = \"unused\";\n }\n ```\n\n ```js,expect_diagnostic\n function fn() {\n     let v = \"used\";\n     if (condition) {\n         v = \"unused\";\n         return;\n     }\n     doSomething(v);\n }\n ```\n\n ```js,expect_diagnostic\n function fn() {\n     let v = \"unused\";\n     v = \"used\";\n     doSomething(v);\n }\n ```\n\n ```js,expect_diagnostic\n function fn() {\n     let count = 0;\n     doSomething(count);\n     count++;\n }\n ```\n\n ### Valid\n\n ```js\n function fn1() {\n     let v = \"used\";\n     doSomething(v);\n     v = \"used-2\";\n     doSomething(v);\n }\n\n function fn2() {\n     let v = \"used\";\n     for (let i = 0; i < 10; i++) {\n         doSomething(v);\n         v = \"used in next iteration\";\n     }\n }\n\n function fn3() {\n     let result = \"fallback\";\n     try {\n         result = compute();\n     } catch {\n         // `result` keeps its previous value when `compute()` throws.\n     }\n     return result;\n }\n ```\n\n"
+          },
+          "noUselessAwait": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noUselessAwait",
+            "link": "https://biomejs.dev/linter/rules/no-useless-await/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-unnecessary-await"
+                }
+              }
+            ],
+            "docs": " Disallow `await` on values that are never promises.\n\n The `await` keyword waits for a promise to settle and returns its result.\n Values such as numbers, strings, arrays, functions, and the results of\n comparisons are never promises, so awaiting them returns the same value.\n The `await` still pauses the function until other pending work runs,\n which makes the code slower and suggests that the value is a promise when it isn't.\n\n Awaiting an array doesn't wait for the promises inside it.\n Use `Promise.all()` or `Promise.allSettled()` to wait for all of them.\n\n The rule only reports values that can be identified as non-promises from the code alone,\n such as literals, arrays, functions, classes, JSX, and the results of\n arithmetic, comparison, and unary operators.\n\n The fix is unsafe because removing `await` makes the code that follows it run earlier.\n Biome offers the fix only when the `await` is the last thing its function or module runs.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n await 1;\n ```\n\n ```js,expect_diagnostic\n await [fetchUser(), fetchPosts()];\n ```\n\n ```js,expect_diagnostic\n async function check(a, b) {\n     return await (a === b);\n }\n ```\n\n ### Valid\n\n ```js\n await fetchUser();\n await Promise.all([fetchUser(), fetchPosts()]);\n await (condition ? fetchUser() : fetchPosts());\n await new Promise((resolve) => setTimeout(resolve, 100));\n ```\n\n ## See Also\n\n - If you want to report `await` on any value that isn't a promise, using type information, see [`useAwaitThenable`](https://biomejs.dev/linter/rules/use-await-thenable/).\n\n"
+          },
+          "noUselessBind": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noUselessBind",
+            "link": "https://biomejs.dev/linter/rules/no-useless-bind/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "no-extra-bind"
+                }
+              }
+            ],
+            "docs": " Disallow unnecessary `.bind()` calls on functions.\n\n Calling `.bind()` on a function creates a new function with a fixed value for `this`.\n When the function never uses `this`, the call does nothing useful: it only makes the\n code harder to read and creates an extra function at runtime.\n\n Arrow functions always use the `this` of the code around them, so calling `.bind()` on an\n arrow function can't change `this` either.\n\n This rule only reports `.bind()` calls with a single argument. Calls with more arguments\n also fix the values of the first parameters, so they still have an effect.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const x = function () {\n     foo();\n }.bind(bar);\n ```\n\n ```js,expect_diagnostic\n const x = (() => {\n     this.foo();\n }).bind(bar);\n ```\n\n ```js,expect_diagnostic\n const x = function () {\n     (function () {\n         this.foo();\n     })();\n }.bind(bar);\n ```\n\n ### Valid\n\n ```js\n const a = function () {\n     this.foo();\n }.bind(bar);\n\n const b = function () {\n     (() => this.foo())();\n }.bind(bar);\n\n const c = function (a) {\n     return a + 1;\n }.bind(bar, 1);\n ```\n\n"
           },
           "noUselessCall": {
             "deprecated": false,
@@ -5385,6 +7942,142 @@ export function GET() {
             ],
             "docs": " Disallow calling `.getTime()` on a date before passing it to the `Date` constructor.\n\n Passing a `Date` object to `new Date()` creates a copy of it.\n Calling `.getTime()` on the date first does the same thing with extra code.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const copy = new Date(date.getTime());\n ```\n\n ### Valid\n\n ```js\n const copy = new Date(date);\n const timestamp = date.getTime();\n ```\n\n"
           },
+          "noUselessFallbackInSpread": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noUselessFallbackInSpread",
+            "link": "https://biomejs.dev/linter/rules/no-useless-fallback-in-spread/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-useless-fallback-in-spread"
+                }
+              }
+            ],
+            "docs": " Disallow empty object fallbacks when spreading a value into an object.\n\n Spreading `null`, `undefined`, or another falsy value (a value treated as `false` in a\n condition, such as `false`, `0`, or `\"\"`) into an object literal adds no properties.\n Writing `{...(value || {})}` or `{...(value ?? {})}` therefore gives the same result as\n `{...value}`, and the `{}` fallback only adds noise.\n\n This doesn't apply to arrays: spreading `null` or `undefined` into an array or a function\n call throws an error, so `[...(value || [])]` is allowed.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const object = { ...(options || {}) };\n ```\n\n ```js,expect_diagnostic\n const object = { ...(options ?? {}) };\n ```\n\n ### Valid\n\n ```js\n const object = { ...options };\n const withDefaults = { ...(options || { verbose: true }) };\n const conditional = { ...(enabled && {}) };\n const array = [...(items || [])];\n ```\n\n"
+          },
+          "noUselessLengthCheck": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noUselessLengthCheck",
+            "link": "https://biomejs.dev/linter/rules/no-useless-length-check/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-useless-length-check"
+                }
+              }
+            ],
+            "docs": " Disallow checking the length of an array when the result doesn't depend on it.\n\n Some code checks whether an array is empty even though the code next to it already\n handles empty arrays:\n\n - `some()` returns `false` for an empty array, so `array.length > 0 && array.some(callback)`\n   gives the same result as `array.some(callback)`.\n - `every()` returns `true` for an empty array, so `array.length === 0 || array.every(callback)`\n   gives the same result as `array.every(callback)`.\n - A `for...of` loop doesn't run its body for an empty array, so an `if` statement that only\n   checks that the array isn't empty before the loop is unnecessary.\n\n Removing the check makes the code shorter and easier to read.\n\n The rule only reports checks written as `.length === 0`, `.length !== 0`, or `.length > 0`.\n It reports a check next to `some()` or `every()` only when both are joined by the same\n `&&` or `||` operator.\n\n The rule assumes that the value is an array. The fix is unsafe because the value might be\n another kind of object with its own `length`, `some()`, or `every()`. It's also unsafe\n because removing a check written before the call runs the call's arguments even when the\n array is empty, and removing a check written after the call ignores a callback that changes\n the array.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n if (array.length === 0 || array.every(Boolean));\n ```\n\n ```js,expect_diagnostic\n if (array.length !== 0 && array.some(Boolean));\n ```\n\n ```js,expect_diagnostic\n if (array.length > 0 && array.some(Boolean));\n ```\n\n ```js,expect_diagnostic\n const isAllTruthyOrEmpty = array.length === 0 || array.every(Boolean);\n ```\n\n ```js,expect_diagnostic\n if (array.length > 0) {\n     for (const element of array) {\n         use(element);\n     }\n }\n ```\n\n ### Valid\n\n ```js\n if (array.every(Boolean));\n if (array.some(Boolean));\n for (const element of array) {\n     use(element);\n }\n if (array.length === 0 || anotherCheck() || array.every(Boolean));\n const isNonEmptyAllTruthyArray = array.length > 0 && array.every(Boolean);\n const isEmptyArrayOrAllTruthy = array.length === 0 || array.some(Boolean);\n ```\n\n ## See Also\n\n - To choose how length checks are written, see [`useExplicitLengthCheck`](https://biomejs.dev/linter/rules/use-explicit-length-check/).\n\n"
+          },
+          "noUselessNestedTernary": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noUselessNestedTernary",
+            "link": "https://biomejs.dev/linter/rules/no-useless-nested-ternary/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "no-unnecessary-nested-ternary"
+                }
+              }
+            ],
+            "docs": " Disallow nested ternary expressions that can be merged into one.\n\n A ternary expression (`condition ? a : b`) placed inside another one is unnecessary\n when both of them share a result.\n The two conditions can then be combined with `&&` or `||`, so that one ternary\n expression is enough.\n This makes the code shorter and easier to read.\n\n The rule also checks chains of ternary expressions whose conditions compare the same\n value with `===` against different literals, such as `x === 1 ? a : x === 2 ? b : c`.\n At most one of these conditions is true at a time.\n A condition can then be combined with a later condition that has the same result,\n or removed when its result is also the last result of the chain.\n\n The rule doesn't report code where the simplification would change whether or when\n a function call or an assignment in a condition runs.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const result = a ? (b ? c : d) : d;\n ```\n\n ```js,expect_diagnostic\n const result = a ? d : (b ? d : c);\n ```\n\n ```js,expect_diagnostic\n const result = a ? (b ? d : c) : d;\n ```\n\n ```js,expect_diagnostic\n const result = x === 1 ? a : (x === 2 ? b : (x === 3 ? a : c));\n ```\n\n ### Valid\n\n ```js\n const combined = a && b ? c : d;\n const threeResults = a ? (b ? c : d) : e;\n const chain = x === 1 || x === 3 ? a : (x === 2 ? b : c);\n ```\n\n ## See Also\n\n - To disallow all nested ternary expressions, see [`noNestedTernary`](https://biomejs.dev/linter/rules/no-nested-ternary/).\n\n"
+          },
+          "noUselessReExportAll": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noUselessReExportAll",
+            "link": "https://biomejs.dev/linter/rules/no-useless-re-export-all/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintImport": "export"
+                }
+              }
+            ],
+            "docs": " Disallow `export * from` a module that has no named exports.\n\n `export * from` re-exports the named exports of a module, but not its\n default export. When the module has no named exports, the statement\n exports nothing.\n\n ## Examples\n\n ### Invalid\n\n ```js,file=foo.js\n export default function foo() {}\n ```\n\n ```js,expect_diagnostic,file=index.js\n export * from \"./foo.js\";\n ```\n\n ### Valid\n\n ```js,file=foo.js\n export default function foo() {}\n export function bar() {}\n ```\n\n ```js,file=index.js\n export * from \"./foo.js\";\n export { default } from \"./foo.js\";\n ```\n\n ## See Also\n\n - To report names that more than one `export * from` statement exports,\n   see [`noDuplicateExports`](https://biomejs.dev/linter/rules/no-duplicate-exports/).\n"
+          },
+          "noUselessRecursion": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noUselessRecursion",
+            "link": "https://biomejs.dev/linter/rules/no-useless-recursion/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-useless-recursion"
+                }
+              }
+            ],
+            "docs": " Disallow functions that return a call to themselves when a loop can do the same work.\n\n A recursive function is a function that calls itself.\n Each of these calls uses a bit more memory until it finishes,\n so a function that calls itself too many times in a row crashes the program with a \"Maximum call stack size exceeded\" error.\n When the function only returns the result of calling itself again,\n a loop such as `while` can do the same work without that limit, and is often easier to follow.\n\n This rule only reports `return name(...)` inside a function declared with the `function` keyword\n and a name, where `name` is that function's own name.\n It doesn't report other kinds of recursion, such as calls whose result is used in a larger expression,\n calls inside methods or arrow functions, or calls inside `function*` functions.\n\n It also doesn't report calls in these places, because code there runs after each call finishes,\n so a loop can't replace the call directly:\n\n - inside a `try` statement;\n - after a `using` or `await using` declaration in the same block, or in a block that contains the call;\n - inside a `for` or `for...of` loop that declares its variable with `using` or `await using`, such as `for (using file of files)`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function findRoot(node) {\n     if (node.parent) {\n         return findRoot(node.parent);\n     }\n\n     return node;\n }\n ```\n\n ### Valid\n\n ```js\n function findRoot(node) {\n     while (node.parent) {\n         node = node.parent;\n     }\n\n     return node;\n }\n\n function flatten(value) {\n     if (Array.isArray(value)) {\n         return value.flatMap((item) => flatten(item));\n     }\n\n     return [value];\n }\n\n function sum(list) {\n     return list.length === 0 ? 0 : list[0] + sum(list.slice(1));\n }\n ```\n\n"
+          },
+          "noUselessSetConstruction": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noUselessSetConstruction",
+            "link": "https://biomejs.dev/linter/rules/no-useless-set-construction/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-useless-set-construction"
+                }
+              }
+            ],
+            "docs": " Disallow creating a `Set` that a `Set` method such as `union()` doesn't need.\n\n The `Set` methods `union()`, `intersection()`, `difference()`, `symmetricDifference()`, `isSubsetOf()`, `isSupersetOf()`, and `isDisjointFrom()` combine or compare two collections without changing either of them.\n Copying a value into a new `Set` right before or right after calling one of these methods does extra work, and creates a `Set` that is thrown away right after.\n\n The rule reports three kinds of unnecessary copies:\n\n - A copy of the argument, such as `a.union(new Set(b))`.\n   These methods read a `Set` directly, so `a.union(b)` gives the same result.\n   They also read a `Map` as the collection of its keys, so `a.union(new Set(map.keys()))` can be written as `a.union(map)`.\n - A copy of the `Set` that the method is called on, such as `new Set(a).union(b)`.\n   The method doesn't change `a`, so `a.union(b)` gives the same result.\n - A copy of the result, such as `new Set(a.union(b))`.\n   `union()`, `intersection()`, `difference()`, and `symmetricDifference()` already return a new `Set`.\n\n The rule only reports code when it can tell that the values are a `Set` or a `Map`. This is the case when a value is:\n\n - created with `new Set()` or `new Map()`;\n - a variable or a function parameter with the type `Set`, `ReadonlySet`, `Map`, or `ReadonlyMap`;\n - a `const` variable that is initialized with a `Set` or a `Map`, and that doesn't have one of these types;\n - marked as one of these types with `as` or `satisfies`;\n - a conditional expression (`condition ? a : b`) whose two results are both a `Set`, or both a `Map`.\n\n When a `const` variable, or a value marked with `as` or `satisfies`, has another type, such as `Iterable<string>`, the rule looks at the value itself.\n For example, `const values: Iterable<string> = new Set()` is a `Set`.\n\n A copy of the `Set` that the method is called on is kept when the argument contains a function call, an assignment, or another operation that can change the original `Set`.\n For example, `new Set(a).union(update(a))` reads the values that `a` had before `update(a)` ran.\n Reading a property and using a tagged template, such as ``tag`text` ``, don't count as such operations, although both can run code.\n\n The rule ignores a `new Set()` with explicit type arguments, such as `new Set<string>(values)`, because removing it can change the types of the code.\n For the same reason, it ignores a copy of the argument, and a copy of the `Set` that the method is called on, when `as` or `satisfies` is applied to the `new Set()`, as in `a.union(new Set(b) as Set<string>)`.\n\n :::caution\n The fix is unsafe because the rule trusts type annotations and `as` expressions without checking them.\n If a value isn't a `Set` or a `Map` when the code runs, the fixed code throws an error.\n This happens for an array that was cast with `as Set<string>`, and for an optional parameter, such as `values?: Set<string>`, that is `undefined`.\n The fixed code can also fail type checking when a value has a type that the method doesn't accept, such as `Iterable<string>`.\n The fixed code can also behave differently if a class that extends `Set` or `Map` replaces the methods that the copy reads, or if a property or a tagged template in the argument of the method runs code that changes the original `Set`.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const selected = new Set([1, 2]);\n const other = new Set([2, 3]);\n selected.union(new Set(other));\n ```\n\n ```js,expect_diagnostic\n const selected = new Set([1, 2]);\n const records = new Map([[2, \"value\"]]);\n selected.intersection(new Set(records.keys()));\n ```\n\n ```js,expect_diagnostic\n const selected = new Set([1, 2]);\n const other = new Set([2, 3]);\n new Set(selected).isSubsetOf(other);\n ```\n\n ```js,expect_diagnostic\n const selected = new Set([1, 2]);\n const other = new Set([2, 3]);\n const combined = new Set(selected.union(other));\n ```\n\n ```ts,expect_diagnostic\n function overlap(selected: Set<number>, other: ReadonlySet<number>) {\n     return selected.intersection(new Set(other));\n }\n ```\n\n ### Valid\n\n ```js\n const selected = new Set([1, 2]);\n const other = new Set([2, 3]);\n const records = new Map([[2, \"value\"]]);\n\n selected.union(other);\n selected.intersection(records);\n selected.isSubsetOf(other);\n const combined = selected.union(other);\n\n // A copy that isn't used with one of these methods is allowed.\n const copy = new Set(selected);\n\n // The values of a `Map` are different from its keys.\n selected.intersection(new Set(records.values()));\n\n // The rule can't tell whether `items` is a `Set`.\n selected.union(new Set(items));\n\n // `isSubsetOf()` returns a boolean, not a `Set`.\n const flags = new Set(selected.isSubsetOf(other));\n ```\n\n"
+          },
+          "noUselessSplice": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noUselessSplice",
+            "link": "https://biomejs.dev/linter/rules/no-useless-splice/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-unnecessary-splice"
+                }
+              }
+            ],
+            "docs": " Disallow `splice()` calls that have a simpler alternative.\n\n `splice()` can remove and add elements anywhere in an array.\n To understand a `splice()` call, the reader has to work out what each argument means.\n When a call only changes the start or the end of an array, a dedicated method says the same thing with its name.\n\n This rule reports `splice()` calls that:\n\n - don't change the array, because they remove no elements and add none.\n - remove the first element. Use `shift()` instead.\n - add elements to the start. Use `unshift()` instead.\n - remove the last element. Use `pop()` instead.\n - add elements to the end. Use `push()` instead.\n - remove every element. Set `length` to `0` instead.\n\n `splice()` returns an array that contains the removed elements.\n `shift()` and `pop()` return the removed element, and `unshift()` and `push()` return the new length of the array.\n For that reason, the rule only offers a fix when the code doesn't use the value that the call returns.\n A call that removes every element is only reported when its returned value isn't used.\n\n The rule ignores a call when the array is read with optional chaining (`?.`), such as `object?.items.splice(0, 1)`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n array.splice(index, 0);\n ```\n\n ```js,expect_diagnostic\n array.splice(0, 1);\n ```\n\n ```js,expect_diagnostic\n array.splice(0, 0, item);\n ```\n\n ```js,expect_diagnostic\n array.splice(array.length - 1, 1);\n ```\n\n ```js,expect_diagnostic\n array.splice(array.length, 0, item);\n ```\n\n ```js,expect_diagnostic\n array.splice(0);\n ```\n\n ### Valid\n\n ```js\n array.shift();\n array.unshift(item);\n array.pop();\n array.push(item);\n array.length = 0;\n array.splice(index, 1);\n array.splice(1, 0, item);\n const removed = array.splice(0);\n array?.splice(0, 1);\n ```\n\n"
+          },
+          "noUselessSpread": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noUselessSpread",
+            "link": "https://biomejs.dev/linter/rules/no-useless-spread/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "no-useless-spread"
+                }
+              }
+            ],
+            "docs": " Disallow spread syntax that has no effect.\n\n Spread syntax (`...`) copies the items of an array, an object, or any other iterable value,\n such as a `Set` or a generator.\n In some places the copy is not needed:\n\n - Spreading an array literal into another array literal, or into the arguments of a call.\n   Write the elements directly instead.\n - Spreading an object literal into another object literal.\n   Write the properties directly instead.\n - Creating an object that only contains spread properties to pass it to `Object.assign()`.\n   `Object.assign()` already copies the properties of each argument, so pass the values directly.\n - Spreading an iterable into the only argument of `new Map()`, `new WeakMap()`, `new Set()`, or `new WeakSet()`.\n   These constructors read a single iterable, so each item becomes a separate argument and only the first one is used.\n - Converting an iterable to an array before passing it to something that accepts any iterable:\n   a `for...of` loop, `yield*`, `new Map()`, `new WeakMap()`, `new Set()`, `new WeakSet()`, `Array.from()`,\n   `Object.fromEntries()`, `Promise.all()`, `Promise.allSettled()`, `Promise.any()`, `Promise.race()`,\n   and the `from()` method of typed arrays such as `Uint8Array.from()`.\n - Copying an array that was just created by a method such as `concat()`, `slice()`, `toSorted()`, or `Object.keys()`.\n\n The rule assumes that a method with one of these names returns a new array.\n It can't know whether a value such as `foo` in `foo.slice()` is an array or a string,\n so it doesn't offer a fix for `concat()` and `slice()`, which strings also have.\n\n The rule doesn't offer a fix for an object literal with a getter or a setter, such as `{ ...{ get value() {} } }`.\n Spreading the object reads the getter once and copies the value,\n while writing the getter in the outer object would run it every time the property is read.\n\n Spreading an array also turns empty slots into `undefined`.\n If your code relies on that, disable the rule where needed.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const array = [first, ...[second, third]];\n ```\n\n ```js,expect_diagnostic\n const object = { first, ...{ second } };\n ```\n\n ```js,expect_diagnostic\n foo(first, ...[second]);\n ```\n\n ```js,expect_diagnostic\n Object.assign(target, { ...source });\n ```\n\n ```js,expect_diagnostic\n const set = new Set(...items);\n ```\n\n ```js,expect_diagnostic\n const set = new Set([...items]);\n ```\n\n ```js,expect_diagnostic\n for (const item of [...items]) {}\n ```\n\n ```js,expect_diagnostic\n const keys = [...Object.keys(object)];\n ```\n\n ### Valid\n\n ```js\n const array = [first, ...rest];\n const object = { first, ...rest };\n foo(first, ...rest);\n Object.assign(target, source);\n const set = new Set(items);\n for (const item of items) {}\n const keys = Object.keys(object);\n const copy = [...array];\n ```\n\n"
+          },
           "noUselessTypeConversion": {
             "deprecated": false,
             "version": "2.4.11",
@@ -5401,6 +8094,23 @@ export function GET() {
               }
             ],
             "docs": " Disallow type conversions that do not change the type of an expression.\n\n This rule reports common conversion patterns when the converted expression\n is already known to have the target base type (AKA primitive type).\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-string.ts\n const text: string = \"text\";\n String(text);\n ```\n\n ```ts,expect_diagnostic,file=invalid-boolean.ts\n const value: boolean = true;\n !!value;\n ```\n\n ```ts,expect_diagnostic,file=invalid-assignment.ts\n let str = \"text\";\n str += \"\";\n ```\n\n ### Valid\n\n Genuine conversions are allowed.\n ```ts\n String(1);\n !!0;\n ```\n\n Unboxing boxed values is allowed.\n ```ts\n String(new String());\n ```\n"
+          },
+          "noVueAsyncComputed": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noVueAsyncComputed",
+            "link": "https://biomejs.dev/linter/rules/no-vue-async-computed/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "no-async-in-computed-properties"
+                }
+              }
+            ],
+            "docs": " Disallow asynchronous code in Vue computed properties.\n\n Vue calls the function of a computed property and uses the value it returns right away.\n Asynchronous code finishes later, so its result never becomes the value of the computed\n property. An `async` function returns a `Promise` instead of the value you expect, and\n code that runs later, like a `setTimeout()` callback, can't change what was already\n returned.\n\n This rule checks the computed properties declared in the `computed` option of a component,\n and the functions passed to `computed()` from `vue`. It reports:\n\n - `async` functions and the `await` keyword;\n - `new Promise()`, and calls to `Promise` functions such as `Promise.all()` and\n   `Promise.resolve()`;\n - calls to the `then()`, `catch()`, and `finally()` methods of any object;\n - `setTimeout()`, `setInterval()`, `setImmediate()`, and `requestAnimationFrame()`;\n - `nextTick()` from `vue`, `Vue.nextTick()`, and `this.$nextTick()`.\n\n Functions defined inside a computed property aren't checked, because they don't run\n when Vue computes the value.\n\n If you need a value that is loaded asynchronously, store it in a `ref()` or in `data`,\n update it from a watcher or a method, and read it from the computed property. You can\n also use [`computedAsync`](https://vueuse.org/core/computedAsync) from VueUse.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   computed: {\n     async user() {\n       return fetchUser(this.userId);\n     },\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   computed: {\n     user() {\n       return fetchUser(this.userId).then((response) => response.data);\n     },\n   },\n };\n </script>\n ```\n\n ```js,expect_diagnostic\n import { computed } from \"vue\";\n\n const doubled = computed(() => {\n   setTimeout(() => console.log(count.value), 100);\n   return count.value * 2;\n });\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   computed: {\n     fullName() {\n       return `${this.firstName} ${this.lastName}`;\n     },\n     loader() {\n       return async () => fetchUser(this.userId);\n     },\n   },\n };\n </script>\n ```\n\n ## Options\n\n ### `ignoreObjects`\n\n Default: `[]`\n\n Names of objects whose `then()`, `catch()`, and `finally()` methods aren't reported.\n Some libraries use these method names for code that isn't asynchronous. For example,\n `catch()` in the Zod validation library sets a fallback value.\n\n The name is the first variable of the chain of calls and property accesses, so\n `\"z\"` matches `z.number().catch(0)` and `z.object({}).shape.catch(0)`.\n\n ```json,options\n {\n   \"options\": {\n     \"ignoreObjects\": [\"z\"]\n   }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n import { computed } from \"vue\";\n\n const age = computed(() => schema.number().catch(0));\n ```\n\n #### Valid\n\n ```js,use_options\n import { computed } from \"vue\";\n\n const age = computed(() => z.number().catch(0));\n ```\n\n"
           },
           "noVueBooleanDefault": {
             "deprecated": false,
@@ -5419,6 +8129,193 @@ export function GET() {
             ],
             "docs": " Disallow default values for Boolean props in Vue components.\n\n Vue treats a Boolean prop like an HTML boolean attribute: it is `true` when present and\n `false` when absent. A default value breaks that convention. With `default: true`, the prop\n can only be turned off by explicitly binding `false`, and `default: false` restates what\n Vue already does.\n\n This rule checks props declared through the `props` option, `defineProps()`,\n `withDefaults()`, and destructured `defineProps()` with default values.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     disabled: {\n       type: Boolean,\n       default: true,\n     },\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n withDefaults(defineProps<{ disabled?: boolean }>(), {\n   disabled: false,\n });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const { disabled = false } = defineProps<{ disabled?: boolean }>();\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   props: {\n     disabled: Boolean,\n     size: {\n       type: Number,\n       default: 1,\n     },\n   },\n };\n </script>\n ```\n\n ```vue\n <script setup lang=\"ts\">\n defineProps<{ disabled?: boolean }>();\n </script>\n ```\n\n"
           },
+          "noVueComputedPropertiesInData": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noVueComputedPropertiesInData",
+            "link": "https://biomejs.dev/linter/rules/no-vue-computed-properties-in-data/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-computed-properties-in-data"
+                }
+              }
+            ],
+            "docs": " Disallow using computed properties inside the `data` function of a Vue component.\n\n Vue runs the `data` function before it sets up the component's computed properties.\n Reading a computed property there through `this` gives `undefined` instead of the\n computed value.\n\n Only code written directly in `data` is checked. Code inside a function created in\n `data`, such as an arrow function stored as a data property, is not reported.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   data() {\n     return {\n       total: this.doubled,\n     };\n   },\n   computed: {\n     doubled() {\n       return 2;\n     },\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   props: [\"initial\"],\n   data() {\n     return {\n       count: this.initial,\n       label: this.formatLabel(),\n       read: () => this.doubled,\n     };\n   },\n   computed: {\n     doubled() {\n       return this.count * 2;\n     },\n   },\n   methods: {\n     formatLabel() {\n       return \"Count\";\n     },\n   },\n };\n </script>\n ```\n\n"
+          },
+          "noVueComputedPropertyCall": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noVueComputedPropertyCall",
+            "link": "https://biomejs.dev/linter/rules/no-vue-computed-property-call/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-use-computed-property-like-method"
+                }
+              }
+            ],
+            "docs": " Disallow calling a Vue computed property whose value is not a function.\n\n A computed property is read like a regular property: `this.total` in the script, or `total`\n in the template. Vue runs its getter and gives you the value the getter returns. Adding\n parentheses, as in `this.total()`, calls that value. When the value is a string, a number,\n an object, or anything else that is not a function, the call throws a `TypeError` when the\n code runs.\n\n This rule reports a call to a computed property when every value its getter can return is\n something other than a function. The rule follows what the getter returns through data,\n props, methods and other computed properties of the component. It doesn't report the call\n when it can't tell what the value is, for example when the getter returns the result of an\n imported function.\n\n :::note\n In `.vue` files, this rule needs to read the template, which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`. Without that setting, the rule only checks calls written in the script.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { defineComponent } from \"vue\";\n\n export default defineComponent({\n   data() {\n     return { price: 10, quantity: 2 };\n   },\n   computed: {\n     total() {\n       return this.price * this.quantity;\n     },\n   },\n   methods: {\n     logTotal() {\n       console.log(this.total());\n     },\n   },\n });\n ```\n\n ### Valid\n\n ```js\n import { defineComponent } from \"vue\";\n\n export default defineComponent({\n   data() {\n     return { price: 10, quantity: 2 };\n   },\n   computed: {\n     total() {\n       return this.price * this.quantity;\n     },\n     formatter() {\n       return (value) => `$${value}`;\n     },\n   },\n   methods: {\n     logTotal() {\n       console.log(this.total);\n       console.log(this.formatter(this.total));\n     },\n   },\n });\n ```\n\n"
+          },
+          "noVueDefineModelDefault": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noVueDefineModelDefault",
+            "link": "https://biomejs.dev/linter/rules/no-vue-define-model-default/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-define-model-default"
+                }
+              }
+            ],
+            "docs": " Disallow default values in Vue's `defineModel()`.\n\n `defineModel()` declares a value that a parent component binds with `v-model`. When the\n parent passes `undefined`, for example because its variable has no initial value yet, the\n child component uses the `default` value instead. The parent still holds `undefined`, so\n the two components show different values for the same model until one of them updates it.\n\n To avoid this, don't give the model a default value. Give the variable an initial value\n in the parent component instead.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup>\n const model = defineModel({ type: String, default: \"\" });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const count = defineModel<number>(\"count\", { default: 0 });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup lang=\"ts\">\n const model = defineModel({ type: String, required: true });\n const count = defineModel<number>(\"count\");\n </script>\n ```\n\n ## See Also\n\n - If you want to check that default values match the type of the prop instead, see\n   [`useVueValidDefaultProp`](https://biomejs.dev/linter/rules/use-vue-valid-default-prop/).\n\n"
+          },
+          "noVueDeprecatedConfigKeyCodes": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedConfigKeyCodes",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-config-key-codes/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-vue-config-keycodes"
+                }
+              }
+            ],
+            "docs": " Disallow the deprecated `Vue.config.keyCodes` option.\n\n In Vue 2, `Vue.config.keyCodes` defined custom names for keyboard keys, so that templates could use modifiers such as `@keyup.f1`.\n Vue 3 removed this option, because it relies on the deprecated `KeyboardEvent.keyCode` browser property.\n Setting or reading it has no effect in Vue 3.\n\n Use the key name in kebab-case as the modifier instead, such as `@keyup.page-down` for the `PageDown` key.\n\n See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/keycode-modifiers.html) for more information.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n Vue.config.keyCodes = {\n   f1: 112,\n };\n ```\n\n ```js,expect_diagnostic\n import Vue from \"vue\";\n\n const keyCodes = Vue.config.keyCodes;\n ```\n\n ### Valid\n\n ```js\n Vue.config.silent = true;\n config.keyCodes = {};\n ```\n\n"
+          },
+          "noVueDeprecatedDeleteSet": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noVueDeprecatedDeleteSet",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-delete-set/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-delete-set"
+                }
+              }
+            ],
+            "docs": " Disallow the `$set` and `$delete` functions that Vue 3 removed.\n\n Vue 2 could not detect when a property was added to or deleted from a reactive object, so it provided `$set` and `$delete` (also available as `Vue.set` and `Vue.delete`, or as `set` and `del` imported from `vue`) to make these changes visible.\n Vue 3 detects these changes on its own and no longer provides these functions, so calling them throws an error.\n\n Assign the property directly to add it, and use the `delete` operator to remove it.\n\n See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/#removed-apis) for more information.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   methods: {\n     addName() {\n       this.$set(this.user, \"name\", \"Alice\");\n     }\n   }\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   methods: {\n     removeName() {\n       this.$delete(this.user, \"name\");\n     }\n   }\n };\n </script>\n ```\n\n ```js,expect_diagnostic\n import Vue from \"vue\";\n\n Vue.set(user, \"name\", \"Alice\");\n ```\n\n ```js,expect_diagnostic\n import { del } from \"vue\";\n\n del(user, \"name\");\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   methods: {\n     addName() {\n       this.user.name = \"Alice\";\n     },\n     removeName() {\n       delete this.user.name;\n     }\n   }\n };\n </script>\n ```\n\n"
+          },
+          "noVueDeprecatedDestroyedLifecycle": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedDestroyedLifecycle",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-destroyed-lifecycle/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-destroyed-lifecycle"
+                }
+              }
+            ],
+            "docs": " Disallow the deprecated `destroyed` and `beforeDestroy` lifecycle hooks in Vue components.\n\n Vue 3 renamed the `beforeDestroy` hook to `beforeUnmount`, and the `destroyed` hook to `unmounted`.\n Vue 3 doesn't call hooks that use the old names, so the code inside them never runs.\n\n See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/vnode-lifecycle-events.html#migration-strategy) for more information.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   beforeDestroy() {},\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   destroyed() {},\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   beforeMount() {},\n   mounted() {},\n   beforeUnmount() {},\n   unmounted() {},\n };\n </script>\n ```\n\n"
+          },
+          "noVueDeprecatedEventsApi": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedEventsApi",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-events-api/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "no-deprecated-events-api"
+                }
+              }
+            ],
+            "docs": " Disallow the Vue `$on`, `$off`, and `$once` instance methods.\n\n Vue 3 removed the `$on`, `$off`, and `$once` methods from component instances, so a component can no longer\n listen to its own events with them. Calling one of these methods throws an error, because the method doesn't exist.\n\n To react to an event that a child component emits, listen to it with `v-on` (or `@`) in the parent's template.\n To send events between components that aren't parent and child, use a small event library such as\n [mitt](https://github.com/developit/mitt) or [tiny-emitter](https://github.com/scottcorgan/tiny-emitter).\n\n This rule checks calls on `this`, and on variables declared with `const vm = this`, inside the options object\n of a component: the default export of a `.vue` file, or the object passed to `defineComponent()` or `createApp()`.\n Calls written as `this.$on?.()` are allowed, because they only run when the method exists.\n\n See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/events-api.html) for more information.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   mounted() {\n     this.$on(\"start\", () => {\n       console.log(\"start\");\n     });\n   },\n };\n </script>\n ```\n\n ```js,expect_diagnostic\n import { defineComponent } from \"vue\";\n\n export default defineComponent({\n   beforeUnmount() {\n     this.$off(\"start\");\n   },\n });\n ```\n\n ### Valid\n\n ```vue\n <script>\n import mitt from \"mitt\";\n\n const emitter = mitt();\n\n export default {\n   mounted() {\n     emitter.on(\"start\", () => {\n       console.log(\"start\");\n     });\n     this.$emit(\"ready\");\n   },\n };\n </script>\n ```\n"
+          },
+          "noVueDeprecatedFilter": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noVueDeprecatedFilter",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-filter/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-filter"
+                }
+              }
+            ],
+            "docs": " Disallow the filter syntax that Vue 3 removed.\n\n Vue 2 let you pass a value through a function with a `|` character, as in\n `{{ price | currency }}`. This is called a filter. Vue 3 removed filters, so it reads\n the `|` as the bitwise OR operator instead. The template still compiles, but the\n function is never called, and the page shows a different value.\n\n Call a function instead, for example `{{ currency(price) }}`, or use a\n [computed property](https://vuejs.org/guide/essentials/computed.html).\n\n This rule reports a `|` in `{{ }}` and in `v-bind` values, unless it is inside\n parentheses, brackets, or braces.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <p>{{ price | currency }}</p>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <a :title=\"name | capitalize | truncate(20)\"></a>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <p>{{ currency(price) }}</p>\n   <a :title=\"truncate(capitalize(name), 20)\"></a>\n   <p>{{ name || \"Anonymous\" }}</p>\n   <p>{{ (flags | mask) }}</p>\n </template>\n ```\n\n ## References\n\n - [Vue 3 migration guide: Filters](https://v3-migration.vuejs.org/breaking-changes/filters.html)\n"
+          },
+          "noVueDeprecatedListeners": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noVueDeprecatedListeners",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-listeners/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-dollar-listeners-api"
+                }
+              }
+            ],
+            "docs": " Disallow the deprecated Vue `$listeners` API.\n\n Vue 3 removed `$listeners`. Event listeners passed to a component are now part of `$attrs`,\n so code that still reads `$listeners` no longer receives them. Use `$attrs` instead when\n migrating a component from Vue 2.\n\n See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/listeners-removed.html) for more information.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   mounted() {\n     console.log(this.$listeners);\n   }\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   mounted() {\n     console.log(this.$attrs);\n   }\n };\n </script>\n ```\n"
+          },
+          "noVueDeprecatedModelDefinition": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedModelDefinition",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-model-definition/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-model-definition"
+                }
+              }
+            ],
+            "docs": " Disallow the deprecated `model` option in Vue components.\n\n In Vue 2, the `model` option let a component choose which prop and event `v-model` uses.\n Vue 3 no longer supports this option: `v-model` on a component always passes the\n `modelValue` prop and listens for the `update:modelValue` event, so a `model` option has\n no effect.\n\n Rename the prop to `modelValue` and emit `update:modelValue` instead. To keep a custom prop\n name, use a named `v-model`, such as `v-model:checked`, which uses the `checked` prop and\n the `update:checked` event.\n\n See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/v-model.html) for more information.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   model: {\n     prop: \"checked\",\n     event: \"change\",\n   },\n   props: [\"checked\"],\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   props: [\"modelValue\"],\n   emits: [\"update:modelValue\"],\n };\n </script>\n ```\n\n"
+          },
+          "noVueDeprecatedPropsDefaultThis": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueDeprecatedPropsDefaultThis",
+            "link": "https://biomejs.dev/linter/rules/no-vue-deprecated-props-default-this/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-deprecated-props-default-this"
+                }
+              }
+            ],
+            "docs": " Disallow `this` in the default value function of a Vue prop.\n\n When a prop expects an object or an array, its default value is written as a function\n that returns that value. Vue doesn't give this function access to the component, so `this`\n doesn't point to the component inside it. Reading another prop with `this.name` fails.\n The function receives the props passed to the component as its first argument, so read\n other props from that argument instead.\n\n Props whose `type` is `Function` aren't checked, because Vue uses their default value as\n the function itself instead of calling it.\n\n See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/props-default-this.html)\n for more information.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     size: Number,\n     sizes: {\n       type: Array,\n       default() {\n         return [this.size];\n       },\n     },\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   props: {\n     size: Number,\n     sizes: {\n       type: Array,\n       default(props) {\n         return [props.size];\n       },\n     },\n     onSelect: {\n       type: Function,\n       default() {\n         console.log(this.size);\n       },\n     },\n   },\n };\n </script>\n ```\n\n"
+          },
           "noVueDeprecatedScopedSlots": {
             "deprecated": false,
             "version": "2.5.12",
@@ -5435,6 +8332,74 @@ export function GET() {
               }
             ],
             "docs": " Disallow the deprecated Vue `$scopedSlots` API.\n\n Vue 3 unifies normal and scoped slots under `$slots`. Replace `$scopedSlots` with `$slots` when migrating a component from Vue 2.\n\n See the [Vue 3 migration guide](https://v3-migration.vuejs.org/breaking-changes/slots-unification.html) for more information.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   render() {\n     return this.$scopedSlots.default;\n   }\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   render() {\n     return this.$slots.default;\n   }\n };\n </script>\n ```\n"
+          },
+          "noVueDuplicateVElseIf": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noVueDuplicateVElseIf",
+            "link": "https://biomejs.dev/linter/rules/no-vue-duplicate-v-else-if/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-dupe-v-else-if"
+                }
+              }
+            ],
+            "docs": " Disallow duplicate conditions in `v-if` / `v-else-if` chains.\n\n Vue renders only the first element of a `v-if` / `v-else-if` chain whose condition is\n true. When a `v-else-if` repeats a condition from earlier in the same chain, its element\n can never be rendered: whenever its condition is true, the earlier one is true too. This\n is almost always a copy-paste mistake.\n\n The rule also understands `||` and `&&`, so it reports conditions that earlier\n conditions already cover, even when they aren't written the same way. For example,\n `v-else-if=\"a\"` can never be reached after `v-if=\"a || b\"`, and `v-else-if=\"a && b\"`\n can never be reached after `v-if=\"a\"`.\n\n The rule assumes that evaluating a condition twice gives the same result both times.\n A condition that calls a function returning a different value on every call, such as\n `Math.random() > 0.5`, can be reported even though its element can be rendered.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div v-if=\"isSomething(x)\" />\n   <div v-else-if=\"isSomething(x)\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div v-if=\"n === 1\" />\n   <div v-else-if=\"n === 2\" />\n   <div v-else-if=\"n === 1\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div v-if=\"a || b\" />\n   <div v-else-if=\"a\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div v-if=\"a\" />\n   <div v-else-if=\"a && b\" />\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div v-if=\"isSomething(x)\" />\n   <div v-else-if=\"isSomethingElse(x)\" />\n\n   <div v-if=\"n === 1\" />\n   <div v-else-if=\"n === 2\" />\n   <div v-else-if=\"n === 3\" />\n\n   <div v-if=\"a && b\" />\n   <div v-else-if=\"a\" />\n </template>\n ```\n\n ## See Also\n\n - For the same check on `if` statements in JavaScript, see [`noDuplicateElseIf`](https://biomejs.dev/linter/rules/no-duplicate-else-if/).\n\n"
+          },
+          "noVueExcessiveProps": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueExcessiveProps",
+            "link": "https://biomejs.dev/linter/rules/no-vue-excessive-props/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "max-props"
+                }
+              }
+            ],
+            "docs": " Limit the number of props a Vue component can declare.\n\n A component with many props usually does too many things. Each prop is\n another input that the component has to handle and that its users have to\n understand. Splitting the component into smaller components keeps each of\n them easier to read, use, and test.\n\n This rule counts the props declared with the `props` option, and with\n `defineProps()` in `<script setup>`. A prop name that is declared more\n than once is counted once.\n\n The rule only counts props whose names it can read. For example, it can't\n count props declared with a spread (`...sharedProps`), or with a type\n imported from another file.\n\n ## Examples\n\n The examples below set `maxProps` to `2`.\n\n ### Invalid\n\n ```json,options\n {\n     \"options\": {\n         \"maxProps\": 2\n     }\n }\n ```\n\n ```vue,expect_diagnostic,use_options\n <script setup lang=\"ts\">\n defineProps<{\n   title: string;\n   subtitle: string;\n   icon: string;\n }>();\n </script>\n ```\n\n ```vue,expect_diagnostic,use_options\n <script>\n export default {\n   props: {\n     title: String,\n     subtitle: String,\n     icon: String,\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue,use_options\n <script setup>\n defineProps([\"title\", \"subtitle\"]);\n </script>\n ```\n\n ## Options\n\n ### `maxProps`\n\n Default: `10`\n\n The maximum number of props a component can declare. It must be at least `1`.\n\n ```json,options\n {\n     \"options\": {\n         \"maxProps\": 1\n     }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <script setup>\n defineProps({\n   title: String,\n   subtitle: String,\n });\n </script>\n ```\n\n #### Valid\n\n ```vue,use_options\n <script setup>\n defineProps({\n   title: String,\n });\n </script>\n ```\n\n"
+          },
+          "noVueExportInScriptSetup": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noVueExportInScriptSetup",
+            "link": "https://biomejs.dev/linter/rules/no-vue-export-in-script-setup/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-export-in-script-setup"
+                }
+              }
+            ],
+            "docs": " Disallow `export` in `<script setup>`.\n\n Everything declared at the top level of `<script setup>` is already available to the\n component's template, so there is nothing to export. Vue fails to compile a component\n whose `<script setup>` block exports a value.\n\n To share values with other modules, export them from a separate, regular `<script>` block\n in the same file. To expose values to a parent component, use `defineExpose()`.\n\n TypeScript type exports, such as `export type` and `export interface`, are allowed,\n because they are removed when the code is compiled. TypeScript's `export =` and\n `export as namespace` forms are also allowed.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup>\n export const message = \"Hello\";\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n export default {};\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n const count = 1;\n export { count };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script lang=\"ts\">\n export const message = \"Hello\";\n </script>\n <script setup lang=\"ts\">\n export type Size = \"small\" | \"large\";\n export interface Props {\n   size: Size;\n }\n\n const count = 1;\n defineExpose({ count });\n </script>\n ```\n\n"
+          },
+          "noVueExposeAfterAwait": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noVueExposeAfterAwait",
+            "link": "https://biomejs.dev/linter/rules/no-vue-expose-after-await/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-expose-after-await"
+                }
+              }
+            ],
+            "docs": " Disallow calling `expose()` or `defineExpose()` after an `await` in `setup()`.\n\n `expose()` and `defineExpose()` choose which properties of a component a parent component\n can use through a template ref. Vue expects them to be called before the component's setup\n code pauses at its first `await`. The setup code is the `setup()` function, or all the code\n in `<script setup>`. A call that comes after the pause runs too late, so the parent\n component might not receive the exposed properties.\n\n This rule reports these calls when they come after an `await`:\n\n - `expose()` from the second parameter of `setup()`, written as `setup(props, { expose })`\n   or as `setup(props, context)` followed by `context.expose()`.\n - `defineExpose()` in `<script setup>`.\n\n An `await` inside a nested function doesn't count, because it doesn't pause the setup code.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   async setup(props, { expose }) {\n     await fetchUser();\n     expose({ reload });\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n await fetchUser();\n defineExpose({ reload });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   async setup(props, { expose }) {\n     expose({ reload });\n     await fetchUser();\n   },\n };\n </script>\n ```\n\n ```vue\n <script setup>\n defineExpose({ reload });\n await fetchUser();\n </script>\n ```\n\n"
           },
           "noVueLifecycleAfterAwait": {
             "deprecated": false,
@@ -5453,6 +8418,83 @@ export function GET() {
             ],
             "docs": " Disallow registering Vue lifecycle hooks after an `await` in `setup()`.\n\n Lifecycle hooks, such as `onMounted()` and `onUnmounted()`, attach code to the component\n whose `setup()` function is currently running. When `setup()` pauses at an `await`, Vue\n stops tracking which component is being set up. A lifecycle hook called after that point\n isn't attached to the component, so its code never runs.\n\n This rule reports calls to these functions imported from `vue` that come after an `await`\n in a component's `setup()` function: `onActivated`, `onBeforeMount`, `onBeforeUnmount`,\n `onBeforeUpdate`, `onDeactivated`, `onErrorCaptured`, `onMounted`, `onRenderTracked`,\n `onRenderTriggered`, `onUnmounted`, and `onUpdated`.\n\n A call that passes the component as the second argument is allowed, because it doesn't\n depend on the component that is currently being set up.\n\n Code inside `<script setup>` isn't checked, because Vue keeps track of the component\n across each `await` there.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n import { onMounted } from \"vue\";\n\n export default {\n   async setup() {\n     await fetchUser();\n     onMounted(() => {});\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n import { onMounted } from \"vue\";\n\n export default {\n   async setup() {\n     onMounted(() => {});\n     await fetchUser();\n   },\n };\n </script>\n ```\n\n"
           },
+          "noVueMixin": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueMixin",
+            "link": "https://biomejs.dev/linter/rules/no-vue-mixin/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "docs": " Disallow the `mixins` option in Vue components.\n\n A mixin is an object of component options, such as `data` or `methods`, that Vue merges\n into every component that lists it in `mixins`. Vue 3 still supports mixins, but they cause\n several problems:\n\n - It is hard to tell which mixin a property of the component comes from.\n - Two mixins, or a mixin and the component, can declare a property with the same name, and\n   one silently replaces the other.\n - Mixins often depend on properties that another mixin or the component is expected to\n   declare, without anything in the code that makes this visible.\n\n In Vue 3, share logic between components with composables instead. A composable is a\n function that uses the Composition API, such as `ref()` and `computed()`, and returns the\n values a component needs. The component calls it and names what it gets back, so every\n property has a visible origin.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n import counterMixin from \"./counterMixin\";\n\n export default {\n   mixins: [counterMixin],\n };\n </script>\n ```\n\n ```js,expect_diagnostic\n import { defineComponent } from \"vue\";\n import counterMixin from \"./counterMixin\";\n\n export default defineComponent({\n   mixins: [counterMixin],\n });\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n import { useCounter } from \"./useCounter\";\n\n const { count, increment } = useCounter();\n </script>\n ```\n\n ## Resources\n\n - [Composables](https://vuejs.org/guide/reusability/composables.html)\n - [Comparison of composables with mixins](https://vuejs.org/guide/reusability/composables.html#vs-mixins)\n\n"
+          },
+          "noVueMultipleObjectsInClass": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueMultipleObjectsInClass",
+            "link": "https://biomejs.dev/linter/rules/no-vue-multiple-objects-in-class/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-multiple-objects-in-class"
+                }
+              }
+            ],
+            "docs": " Disallow more than one object in an array passed to `:class`.\n\n In Vue, an object in a `:class` array adds each of its keys as a class when the\n matching value is truthy. Splitting these conditions over several objects in the same\n array makes it harder to see which classes depend on which conditions. Put them in a\n single object instead.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div :class=\"[{ active: isActive }, { disabled: isDisabled }]\" />\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div v-bind:class=\"['button', { active: isActive }, { disabled: isDisabled }]\" />\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div :class=\"[{ active: isActive, disabled: isDisabled }]\" />\n   <div :class=\"['button', { active: isActive }]\" />\n   <div :class=\"{ active: isActive, disabled: isDisabled }\" />\n </template>\n ```\n\n"
+          },
+          "noVueMultipleSlotArgs": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noVueMultipleSlotArgs",
+            "link": "https://biomejs.dev/linter/rules/no-vue-multiple-slot-args/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-multiple-slot-args"
+                }
+              }
+            ],
+            "docs": " Disallow passing more than one argument to a Vue slot.\n\n In a render function, `this.$slots.name(...)` renders the content that the parent component provides for the slot called `name`.\n When the parent writes that content in a template, it receives only the first argument as its slot props, so any other arguments are lost.\n Pass a single object that holds all the values instead.\n\n Spreading an array into a slot call, as in `this.$slots.default(...items)`, is also reported, because each item becomes a separate argument.\n\n The rule checks calls on `this.$slots`, or on a `const` variable that holds `this`, inside components defined with `export default { ... }` in a `.vue` file, `defineComponent()`, or `createApp()`.\n It also checks calls through a variable that holds a slot, such as `const item = this.$slots.item`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   render() {\n     return this.$slots.default(item, index);\n   }\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   render() {\n     return this.$slots.default(...items);\n   }\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   render() {\n     this.$slots.header();\n     this.$slots.footer(item);\n     return this.$slots.default({ item, index });\n   }\n };\n </script>\n ```\n"
+          },
+          "noVueMutatingProps": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noVueMutatingProps",
+            "link": "https://biomejs.dev/linter/rules/no-vue-mutating-props/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-mutating-props"
+                }
+              }
+            ],
+            "docs": " Disallow changing the props of a Vue component.\n\n Props pass data from a parent component down to a child. The parent owns that data, so the\n child should treat its props as read-only. Vue refuses to assign a new value to a prop and\n warns about it. Changing an object or array prop in place, for example by setting one of\n its properties or calling `push()` on it, does work, but it changes the parent's data\n without the parent knowing, which makes the data flow of the application hard to follow.\n\n Instead, emit an event so the parent changes the value itself, or copy the prop into a\n local `ref()` or computed property when the child needs a value of its own.\n\n This rule reports props that are assigned, incremented, deleted, bound with `v-model`, or\n changed in place with an array method such as `push()` or `sort()`, in the script and in\n the template.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     count: Number,\n   },\n   methods: {\n     increment() {\n       this.count++;\n     },\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n const props = defineProps({\n   items: Array,\n });\n\n function addItem() {\n   props.items.push(\"new item\");\n }\n </script>\n ```\n\n ```js,expect_diagnostic\n import { defineComponent } from \"vue\";\n\n export default defineComponent({\n   props: {\n     user: Object,\n   },\n   setup(props) {\n     props.user.name = \"Alice\";\n   },\n });\n ```\n\n ```vue,expect_diagnostic,ignore\n <script setup>\n defineProps({\n   value: String,\n });\n </script>\n\n <template>\n   <input v-model=\"value\" />\n </template>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n import { ref } from \"vue\";\n\n const props = defineProps({\n   count: Number,\n });\n const emit = defineEmits([\"update:count\"]);\n\n const localCount = ref(props.count);\n\n function increment() {\n   localCount.value++;\n   emit(\"update:count\", props.count + 1);\n }\n </script>\n\n <template>\n   <input :value=\"count\" @input=\"emit('update:count', $event.target.value)\" />\n </template>\n ```\n\n"
+          },
+          "noVueRefObjectReactivityLoss": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueRefObjectReactivityLoss",
+            "link": "https://biomejs.dev/linter/rules/no-vue-ref-object-reactivity-loss/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "no-ref-object-reactivity-loss"
+                }
+              }
+            ],
+            "docs": " Disallow reading the value of a Vue ref in a place where the read runs only once.\n\n A ref is a Vue object that holds a value that can change, such as the result of `ref()`,\n `shallowRef()`, `computed()`, `customRef()`, `toRef()`, `toRefs()`, `useTemplateRef()`, or\n `defineModel()`. Its current value is stored in its `.value` property.\n\n Reading `.value` gives you a copy of the value at that moment. When the read happens in the\n same function that created the ref, for example directly inside `<script setup>` or\n `setup()`, it runs only once. The copy keeps its first value and does not update when the\n ref changes later. This is called losing reactivity.\n\n The rule reports these reads of a ref's value:\n - reading `.value`, as in `const total = count.value`;\n - destructuring `value`, as in `const { value } = count`.\n\n Reads inside a nested function, such as a `computed()` getter, a `watch()` callback, or an\n event handler, are allowed, because Vue runs that function again when the ref changes.\n A function that is called right where it is defined, such as `(() => { ... })()`, runs\n right away, so reads inside it are reported too. Async functions and generator functions\n called this way are not reported.\n\n Writing to `.value`, as in `count.value = 1` or `count.value++`, is allowed.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { ref } from \"vue\";\n\n const count = ref(0);\n const doubled = count.value * 2;\n ```\n\n ```js,expect_diagnostic\n import { ref } from \"vue\";\n\n const count = ref(0);\n const { value } = count;\n ```\n\n ```js,expect_diagnostic\n import { toRefs } from \"vue\";\n\n const { title } = toRefs(props);\n console.log(title.value);\n ```\n\n ### Valid\n\n ```js\n import { computed, ref, watch } from \"vue\";\n\n const count = ref(0);\n const doubled = computed(() => count.value * 2);\n\n watch(count, () => {\n     console.log(count.value);\n });\n\n function increment() {\n     count.value++;\n }\n\n count.value = 10;\n ```\n\n ## See Also\n\n - To find refs used without `.value`, see [`noVueRefAsOperand`](https://biomejs.dev/linter/rules/no-vue-ref-as-operand/).\n - To find destructured `props` in `setup()`, see [`noVueSetupPropsReactivityLoss`](https://biomejs.dev/linter/rules/no-vue-setup-props-reactivity-loss/).\n\n"
+          },
           "noVueRequiredPropWithDefault": {
             "deprecated": false,
             "version": "2.6.0",
@@ -5470,6 +8512,40 @@ export function GET() {
             ],
             "docs": " Disallow props that are both required and have a default value.\n\n A prop with a default value can be omitted, because Vue falls back to the default value.\n Marking such a prop as required is contradictory: parent components are expected to always\n pass a required prop, so its default value should never be needed.\n\n This rule checks props declared with the `props` option, with `defineProps()`, and with\n type-based `defineProps<T>()` whose defaults are provided through `withDefaults()` or\n props destructuring.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const props = withDefaults(\n   defineProps<{\n     name: string;\n   }>(),\n   {\n     name: \"Foo\",\n   },\n );\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const { name = \"Foo\" } = defineProps<{\n   name: string;\n }>();\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     name: {\n       required: true,\n       default: \"Foo\",\n     },\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup lang=\"ts\">\n const props = withDefaults(\n   defineProps<{\n     name?: string;\n     age: number;\n   }>(),\n   {\n     name: \"Foo\",\n   },\n );\n </script>\n ```\n\n ```vue\n <script setup>\n const props = defineProps({\n   name: {\n     required: false,\n     default: \"Foo\",\n   },\n   age: {\n     required: true,\n   },\n });\n </script>\n ```\n\n"
           },
+          "noVueRestrictedCallAfterAwait": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueRestrictedCallAfterAwait",
+            "link": "https://biomejs.dev/linter/rules/no-vue-restricted-call-after-await/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-restricted-call-after-await"
+                }
+              }
+            ],
+            "docs": " Disallow calling configured functions after an `await` in `setup()`.\n\n Some functions, such as `useI18n()` from `vue-i18n`, need to know which component is\n being set up. Vue only keeps track of that while `setup()` runs without pausing. Once\n `setup()` pauses at an `await`, these functions can no longer find the component, so they\n fail or behave incorrectly.\n\n This rule reports calls to the functions listed in the [`functions`](#functions) option\n that come after an `await` in a component's `setup()` function. It does nothing until you\n list at least one function.\n\n Code inside `<script setup>` isn't checked, because Vue keeps track of the component\n across each `await` there.\n\n ## Examples\n\n The examples below use the following configuration:\n\n ```json,options\n {\n     \"options\": {\n         \"functions\": [{ \"module\": \"vue-i18n\", \"path\": \"useI18n\" }]\n     }\n }\n ```\n\n ### Invalid\n\n ```vue,use_options,expect_diagnostic\n <script>\n import { useI18n } from \"vue-i18n\";\n\n export default {\n   async setup() {\n     await fetchUser();\n     const { t } = useI18n();\n     return { t };\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue,use_options\n <script>\n import { useI18n } from \"vue-i18n\";\n\n export default {\n   async setup() {\n     const { t } = useI18n();\n     await fetchUser();\n     return { t };\n   },\n };\n </script>\n ```\n\n ## Options\n\n ### `functions`\n\n Default: `[]`\n\n The functions that must not be called after an `await` in `setup()`. Each entry is an\n object with these properties:\n\n - `module`: The module that exports the function, written the same way as in the `import`\n   statement. This property is required.\n - `path`: The name the function is exported as. Use a list of names when the function is a\n   property of an exported object: `[\"bar\", \"baz\"]` matches `bar.baz()` for\n   `import { bar } from \"...\"`. Defaults to `\"default\"`, which matches the module's default\n   export.\n - `message`: A custom message to show in place of the default message.\n\n ```json,options\n {\n     \"options\": {\n         \"functions\": [\n             { \"module\": \"vue-i18n\", \"path\": \"useI18n\" },\n             { \"module\": \"my-store\", \"path\": [\"store\", \"use\"], \"message\": \"Call store.use() before the first await.\" },\n             { \"module\": \"my-plugin\" }\n         ]\n     }\n }\n ```\n\n ```vue,use_options,expect_diagnostic\n <script>\n import { store } from \"my-store\";\n\n export default {\n   async setup() {\n     await fetchUser();\n     store.use();\n   },\n };\n </script>\n ```\n\n ```vue,use_options,expect_diagnostic\n <script>\n import usePlugin from \"my-plugin\";\n\n export default {\n   async setup() {\n     await fetchUser();\n     usePlugin();\n   },\n };\n </script>\n ```\n\n ## See Also\n\n - [`noVueLifecycleAfterAwait`](https://biomejs.dev/linter/rules/no-vue-lifecycle-after-await/) reports Vue lifecycle hooks, such as `onMounted()`, that are registered after an `await` in `setup()`.\n\n"
+          },
+          "noVueRestrictedComponentOptions": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noVueRestrictedComponentOptions",
+            "link": "https://biomejs.dev/linter/rules/no-vue-restricted-component-options/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "no-restricted-component-options"
+                }
+              }
+            ],
+            "docs": " Disallow configured options in Vue components.\n\n A Vue component is described by an object of options, such as `props`, `data` or\n `mounted`. Some projects want to avoid certain options, for example options that a\n library no longer supports, or options the team decided to stop using.\n\n This rule reports the options listed in the [`componentOptions`](#componentoptions)\n option. It checks the object passed to `defineComponent()` or `createApp()`, the object\n exported by default from the `<script>` block of a `.vue` file, and the object passed to\n `defineOptions()` in `<script setup>`. It does nothing until you list at least one option.\n\n ## Examples\n\n The examples below use the following configuration:\n\n ```json,options\n {\n     \"options\": {\n         \"componentOptions\": [\"init\", [\"props\", \"*\", \"twoWay\"]]\n     }\n }\n ```\n\n ### Invalid\n\n ```vue,use_options,expect_diagnostic\n <script>\n export default {\n   init() {},\n };\n </script>\n ```\n\n ```vue,use_options,expect_diagnostic\n <script>\n export default {\n   props: {\n     name: { type: String, twoWay: true },\n   },\n };\n </script>\n ```\n\n ```vue,use_options,expect_diagnostic\n <script setup>\n defineOptions({\n   init() {},\n });\n </script>\n ```\n\n ### Valid\n\n ```vue,use_options\n <script>\n export default {\n   beforeCreate() {},\n   props: {\n     name: { type: String, required: true },\n   },\n };\n </script>\n ```\n\n ## Options\n\n ### `componentOptions`\n\n Default: `[]`\n\n The component options that must not be used. Each entry is one of the following:\n\n - The name of an option, such as `\"init\"`.\n - A list of names that leads to an option inside other options. For example,\n   `[\"props\", \"name\", \"twoWay\"]` matches `twoWay` in `props: { name: { twoWay: true } }`.\n   The name `\"*\"` matches any property, including spread properties such as `...other`\n   and properties whose name is computed, such as `[key]`.\n - An object with these properties:\n   - `name`: The name of the option, or a list of names as described above. This property\n     is required.\n   - `message`: A custom message to show in place of the default message.\n\n Names must match the property names exactly.\n\n ```json,options\n {\n     \"options\": {\n         \"componentOptions\": [\n             { \"name\": \"init\", \"message\": \"Use beforeCreate() instead.\" },\n             { \"name\": [\"props\", \"*\", \"twoWay\"], \"message\": \"Two-way props are not supported.\" }\n         ]\n     }\n }\n ```\n\n ```vue,use_options,expect_diagnostic\n <script>\n export default {\n   init() {},\n };\n </script>\n ```\n\n ```vue,use_options\n <script>\n export default {\n   beforeCreate() {},\n   props: {\n     name: { type: String },\n   },\n };\n </script>\n ```\n\n"
+          },
           "noVueShadowNativeEvents": {
             "deprecated": false,
             "version": "2.6.0",
@@ -5486,6 +8562,125 @@ export function GET() {
               }
             ],
             "docs": " Disallow Vue component events named after built-in browser events.\n\n A component can send its own events to its parent with `emit`. When such an event has the\n same name as a browser event, like `click` or `keydown`, it looks like the browser event but\n works differently:\n\n - The listener receives whatever value the component passes to `emit`, instead of the\n   browser's `Event` object.\n - The event only reaches the parent that listens to the component. Most browser events also\n   reach every element that contains the element where they happened.\n - Modifiers that act on the browser's `Event` object, such as `@click.stop` and\n   `@click.prevent`, do nothing unless the component passes that object along.\n\n Give the event a name that describes what happened in the component, such as `save` or\n `update:modelValue`.\n\n This rule checks the event names listed in the `emits` option and in `defineEmits()`. It\n also checks the event names passed to `this.$emit()`, to the `emit` function that `setup()`\n receives, to the function returned by `defineEmits()`, and to `$emit()` in templates.\n Uppercase and lowercase letters are treated the same, so `Click` is reported too.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup>\n defineEmits([\"click\"]);\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n defineEmits<{ keydown: [key: string] }>();\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   methods: {\n     onClick() {\n       this.$emit(\"change\", 42);\n     },\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n const emit = defineEmits([\"save\"]);\n emit(\"save\");\n </script>\n ```\n\n"
+          },
+          "noVueSideEffectsInComputed": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noVueSideEffectsInComputed",
+            "link": "https://biomejs.dev/linter/rules/no-vue-side-effects-in-computed/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "no-side-effects-in-computed-properties"
+                }
+              }
+            ],
+            "docs": " Disallow changing state inside Vue computed properties.\n\n A computed property should only calculate a value from other values and return it. Vue\n decides when to run it: it may run it many times, or reuse the last result without running\n it at all. When a computed property also changes state, such as assigning to a variable or\n sorting an array, those changes happen at times that are hard to predict, and the\n component becomes hard to understand.\n\n This rule reports code in the function that calculates a computed property when that code:\n\n - assigns to, increments, or deletes a property of the component (`this.count++`), or of\n   a variable declared in `setup()` or in `<script setup>` (`user.value.name = \"\"`);\n - calls an array method that changes the array itself instead of returning a new one:\n   `copyWithin()`, `fill()`, `pop()`, `push()`, `reverse()`, `shift()`, `sort()`,\n   `splice()` or `unshift()`;\n - passes such a value as the first argument of `Object.assign()`, which changes it.\n\n Changes to variables declared inside the computed property are allowed, because no other\n code can see them. A computed property can also have a `set` function, which runs when a\n new value is assigned to the property. That function isn't checked, because changing state\n is its purpose.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   computed: {\n     reversedItems() {\n       return this.items.reverse();\n     },\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n import { computed, ref } from \"vue\";\n\n const count = ref(0);\n const doubled = computed(() => {\n   count.value++;\n   return count.value * 2;\n });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n import { computed, ref } from \"vue\";\n\n const items = ref([]);\n const reversedItems = computed(() => [...items.value].reverse());\n const total = computed(() => {\n   let sum = 0;\n   for (const item of items.value) {\n     sum += item.price;\n   }\n   return sum;\n });\n </script>\n ```\n\n"
+          },
+          "noVueThisInBeforeRouteEnter": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueThisInBeforeRouteEnter",
+            "link": "https://biomejs.dev/linter/rules/no-vue-this-in-before-route-enter/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-this-in-before-route-enter"
+                }
+              }
+            ],
+            "docs": " Disallow `this` in the `beforeRouteEnter` navigation guard of a Vue component.\n\n Vue Router calls `beforeRouteEnter` before it creates the component, so the component\n doesn't exist yet and `this` is `undefined`. Reading a property through `this`, such as\n `this.loadUser()`, throws a `TypeError` when the user navigates to the page.\n\n To use the component, pass a callback to `next`. Vue Router calls it with the component\n once the navigation is confirmed.\n\n The rule checks `beforeRouteEnter` when it is written as a method or a `function`\n expression, in `export default {}`, `defineComponent()`, `createApp()`, and\n `defineOptions()` in `<script setup>`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   beforeRouteEnter(to, from, next) {\n     this.loadUser(to.params.id);\n     next();\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   beforeRouteEnter(to, from, next) {\n     next((vm) => {\n       vm.loadUser(to.params.id);\n     });\n   },\n   beforeRouteUpdate(to) {\n     this.loadUser(to.params.id);\n   },\n };\n </script>\n ```\n\n"
+          },
+          "noVueThisInTemplate": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueThisInTemplate",
+            "link": "https://biomejs.dev/linter/rules/no-vue-this-in-template/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "this-in-template"
+                }
+              }
+            ],
+            "docs": " Disallow `this` in Vue templates.\n\n Vue templates can read the properties of the component directly. Writing `this.count`\n in a template does the same thing as writing `count`, so `this` only adds noise.\n\n The rule doesn't report `this.name` when writing `name` alone would mean something else,\n for example when a `v-for` or `v-slot` variable, or a function parameter, has the same name.\n\n :::note\n This rule reads Vue templates, which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`. Without that setting, the rule reports nothing.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <a :href=\"this.url\">{{ text }}</a>\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <p>{{ this.text }}</p>\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <button @click=\"this.count++\">Add</button>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <a :href=\"url\">{{ text }}</a>\n   <button @click=\"count++\">Add</button>\n   <!-- `item` alone would be the `v-for` variable. -->\n   <p v-for=\"item in items\">{{ this.item }}</p>\n </template>\n ```\n"
+          },
+          "noVueUndeclaredEmits": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueUndeclaredEmits",
+            "link": "https://biomejs.dev/linter/rules/no-vue-undeclared-emits/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-explicit-emits"
+                }
+              }
+            ],
+            "docs": " Require Vue components to declare the events they emit.\n\n A component lists the events it can emit with the `emits` option or with `defineEmits()`.\n This list tells other developers which events they can listen for. It also tells Vue\n which listeners belong to the component: a listener for an event that is not in the\n list, such as `@close`, is also added to the root element of the component. If that\n element sends a native event with the same name, the listener runs a second time.\n\n This rule reports each event that is emitted with a name the component does not\n declare. Events are emitted with `this.$emit('name')`, with the `emit` function of the\n `setup()` context, with the function that `defineEmits()` returns, and with\n `$emit('name')` in the template.\n\n An event named `update:name` counts as declared when the component declares a model\n called `name` with `defineModel()`, because Vue declares that event for the model.\n\n :::note\n In `.vue` files, this rule needs to read the template to check the events the template\n emits, which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`. Without that setting, the rule only checks the events emitted in the\n `<script>` block.\n :::\n\n The rule doesn't report an event when it can't know every event the component declares.\n That is the case when:\n\n - the list of events is not written directly in the component, as in `emits: eventNames`\n   or `emits: [...baseEvents]`;\n - `defineEmits()` uses a TypeScript type that is imported or can't be read;\n - code written elsewhere adds to the component: `mixins`, `extends`, an object copied\n   into the options with `...`, or a `<script src>` block.\n\n The rule also ignores events whose name is not written as a string, as in\n `emit(eventName)`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { defineComponent } from \"vue\";\n\n export default defineComponent({\n   emits: [\"change\"],\n   methods: {\n     close() {\n       this.$emit(\"close\");\n     },\n   },\n });\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n const emit = defineEmits([\"change\"]);\n\n function close() {\n   emit(\"close\");\n }\n </script>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <button @click=\"$emit('close')\">Close</button>\n </template>\n\n <script setup>\n defineEmits([\"change\"]);\n </script>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <button @click=\"$emit('close')\">Close</button>\n </template>\n\n <script setup>\n const emit = defineEmits([\"change\", \"close\"]);\n\n function onInput(value) {\n   emit(\"change\", value);\n }\n </script>\n ```\n\n"
+          },
+          "noVueUndeclaredProperties": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noVueUndeclaredProperties",
+            "link": "https://biomejs.dev/linter/rules/no-vue-undeclared-properties/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "no-undef-properties"
+                }
+              }
+            ],
+            "docs": " Disallow using properties that a Vue component doesn't declare.\n\n A component's template and its `this` can only use what the component declares: its\n props, data, computed properties, methods, injected values, the values its `setup()`\n function returns, and the variables of `<script setup>`. Using any other name gives\n `undefined`. This usually means the name has a typo, or the declaration was removed or\n never written.\n\n This rule reports such names in the template, in `this.name` inside the component's\n options, and in `props.name` when `props` is the object returned by `defineProps()` or\n passed to `setup()`. It also reports names written as strings in the `watch` and `expose`\n options, and members that a data property doesn't have when its value is an object\n written in place, such as `user.nmae` when `data()` returns `{ user: { name: \"\" } }`.\n\n Names that start with `$`, such as `$route` or `$t`, are never reported, because plugins\n commonly add properties with these names to every component.\n\n :::note\n In `.vue` files, this rule needs to read the template, which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`. Without that setting, the rule only checks the script.\n :::\n\n The rule reports nothing for a component when it can't know everything the component\n declares. That is the case when:\n\n - the component uses `mixins` or `extends`;\n - an object is copied into the options with `...`, as in `computed: { ...mapState([\"user\"]) }`;\n - an option such as `data` or `setup` returns something other than an object written\n   in place, as in `return toRefs(state)`;\n - the props are declared with a TypeScript type that is imported from another file;\n - the component has a `<script src>` block.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { defineComponent } from \"vue\";\n\n export default defineComponent({\n   data() {\n     return { count: 0 };\n   },\n   methods: {\n     increment() {\n       this.cnt++;\n     },\n   },\n });\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n const props = defineProps([\"name\"]);\n console.log(props.title);\n </script>\n ```\n\n ```vue,expect_diagnostic,ignore\n <script setup>\n const count = 0;\n </script>\n\n <template>\n   <p>{{ cnt }}</p>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   props: [\"name\"],\n   data() {\n     return { count: 0 };\n   },\n   methods: {\n     increment() {\n       this.count++;\n     },\n   },\n };\n </script>\n\n <template>\n   <button @click=\"increment\">{{ name }}: {{ count }} {{ $t(\"clicks\") }}</button>\n </template>\n ```\n\n ## Options\n\n ### `ignore`\n\n A list of property names that are never reported. Use it for properties that a plugin\n adds to every component, when their names don't start with `$`.\n\n Default: `[]`\n\n ```json,options\n {\n     \"options\": {\n         \"ignore\": [\"i18n\"]\n     }\n }\n ```\n\n ```js,use_options\n import { defineComponent } from \"vue\";\n\n export default defineComponent({\n   methods: {\n     greet() {\n       return this.i18n.translate(\"hello\");\n     },\n   },\n });\n ```\n\n ## See Also\n\n - [`noUndeclaredVariables`](https://biomejs.dev/linter/rules/no-undeclared-variables/)\n   reports variables that are not declared anywhere, including in Vue templates.\n\n"
+          },
+          "noVueUnusedEmitDeclarations": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noVueUnusedEmitDeclarations",
+            "link": "https://biomejs.dev/linter/rules/no-vue-unused-emit-declarations/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-unused-emit-declarations"
+                }
+              }
+            ],
+            "docs": " Disallow declaring events that a Vue component never emits.\n\n A component lists the events it can emit with the `emits` option or with `defineEmits()`.\n An event that is declared but never emitted misleads the people who use the component:\n they can listen for the event, but their listener is never called. Such a declaration is\n usually left behind when the code that emitted the event was removed.\n\n This rule reports a declared event when neither the script nor the template of the\n component emits it. In the template, events are emitted with `$emit('name')` or with the\n function that `defineEmits()` returns.\n\n An event named `update:name` counts as emitted when the component declares a model called\n `name` with `defineModel()`, because Vue emits that event whenever the model changes.\n\n :::note\n In `.vue` files, this rule needs to read the template, which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`. Without that setting, the rule only checks components defined in JavaScript\n and TypeScript files.\n :::\n\n The rule reports nothing for a component when it can't know every event the component\n emits. That is the case when:\n\n - an event name is not written as a string, as in `emit(eventName)`;\n - the function that emits events, the `setup()` context, or the component itself (`this`)\n   is stored or handed to other code, as in `useForm(emit)`;\n - code written elsewhere runs as part of the component and can emit the events too:\n   `mixins`, `extends`, an object copied into the options with `...`, a `setup` function\n   that is not written inside the component, or a `<script src>` block;\n - the template can't be read, because it is kept in another file, written in a language\n   other than HTML, or given as a string in the `template` option;\n - the component is an app created with `createApp()`, whose template can be written in\n   the page.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { defineComponent } from \"vue\";\n\n export default defineComponent({\n   emits: [\"change\", \"close\"],\n   methods: {\n     close() {\n       this.$emit(\"close\");\n     },\n   },\n });\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const emit = defineEmits<{\n   change: [value: string];\n }>();\n </script>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <button @click=\"$emit('close')\">Close</button>\n </template>\n\n <script setup>\n const emit = defineEmits([\"change\", \"close\"]);\n\n function onInput(value) {\n   emit(\"change\", value);\n }\n </script>\n ```\n\n"
+          },
+          "noVueWatchAfterAwait": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noVueWatchAfterAwait",
+            "link": "https://biomejs.dev/linter/rules/no-vue-watch-after-await/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "no-watch-after-await"
+                }
+              }
+            ],
+            "docs": " Disallow creating Vue watchers after an `await` in `setup()`.\n\n A watcher created with `watch()` or `watchEffect()` belongs to the component whose\n `setup()` function is currently running, and Vue stops it when that component is removed\n from the page. When `setup()` pauses at an `await`, Vue stops tracking which component is\n being set up. A watcher created after that point doesn't belong to any component, so it\n keeps running after the component is gone.\n\n A watcher is allowed when the function it returns is stored or passed somewhere, for example\n `const stop = watch(...)`, because that function can be called later to stop the watcher.\n\n Code inside `<script setup>` isn't checked, because Vue keeps track of the component\n across each `await` there.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n import { watch } from \"vue\";\n\n export default {\n   async setup() {\n     await fetchUser();\n     watch(source, () => {});\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n import { watch } from \"vue\";\n\n export default {\n   async setup() {\n     watch(source, () => {});\n     await fetchUser();\n     const stop = watch(source, () => {});\n   },\n };\n </script>\n ```\n\n"
           },
           "noXorAsExponentiation": {
             "deprecated": false,
@@ -5520,6 +8715,40 @@ export function GET() {
               }
             ],
             "docs": " Disallow number literals with zero fractions or dangling dots.\n\n There is no difference in JavaScript between, for example, `1`, `1.0`, and `1.`.\n This rule suggests the shorter form for consistency and brevity.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const foo = 1.0;\n ```\n\n ```js,expect_diagnostic\n const foo = 1.;\n ```\n\n ```js,expect_diagnostic\n const foo = 123.00e20;\n ```\n\n ### Valid\n\n ```js\n const foo = 1;\n const bar = -1.1;\n const baz = 123.456;\n const qux = 1e3;\n ```\n\n"
+          },
+          "useAccessorPairs": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useAccessorPairs",
+            "link": "https://biomejs.dev/linter/rules/use-accessor-pairs/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "accessor-pairs"
+                }
+              }
+            ],
+            "docs": " Require a getter for every setter in objects and classes.\n\n A property that has a setter but no getter can be written but not read:\n reading it always returns `undefined`. This is rarely what you want and\n usually means the getter was forgotten.\n\n This rule checks setters in object literals and classes. Static and\n instance members of a class are checked separately, so a `static` getter\n doesn't pair with an instance setter.\n\n The rule also checks property descriptors passed to `Object.create()`,\n `Object.defineProperty()`, `Object.defineProperties()`, and\n `Reflect.defineProperty()`: a descriptor with a `set` function must also\n have a `get` function.\n\n Getters without setters are allowed, because read-only properties are common.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const user = {\n     set name(value) {\n         this._name = value;\n     },\n };\n ```\n\n ```js,expect_diagnostic\n class User {\n     set name(value) {\n         this._name = value;\n     }\n }\n ```\n\n ```js,expect_diagnostic\n Object.defineProperty(user, \"name\", {\n     set(value) {\n         this._name = value;\n     },\n });\n ```\n\n ### Valid\n\n ```js\n const user = {\n     get name() {\n         return this._name;\n     },\n     set name(value) {\n         this._name = value;\n     },\n };\n\n class Counter {\n     get count() {\n         return this._count;\n     }\n }\n\n Object.defineProperty(user, \"name\", {\n     get() {\n         return this._name;\n     },\n     set(value) {\n         this._name = value;\n     },\n });\n ```\n\n ## See Also\n\n - If you want getters and setters for the same property to be next to each other, see [`useGroupedAccessorPairs`](https://biomejs.dev/linter/rules/use-grouped-accessor-pairs/).\n\n"
+          },
+          "useAtomicUpdates": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "useAtomicUpdates",
+            "link": "https://biomejs.dev/linter/rules/use-atomic-updates/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslint": "require-atomic-updates"
+                }
+              }
+            ],
+            "docs": " Disallow assignments that can be based on outdated values because of `await` or `yield`.\n\n A function pauses at every `await` and `yield`, and other code can run\n during the pause. If the function reads a variable, pauses, and then\n assigns a new value computed from what it read before the pause, the\n assignment can undo a change that other code made in the meantime.\n\n ```js,expect_diagnostic\n let total = 0;\n\n async function addToTotal(getAmount) {\n     // `total` is read here, before `getAmount()` finishes.\n     total += await getAmount();\n }\n\n // Both calls read `total` while it's still 0, so one of the amounts is lost.\n await Promise.all([addToTotal(getFirstAmount), addToTotal(getSecondAmount)]);\n ```\n\n The rule also reports assignments to properties of objects that other code\n can access, such as parameters and variables declared outside of the function.\n\n Variables that are declared inside the function and aren't used by any\n other function are ignored, because no other code can change them.\n Variables that aren't declared in the file, such as `window` or `process`,\n are ignored too.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n let total = 0;\n\n async function addToTotal(getAmount) {\n     total = total + await getAmount();\n }\n ```\n\n ```js,expect_diagnostic\n let count = 0;\n\n async function refresh() {\n     const previous = count;\n     await reload();\n     count = previous + 1;\n }\n ```\n\n ```js,expect_diagnostic\n async function addBonus(player) {\n     player.score += await fetchBonus();\n }\n ```\n\n ```js,expect_diagnostic\n let ids = [];\n\n function* collect() {\n     ids = ids.concat(yield);\n }\n ```\n\n ### Valid\n\n ```js\n let total = 0;\n\n async function addToTotal(getAmount) {\n     const amount = await getAmount();\n     total += amount;\n }\n\n async function sum(getAmount) {\n     let localTotal = 0;\n     localTotal += await getAmount();\n     return localTotal;\n }\n\n async function addBonus(player) {\n     const bonus = await fetchBonus();\n     player.score += bonus;\n }\n ```\n\n"
           },
           "useAwaitThenable": {
             "deprecated": false,
@@ -5572,6 +8801,64 @@ export function GET() {
             ],
             "docs": " Enforce the use of bigint literals over the `BigInt()` constructor.\n\n A bigint literal with the `n` suffix is more concise than calling `BigInt()`\n with a number or string literal, and it is evaluated at parse time rather than\n converted at runtime.\n\n The rule only reports calls whose argument is a number or string literal that\n can be expressed as a bigint literal. Calls with a computed argument are ignored.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const bigint = BigInt(1);\n ```\n\n ```js,expect_diagnostic\n const large = BigInt(\"9007199254740993\");\n ```\n\n ```js,expect_diagnostic\n const hex = BigInt(\"0xFF\");\n ```\n\n ```js,expect_diagnostic\n const negative = BigInt(-1);\n ```\n\n ### Valid\n\n ```js\n const bigint = 1n;\n const large = 9007199254740993n;\n const hex = 0xFFn;\n const computed = BigInt(getSomeNumber());\n const fraction = BigInt(1.5);\n ```\n\n"
           },
+          "useBiomeKindSets": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useBiomeKindSets",
+            "link": "https://biomejs.dev/linter/rules/use-biome-kind-sets/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "docs": " Require kind sets instead of comparing kind names one by one in Biome JS plugins.\n\n In a [Biome JS plugin](https://biomejs.dev/linter/plugins/), every node and token has\n a `kind`, which is a string such as `\"JS_CALL_EXPRESSION\"` or `\"IDENT\"`. To check whether\n a node has one of several kinds, plugins can create a kind set with `nodeKinds()`, or\n `tokenKinds()` for tokens, from `@biomejs/runtime/plugin`, and call its `has()` method.\n\n A kind set checks the kind of a node or token directly, without comparing strings, so it's\n faster. In TypeScript, a `has()` check also tells TypeScript which kinds of node the value\n can be, just as the comparisons do.\n\n This rule reports checks of the same node or token against two or more kind names:\n\n - comparisons joined with `||`, such as `node.kind === \"A\" || node.kind === \"B\"`;\n - negated comparisons joined with `&&`, such as `node.kind !== \"A\" && node.kind !== \"B\"`;\n - `includes()` calls on an array of kind names, such as `[\"A\", \"B\"].includes(node.kind)`;\n - `has()` calls on a `Set` of kind names, such as `new Set([\"A\", \"B\"]).has(node.kind)`.\n\n The kind names, the array, and the `Set` can also be stored in `const` variables, such as\n `const CALL = \"JS_CALL_EXPRESSION\"`.\n\n The rule only reports a check when every string is a node kind, or every string is a\n token kind. Other objects in the plugin API also have a `kind` property, such as\n `context.sourceType.language`. Their values aren't syntax kinds, so the rule ignores\n them.\n\n Create each kind set once, in a constant at the top level of the plugin, and reuse it.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n if (node.kind === \"JS_CALL_EXPRESSION\" || node.kind === \"JS_NEW_EXPRESSION\") {}\n ```\n\n ```js,expect_diagnostic\n if (token.kind !== \"EQ2\" && token.kind !== \"NEQ\") {}\n ```\n\n ```js,expect_diagnostic\n const CALLS = [\"JS_CALL_EXPRESSION\", \"JS_NEW_EXPRESSION\"];\n if (CALLS.includes(node.kind)) {}\n ```\n\n ```js,expect_diagnostic\n const CALLS = new Set([\"JS_CALL_EXPRESSION\", \"JS_NEW_EXPRESSION\"]);\n if (CALLS.has(node.kind)) {}\n ```\n\n ### Valid\n\n ```js\n import { nodeKinds } from \"@biomejs/runtime/plugin\";\n\n const CALLS = nodeKinds(\"JS_CALL_EXPRESSION\", \"JS_NEW_EXPRESSION\");\n if (CALLS.has(node)) {}\n\n if (node.kind === \"JS_CALL_EXPRESSION\") {}\n\n const language = context.sourceType.language;\n if (language.kind === \"javascript\" || language.kind === \"typescript\") {}\n ```\n\n ## See Also\n\n - To avoid creating the same kind set again every time a function runs, see [`useBiomeTopLevelTypes`](https://biomejs.dev/linter/rules/use-biome-top-level-types/).\n\n"
+          },
+          "useBiomeTopLevelTypes": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useBiomeTopLevelTypes",
+            "link": "https://biomejs.dev/linter/rules/use-biome-top-level-types/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "docs": " Require kind sets in Biome JS plugins to be created at the top level of the module.\n\n In a [Biome JS plugin](https://biomejs.dev/linter/plugins/), `nodeKinds()` and\n `tokenKinds()` from `@biomejs/runtime/plugin` create kind sets, and the `union()` method\n of a kind set creates a new set from two sets. Creating a set takes time.\n\n Code inside a function, such as the `run()` function of a rule, can run many times, for\n example once for every matching node in every file. Creating the same set again on each\n call repeats that work. Create each set once, in a constant at the top level of the\n plugin, and reuse it.\n\n This rule reports calls to `nodeKinds()`, `tokenKinds()`, and `union()` inside functions,\n and in class fields that aren't `static`, because those fields are set again for every new\n instance of the class. The rule only checks `nodeKinds()` and `tokenKinds()` when they're\n imported from `@biomejs/runtime/plugin`, and `union()` when it's called on a kind set that\n the rule can see being created.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { defineRule, nodeKinds } from \"@biomejs/runtime/plugin\";\n\n export const rule = defineRule({\n     run(node) {\n         const CALLS = nodeKinds(\"JS_CALL_EXPRESSION\", \"JS_NEW_EXPRESSION\");\n         return CALLS.has(node.parent);\n     },\n });\n ```\n\n ```js,expect_diagnostic\n import { nodeKinds } from \"@biomejs/runtime/plugin\";\n\n const CALLS = nodeKinds(\"JS_CALL_EXPRESSION\", \"JS_NEW_EXPRESSION\");\n const IMPORTS = nodeKinds(\"JS_IMPORT_CALL_EXPRESSION\");\n\n function isCallOrImport(node) {\n     return CALLS.union(IMPORTS).has(node);\n }\n ```\n\n ### Valid\n\n ```js\n import { defineRule, nodeKinds } from \"@biomejs/runtime/plugin\";\n\n const CALLS = nodeKinds(\"JS_CALL_EXPRESSION\", \"JS_NEW_EXPRESSION\");\n const CALLS_AND_IMPORTS = CALLS.union(nodeKinds(\"JS_IMPORT_CALL_EXPRESSION\"));\n\n export const rule = defineRule({\n     run(node) {\n         return CALLS_AND_IMPORTS.has(node.parent);\n     },\n });\n ```\n\n ## See Also\n\n - To use kind sets instead of comparing kind names one by one, see [`useBiomeKindSets`](https://biomejs.dev/linter/rules/use-biome-kind-sets/).\n\n"
+          },
+          "useBlockStatementOverIife": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useBlockStatementOverIife",
+            "link": "https://biomejs.dev/linter/rules/use-block-statement-over-iife/javascript",
+            "recommended": true,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-block-statement-over-iife"
+                }
+              }
+            ],
+            "docs": " Prefer block statements over functions that are called immediately only to create a scope.\n\n A function that is called as soon as it is created is known as an immediately invoked\n function expression (IIFE). Before `let` and `const` existed, wrapping code in such a\n function was the only way to stop its variables from being visible to the code around it.\n\n Variables declared with `let`, `const`, or `class` are only visible inside the block\n statement (code wrapped in `{` and `}`) that contains them. A block statement therefore\n hides variables in the same way, with less code and without a function call.\n\n This rule only reports functions that a block statement can replace without changing how\n the code behaves. It ignores a function that is called immediately when:\n\n - the result of the call is used, or the call passes arguments;\n - the function has a name, has parameters, is `async`, or is a generator;\n - the function contains a `return` statement, a `var` declaration, a call to `eval`, or a\n   directive such as `\"use strict\"`;\n - the function is declared with the `function` keyword and uses `this`, `arguments`, or\n   `new.target`;\n - the function contains a function declaration, and the file is a script instead of a\n   module, such as a `.cjs` file.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n (() => {\n     const value = getValue();\n     run(value);\n })();\n ```\n\n ```js,expect_diagnostic\n (function () {\n     const value = getValue();\n     run(value);\n })();\n ```\n\n ### Valid\n\n ```js\n {\n     const value = getValue();\n     run(value);\n }\n\n const result = (() => {\n     return getValue();\n })();\n\n (async () => {\n     await run();\n })();\n\n (function () {\n     this.run();\n })();\n\n (() => {\n     var count = 1;\n     run(count);\n })();\n ```\n\n"
+          },
+          "useCalledWith": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "useCalledWith",
+            "link": "https://biomejs.dev/linter/rules/use-called-with/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "prefer-called-with"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "prefer-called-with"
+                }
+              }
+            ],
+            "docs": " Enforce using `toHaveBeenCalledWith()` to check the arguments of a function call.\n\n `toHaveBeenCalled()` and its alias `toBeCalled()` only check that a mock function\n (a fake function that records how it is called) was called at least once.\n The test still passes when the function receives the wrong arguments.\n `toHaveBeenCalledWith()` also checks the arguments, so the test catches more mistakes.\n\n When the value of an argument is hard to predict, pass a placeholder such as\n `expect.anything()` or `expect.any(Date)`. The test then still checks the number\n and the position of the arguments. When the function is expected to be called\n without arguments, use `toHaveBeenCalledWith()` without arguments.\n\n This rule also reports `toHaveBeenCalledOnce()` from Vitest, which has\n `toHaveBeenCalledExactlyOnceWith()` as the equivalent that checks the arguments.\n\n Assertions that use `.not` are ignored. For example,\n `expect(sendEmail).not.toHaveBeenCalled()` checks that the function was never called,\n so there are no arguments to check.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n expect(sendEmail).toHaveBeenCalled();\n ```\n\n ```js,expect_diagnostic\n expect(sendEmail).toBeCalled();\n ```\n\n ```js,expect_diagnostic\n expect(sendEmail).toHaveBeenCalledOnce();\n ```\n\n ### Valid\n\n ```js\n expect(sendEmail).toHaveBeenCalledWith(\"user@example.com\", expect.anything());\n expect(sendEmail).toHaveBeenCalledExactlyOnceWith(\"user@example.com\");\n expect(refresh).toHaveBeenCalledWith();\n expect(sendEmail).toHaveBeenCalledTimes(1);\n expect(sendEmail).not.toHaveBeenCalled();\n ```\n\n"
+          },
           "useCapitalizedConstructors": {
             "deprecated": false,
             "version": "2.6.0",
@@ -5588,6 +8875,74 @@ export function GET() {
               }
             ],
             "docs": " Require constructor names to begin with a capital letter.\n\n A constructor is a function or class that creates an object when it's called with `new`,\n such as `new Date()`.\n By convention, constructor names start with an uppercase letter,\n and the names of other functions start with a lowercase letter.\n When code follows this convention, a function's name shows whether it needs `new`.\n This makes two mistakes easier to spot: calling a constructor without `new`,\n and calling a regular function with `new`.\n\n This rule reports:\n - `new` followed by a name that starts with a lowercase letter, such as `new person()`;\n - a call without `new` to a name that starts with an uppercase letter, such as `Person()`.\n\n For a property access, such as `people.Person()` or `people[\"Person\"]()`,\n the rule checks the last name, `Person`.\n The rule ignores names that don't start with a letter, such as `$()` or `_()`.\n It also ignores calls whose name is only known when the code runs,\n such as `factories[index]()`.\n\n The following built-in functions can be called without `new`:\n `Array`, `BigInt`, `Boolean`, `Date`, `Error`, `Function`, `Number`, `Object`,\n `RegExp`, `String`, and `Symbol`.\n The built-in `Date.UTC()` method is allowed too.\n These exceptions also apply when the built-ins are accessed through the global object\n as `globalThis`, `window`, `self`, or `global`, such as `globalThis.String()`.\n They only apply to the built-ins: if your code declares its own variable, function,\n parameter, or import with one of these names, calls to it are reported.\n\n The rule ignores calls used as decorators, such as `@Component()` in TypeScript,\n because frameworks such as Angular and NestJS give these functions names\n that start with an uppercase letter.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const friend = new person();\n ```\n\n ```js,expect_diagnostic\n const friend = new people.person();\n ```\n\n ```js,expect_diagnostic\n const friend = Person();\n ```\n\n ```js,expect_diagnostic\n const friend = people.Person();\n ```\n\n ```js,expect_diagnostic\n // This `String` is a local function, not the built-in `String`.\n function String(value) {\n     return value;\n }\n String(42);\n ```\n\n ### Valid\n\n ```js\n const friend = new Person();\n const neighbor = new people.Person();\n const name = person();\n const id = $(\"#id\");\n const label = String(42);\n const date = globalThis.Date.UTC(2000, 0);\n ```\n\n"
+          },
+          "useCatchErrorName": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "useCatchErrorName",
+            "link": "https://biomejs.dev/linter/rules/use-catch-error-name/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "catch-error-name"
+                }
+              }
+            ],
+            "docs": " Require a specific name for caught errors.\n\n When an error is caught, it is stored in a variable whose name you choose.\n Using the same name for this variable everywhere makes error handling code easier to read and to search.\n\n The rule checks the variable of:\n\n - `try...catch` statements;\n - functions passed to `promise.catch(...)`;\n - functions passed as the second argument of `promise.then(..., ...)`, which handle errors.\n\n The following names are always allowed:\n\n - the configured name, followed by any number of underscores, such as `error_`.\n   An underscore avoids a clash with another variable of the same name.\n - names that end with the configured name, such as `fsError` or `parse_error`.\n   These names describe what kind of error is stored.\n - `_`, when the variable is never used.\n - names listed in the [`ignore`](#ignore) option.\n\n The fix renames the variable and all its uses.\n When the configured name is already used by another variable, the fix adds underscores at the end of the name, such as `error_`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n try {} catch (err) {}\n ```\n\n ```js,expect_diagnostic\n promise.catch((e) => {});\n ```\n\n ```js,expect_diagnostic\n promise.then(undefined, function (reason) {});\n ```\n\n ```js,expect_diagnostic\n try {} catch (_) {\n     console.log(_);\n }\n ```\n\n ### Valid\n\n ```js\n try {} catch (error) {}\n\n promise.catch((error) => {});\n\n promise.then(undefined, function (error) {});\n\n try {} catch (_) {}\n\n try {} catch (fsError) {}\n\n try {} catch (error_) {\n     const error = new Error(\"Something went wrong\");\n }\n ```\n\n ## Options\n\n ### `name`\n\n Default: `\"error\"`\n\n The required name of caught errors.\n\n ```json,options\n {\n   \"options\": {\n     \"name\": \"exception\"\n   }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n try {} catch (error) {}\n ```\n\n #### Valid\n\n ```js,use_options\n try {} catch (exception) {}\n ```\n\n ### `ignore`\n\n Default: `[]`\n\n A list of names that are always allowed, in addition to the configured name.\n\n ```json,options\n {\n   \"options\": {\n     \"ignore\": [\"exception\"]\n   }\n }\n ```\n\n ```js,use_options\n try {} catch (exception) {}\n ```\n\n"
+          },
+          "useConsistentBooleanName": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "useConsistentBooleanName",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-boolean-name/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "consistent-boolean-name"
+                }
+              }
+            ],
+            "docs": " Require boolean names to start with a prefix such as `is` or `has`, and reserve those prefixes for booleans.\n\n A name like `isReady` or `hasAccess` tells the reader that the value is\n either `true` or `false`. When a boolean has a name like `ready`, readers\n have to look at the code to learn what kind of value it holds. When a\n name like `hasName` holds a string, it misleads readers.\n\n This rule checks variables, function parameters, and function names.\n It reports a name that holds a boolean, or a function that returns one,\n when the name doesn't start with a boolean prefix. It also reports a\n name that starts with a boolean prefix when its value isn't a boolean.\n\n The rule decides whether a value is a boolean from what the code shows:\n type annotations, literals like `true`, comparisons like `a === b`,\n negations like `!value`, calls like `Boolean(value)` or\n `Array.isArray(value)`, and the values that a function returns. When the\n rule can't tell whether a value is a boolean, it doesn't report the name.\n\n A prefix counts only when it's a separate word in the name. `isReady`,\n `is_ready`, `IS_READY`, and `_isReady` all start with the prefix `is`,\n but `island` doesn't. For React hooks, the rule checks the part of the\n name after `use`, so `useIsReady` is a boolean name.\n\n The default prefixes are `are`, `can`, `did`, `does`, `has`, `have`,\n `is`, `requires`, `should`, `was`, `were`, and `will`.\n\n Destructured variables, imports, class names, and `catch` parameters\n aren't checked. Object properties, class properties, and methods\n aren't checked either.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const completed = true;\n ```\n\n ```js,expect_diagnostic\n const completed = progress === 100;\n ```\n\n ```js,expect_diagnostic\n const hasName = \"Sindre\";\n ```\n\n ```js,expect_diagnostic\n function hasTitle() {\n     return \"Unicorn\";\n }\n ```\n\n ```js,expect_diagnostic\n function completed() {\n     return true;\n }\n ```\n\n ```ts,expect_diagnostic\n function download(showProgress: boolean) {}\n ```\n\n ### Valid\n\n ```ts\n const isCompleted = true;\n const hasCompleted = progress === 100;\n const name = \"Sindre\";\n function getTitle() {\n     return \"Unicorn\";\n }\n function isCompleted() {\n     return true;\n }\n function download(shouldShowProgress: boolean) {}\n const task = { completed: progress === 100 };\n ```\n\n ## Options\n\n ### `prefixes`\n\n Default: `{}`\n\n Prefixes to add to the defaults, or to turn off. Set a prefix to `true`\n to accept it on boolean names and to require a boolean value for names\n that start with it. Set a prefix to `false` to turn it off: the rule no\n longer accepts it on boolean names, and no longer requires a boolean\n value for names that start with it.\n\n ```json,options\n {\n     \"options\": {\n         \"prefixes\": {\n             \"needs\": true,\n             \"did\": false\n         }\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n const didUpdate = true;\n ```\n\n ```js,expect_diagnostic,use_options\n const needsUpdate = \"yes\";\n ```\n\n #### Valid\n\n ```js,use_options\n const needsUpdate = true;\n const didUpdate = \"yes\";\n ```\n\n ### `ignore`\n\n Default: `[]`\n\n Names that the rule doesn't check. A name must match an entry exactly.\n\n ```json,options\n {\n     \"options\": {\n         \"ignore\": [\"value\", \"completed\"]\n     }\n }\n ```\n\n ```js,use_options\n const value = true;\n const completed = true;\n ```\n\n"
+          },
+          "useConsistentDefaultExportStyle": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useConsistentDefaultExportStyle",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-default-export-style/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "default-export-style"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent style for default-exported functions and classes.\n\n A function or class can be declared inside the `export default` statement,\n or declared on its own and then exported by name with `export default name;`.\n Using one style across a project makes default exports easier to find and read.\n\n By default, the rule requires functions and classes to be declared inside the `export default` statement.\n Use the `functions` and `classes` options to require the separate style instead, or to turn off the check.\n\n The rule only checks a declaration that comes directly before `export default` with its name.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function foo() {}\n export default foo;\n ```\n\n ```js,expect_diagnostic\n const foo = () => {};\n export default foo;\n ```\n\n ```js,expect_diagnostic\n class Foo {}\n export default Foo;\n ```\n\n ### Valid\n\n ```js\n export default function foo() {}\n\n const bar = () => {};\n export { bar };\n ```\n\n ```js\n export default class Foo {}\n ```\n\n ## Options\n\n ### `functions`\n\n Type: `\"inline\" | \"separate\" | \"ignore\"`\n\n Default: `\"inline\"`\n\n - `\"inline\"` requires functions to be declared inside the `export default` statement,\n   like `export default function foo() {}`.\n - `\"separate\"` requires functions to be declared as `const` arrow functions, then exported by name,\n   like `const foo = () => {};` followed by `export default foo;`.\n   Generator functions (`function*`) are ignored, because an arrow function can't be a generator.\n - `\"ignore\"` turns off the check for functions.\n\n The following examples use `\"separate\"`:\n\n ```json,options\n {\n     \"options\": {\n         \"functions\": \"separate\"\n     }\n }\n ```\n\n #### Invalid\n\n ```js,use_options,expect_diagnostic\n export default function foo() {}\n ```\n\n ```js,use_options,expect_diagnostic\n function foo() {}\n export default foo;\n ```\n\n #### Valid\n\n ```js,use_options\n const foo = () => {};\n export default foo;\n ```\n\n ### `classes`\n\n Type: `\"inline\" | \"separate\" | \"ignore\"`\n\n Default: `\"inline\"`\n\n - `\"inline\"` requires classes to be declared inside the `export default` statement,\n   like `export default class Foo {}`.\n - `\"separate\"` requires classes to be declared on their own, then exported by name,\n   like `class Foo {}` followed by `export default Foo;`.\n - `\"ignore\"` turns off the check for classes.\n\n The following examples use `\"separate\"`:\n\n ```json,options\n {\n     \"options\": {\n         \"classes\": \"separate\"\n     }\n }\n ```\n\n #### Invalid\n\n ```js,use_options,expect_diagnostic\n export default class Foo {}\n ```\n\n #### Valid\n\n ```js,use_options\n class Foo {}\n export default Foo;\n ```\n\n ## See Also\n\n - If you want to disallow default exports entirely, see [`noDefaultExport`](https://biomejs.dev/linter/rules/no-default-export/).\n - If you want to choose between function declarations and functions assigned to variables, see [`useConsistentFunctionStyle`](https://biomejs.dev/linter/rules/use-consistent-function-style/).\n\n"
+          },
+          "useConsistentExistenceIndexCheck": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useConsistentExistenceIndexCheck",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-existence-index-check/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "consistent-existence-index-check"
+                }
+              }
+            ],
+            "docs": " Enforce comparing with `-1` when checking whether `indexOf()`, `lastIndexOf()`, `findIndex()`, or `findLastIndex()` found an element.\n\n These methods return `-1` when they find nothing, so `index === -1` and `index !== -1`\n state the intent more clearly than `index < 0`, `index >= 0`, or `index > -1`.\n\n The rule checks `const` variables that hold the result of one of these calls.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const index = list.indexOf(item);\n if (index < 0) {}\n ```\n\n ```js,expect_diagnostic\n const index = list.lastIndexOf(item);\n if (index >= 0) {}\n ```\n\n ```js,expect_diagnostic\n const index = list.findIndex((element) => element > 10);\n if (index > -1) {}\n ```\n\n ### Valid\n\n ```js\n const index = list.indexOf(item);\n if (index === -1) {}\n if (index !== -1) {}\n\n // `let` and `var` variables can be reassigned, so they aren't checked.\n let position = list.findLastIndex((element) => element > 10);\n if (position < 0) {}\n ```\n\n"
           },
           "useConsistentFunctionStyle": {
             "deprecated": false,
@@ -5623,6 +8978,108 @@ export function GET() {
             ],
             "docs": " Enforce a consistent way of reading JSON files before passing them to `JSON.parse()`.\n\n The encoding of a file tells Node.js how to turn the file's bytes into text, for example `'utf8'`.\n With an encoding, `fs.readFile()` and `fs.readFileSync()` return a string.\n Without one, they return a `Buffer`, which holds the file's raw bytes.\n [`JSON.parse()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse)\n accepts both: JavaScript turns a `Buffer` into a string automatically, using UTF-8.\n This rule makes every JSON file read use the same style.\n\n By default, the rule asks for strings, because TypeScript reports an error when a `Buffer` is passed to `JSON.parse()`.\n Use the [`readAs`](#readas) option to ask for `Buffer`s instead.\n\n The rule checks `readFile()` and `readFileSync()` calls whose result is passed to `JSON.parse()`,\n either directly or through a variable that is used only once.\n It checks these methods on any object, such as `fs.readFile()` or `fs.promises.readFile()`,\n and functions imported by name from `fs`, `node:fs`, `fs/promises`, or `node:fs/promises`.\n Calls that pass options other than `encoding`, such as `signal`, aren't checked.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const packageJson = JSON.parse(await fs.readFile(\"./package.json\"));\n ```\n\n ```js,expect_diagnostic\n const promise = fs.readFile(\"./package.json\");\n const packageJson = JSON.parse(await promise);\n ```\n\n ```js,expect_diagnostic\n import { readFileSync } from \"node:fs\";\n const packageJson = JSON.parse(readFileSync(\"./package.json\", { encoding: null }));\n ```\n\n ### Valid\n\n ```js\n const packageJson = JSON.parse(await fs.readFile(\"./package.json\", \"utf8\"));\n\n // Not checked, because the options include more than `encoding`.\n const promise = fs.readFile(\"./package.json\", { encoding: null, signal });\n const config = JSON.parse(await promise);\n ```\n\n ## Options\n\n ### `readAs`\n\n Default: `\"string\"`\n\n How JSON files should be read before they are passed to `JSON.parse()`:\n\n - `\"string\"`: read files with the `'utf8'` encoding. The rule reports reads without an encoding,\n   or with a `null` or `undefined` encoding.\n - `\"buffer\"`: read files without an encoding. The rule reports reads with the `'utf8'` or `'utf-8'` encoding.\n\n The following examples use `\"buffer\"`:\n\n ```json,options\n {\n     \"options\": {\n         \"readAs\": \"buffer\"\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n const packageJson = JSON.parse(await fs.readFile(\"./package.json\", \"utf8\"));\n ```\n\n ```js,expect_diagnostic,use_options\n const packageJson = JSON.parse(fs.readFileSync(\"./package.json\", { encoding: \"utf8\" }));\n ```\n\n #### Valid\n\n ```js,use_options\n const packageJson = JSON.parse(await fs.readFile(\"./package.json\"));\n const config = JSON.parse(fs.readFileSync(\"./config.json\", null));\n ```\n\n"
           },
+          "useConsistentUnicodeBom": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useConsistentUnicodeBom",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-unicode-bom/javascript",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "unicode-bom"
+                }
+              }
+            ],
+            "docs": " Require or disallow a Unicode byte order mark at the beginning of a file.\n\n A byte order mark (BOM) is the invisible U+FEFF character at the start of a file.\n UTF-8 does not need a BOM, so this rule disallows it by default.\n Set `bom` to `\"always\"` if your tools require one.\n U+FEFF characters elsewhere in the file are not checked by this rule.\n Embedded JavaScript in HTML, Vue, Svelte, and Astro files is checked through the containing file.\n\n ## Examples\n\n ### Invalid\n\n The following example starts with an invisible U+FEFF character.\n\n ```js,expect_diagnostic\n ﻿const value = 1;\n ```\n\n ### Valid\n\n ```js\n const value = 1;\n ```\n\n ## Options\n\n ### `bom`\n\n Type: `\"always\" | \"never\"`\n\n Default: `\"never\"`\n\n Whether files must start with a BOM.\n Use `\"always\"` to require a BOM, including in empty files.\n\n ```json,options\n { \"options\": { \"bom\": \"always\" } }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n const value = 1;\n ```\n\n #### Valid\n\n The following example starts with an invisible U+FEFF character.\n\n ```js,use_options\n ﻿const value = 1;\n ```\n\n ## See Also\n\n - [`noIrregularWhitespace`](https://biomejs.dev/linter/rules/no-irregular-whitespace/) checks irregular whitespace elsewhere in code.\n\n"
+          },
+          "useConvexAccessControl": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useConvexAccessControl",
+            "link": "https://biomejs.dev/linter/rules/use-convex-access-control/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintConvex": "require-access-control"
+                }
+              }
+            ],
+            "docs": " Require public Convex functions to call an access control function.\n\n Anyone on the internet can call an exported `query`, `mutation` or `action`, so a missing\n access check lets any user read or change data they shouldn't have access to. The rule\n checks these functions when they're imported from `_generated/server`. Internal functions,\n such as `internalMutation`, are ignored.\n\n Access control functions are recognized by name. By default, these match: `requireUser`,\n `assertAdmin`, `checkAccess`, `ensureOwner`, `canEditNote`, `hasRole` and `authz.require`.\n See the `prefixes` option for the exact rule. A plain `require(...)` call never counts.\n\n The call must be at the top level of the handler: on its own, in a variable declaration,\n in a `return` statement, or in the condition of an `if` statement. Calls inside an `if`\n body, a `try` block or another function aren't detected. The rule can't tell whether the\n check is the right one for the function.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { mutation } from \"./_generated/server\";\n\n export const send = mutation({\n     args: {},\n     handler: async (ctx) => {\n         await ctx.db.insert(\"messages\", { body: \"hello\" });\n     },\n });\n ```\n\n ### Valid\n\n ```js\n import { internalMutation, mutation, query } from \"./_generated/server\";\n\n export const list = query({\n     args: {},\n     handler: async (ctx) => {\n         const user = await requireUser(ctx);\n     },\n });\n\n export const update = mutation({\n     args: {},\n     handler: async (ctx) => {\n         if (!(await canEditNote(ctx))) {\n             throw new Error(\"Unauthorized\");\n         }\n     },\n });\n\n export const remove = mutation({\n     args: {},\n     handler: async (ctx) => {\n         await authz.require(ctx, \"documents:delete\");\n     },\n });\n\n export const cleanup = internalMutation({\n     args: {},\n     handler: async (ctx) => {\n         await ctx.db.delete(\"messages\", messageId);\n     },\n });\n ```\n\n ## Options\n\n ### `functions`\n\n Type: `string[]`\n\n Default: `[]`\n\n Names of functions that count as access control functions, in addition to the names\n matched by `prefixes`. The whole name must match.\n\n ```json,options\n {\n     \"options\": {\n         \"functions\": [\"getCurrentUserOrThrow\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n import { query } from \"./_generated/server\";\n\n export const list = query({\n     args: {},\n     handler: async (ctx) => {\n         await getCurrentUser(ctx);\n     },\n });\n ```\n\n #### Valid\n\n ```js,use_options\n import { query } from \"./_generated/server\";\n\n export const list = query({\n     args: {},\n     handler: async (ctx) => {\n         await getCurrentUserOrThrow(ctx);\n     },\n });\n ```\n\n ### `prefixes`\n\n Type: `string[]`\n\n Default: `[\"assert\", \"can\", \"check\", \"ensure\", \"has\", \"require\"]`\n\n Words that start the name of an access control function. A name matches a prefix when it's\n the prefix on its own, or the prefix followed by an uppercase letter or `_`. A plain\n `has(...)` call never counts, because it's usually a `Map` or `Set` lookup. Setting this\n option replaces the default prefixes.\n\n ```json,options\n {\n     \"options\": {\n         \"prefixes\": [\"authorize\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n import { query } from \"./_generated/server\";\n\n export const list = query({\n     args: {},\n     handler: async (ctx) => {\n         await requireUser(ctx);\n     },\n });\n ```\n\n #### Valid\n\n ```js,use_options\n import { query } from \"./_generated/server\";\n\n export const list = query({\n     args: {},\n     handler: async (ctx) => {\n         await authorizeUser(ctx);\n     },\n });\n ```\n\n"
+          },
+          "useConvexArgsValidator": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useConvexArgsValidator",
+            "link": "https://biomejs.dev/linter/rules/use-convex-args-validator/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintConvex": "require-args-validator"
+                }
+              }
+            ],
+            "docs": " Require an `args` validator in Convex queries, mutations, and actions.\n\n Convex checks the arguments of every call against the `args` validator before the\n handler runs. Without it, callers can pass any value, because TypeScript types aren't\n checked at runtime. A function without arguments should use `args: {}`.\n\n This rule checks exported `query`, `mutation`, `action`, `internalQuery`,\n `internalMutation`, and `internalAction` functions, including the older syntax\n `query(async (ctx) => {})`, which can't define `args`.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n export const get = query({\n     handler: async (ctx, { id }: { id: Id<\"tasks\"> }) => {\n         return await ctx.db.get(id);\n     },\n });\n ```\n\n ```js,expect_diagnostic\n export const list = query({\n     handler: async (ctx) => {\n         return await ctx.db.query(\"tasks\").collect();\n     },\n });\n ```\n\n ```js,expect_diagnostic\n export const list = query(async (ctx) => {\n     return await ctx.db.query(\"tasks\").collect();\n });\n ```\n\n ### Valid\n\n ```js\n export const get = query({\n     args: { id: v.id(\"tasks\") },\n     handler: async (ctx, { id }) => {\n         return await ctx.db.get(id);\n     },\n });\n\n export const list = query({\n     args: {},\n     handler: async (ctx) => {\n         return await ctx.db.query(\"tasks\").collect();\n     },\n });\n ```\n\n ## Options\n\n ### `ignoreUnusedArguments`\n\n Type: `boolean`\n\n Default: `false`\n\n When set to `true`, the rule allows a function without `args` if its handler doesn't\n take an arguments parameter. Functions whose handler takes arguments are still\n reported.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreUnusedArguments\": true\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n export const get = query({\n     handler: async (ctx, { id }) => {\n         return await ctx.db.get(id);\n     },\n });\n ```\n\n #### Valid\n\n ```js,use_options\n export const list = query({\n     handler: async (ctx) => {\n         return await ctx.db.query(\"tasks\").collect();\n     },\n });\n ```\n\n"
+          },
+          "useConvexExplicitTableIds": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useConvexExplicitTableIds",
+            "link": "https://biomejs.dev/linter/rules/use-convex-explicit-table-ids/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintConvex": "explicit-table-ids"
+                }
+              }
+            ],
+            "docs": " Require the table name as the first argument of Convex database calls.\n\n Since `convex` 1.31.0, `db.get()`, `db.patch()`, `db.replace()`, and `db.delete()` accept\n the table name before the document ID. Passing it stops an ID with the wrong type from\n touching a document in another table, and Convex plans to deprecate calls without it.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const message = await ctx.db.get(messageId);\n ```\n\n ```js,expect_diagnostic\n await ctx.db.patch(messageId, { text: \"updated\" });\n ```\n\n ```js,expect_diagnostic\n await ctx.db.replace(messageId, { text: \"replaced\", author: \"Alice\" });\n ```\n\n ```js,expect_diagnostic\n await ctx.db.delete(messageId);\n ```\n\n ```js,expect_diagnostic\n const file = await ctx.db.system.get(storageId);\n ```\n\n ### Valid\n\n ```js\n const message = await ctx.db.get(\"messages\", messageId);\n await ctx.db.patch(\"messages\", messageId, { text: \"updated\" });\n await ctx.db.replace(\"messages\", messageId, { text: \"replaced\", author: \"Alice\" });\n await ctx.db.delete(\"messages\", messageId);\n const file = await ctx.db.system.get(\"_storage\", storageId);\n ```\n\n"
+          },
+          "useCustomErrorDefinition": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useCustomErrorDefinition",
+            "link": "https://biomejs.dev/linter/rules/use-custom-error-definition/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "custom-error-definition"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent way of defining custom error classes.\n\n A custom error class should have a name ending with `Error`, set its `name` property to\n that name, and pass the message to `super()`. This way, it behaves like the built-in errors\n and is easy to recognize in stack traces and logs.\n\n When the class extends a built-in error such as `Error` or `TypeError`, its constructor\n should also accept an `options` parameter and pass it to `super()`. The options carry the\n `cause` of the error, which keeps the original failure available for debugging.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n // The `name` property isn't set, so the error shows up as `Error`.\n class FooError extends Error {\n     constructor(message, options) {\n         super(message, options);\n     }\n }\n ```\n\n ```js,expect_diagnostic\n class FooError extends Error {\n     constructor(message, options) {\n         super(message, options);\n         // Tools that shrink code can rename the class. Use a string instead.\n         this.name = this.constructor.name;\n     }\n }\n ```\n\n ```js,expect_diagnostic\n class FooError extends Error {\n     constructor(message, options) {\n         // Pass the message to `super()` instead of setting `this.message`.\n         super(undefined, options);\n         this.message = message;\n         this.name = \"FooError\";\n     }\n }\n ```\n\n ```js,expect_diagnostic\n // The class name should end with `Error`.\n class Foo extends Error {\n     name = \"Foo\";\n }\n ```\n\n ```js,expect_diagnostic\n class FooError extends Error {\n     // The constructor should accept an `options` parameter and pass it to `super()`.\n     constructor(message) {\n         super(message);\n         this.name = \"FooError\";\n     }\n }\n ```\n\n ```js,expect_diagnostic\n class FooError extends Error {\n     constructor(message, options) {\n         // The message passed to `super()` hides the `message` getter below.\n         super(message, options);\n         this.name = \"FooError\";\n     }\n\n     get message() {\n         return \"Custom message\";\n     }\n }\n ```\n\n ### Valid\n\n ```js\n class FooError extends Error {\n     constructor(message, options) {\n         super(message, options);\n         this.name = \"FooError\";\n     }\n }\n\n class ApiError extends Error {\n     constructor(status, message, options) {\n         super(message, options);\n         this.name = \"ApiError\";\n         this.status = status;\n     }\n }\n\n class TimeoutError extends Error {\n     constructor(cause) {\n         super(\"The request timed out\", { cause });\n         this.name = \"TimeoutError\";\n     }\n }\n\n class BarError extends TypeError {\n     name = \"BarError\";\n }\n\n class MessageError extends Error {\n     #message;\n\n     constructor(message, options) {\n         super(undefined, options);\n         this.#message = message;\n         this.name = \"MessageError\";\n     }\n\n     get message() {\n         return this.#message;\n     }\n }\n ```\n\n"
+          },
+          "useDescribeFunctionTitle": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useDescribeFunctionTitle",
+            "link": "https://biomejs.dev/linter/rules/use-describe-function-title/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVitest": "prefer-describe-function-title"
+                }
+              }
+            ],
+            "docs": " Require passing an imported function as a test suite title instead of a string with its name.\n\n Vitest and Jest accept a function as the title of a test suite (a `describe` or `suite` block),\n and use the name of the function as the title.\n When a test suite is about a single function, passing the function itself keeps the title correct\n even if the function is renamed later, because the import has to be renamed too.\n A string with the old name would silently stay out of date.\n\n This rule reports a test suite, including variants such as `describe.only(...)` and `describe.each(table)(...)`, when its title is:\n - a string that matches the name of an imported value, such as `describe(\"myFunction\", ...)`;\n - the `name` property of an imported value, such as `describe(myFunction.name, ...)`.\n\n A `describe` or `suite` function that you define yourself or import from a module other than\n `vitest` or `@jest/globals`, such as `node:test`, is ignored, because it may only accept a string title.\n Mocha's global `describe` also only accepts a string title, and can't be told apart from the one of Jest or Vitest,\n so this rule shouldn't be enabled in projects that use Mocha.\n\n Type-only imports are ignored, because they don't exist when the tests run.\n Namespace imports (`import * as utils from \"./utils\"`) are also ignored,\n because they are objects without a name, not functions.\n\n The fix is unsafe because the title can change.\n The name of a function doesn't always match the name it was imported with,\n for example with `import { parse as parseJson } from \"./parse\"` or with a default import.\n Also, the rule doesn't check that the imported value is a function.\n Test runners use titles to name stored snapshots and to select which tests to run,\n so a changed title can leave a stored snapshot unused.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { myFunction } from \"./myFunction\";\n\n describe(\"myFunction\", () => {});\n ```\n\n ```js,expect_diagnostic\n import { myFunction } from \"./myFunction\";\n\n describe(myFunction.name, () => {});\n ```\n\n ### Valid\n\n ```js\n import { myFunction } from \"./myFunction\";\n\n describe(myFunction, () => {});\n describe(\"other things\", () => {});\n test(\"myFunction\", () => {});\n ```\n\n"
+          },
           "useDisposables": {
             "deprecated": false,
             "version": "2.4.11",
@@ -5631,6 +9088,40 @@ export function GET() {
             "recommended": false,
             "fixKind": "unsafe",
             "docs": " Detects a disposable object assigned to a variable without using or await using syntax.\n\n Disposable objects, which implements Disposable or AsyncDisposable interface, are intended\n to dispose after use. Not disposing them can lead some resource or memory leak depending on\n the implementation.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=example1.ts\n function createDisposable(): Disposable {\n   return {\n     [Symbol.dispose]() {\n       // do something\n     },\n   };\n }\n\n const disposable = createDisposable();\n ```\n\n ```ts,expect_diagnostic,file=example2.ts\n class MyClass implements AsyncDisposable {\n   async [Symbol.asyncDispose]() {\n     // do something\n   }\n }\n\n const instance = new MyClass();\n ```\n\n ### Valid\n\n ```ts,file=example3.ts\n function createDisposable(): Disposable {\n   return {\n     [Symbol.dispose]() {\n       // do something\n     },\n   };\n }\n\n using disposable = createDisposable();\n ```\n\n ```ts,file=example4.ts\n class MyClass implements AsyncDisposable {\n   async [Symbol.asyncDispose]() {\n     // do something\n   }\n }\n\n await using instance = new MyClass();\n ```\n\n"
+          },
+          "useEarlyContinue": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useEarlyContinue",
+            "link": "https://biomejs.dev/linter/rules/use-early-continue/javascript",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-continue"
+                }
+              }
+            ],
+            "docs": " Require an early `continue` instead of an `if` statement that wraps the rest of a loop body.\n\n When a loop body ends with an `if` statement that holds most of the work, the main code\n of the loop sits one level deeper than it needs to. Skipping the iterations you don't care\n about first, with `if (...) { continue; }`, keeps that code at the top level of the loop and\n makes it easier to follow.\n\n The rule reports an `if` statement without an `else` branch when it's the last statement\n of a loop body wrapped in braces, and it contains more statements than the\n `maximumStatements` option allows. Other statements can come before the `if` statement.\n The rule doesn't report an `if` statement whose last statement already leaves the iteration\n with `return`, `break`, `continue`, or `throw`, because an early `continue` wouldn't remove\n any nesting.\n\n The fix reverses the condition, adds a `continue` statement, and moves the content of the\n `if` statement after it. The fix isn't offered when:\n\n - the `if` statement contains a function, a class, a `using` declaration, or a TypeScript\n   declaration such as a type or an interface;\n - the `if` statement contains a `let` or `const` declaration, and either other statements\n   come before the `if` statement in the loop body, or the condition uses a variable with\n   the same name;\n - comments are attached to the braces of the `if` statement.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n for (const item of items) {\n     if (item.isActive) {\n         process(item);\n         save(item);\n     }\n }\n ```\n\n ```js,expect_diagnostic\n while (queue.length > 0) {\n     const item = queue.shift();\n     if (item.isActive) {\n         process(item);\n         save(item);\n     }\n }\n ```\n\n ### Valid\n\n ```js\n for (const item of items) {\n     if (!item.isActive) {\n         continue;\n     }\n     process(item);\n     save(item);\n }\n\n for (const item of items) {\n     if (item.isActive) {\n         process(item);\n     }\n }\n\n for (const item of items) {\n     if (item.isActive) {\n         process(item);\n         save(item);\n     }\n     finish(item);\n }\n\n for (const item of items) {\n     if (item.isActive) {\n         process(item);\n         save(item);\n     } else {\n         skip(item);\n     }\n }\n\n function findActive(items) {\n     for (const item of items) {\n         if (item.isActive) {\n             process(item);\n             return item;\n         }\n     }\n }\n ```\n\n ## Options\n\n ### `maximumStatements`\n\n Type: `number`\n\n Default: `1`\n\n The largest number of statements that an `if` statement at the end of a loop body can\n contain before the rule reports it. Empty statements (a lone `;`) aren't counted. Set it\n to `0` to report any `if` statement at the end of a loop body that contains at least one\n statement.\n\n ```json,options\n {\n     \"options\": {\n         \"maximumStatements\": 0\n     }\n }\n ```\n\n #### Invalid\n\n ```js,use_options,expect_diagnostic\n for (const item of items) {\n     if (item.isActive) {\n         process(item);\n     }\n }\n ```\n\n #### Valid\n\n ```js,use_options\n for (const item of items) {\n     if (!item.isActive) {\n         continue;\n     }\n     process(item);\n }\n ```\n\n ## See Also\n\n - The [`noContinue`](https://biomejs.dev/linter/rules/no-continue/) rule enforces the\n   opposite style. Don't enable both rules.\n\n"
+          },
+          "useElseIf": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useElseIf",
+            "link": "https://biomejs.dev/linter/rules/use-else-if/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "prefer-else-if"
+                }
+              }
+            ],
+            "docs": " Require `else if` when adjacent `if` statements compare the same value against different values.\n\n When two `if` statements in a row compare the same variable or property with `===`\n against different values, only one of them can match. Joining them with `else if`\n makes this clear, and skips the second check once the first one matched.\n\n Conditions like `if (flag)` and `if (!flag)` count as comparisons with `true` and\n `false` when `flag` is declared as a `boolean`.\n\n The rule ignores an `if` statement when a previous branch ends with `return`, `throw`,\n `break`, or `continue`, or assigns a new value to the compared variable or property.\n\n The fix is unsafe, because a function called in a previous branch could change the\n compared value.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n if (status === \"loading\") {\n     showSpinner();\n }\n if (status === \"error\") {\n     showError();\n }\n ```\n\n ```js,expect_diagnostic\n if (event.key === \"ArrowUp\" || event.key === \"ArrowLeft\") {\n     previous();\n } else if (event.key === \"ArrowDown\") {\n     next();\n }\n if (event.key === \"Escape\") {\n     close();\n }\n ```\n\n ```ts,expect_diagnostic\n function toggle(enabled: boolean) {\n     if (enabled) {\n         start();\n     }\n     if (enabled === false) {\n         stop();\n     }\n }\n ```\n\n ### Valid\n\n ```js\n if (status === \"loading\") {\n     showSpinner();\n } else if (status === \"error\") {\n     showError();\n }\n\n // The conditions compare different variables.\n if (status === \"loading\") {}\n if (mode === \"dark\") {}\n\n // Both conditions can be true at the same time.\n if (count === 1 || count === 2) {}\n if (count === 2) {}\n\n // The first branch changes the compared value.\n if (step === 1) {\n     step = 2;\n }\n if (step === 2) {}\n\n function handle(signal) {\n     // The first branch always leaves the function.\n     if (signal === \"SIGINT\") {\n         return;\n     }\n     if (signal === \"SIGTERM\") {}\n }\n ```\n\n ## See Also\n\n - If you want to remove `else` after a branch that ends with `return` or `throw`, see [`noUselessElse`](https://biomejs.dev/linter/rules/no-useless-else/).\n - If you want to turn `else { if (...) {} }` into `else if (...) {}`, see [`useCollapsedElseIf`](https://biomejs.dev/linter/rules/use-collapsed-else-if/).\n"
           },
           "useExhaustiveSwitchCases": {
             "deprecated": false,
@@ -5649,6 +9140,162 @@ export function GET() {
             ],
             "docs": " Require switch-case statements to be exhaustive.\n\n When working with union types in TypeScript, it's common to want to write a switch statement\n intended to contain a case for each possible variant.\n However, if the union type changes, it's easy to forget to modify the cases to account for\n any new types.\n\n By default, this rule reports when a switch statement over a value typed as a union of literals lacks\n a case for any of those literal types and does not have a default clause.\n Set `requireExplicitCase` to `true` to check for missing cases even when the switch has a `default` clause.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid.ts\n type Day =\n   | 'Monday'\n   | 'Tuesday'\n   | 'Wednesday'\n   | 'Thursday'\n   | 'Friday'\n   | 'Saturday'\n   | 'Sunday';\n\n declare const day: Day;\n let result = 0;\n\n switch (day) {\n   case 'Monday':\n     result = 1;\n     break;\n }\n ```\n\n ### Valid\n\n ```ts,file=valid.ts\n type Day =\n   | 'Monday'\n   | 'Tuesday'\n   | 'Wednesday'\n   | 'Thursday'\n   | 'Friday'\n   | 'Saturday'\n   | 'Sunday';\n\n declare const day: Day;\n let result = 0;\n\n switch (day) {\n   case 'Monday':\n     result = 1;\n     break;\n   case 'Tuesday':\n     result = 2;\n     break;\n   case 'Wednesday':\n     result = 3;\n     break;\n   case 'Thursday':\n     result = 4;\n     break;\n   case 'Friday':\n     result = 5;\n     break;\n   case 'Saturday':\n     result = 6;\n     break;\n   case 'Sunday':\n     result = 7;\n     break;\n }\n ```\n\n ## Options\n\n ### requireExplicitCase\n\n Default: `false`.\n\n A `default` clause handles any value that does not match a `case`.\n By default, the rule accepts this as covering all remaining values in a union.\n This means that adding a value to the union will not produce a diagnostic if the switch has a `default` clause.\n\n Set `requireExplicitCase` to `true` to require a `case` for each value in the union.\n You can still keep `default` as a fallback for unexpected values at runtime.\n\n ```json,options\n {\n     \"options\": {\n         \"requireExplicitCase\": true\n     }\n }\n ```\n\n With this option enabled, the switch below passes because `\"A\"`, `\"B\"`, and `\"C\"` each have a case.\n The `default` clause stays as a runtime fallback. Removing `case \"C\"` would produce a diagnostic,\n even though the fallback would handle that value.\n\n ```ts,use_options,file=explicit-case-valid.ts\n type Letter = \"A\" | \"B\" | \"C\";\n declare const letter: Letter;\n switch (letter) {\n     case \"A\":\n     case \"B\":\n     case \"C\":\n         break;\n     default:\n         throw new Error(\"Unexpected letter\");\n }\n ```\n\n"
           },
+          "useExpectEqualityMatcher": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useExpectEqualityMatcher",
+            "link": "https://biomejs.dev/linter/rules/use-expect-equality-matcher/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "prefer-equality-matcher"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "prefer-equality-matcher"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPlaywright": "prefer-equality-matcher"
+                }
+              }
+            ],
+            "docs": " Enforce using an equality matcher instead of comparing values with `===` or `!==` inside `expect()`.\n\n Passing `a === b` to `expect()` and checking the result with `toBe(true)` works, but when\n the test fails, the error message only says that `true` was expected and `false` was\n received. Passing `a` to `expect()` and `b` to an equality matcher, such as `toBe()`,\n `toEqual()`, or `toStrictEqual()`, makes the error message show both values.\n\n The fix uses `toBe()`, which is the matcher closest to `===`. It is unsafe because\n `toBe()` and `===` don't compare every value in the same way. For example,\n `NaN === NaN` is `false`, while `expect(NaN).toBe(NaN)` passes.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n expect(total === 10).toBe(true);\n ```\n\n ```js,expect_diagnostic\n expect(name !== \"admin\").toEqual(true);\n ```\n\n ```js,expect_diagnostic\n expect(user.id === 1).not.toStrictEqual(false);\n ```\n\n ### Valid\n\n ```js\n expect(total).toBe(10);\n expect(name).not.toEqual(\"admin\");\n expect(user.id).toStrictEqual(1);\n ```\n\n"
+          },
+          "useExpectToContain": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useExpectToContain",
+            "link": "https://biomejs.dev/linter/rules/use-expect-to-contain/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "prefer-to-contain"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "prefer-to-contain"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPlaywright": "prefer-to-contain"
+                }
+              }
+            ],
+            "docs": " Enforce using `toContain()` to check whether an array or string contains a value.\n\n Checking the result of `includes()` with `toBe()`, `toEqual()`, or `toStrictEqual()`\n works, but when the test fails, the error message only says that `true` was expected\n and `false` was received. `toContain()` reports the value that was searched and the\n item that was missing, which makes failures easier to understand.\n\n The fix is unsafe because `includes()` and `toContain()` don't compare values in exactly\n the same way. For example, `[NaN].includes(NaN)` is `true`, while\n `expect([NaN]).toContain(NaN)` fails.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n expect(fruits.includes(\"apple\")).toBe(true);\n ```\n\n ```js,expect_diagnostic\n expect(fruits.includes(\"apple\")).toEqual(false);\n ```\n\n ```js,expect_diagnostic\n expect(fruits.includes(\"apple\")).not.toStrictEqual(true);\n ```\n\n ### Valid\n\n ```js\n expect(fruits).toContain(\"apple\");\n expect(fruits).not.toContain(\"apple\");\n ```\n\n"
+          },
+          "useExpectToHaveBeenCalled": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "useExpectToHaveBeenCalled",
+            "link": "https://biomejs.dev/linter/rules/use-expect-to-have-been-called/javascript",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "prefer-to-have-been-called"
+                }
+              }
+            ],
+            "docs": " Enforce using `toHaveBeenCalled()` to check whether a mock function was called.\n\n `toHaveBeenCalledTimes(0)` and `toBeCalledTimes(0)` check that a mock function was never\n called by comparing its number of calls to zero. `not.toHaveBeenCalled()` states the same\n check directly. When it fails, Jest and Vitest also list the calls that the function\n received, which makes the failure easier to understand.\n\n In the same way, `not.toHaveBeenCalledTimes(0)` checks that a mock function was called\n at least once, which is what `toHaveBeenCalled()` does.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n expect(sendEmail).toHaveBeenCalledTimes(0);\n ```\n\n ```js,expect_diagnostic\n expect(sendEmail).not.toHaveBeenCalledTimes(0);\n ```\n\n ```js,expect_diagnostic\n expect(sendEmail).toBeCalledTimes(0);\n ```\n\n ### Valid\n\n ```js\n expect(sendEmail).not.toHaveBeenCalled();\n expect(sendEmail).toHaveBeenCalled();\n expect(sendEmail).toHaveBeenCalledTimes(2);\n expect(sendEmail).toHaveBeenCalledTimes(expectedCalls);\n ```\n\n"
+          },
+          "useExpectToHaveBeenCalledTimes": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "useExpectToHaveBeenCalledTimes",
+            "link": "https://biomejs.dev/linter/rules/use-expect-to-have-been-called-times/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "prefer-to-have-been-called-times"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "prefer-to-have-been-called-times"
+                }
+              }
+            ],
+            "docs": " Enforce using `toHaveBeenCalledTimes()` to check how many times a mock function was called.\n\n A mock function is a replacement for a real function that a test framework creates,\n for example with `jest.fn()` or `vi.fn()`. It records every call it receives in its\n `mock.calls` array.\n\n Checking the length of that array with `toHaveLength()` works, but when the test fails,\n the error message describes the length of an array. `toHaveBeenCalledTimes()` reports the\n expected and received number of calls, which makes failures easier to understand.\n\n The fix is unsafe because `toHaveBeenCalledTimes()` only accepts mock functions.\n A value that isn't a mock function but has its own `mock.calls` array passes\n `toHaveLength()` and fails `toHaveBeenCalledTimes()`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n expect(onSave.mock.calls).toHaveLength(1);\n ```\n\n ```js,expect_diagnostic\n expect(onSave.mock.calls).not.toHaveLength(0);\n ```\n\n ### Valid\n\n ```js\n expect(onSave).toHaveBeenCalledTimes(1);\n expect(onSave).not.toHaveBeenCalledTimes(0);\n expect(onSave.mock.calls[0]).toHaveLength(2);\n ```\n\n"
+          },
+          "useExpectToHaveLength": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useExpectToHaveLength",
+            "link": "https://biomejs.dev/linter/rules/use-expect-to-have-length/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "prefer-to-have-length"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "prefer-to-have-length"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPlaywright": "prefer-to-have-length"
+                }
+              }
+            ],
+            "docs": " Enforce using `toHaveLength()` to check the length of an array or string.\n\n Checking the `length` property with `toBe()`, `toEqual()`, or `toStrictEqual()` works,\n but when the test fails, the error message only shows the two numbers that didn't match.\n `toHaveLength()` also shows the value whose length was checked, which makes failures\n easier to understand.\n\n The fix is unsafe because `toHaveLength()` fails when the value doesn't have a `length`\n property that is a number, and an equality check doesn't. For example,\n `expect({}.length).not.toBe(1)` passes, while `expect({}).not.toHaveLength(1)` fails.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n expect(files.length).toBe(1);\n ```\n\n ```js,expect_diagnostic\n expect(files.length).toEqual(1);\n ```\n\n ```js,expect_diagnostic\n expect(files.length).not.toStrictEqual(1);\n ```\n\n ### Valid\n\n ```js\n expect(files).toHaveLength(1);\n expect(files).not.toHaveLength(1);\n expect(files.name).toBe(\"report.txt\");\n ```\n\n"
+          },
+          "useExpectToStrictEqual": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useExpectToStrictEqual",
+            "link": "https://biomejs.dev/linter/rules/use-expect-to-strict-equal/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "prefer-strict-equal"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "prefer-strict-equal"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPlaywright": "prefer-strict-equal"
+                }
+              }
+            ],
+            "docs": " Enforce using `toStrictEqual()` instead of `toEqual()` to compare values in tests.\n\n `toEqual()` ignores some differences between the two values it compares:\n\n - A property set to `undefined` is treated the same as a property that doesn't exist.\n - An empty slot in an array is treated the same as an item set to `undefined`.\n - An object created from a class is treated the same as a plain object with the same\n   properties.\n\n `toEqual()` can therefore treat two different values as equal. `toStrictEqual()` checks\n all of these differences.\n\n The fix is unsafe because it can change the result of a test.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n expect({ a: \"a\", b: undefined }).toEqual({ a: \"a\" });\n ```\n\n ```js,expect_diagnostic\n expect(user).not.toEqual(otherUser);\n ```\n\n ```js,expect_diagnostic\n await expect(loadUser()).resolves.toEqual({ name: \"Ada\" });\n ```\n\n ### Valid\n\n ```js\n expect({ a: \"a\", b: undefined }).toStrictEqual({ a: \"a\", b: undefined });\n expect(user).not.toStrictEqual(otherUser);\n await expect(loadUser()).resolves.toStrictEqual({ name: \"Ada\" });\n ```\n\n"
+          },
           "useFlatMathMinMax": {
             "deprecated": false,
             "version": "2.5.12",
@@ -5665,6 +9312,40 @@ export function GET() {
               }
             ],
             "docs": " Prefer flat `Math.min()` and `Math.max()` calls over nested calls of the same method.\n\n `Math.min()` and `Math.max()` accept any number of arguments, so nesting the same call is unnecessary.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const biggest = Math.max(Math.max(a, b), c);\n ```\n\n ```js,expect_diagnostic\n const smallest = Math.min(a, Math.min(b, c));\n ```\n\n ### Valid\n\n ```js\n const biggest = Math.max(a, b, c);\n const clamped = Math.max(Math.min(value, upper), lower);\n ```\n\n"
+          },
+          "useGlobalRegexInMatchAll": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "useGlobalRegexInMatchAll",
+            "link": "https://biomejs.dev/linter/rules/use-global-regex-in-match-all/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "bad-match-all-arg"
+                }
+              }
+            ],
+            "docs": " Require regular expressions passed to `matchAll()` to have the `g` flag.\n\n `String#matchAll()` finds every match of a regular expression in a string.\n It only works with regular expressions that have the `g` (global) flag, such as `/pattern/g`.\n When it receives a regular expression without this flag, it throws a `TypeError` instead of returning the matches.\n\n This rule checks regular expression literals, such as `/pattern/`, and regular expressions created with\n `new RegExp()` or `RegExp()` when their flags are written as a string.\n It also follows `const` variables to the regular expression they hold.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n text.matchAll(/pattern/);\n ```\n\n ```js,expect_diagnostic\n text.matchAll(new RegExp(\"pattern\", \"i\"));\n ```\n\n ```js,expect_diagnostic\n const pattern = /pattern/u;\n text.matchAll(pattern);\n ```\n\n ### Valid\n\n ```js\n text.matchAll(/pattern/g);\n text.matchAll(new RegExp(\"pattern\", \"gi\"));\n text.matchAll(\"pattern\");\n ```\n\n"
+          },
+          "useGlobalRegexInReplaceAll": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "useGlobalRegexInReplaceAll",
+            "link": "https://biomejs.dev/linter/rules/use-global-regex-in-replace-all/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "bad-replace-all-arg"
+                }
+              }
+            ],
+            "docs": " Require regular expressions passed to `replaceAll()` to use the global flag.\n\n When `String.prototype.replaceAll()` receives a regular expression, that regular\n expression must have the `g` (global) flag. Without it, `replaceAll()` throws a\n `TypeError` when the code runs, instead of replacing any text.\n\n This rule checks regular expression literals, such as `/\\s+/`, and calls to\n `RegExp()` or `new RegExp()` whose flags are written directly in the code.\n It also follows variables that are initialized with one of these and never reassigned.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n withSpaces.replaceAll(/\\s+/, \",\");\n ```\n\n ```js,expect_diagnostic\n withSpaces.replaceAll(new RegExp(\"\\\\s+\", \"i\"), \",\");\n ```\n\n ```js,expect_diagnostic\n const spaces = /\\s+/;\n withSpaces.replaceAll(spaces, \",\");\n ```\n\n ### Valid\n\n ```js\n withSpaces.replaceAll(/\\s+/g, \",\");\n withSpaces.replaceAll(new RegExp(\"\\\\s+\", \"g\"), \",\");\n withSpaces.replaceAll(\" \", \",\");\n withSpaces.replace(/\\s+/, \",\");\n ```\n\n"
           },
           "useIncludes": {
             "deprecated": false,
@@ -5694,6 +9375,23 @@ export function GET() {
               }
             ],
             "docs": " Prefer `Array#includes()` over `Array#indexOf()`, `Array#lastIndexOf()`, and `Array#some()` when checking for existence or non-existence.\n\n `Array#indexOf()` and `Array#lastIndexOf()` return a numeric index and are commonly compared\n against `-1` to check for the presence of an element. `Array#some()` is sometimes used with a\n strict-equality callback for the same purpose. `Array#includes()` is more readable and\n expressive, and avoids off-by-one mistakes with the comparison operator.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid1.ts\n const arr = [1, 2, 3];\n arr.indexOf(1) !== -1;\n ```\n\n ```ts,expect_diagnostic,file=invalid2.ts\n const arr = [1, 2, 3];\n arr.indexOf(1) >= 0;\n ```\n\n ```ts,expect_diagnostic,file=invalid3.ts\n const arr = [1, 2, 3];\n arr.indexOf(1) === -1;\n ```\n\n ```ts,expect_diagnostic,file=invalid4.ts\n const arr = [1, 2, 3];\n arr.lastIndexOf(1) !== -1;\n ```\n\n ```ts,expect_diagnostic,file=invalid5.ts\n const arr = [1, 2, 3];\n arr.some((item) => item === 1);\n ```\n\n ### Valid\n\n ```ts\n const arr = [1, 2, 3];\n\n arr.includes(1);\n\n !arr.includes(1);\n\n // Positional use of indexOf is fine\n const pos = arr.indexOf(1);\n ```\n\n"
+          },
+          "useIteratorZip": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useIteratorZip",
+            "link": "https://biomejs.dev/linter/rules/use-iterator-zip/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-iterator-zip"
+                }
+              }
+            ],
+            "docs": " Prefer `Iterator.zip()` over reading several arrays with the same index.\n\n A `for` loop that stops at the end of the shortest array, and uses its index only to read the same position from each array, can be written as a `for...of` loop over `Iterator.zip()`.\n `Iterator.zip()` returns the elements at the same position together and stops at the end of the shortest array, so the loop needs neither an index nor a length check.\n\n The rule reports a `for` loop when all of the following are true:\n\n - The index is declared with `let`, starts at `0`, and increases by one after each iteration.\n - The loop stops at the end of the shortest of two or more arrays.\n   Each array must be a variable, not a property such as `object.names`.\n   The condition either compares the index to `Math.min()` of the array lengths, or compares the index to each length and joins the comparisons with `&&`.\n   The result of `Math.min()` can also be stored in a variable, as long as the variable is declared in the loop or in the statement right before it, and only the loop condition uses it.\n - The body is a block that uses the index and the arrays only to read `array[index]`, and it reads every array at least once.\n\n The rule ignores a loop when its body changes, calls, or deletes an array element, or when it uses the index or an array inside a nested function or class.\n\n `Iterator.zip()` only accepts values that can be looped over with `for...of`, and it doesn't accept strings.\n The rule therefore ignores a loop when it can tell that one of the variables holds something other than an array, such as a string, an object literal, a `Map`, or a `Set`.\n\n :::caution\n `Iterator.zip()` is new, and the JavaScript engine that runs your code may not support it yet.\n Before you enable this rule, check which engines support it on [Can I use](https://caniuse.com/mdn-javascript_builtins_iterator_zip) or in the [MDN compatibility table](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/zip#browser_compatibility).\n :::\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n for (let index = 0; index < Math.min(names.length, scores.length); index++) {\n     save(names[index], scores[index]);\n }\n ```\n\n ```js,expect_diagnostic\n for (let index = 0; index < names.length && index < scores.length; index++) {\n     save(names[index], scores[index]);\n }\n ```\n\n ```js,expect_diagnostic\n const length = Math.min(names.length, scores.length);\n for (let index = 0; index < length; index++) {\n     save(names[index], scores[index]);\n }\n ```\n\n ### Valid\n\n ```js\n for (const [name, score] of Iterator.zip([names, scores])) {\n     save(name, score);\n }\n\n // The index is used for something other than reading the arrays.\n for (let index = 0; index < Math.min(names.length, scores.length); index++) {\n     save(index, names[index], scores[index]);\n }\n\n // The loop changes one of the arrays.\n for (let index = 0; index < Math.min(names.length, scores.length); index++) {\n     names[index] = scores[index];\n }\n\n // The loop reads a single array.\n for (let index = 0; index < names.length; index++) {\n     save(names[index]);\n }\n\n // `Iterator.zip()` doesn't accept strings.\n const letters = \"abc\";\n for (let index = 0; index < Math.min(letters.length, scores.length); index++) {\n     save(letters[index], scores[index]);\n }\n ```\n\n"
           },
           "useLowercaseTestTitle": {
             "deprecated": false,
@@ -5741,6 +9439,40 @@ export function GET() {
             ],
             "docs": " Require function names to match the name of the variable or property they are assigned to.\n\n In `const foo = function bar() {}`, the function has two names: `bar`, its own name, and\n `foo`, the variable that stores it. The code calls the function as `foo`,\n while stack traces and debugging tools show `bar`.\n When the two names differ, it's harder to tell which function an error comes from.\n\n The rule checks functions written with the `function` keyword and given their own name\n when they are:\n\n - used to initialize a variable;\n - assigned to a variable or property with `=`, `&&=`, `||=`, or `??=`;\n - used as the value of an object property or class property.\n\n The rule ignores anonymous functions, arrow functions, private class properties,\n properties whose name isn't known before the code runs, such as `obj[key]`,\n and assignments to `module.exports`.\n It also ignores names that a function can't have, such as `\"my-key\"` or `class`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const foo = function bar() {};\n ```\n\n ```js,expect_diagnostic\n obj.foo = function bar() {};\n ```\n\n ```js,expect_diagnostic\n const obj = { foo: function bar() {} };\n ```\n\n ```js,expect_diagnostic\n class Foo {\n     foo = function bar() {};\n }\n ```\n\n ### Valid\n\n ```js\n const foo = function foo() {};\n const bar = function () {};\n obj.foo = function foo() {};\n obj[key] = function bar() {};\n obj[\"my-key\"] = function bar() {};\n module.exports = function foo() {};\n const obj = { foo: function foo() {}, bar: () => {} };\n class Foo {\n     foo = function foo() {};\n     #bar = function baz() {};\n }\n ```\n\n"
           },
+          "useMathAbs": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useMathAbs",
+            "link": "https://biomejs.dev/linter/rules/use-math-abs/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-math-abs"
+                }
+              }
+            ],
+            "docs": " Prefer `Math.abs()` over manual absolute value calculations and range checks.\n\n The absolute value of a number is its distance from zero, so it is never negative.\n `Math.abs()` states that intent directly.\n Writing the calculation manually repeats the value for the positive case and for the negative case, which is longer and easier to get wrong.\n\n This rule reports two patterns:\n\n - A conditional expression that flips the sign of a value when the value is below zero, such as `value < 0 ? -value : value`.\n - A condition that compares the same value with a limit and with the negative of that limit, such as `value > limit || value < -limit`.\n\n `Math.abs()` throws an error when its argument is a `bigint`.\n The rule ignores a value when its literal, its type annotation, or a `BigInt()` call shows that it is a `bigint`.\n\n :::caution\n The fix can change the behavior of the code, so it is unsafe:\n\n - `Math.abs()` always returns a number, while the manual calculation can return a value of another type, such as a string, unchanged.\n - `Math.abs(-0)` returns `0`, while `value < 0 ? -value : value` returns `-0` when `value` is `-0`.\n - `Math.abs()` throws an error for a `bigint` that the rule did not recognize, such as one returned from a function call.\n - The fix reads the value once, while the original code reads it more than once. The difference is visible when reading a property runs code, as a getter does.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const distance = value < 0 ? -value : value;\n ```\n\n ```js,expect_diagnostic\n const distance = value >= 0 ? value : 0 - value;\n ```\n\n ```js,expect_diagnostic\n if (offset > limit || offset < -limit) {}\n ```\n\n ### Valid\n\n ```js\n const distance = Math.abs(value);\n if (Math.abs(offset) > limit) {}\n const size = count < 0n ? -count : count;\n ```\n\n"
+          },
+          "useMathTrunc": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useMathTrunc",
+            "link": "https://biomejs.dev/linter/rules/use-math-trunc/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-math-trunc"
+                }
+              }
+            ],
+            "docs": " Require `Math.trunc()` instead of tricks that remove the decimal part of a number.\n\n Some code removes the decimal part of a number with a bitwise operation, such as `x | 0` or `~~x`,\n or by turning the number into a string and parsing it back, as in `parseInt(String(x), 10)`.\n These patterns are hard to read, and they give wrong results for some numbers:\n\n - Bitwise operations turn the number into a 32-bit integer first.\n   Numbers above 2147483647 or below -2147483648 wrap around, so `~~(2 ** 32)` is `0`.\n   They also turn `NaN` into `0`.\n - Very large and very small numbers turn into strings such as `\"1e+21\"`,\n   which `parseInt()` reads as `1`.\n\n [`Math.trunc()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/trunc)\n removes the decimal part of any number and states the intent clearly.\n\n This rule reports these patterns, where the bitwise operations use the number `0`:\n\n - `x | 0`, `x ^ 0`, `x << 0`, and `x >> 0`\n - `x |= 0`, `x ^= 0`, `x <<= 0`, and `x >>= 0`\n - `~~x`\n - `parseInt(String(x), 10)` and `Number.parseInt(String(x), 10)`\n\n The fix is unsafe because the result can differ from the original code.\n `Math.trunc()` keeps numbers outside the 32-bit range and keeps `NaN`, unlike bitwise operations.\n It also handles values that aren't numbers differently from `parseInt()`:\n `parseInt(String(\"12px\"), 10)` is `12`, while `Math.trunc(\"12px\")` is `NaN`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const result = value | 0;\n ```\n\n ```js,expect_diagnostic\n const result = ~~value;\n ```\n\n ```js,expect_diagnostic\n const result = value >> 0;\n ```\n\n ```js,expect_diagnostic\n value |= 0;\n ```\n\n ```js,expect_diagnostic\n const result = parseInt(String(value), 10);\n ```\n\n ### Valid\n\n ```js\n const truncated = Math.trunc(value);\n const flags = value | 1;\n const inverted = ~value;\n const parsed = parseInt(input, 10);\n ```\n\n ## See Also\n\n - If you want to disallow bitwise operators entirely, see [`noBitwiseOperators`](https://biomejs.dev/linter/rules/no-bitwise-operators/).\n\n"
+          },
           "useModernMathApis": {
             "deprecated": false,
             "version": "2.5.12",
@@ -5775,6 +9507,23 @@ export function GET() {
             ],
             "docs": " Require `function` expressions to have a name.\n\n A function expression is a function written with the `function` keyword inside other code,\n for example when it is passed to another function or stored in a property.\n Unlike a function declaration, it does not need a name.\n\n When a function has no name, error messages and debugging tools can show it as `<anonymous>`,\n which makes it harder to find where an error came from.\n\n JavaScript automatically names some functions, such as a function stored in a variable.\n This rule still asks for a name in those cases, so that every function is named the same way\n no matter where it is written.\n\n The rule also checks `async` functions, generator functions (`function*`), and\n `export default function() {}`. Arrow functions and methods are not checked.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n Foo.prototype.bar = function() {};\n ```\n\n ```js,expect_diagnostic\n const cat = {\n     meow: function() {}\n };\n ```\n\n ```js,expect_diagnostic\n (function() {\n     // ...\n }());\n ```\n\n ```js,expect_diagnostic\n export default function() {}\n ```\n\n ### Valid\n\n ```js\n Foo.prototype.bar = function bar() {};\n\n const cat = {\n     meow() {}\n };\n\n (function setup() {\n     // ...\n }());\n\n const handler = () => {};\n\n export default function main() {}\n ```\n\n ## See Also\n\n - If you want to replace `function` expressions with arrow functions, see [`useArrowFunction`](https://biomejs.dev/linter/rules/use-arrow-function/).\n\n"
           },
+          "useNegativeIndex": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useNegativeIndex",
+            "link": "https://biomejs.dev/linter/rules/use-negative-index/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-negative-index"
+                }
+              }
+            ],
+            "docs": " Prefer negative indexes over subtracting from `.length`.\n\n Methods such as `slice()` and `at()` accept negative indexes, which count back from the end.\n `array.at(-1)` is easier to read than `array.at(array.length - 1)`.\n\n The rule checks `slice()`, `at()`, `subarray()`, `splice()`, and `toSpliced()`,\n including calls through `call()` and `apply()`, such as `Array.prototype.slice.call(array, array.length - 1)`.\n\n The fix is unsafe, because the rule can't tell whether the value is really an array or a string.\n Also, subtracting more than the length gives a different result:\n `[1, 2, 3].slice(3 - 4)` returns `[3]`, while `[1, 2, 3].slice(-4)` returns the whole array.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n foo.slice(foo.length - 2, foo.length - 1);\n ```\n\n ```js,expect_diagnostic\n foo.splice(foo.length - 1, 1);\n ```\n\n ```js,expect_diagnostic\n foo.at(foo.length - 1);\n ```\n\n ```js,expect_diagnostic\n Array.prototype.slice.call(foo, foo.length - 2, foo.length - 1);\n ```\n\n ```js,expect_diagnostic\n Array.prototype.slice.apply(foo, [foo.length - 2, foo.length - 1]);\n ```\n\n ### Valid\n\n ```js\n foo.slice(-2, -1);\n foo.splice(-1, 1);\n foo.at(-1);\n Array.prototype.slice.call(foo, -2, -1);\n Array.prototype.slice.apply(foo, [-2, -1]);\n foo.slice(bar.length - 1);\n foo.with(foo.length - 1, value);\n ```\n\n ## See Also\n\n - If you want to use `at()` instead of reading an element by its index, see [`useAtIndex`](https://biomejs.dev/linter/rules/use-at-index/).\n\n"
+          },
           "useNullishCoalescing": {
             "deprecated": false,
             "version": "2.4.5",
@@ -5790,7 +9539,24 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Enforce using the nullish coalescing operator (`??`) instead of logical or (`||`).\n\n `??` only checks for `null` and `undefined`, while `||` checks for any falsy value\n including `0`, `''`, and `false`. The rule reports `||`, `||=`, and ternary patterns\n (`x !== null ? x : y`) when type analysis shows the left operand is possibly nullish.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-or.ts\n declare const maybeString: string | null;\n const value = maybeString || 'default';\n ```\n\n ```ts,expect_diagnostic,file=invalid-or-undefined.ts\n declare const maybeNumber: number | undefined;\n const value = maybeNumber || 0;\n ```\n\n ```ts,expect_diagnostic,file=invalid-or-assign.ts\n declare let x: string | null;\n x ||= 'default';\n ```\n\n ```ts,expect_diagnostic\n declare const x: string | null;\n const value = x !== null ? x : 'default';\n ```\n\n ```ts,expect_diagnostic\n declare const x: string | null;\n const value = x == null ? 'default' : x;\n ```\n\n An `if` statement that only assigns to a nullish variable is also reported,\n since it can be rewritten as `??=`.\n\n ```ts,expect_diagnostic,file=invalid-if-assignment.ts\n declare let a: { x: string } | null;\n declare function makeA(): { x: string };\n if (!a) {\n     a = makeA();\n }\n ```\n\n ### Valid\n\n ```ts\n declare const maybeString: string | null;\n const value = maybeString ?? 'default';\n ```\n\n ```ts\n declare const definiteString: string;\n const value = definiteString || 'fallback';\n ```\n\n ```ts\n declare const cond: string | null;\n if (cond || 'fallback') {\n   console.log('in if');\n }\n ```\n\n ```ts\n declare let y: string | null;\n y ??= 'default';\n ```\n\n ## Options\n\n ### ignoreConditionalTests\n\n Ignore `||` expressions inside conditional test positions (if/while/for/do-while/ternary).\n Default: `true`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreConditionalTests\": false\n     }\n }\n ```\n\n ```ts,expect_diagnostic,use_options\n declare const cond: string | null;\n if (cond || 'fallback') {}\n ```\n\n ### ignoreTernaryTests\n\n Ignore ternary expressions that check for `null` or `undefined`. Default: `false`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreTernaryTests\": true\n     }\n }\n ```\n\n ```ts,use_options\n declare const x: string | null;\n const value = x !== null ? x : 'default';\n ```\n\n ### ignoreMixedLogicalExpressions\n\n Ignore `||` and `||=` whose connected logical tree also contains a `&&`. Default: `false`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreMixedLogicalExpressions\": true\n     }\n }\n ```\n\n #### Invalid\n\n `||` and `||=` are still reported when the surrounding logical tree does not contain `&&`.\n\n ```ts,expect_diagnostic,use_options,file=invalid-mixed-or.ts\n declare const maybeString: string | null;\n const value = maybeString || 'default';\n ```\n\n ```ts,expect_diagnostic,use_options,file=invalid-mixed-or-assign.ts\n declare let assigned: string | null;\n assigned ||= 'default';\n ```\n\n #### Valid\n\n `||` and `||=` mixed with `&&` in the same logical tree are not reported.\n\n ```ts,use_options\n declare const a: string | null;\n declare const b: string;\n const r = (a || 'default') && b;\n ```\n\n ```ts,use_options\n declare const b: string;\n declare let assigned: string | null;\n assigned ||= b && 'fallback';\n ```\n\n ### ignoreBooleanCoercion\n\n Ignore `||` and `||=` used inside a `Boolean()` call, where coalescing on\n falsy values is intentional. Default: `false`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreBooleanCoercion\": true\n     }\n }\n ```\n\n #### Invalid\n\n `||` and `||=` outside a `Boolean()` call are still reported.\n\n ```ts,expect_diagnostic,use_options,file=invalid-boolean-coercion.ts\n declare const maybeString: string | null;\n const value = maybeString || 'default';\n ```\n\n #### Valid\n\n `||` and `||=` inside a `Boolean()` call are not reported.\n\n ```ts,use_options,file=valid-boolean-coercion.ts\n declare const a: string | null;\n declare const b: string;\n const r = Boolean(a || b);\n ```\n\n ### ignorePrimitives\n\n Ignore `||`, `||=`, and ternary expressions when every non-nullish variant\n of the operand is a primitive the option opts out of. Use `true` to ignore\n all primitives, or an object selecting `string`, `number`, `boolean`, or\n `bigint`. Default: none.\n\n ```json,options\n {\n     \"options\": {\n         \"ignorePrimitives\": { \"string\": true }\n     }\n }\n ```\n\n #### Invalid\n\n Primitive kinds that are not opted out of are still reported.\n\n ```ts,expect_diagnostic,use_options,file=invalid-primitives.ts\n declare const count: number | null;\n const value = count || 0;\n ```\n\n #### Valid\n\n A `string` operand is not reported when `string` is ignored.\n\n ```ts,use_options,file=valid-primitives.ts\n declare const name: string | null;\n const value = name || 'default';\n ```\n\n ### ignoreIfStatements\n\n By default, Biome reports an `if` statement that only assigns to a\n nullish variable, since it can be rewritten as `??=`. Set this to `true`\n to ignore those statements. Default: `false`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreIfStatements\": true\n     }\n }\n ```\n\n #### Invalid\n\n `||` and `||=` are still reported when only `if` statements are ignored.\n\n ```ts,expect_diagnostic,use_options,file=invalid-if-statements.ts\n declare const maybeString: string | null;\n const value = maybeString || 'default';\n ```\n\n #### Valid\n\n An `if` statement performing a nullish assignment is not reported.\n\n ```ts,use_options,file=valid-if-statements.ts\n declare let a: { x: string } | null;\n declare function makeA(): { x: string };\n if (!a) {\n     a = makeA();\n }\n ```\n\n"
+            "docs": " Enforce using the nullish coalescing operator (`??`) instead of logical or (`||`).\n\n `??` only checks for `null` and `undefined`, while `||` checks for any falsy value\n including `0`, `''`, and `false`. The rule reports `||` and `||=` when type analysis\n shows the left operand is possibly nullish, and ternary expressions that compare a\n value with `null` or `undefined` to pick a fallback. A strict comparison with only\n one of `null` and `undefined` is reported only when the value cannot hold the other\n one.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-or.ts\n declare const maybeString: string | null;\n const value = maybeString || 'default';\n ```\n\n ```ts,expect_diagnostic,file=invalid-or-undefined.ts\n declare const maybeNumber: number | undefined;\n const value = maybeNumber || 0;\n ```\n\n ```ts,expect_diagnostic,file=invalid-or-assign.ts\n declare let x: string | null;\n x ||= 'default';\n ```\n\n ```ts,expect_diagnostic,file=invalid-ternary-not-null.ts\n declare const x: string | null;\n const value = x !== null ? x : 'default';\n ```\n\n ```ts,expect_diagnostic,file=invalid-ternary-loose-null.ts\n declare const x: string | null;\n const value = x == null ? 'default' : x;\n ```\n\n An `if` statement that only assigns to a nullish variable is also reported,\n since it can be rewritten as `??=`.\n\n ```ts,expect_diagnostic,file=invalid-if-assignment.ts\n declare let a: { x: string } | null;\n declare function makeA(): { x: string };\n if (!a) {\n     a = makeA();\n }\n ```\n\n ### Valid\n\n ```ts,file=valid-nullish-coalescing.ts\n declare const maybeString: string | null;\n const value = maybeString ?? 'default';\n ```\n\n ```ts,file=valid-non-nullish.ts\n declare const definiteString: string;\n const value = definiteString || 'fallback';\n ```\n\n ```ts,file=valid-nullish-assign.ts\n declare let y: string | null;\n y ??= 'default';\n ```\n\n ## Options\n\n ### ignoreConditionalTests\n\n By default, Biome ignores `||` expressions inside the test of an `if`, `while`,\n `for`, or `do-while` statement or of a ternary expression. Set this to `false` to\n report them. Default: `true`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreConditionalTests\": false\n     }\n }\n ```\n\n #### Invalid\n\n ```ts,expect_diagnostic,use_options,file=invalid-conditional-tests.ts\n declare const cond: string | null;\n if (cond || 'fallback') {}\n ```\n\n #### Valid\n\n With the default value, `||` in a conditional test is not reported.\n\n ```ts,file=valid-conditional-tests.ts\n declare const cond: string | null;\n while (cond || 'fallback') {}\n ```\n\n ### ignoreTernaryTests\n\n By default, Biome reports ternary expressions that compare a value with `null` or\n `undefined` and can be replaced with `??`. Set this to `true` to ignore them.\n Default: `false`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreTernaryTests\": true\n     }\n }\n ```\n\n #### Invalid\n\n `||` is still reported when ternary expressions are ignored.\n\n ```ts,expect_diagnostic,use_options,file=invalid-ternary-tests.ts\n declare const maybeString: string | null;\n const value = maybeString || 'default';\n ```\n\n #### Valid\n\n ```ts,use_options,file=valid-ternary-tests.ts\n declare const x: string | null;\n const value = x !== null ? x : 'default';\n ```\n\n ### ignoreMixedLogicalExpressions\n\n By default, Biome reports `||` and `||=` even when they are combined with `&&`, as in\n `(a || b) && c` or `a || (b && c)`. Set this to `true` to ignore `||` and `||=` whose\n connected logical tree also contains a `&&`. Default: `false`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreMixedLogicalExpressions\": true\n     }\n }\n ```\n\n #### Invalid\n\n `||` and `||=` are still reported when the surrounding logical tree does not contain `&&`.\n\n ```ts,expect_diagnostic,use_options,file=invalid-mixed-or.ts\n declare const maybeString: string | null;\n const value = maybeString || 'default';\n ```\n\n ```ts,expect_diagnostic,use_options,file=invalid-mixed-or-assign.ts\n declare let assigned: string | null;\n assigned ||= 'default';\n ```\n\n #### Valid\n\n `||` and `||=` mixed with `&&` in the same logical tree are not reported.\n\n ```ts,use_options,file=valid-mixed-or.ts\n declare const a: string | null;\n declare const b: string;\n const r = (a || 'default') && b;\n ```\n\n ```ts,use_options,file=valid-mixed-or-assign.ts\n declare const b: string;\n declare let assigned: string | null;\n assigned ||= b && 'fallback';\n ```\n\n ### ignoreBooleanCoercion\n\n By default, Biome reports `||` and `||=` even when they are the argument of a call to\n the global `Boolean()` function. Set this to `true` to ignore them there, where\n coalescing on falsy values is intentional. Default: `false`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreBooleanCoercion\": true\n     }\n }\n ```\n\n #### Invalid\n\n `||` and `||=` that are not the argument of a `Boolean()` call are still reported.\n\n ```ts,expect_diagnostic,use_options,file=invalid-boolean-coercion.ts\n declare const maybeString: string | null;\n const value = maybeString || 'default';\n ```\n\n #### Valid\n\n `||` and `||=` that are the argument of a `Boolean()` call are not reported. The\n argument may be parenthesized or combined with other `||` and `&&` operators.\n\n ```ts,use_options,file=valid-boolean-coercion.ts\n declare const a: string | null;\n declare const b: string;\n const r = Boolean(a || b);\n ```\n\n ### ignorePrimitives\n\n By default, Biome reports `||`, `||=`, ternary expressions, and `if` statements\n whatever primitive types their operand includes. Set this to `true` to ignore them\n when the operand is a nullable union whose non-nullish variants are all `string`,\n `number`, `boolean`, or `bigint`, or to an object with any of the keys `string`,\n `number`, `boolean`, and `bigint` set to `true` to ignore only unions made of those\n kinds. Other types, such as a `symbol | null` union or a non-union `string`, are\n still reported. Default: none.\n\n ```json,options\n {\n     \"options\": {\n         \"ignorePrimitives\": { \"string\": true }\n     }\n }\n ```\n\n #### Invalid\n\n Primitive kinds that are not opted out of are still reported.\n\n ```ts,expect_diagnostic,use_options,file=invalid-primitives.ts\n declare const count: number | null;\n const value = count || 0;\n ```\n\n #### Valid\n\n A `string` operand is not reported when `string` is ignored.\n\n ```ts,use_options,file=valid-primitives.ts\n declare const name: string | null;\n const value = name || 'default';\n ```\n\n ### ignoreIfStatements\n\n By default, Biome reports an `if` statement that only assigns to a nullish variable,\n since it can be rewritten as `??=`. Set this to `true` to ignore those statements.\n Default: `false`.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreIfStatements\": true\n     }\n }\n ```\n\n #### Invalid\n\n `||` and `||=` are still reported when only `if` statements are ignored.\n\n ```ts,expect_diagnostic,use_options,file=invalid-if-statements.ts\n declare const maybeString: string | null;\n const value = maybeString || 'default';\n ```\n\n #### Valid\n\n An `if` statement performing a nullish assignment is not reported.\n\n ```ts,use_options,file=valid-if-statements.ts\n declare let a: { x: string } | null;\n declare function makeA(): { x: string };\n if (!a) {\n     a = makeA();\n }\n ```\n\n"
+          },
+          "useObjectFromEntries": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useObjectFromEntries",
+            "link": "https://biomejs.dev/linter/rules/use-object-from-entries/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-object-from-entries"
+                }
+              }
+            ],
+            "docs": " Enforce using `Object.fromEntries()` to build an object from a list of key-value pairs.\n\n `Object.fromEntries()` turns a list of `[key, value]` pairs into an object in a single call.\n Building the same object with `Array#reduce()`, a `for...of` loop, or a helper function\n such as Lodash's `_.fromPairs()` takes more code and hides what the code is doing.\n Spreading the previous object on each step of `reduce()` also copies the whole object\n every time, which gets slow for long lists.\n\n This rule reports:\n\n - `reduce()` calls that start from `{}` and add one property on each step,\n   either with object spread or with `Object.assign()`;\n - `for...of` loops that only copy each pair of a list into an object declared\n   as `{}` right before the loop;\n - calls to `_.fromPairs()`, `lodash.fromPairs()`, and the functions listed in the\n   [`functions`](#functions) option.\n\n `reduce()` calls on typed arrays, such as `new Uint8Array(values)`, aren't reported,\n because a typed array can't hold key-value pairs.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const object = pairs.reduce((object, [key, value]) => ({ ...object, [key]: value }), {});\n ```\n\n ```js,expect_diagnostic\n const object = pairs.reduce((object, [key, value]) => Object.assign(object, { [key]: value }), {});\n ```\n\n ```js,expect_diagnostic\n const object = {};\n for (const [key, value] of pairs) {\n     object[key] = value;\n }\n ```\n\n ```js,expect_diagnostic\n const object = _.fromPairs(pairs);\n ```\n\n ### Valid\n\n ```js\n const object = Object.fromEntries(pairs);\n\n // `Object.fromEntries()` always creates an object that inherits from `Object.prototype`.\n const dictionary = pairs.reduce((object, [key, value]) => ({ ...object, [key]: value }), Object.create(null));\n ```\n\n ## Options\n\n ### `functions`\n\n Type: `string[]`\n\n Default: `[]`\n\n Other functions that build an object from a list of key-value pairs.\n A name can contain dots, such as `utils.fromPairs`, to match a function that is accessed through an object.\n `_.fromPairs()` and `lodash.fromPairs()` are always reported.\n\n ```json,options\n {\n     \"options\": {\n         \"functions\": [\"utils.fromPairs\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n const object = utils.fromPairs(pairs);\n ```\n\n #### Valid\n\n ```js,use_options\n const object = Object.fromEntries(pairs);\n ```\n\n"
           },
           "usePromiseRejectErrors": {
             "deprecated": false,
@@ -5824,6 +9590,23 @@ export function GET() {
             "fixKind": "none",
             "docs": " Validate files with React Compiler.\n\n This rule runs React Compiler in lint mode and reports the actionable\n diagnostics it emits. React Compiler validates whether components and\n hooks can be safely compiled.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic,file=Component.jsx\n import { useState } from \"react\";\n\n function Component(props) {\n     if (props.enabled) {\n         useState(0);\n     }\n\n     return <div />;\n }\n ```\n\n ### Valid\n\n ```jsx\n function Component(props) {\n     return <div>{props.value}</div>;\n }\n ```\n\n ## Options\n\n ### `compilationMode`\n\n Controls which functions React Compiler analyzes. Accepted values are:\n\n - `\"infer\"` (default): analyzes functions that follow React conventions —\n   components (capitalized functions that create JSX or call hooks) and\n   hooks (functions whose name starts with `use`). Files that don't define\n   any such function are skipped entirely.\n - `\"annotation\"`: analyzes only functions annotated with a `\"use memo\"`\n   directive.\n - `\"all\"`: analyzes every function. This can report React-specific\n   diagnostics in non-React code, such as utility functions that update\n   module-level state.\n\n ```json,options\n {\n     \"options\": {\n         \"compilationMode\": \"all\"\n     }\n }\n ```\n\n With `\"compilationMode\": \"all\"`, violations are reported even in\n functions that don't follow React naming conventions:\n\n ```js,use_options,expect_diagnostic,file=counter.js\n let counter = 0;\n\n export function increment() {\n     counter = counter + 1;\n     return counter;\n }\n ```\n"
           },
+          "useReactNativeValidPlatformColors": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useReactNativeValidPlatformColors",
+            "link": "https://biomejs.dev/linter/rules/use-react-native-valid-platform-colors/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintReactNative": "platform-colors"
+                }
+              }
+            ],
+            "docs": " Require `PlatformColor()` and `DynamicColorIOS()` calls to use values written directly in the call.\n\n React Native can optimize `PlatformColor()` and `DynamicColorIOS()` calls,\n but only when it can read their values without running the code.\n Values that come from variables or other expressions are only known when the app runs.\n\n This rule checks that:\n - `PlatformColor()` receives at least one argument, and every argument is a literal\n   such as a string. The last argument can also be an object with a single\n   `fallback` property whose value is a literal.\n - `DynamicColorIOS()` receives exactly one object, and every value in that object is\n   either a literal or a `PlatformColor()` call.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { PlatformColor } from \"react-native\";\n\n const color = PlatformColor();\n ```\n\n ```js,expect_diagnostic\n import { PlatformColor } from \"react-native\";\n\n const labelColor = \"labelColor\";\n const color = PlatformColor(labelColor);\n ```\n\n ```js,expect_diagnostic\n import { DynamicColorIOS } from \"react-native\";\n\n const colors = { light: \"black\", dark: \"white\" };\n const color = DynamicColorIOS(colors);\n ```\n\n ```js,expect_diagnostic\n import { DynamicColorIOS } from \"react-native\";\n\n const black = \"black\";\n const color = DynamicColorIOS({ light: black, dark: \"white\" });\n ```\n\n ### Valid\n\n ```js\n import { DynamicColorIOS, PlatformColor } from \"react-native\";\n\n const label = PlatformColor(\"labelColor\");\n const accent = PlatformColor(\"controlAccentColor\", \"controlColor\", { fallback: \"red\" });\n const text = DynamicColorIOS({ light: \"black\", dark: PlatformColor(\"labelColor\") });\n ```\n\n"
+          },
           "useRegexpExec": {
             "deprecated": false,
             "version": "2.3.9",
@@ -5847,6 +9630,40 @@ export function GET() {
             ],
             "docs": " Enforce `RegExp#exec` over `String#match` if no global flag is provided.\n\n String#match is defined to work the same as RegExp#exec when the regular expression does not include the g flag.\n Keeping to consistently using one of the two can help improve code readability.\n\n RegExp#exec may also be slightly faster than String#match; this is the reason to choose it as the preferred usage.\n\n ## Examples\n\n ### Invalid\n\n ```ts,file=invalid.ts,expect_diagnostic\n 'something'.match(/thing/);\n ```\n\n ### Valid\n\n ```ts,file=valid.ts\n /thing/.exec('something');\n ```\n\n"
           },
+          "useSetMethods": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useSetMethods",
+            "link": "https://biomejs.dev/linter/rules/use-set-methods/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-set-methods"
+                }
+              }
+            ],
+            "docs": " Prefer the methods of `Set` for combining and comparing `Set`s.\n\n A `Set` has methods that combine two `Set`s, such as `union()`, `intersection()`, and `difference()`, and methods that compare two `Set`s, such as `isSubsetOf()` and `isDisjointFrom()`.\n These methods say what the code does in a single call.\n Copying the values of a `Set` into an array, and checking each value with `has()`, is longer and harder to read, and creates an array that is thrown away right after.\n\n The rule reports the following code, where `a` and `b` are `Set`s:\n\n | Code | Replacement |\n | --- | --- |\n | `new Set([...a, ...b])` | `a.union(b)` |\n | `[...a].filter(value => b.has(value))` | `a.intersection(b)` |\n | `[...a].filter(value => !b.has(value))` | `a.difference(b)` |\n | `[...a].every(value => b.has(value))` | `a.isSubsetOf(b)` |\n | `[...a].every(value => !b.has(value))` | `a.isDisjointFrom(b)` |\n | `[...a].some(value => b.has(value))` | `!a.isDisjointFrom(b)` |\n | `[...a].some(value => !b.has(value))` | `!a.isSubsetOf(b)` |\n | `a.intersection(b).size === 0` | `a.isDisjointFrom(b)` |\n | `a.difference(b).size === 0` | `a.isSubsetOf(b)` |\n\n The rule also reports a `filter()` call wrapped in `new Set()`, such as `new Set([...a].filter(value => b.has(value)))`.\n It reports the size checks written with `!==`, with the `0` on the left, and as `size > 0` or `0 < size`; these are replaced with the negated method, such as `!a.isDisjointFrom(b)`.\n\n The rule only reports code when it can tell that the values are `Set`s. This is the case when a value is:\n\n - created with `new Set()`;\n - a variable or a function parameter with the type `Set` or `ReadonlySet`;\n - a `const` variable that is initialized with a `Set`;\n - marked as a `Set` or a `ReadonlySet` with `as` or `satisfies`;\n - a conditional expression (`condition ? a : b`) whose two results are both a `Set`.\n\n The function passed to `filter()`, `every()`, or `some()` must be an arrow function with a single parameter, that only returns `b.has(value)` or `!b.has(value)`.\n The `Set` that `has()` is called on can't be a function call or another operation that can change a value, because the function evaluates it once per value, while the replacement evaluates it only once.\n For the same reason, the `Set`s spread into `new Set([...a, ...b])` can't contain such operations.\n\n A `filter()` call that isn't wrapped in `new Set()` is ignored when its result is used right away, such as in `[...a].filter(value => b.has(value)).map(format)` or `format([...a].filter(value => b.has(value)))`, because the replacement returns a `Set` instead of an array.\n\n :::caution\n The fix is unsafe for the following reasons:\n\n - The rule trusts type annotations and `as` expressions without checking them. If a value isn't a `Set` when the code runs, the fixed code can throw an error.\n - `filter()` returns an array, while `intersection()` and `difference()` return a `Set`. Code that uses the result as an array, for example by reading its `length`, stops working.\n - `intersection()` can return the values in a different order than `filter()`.\n - These methods were added to JavaScript in 2024. Make sure that every environment that runs your code supports them.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const a = new Set([1, 2]);\n const b = new Set([2, 3]);\n const all = new Set([...a, ...b]);\n ```\n\n ```js,expect_diagnostic\n const a = new Set([1, 2]);\n const b = new Set([2, 3]);\n const shared = [...a].filter((value) => b.has(value));\n ```\n\n ```ts,expect_diagnostic\n function onlyInFirst(a: Set<number>, b: Set<number>) {\n     return new Set([...a].filter((value) => !b.has(value)));\n }\n ```\n\n ```ts,expect_diagnostic\n function hasAll(a: Set<string>, b: ReadonlySet<string>) {\n     return [...a].every((value) => b.has(value));\n }\n ```\n\n ```ts,expect_diagnostic\n function hasNothingInCommon(a: Set<string>, b: Set<string>) {\n     return a.intersection(b).size === 0;\n }\n ```\n\n ### Valid\n\n ```ts\n function compare(a: Set<string>, b: Set<string>) {\n     const all = a.union(b);\n     const shared = a.intersection(b);\n     const hasAll = a.isSubsetOf(b);\n     const hasNothingInCommon = a.isDisjointFrom(b);\n }\n\n // The rule can't tell whether `first` and `second` are `Set`s.\n const combined = new Set([...first, ...second]);\n\n // The function doesn't only check whether a `Set` has the value.\n const large = [...new Set(numbers)].filter((value) => value > 10);\n ```\n\n ## See Also\n\n - If you want to disallow copying a value into a new `Set` right before or after calling one of these methods, see [`noUselessSetConstruction`](https://biomejs.dev/linter/rules/no-useless-set-construction/).\n\n"
+          },
+          "useSetSize": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useSetSize",
+            "link": "https://biomejs.dev/linter/rules/use-set-size/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-set-size"
+                }
+              }
+            ],
+            "docs": " Prefer reading the `size` property of a `Set` over converting the `Set` to an array to read its `length`.\n\n A `Set` already keeps track of how many values it contains in its `size` property.\n Copying the values into a new array, with the spread syntax `[...set]` or with `Array.from(set)`, only to read the `length` of that array, does extra work and creates an array that is thrown away right after.\n\n The rule reports `[...set].length` and `Array.from(set).length` when it can tell that `set` is a `Set`. This is the case when the value is:\n\n - created with `new Set()`;\n - a `const` variable initialized with `new Set()`;\n - a variable or a function parameter with the type `Set` or `ReadonlySet`;\n - marked as a `Set` or a `ReadonlySet` with `as` or `satisfies`.\n\n :::caution\n The fix is unsafe because the rule trusts type annotations and `as` expressions without inferring them.\n If the value isn't a `Set` when the code runs, for example an array that was cast with `as Set<string>`, the value has no `size` property, and the fixed code returns `undefined` instead of a number.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function isUnique(array) {\n     return [...new Set(array)].length === array.length;\n }\n ```\n\n ```js,expect_diagnostic\n const items = new Set([1, 2, 3, 4, 5]);\n if ([...items].length > 3) {}\n ```\n\n ```js,expect_diagnostic\n const uniqueCount = Array.from(new Set(userIds)).length;\n ```\n\n ```ts,expect_diagnostic\n function countTags(tags: Set<string>) {\n     return [...tags].length;\n }\n ```\n\n ### Valid\n\n ```js\n function isUnique(array) {\n     return new Set(array).size === array.length;\n }\n\n const items = new Set([1, 2, 3, 4, 5]);\n if (items.size > 3) {}\n\n // The rule can't tell whether `values` is a `Set`.\n const count = [...values].length;\n\n // The array contains more than the values of the `Set`.\n const total = [...new Set(array), extra].length;\n ```\n\n"
+          },
           "useSimplifiedBooleanReturn": {
             "deprecated": false,
             "version": "2.6.0",
@@ -5863,6 +9680,29 @@ export function GET() {
               }
             ],
             "docs": " Return conditions directly instead of using `if` statements that only return `true` or `false`.\n\n An `if` statement whose branches only return `true` and `false` is a long way of\n returning the condition itself. The same applies to an `if` statement that returns\n `true` or `false`, followed directly by a `return` of the opposite value.\n Returning the condition directly is shorter and easier to read.\n\n When the condition doesn't always produce a boolean, the fix converts it with `!!`\n so the function still returns `true` or `false`.\n\n A sequence of early returns that all return the same value is not reported, because\n rewriting only the last one would break up the group:\n\n ```js\n function isEmpty(value) {\n     if (value === null) {\n         return true;\n     }\n     if (value === \"\") {\n         return true;\n     }\n     return false;\n }\n ```\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function isPositive(value) {\n     if (value > 0) {\n         return true;\n     }\n     return false;\n }\n ```\n\n ```js,expect_diagnostic\n function hasItems(items) {\n     if (items.length) {\n         return true;\n     } else {\n         return false;\n     }\n }\n ```\n\n ```js,expect_diagnostic\n function isNotPositive(value) {\n     if (value > 0) {\n         return false;\n     }\n     return true;\n }\n ```\n\n ### Valid\n\n ```js\n function isPositive(value) {\n     return value > 0;\n }\n\n function hasItems(items) {\n     return !!items.length;\n }\n\n function check(value) {\n     if (value > 0) {\n         return true;\n     }\n     log(value);\n     return false;\n }\n ```\n\n"
+          },
+          "useSpyOn": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "useSpyOn",
+            "link": "https://biomejs.dev/linter/rules/use-spy-on/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "prefer-spy-on"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "prefer-spy-on"
+                }
+              }
+            ],
+            "docs": " Enforce using `jest.spyOn()` or `vi.spyOn()` instead of overwriting a property with a mock function.\n\n When a property is replaced with `jest.fn()` or `vi.fn()`, the original value is lost.\n It has to be saved and put back by hand after the test, otherwise the mock leaks into\n other tests. A mock created with `jest.spyOn()` or `vi.spyOn()` remembers the original\n value, so it can be restored with `mockRestore()`, `restoreAllMocks()`, or the\n `restoreMocks` setting of the test runner.\n\n A spy calls the original function until you give it another implementation, for example\n with `mockImplementation()` or `mockReturnValue()`.\n\n The fix is unsafe because `spyOn()` throws an error when the property doesn't exist or\n isn't a function, while the assignment always succeeds.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n Date.now = jest.fn();\n ```\n\n ```js,expect_diagnostic\n Date.now = vi.fn(() => 10);\n ```\n\n ```js,expect_diagnostic\n window.fetch = jest.fn().mockResolvedValue(response);\n ```\n\n ### Valid\n\n ```js\n jest.spyOn(Date, \"now\");\n jest.spyOn(Date, \"now\").mockImplementation(() => 10);\n vi.spyOn(window, \"fetch\").mockResolvedValue(response);\n const mock = jest.fn();\n const mocks = { now: vi.fn() };\n ```\n\n"
           },
           "useStrictBooleanExpressions": {
             "deprecated": false,
@@ -5897,6 +9737,23 @@ export function GET() {
               }
             ],
             "docs": " Prefer `String#startsWith()` and `String#endsWith()` over verbose prefix and suffix checks.\n\n This rule detects common string comparisons such as indexing, `charAt`, `indexOf`, `lastIndexOf`,\n `slice`, `substring`, `match`, and anchored `RegExp#test` calls when they are being used to check\n whether a string starts or ends with another string.\n\n The rule uses type information and only reports when the receiver is known to be a string. Array\n indexing and other non-string receivers are ignored.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-index.ts\n declare const text: string;\n text[0] === \"a\";\n ```\n\n ```ts,expect_diagnostic,file=invalid-search.ts\n declare const text: string;\n text.indexOf(\"foo\") === 0;\n ```\n\n ```ts,expect_diagnostic,file=invalid-regex.ts\n declare const text: string;\n /^foo/.test(text);\n ```\n\n ### Valid\n\n ```ts,file=valid-string.ts\n declare const text: string;\n text.startsWith(\"foo\");\n text.endsWith(\"bar\");\n ```\n\n ```ts,file=valid-array.ts\n declare const list: string[];\n list[0] === \"a\";\n ```\n"
+          },
+          "useSvelteEventDispatcherTypes": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useSvelteEventDispatcherTypes",
+            "link": "https://biomejs.dev/linter/rules/use-svelte-event-dispatcher-types/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintSvelte": "require-event-dispatcher-types"
+                }
+              }
+            ],
+            "docs": " Require `createEventDispatcher` calls to declare the types of their events.\n\n `createEventDispatcher` returns a function that a Svelte component uses to send\n events to its parent. In TypeScript, the events are described between angle\n brackets: `createEventDispatcher<{ save: string }>()` declares one event named\n `save` that carries a `string`.\n\n When that description is missing, TypeScript accepts any event name with any\n data. A misspelled event name or the wrong kind of data is not reported, and the\n parent component doesn't know what its event handlers receive.\n\n This rule only checks Svelte components whose script uses TypeScript\n (`<script lang=\"ts\">`), and only calls to the `createEventDispatcher` function\n imported from `svelte`.\n\n `createEventDispatcher` is how components send events in Svelte 3 and Svelte 4.\n Svelte 5 deprecates it: there, a component receives functions from its parent\n and calls them instead of sending events.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n <script lang=\"ts\">\n import { createEventDispatcher } from \"svelte\";\n\n const dispatch = createEventDispatcher();\n </script>\n ```\n\n ### Valid\n\n ```svelte\n <script lang=\"ts\">\n import { createEventDispatcher } from \"svelte\";\n\n const dispatch = createEventDispatcher<{ save: string; close: null }>();\n </script>\n ```\n\n ### References\n\n - [Svelte `createEventDispatcher`](https://svelte.dev/docs/svelte/svelte#createEventDispatcher)\n"
           },
           "useSvelteKitResolve": {
             "deprecated": false,
@@ -5941,6 +9798,40 @@ export function GET() {
             ],
             "docs": " Require the reactive classes from `svelte/reactivity` instead of built-in objects that are\n modified.\n\n Svelte updates the page when a `$state` variable is reassigned, or when a plain object or\n array stored in it changes. It doesn't detect changes made inside objects created from\n built-in classes. For example, calling `map.set()` on a `Map`, calling `date.setMonth()`\n on a `Date`, or assigning `url.port` on a `URL` changes the object, but the parts of the\n page that use it don't update. Wrapping the object in `$state()` doesn't help, because\n `$state` only tracks plain objects and arrays.\n\n The `svelte/reactivity` module provides versions of these classes that Svelte tracks:\n\n | Built-in class    | Svelte class            |\n | ----------------- | ----------------------- |\n | `Date`            | `SvelteDate`            |\n | `Map`             | `SvelteMap`             |\n | `Set`             | `SvelteSet`             |\n | `URL`             | `SvelteURL`             |\n | `URLSearchParams` | `SvelteURLSearchParams` |\n\n This rule reports objects created from the built-in classes that are modified after they're\n created, including through other variables that hold the same object. Objects that are only\n read are allowed. Objects stored only in variables declared inside a function are allowed\n too: each call to the function creates a new object, so the object can't hold data that\n the page keeps showing.\n\n In Svelte modules (`.svelte.js` and `.svelte.ts` files), the rule also reports objects that\n are exported, such as `export const cache = new Map()`, because other files that import\n them can modify them.\n\n Changes made in the component markup, such as in an `onclick` attribute, aren't detected.\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n <script>\n const tags = new Set();\n function addTag(tag) {\n     tags.add(tag);\n }\n </script>\n ```\n\n ```svelte,expect_diagnostic\n <script>\n const date = $state(new Date());\n date.setFullYear(2000);\n </script>\n ```\n\n ```svelte,expect_diagnostic\n <script>\n const url = new URL(\"https://svelte.dev/\");\n url.pathname = \"/docs\";\n </script>\n ```\n\n ### Valid\n\n ```svelte\n <script>\n import { SvelteSet } from \"svelte/reactivity\";\n const tags = new SvelteSet();\n function addTag(tag) {\n     tags.add(tag);\n }\n\n const map = new Map([[1, \"one\"]]);\n console.log(map.get(1));\n\n function unique(items) {\n     const seen = new Set();\n     for (const item of items) {\n         seen.add(item);\n     }\n     return [...seen];\n }\n </script>\n ```\n\n ## See Also\n\n - If you want to remove `$state()` around the classes from `svelte/reactivity`, which\n   don't need it, see [`noSvelteUnnecessaryStateWrap`](https://biomejs.dev/linter/rules/no-svelte-unnecessary-state-wrap/).\n\n ## References\n\n - [`svelte/reactivity`](https://svelte.dev/docs/svelte/svelte-reactivity)\n"
           },
+          "useSvelteRequireEachKey": {
+            "deprecated": false,
+            "version": "2.5.0",
+            "name": "useSvelteRequireEachKey",
+            "link": "https://biomejs.dev/linter/rules/use-svelte-require-each-key/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintSvelte": "require-each-key"
+                }
+              }
+            ],
+            "docs": " Require keyed `{#each}` blocks in Svelte templates.\n\n Svelte uses keyed each blocks to track list items across updates. Without a key, Svelte\n updates items by position, which can cause state to move between items when the list changes.\n\n For more information, see the Svelte documentation on [keyed each blocks](https://svelte.dev/docs/svelte/each#Keyed-each-blocks).\n\n ## Examples\n\n ### Invalid\n\n ```svelte,expect_diagnostic\n {#each items as item}\n   <div>{item}</div>\n {/each}\n ```\n\n ### Valid\n\n ```svelte\n {#each items as item (item.id)}\n   <div>{item}</div>\n {/each}\n ```\n\n"
+          },
+          "useSvelteStoreInitialValue": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useSvelteStoreInitialValue",
+            "link": "https://biomejs.dev/linter/rules/use-svelte-store-initial-value/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintSvelte": "require-stores-init"
+                }
+              }
+            ],
+            "docs": " Require Svelte stores to be created with an initial value.\n\n A store created without an initial value holds `undefined` until it is set for the\n first time. Code that reads the store, such as a component that displays its value,\n then has to handle `undefined` in addition to the values the store is meant to hold.\n Passing an initial value makes the first value of the store explicit.\n\n This rule checks calls to the following functions imported from `svelte/store`:\n\n - `writable()` and `readable()`, which take the initial value as their first argument.\n - `derived()`, which takes the initial value as its third argument. The store holds\n   this value until its callback sets one. This matters most for a callback that sets\n   the value later, for example after a timer or a network request.\n\n Calls that spread an array into their arguments, such as `derived(...args)`, are not\n reported, because the rule can't tell how many arguments they pass.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { writable } from \"svelte/store\";\n\n export const count = writable();\n ```\n\n ```js,expect_diagnostic\n import { readable } from \"svelte/store\";\n\n export const time = readable();\n ```\n\n ```js,expect_diagnostic\n import { derived } from \"svelte/store\";\n import { count } from \"./count.js\";\n\n export const delayed = derived(count, ($count, set) => {\n     setTimeout(() => set($count), 1000);\n });\n ```\n\n ### Valid\n\n ```js\n import { derived, readable, writable } from \"svelte/store\";\n\n export const count = writable(0);\n export const time = readable(new Date());\n export const delayed = derived(\n     count,\n     ($count, set) => {\n         setTimeout(() => set($count), 1000);\n     },\n     0,\n );\n ```\n\n ### References\n\n - [Svelte stores](https://svelte.dev/docs/svelte/stores)\n - [`svelte/store`](https://svelte.dev/docs/svelte/svelte-store)\n"
+          },
           "useTailwindSortedClasses": {
             "deprecated": false,
             "version": "1.6.0",
@@ -5962,7 +9853,144 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Enforce the sorting of Tailwind CSS classes.\n\n Classes are sorted in the same order as the official [Tailwind CSS Prettier plugin](https://github.com/tailwindlabs/prettier-plugin-tailwindcss),\n which is the order in which Tailwind CSS writes their CSS. Classes that Tailwind CSS\n doesn't know, such as your own CSS classes, come first and keep their original order.\n\n :::caution\n ## Important notes\n\n This rule is a work in progress. Progress is being tracked in the following GitHub issue: https://github.com/biomejs/biome/issues/1274\n\n Class sorting is **not part of the formatter**. It's a lint rule with a fix that is classified as unsafe, which means that **it won't be applied automatically** as part of IDE actions such as \"fix on save\".\n\n To make the rule aware of your own theme values, utilities, and variants, point the [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet) option at the CSS file that holds your Tailwind CSS configuration. Without it, the rule only knows the default configuration, and treats classes that use your own theme values, utilities, or variants like classes that Tailwind CSS doesn't know.\n\n Biome scans your project when this rule is enabled, so that it can read the stylesheet and the files it imports. The scan happens even if `tailwind.stylesheet` isn't set, although the rule then only uses the default configuration.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <div class=\"px-2 foo p-4 bar\" />;\n ```\n\n ```jsx,expect_diagnostic\n <div class=\"hover:focus:m-2 foo hover:px-2 p-4\" />\n ```\n\n ### Valid\n\n ```jsx\n <div class=\"foo bar p-4 px-2\" />;\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Differences with [Prettier](https://github.com/tailwindlabs/prettier-plugin-tailwindcss)\n\n ### Whitespace is collapsed\n\n The Tailwind CSS Prettier plugin preserves all original whitespace. This rule, however, collapses all whitespace (including newlines) into single spaces.\n\n This is a deliberate decision. We're unsure about this behavior, and would appreciate feedback on it. If this is a problem for you, please share a detailed explanation of your use case in [the GitHub issue](https://github.com/biomejs/biome/issues/1274).\n\n"
+            "docs": " Enforce the sorting of Tailwind CSS classes.\n\n Classes are sorted in the same order as the official [Tailwind CSS Prettier plugin](https://github.com/tailwindlabs/prettier-plugin-tailwindcss),\n which is the order in which Tailwind CSS writes their CSS. Classes that Tailwind CSS\n doesn't know, such as your own CSS classes, come first and keep their original order.\n\n To make the rule aware of your own theme values, utilities, and variants, point the\n [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option at the CSS file that holds your Tailwind CSS configuration. Without it, the rule\n only knows the default configuration, and treats classes that use your own theme values,\n utilities, or variants like classes that Tailwind CSS doesn't know.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <div class=\"px-2 foo p-4 bar\" />;\n ```\n\n ```jsx,expect_diagnostic\n <div class=\"hover:focus:m-2 foo hover:px-2 p-4\" />\n ```\n\n ### Valid\n\n ```jsx\n <div class=\"foo bar p-4 px-2\" />;\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Differences with [Prettier](https://github.com/tailwindlabs/prettier-plugin-tailwindcss)\n\n ### Whitespace is collapsed\n\n The Tailwind CSS Prettier plugin preserves all original whitespace. This rule, however, collapses all whitespace (including newlines) into single spaces.\n\n"
+          },
+          "useTanstackQueryExhaustiveDependencies": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useTanstackQueryExhaustiveDependencies",
+            "link": "https://biomejs.dev/linter/rules/use-tanstack-query-exhaustive-dependencies/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTanstackQuery": "exhaustive-deps"
+                }
+              }
+            ],
+            "docs": " Require query keys to include every value that the query function uses.\n\n TanStack Query saves a query's data under its key, and fetches the data again when the\n key changes. When the query function uses a value that the key doesn't include, changing\n that value doesn't fetch new data, and the query keeps returning the old data.\n\n This rule checks objects that have both a `queryKey` and a `queryFn` property, such as\n the options passed to `useQuery` or `queryOptions`. It only reports variables declared\n inside the function that contains those options, such as a component or a hook. It\n doesn't report functions that the query function calls, or objects whose methods it\n calls, such as `api` in `api.getTodo(id)`.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { useQuery } from \"@tanstack/react-query\";\n\n function Todo({ todoId }) {\n     const query = useQuery({\n         queryKey: [\"todo\"],\n         queryFn: () => fetchTodo(todoId),\n     });\n }\n ```\n\n ```js,expect_diagnostic\n const todoQueries = {\n     detail: (id) => ({ queryKey: [\"todo\"], queryFn: () => fetchTodo(id) }),\n };\n ```\n\n ### Valid\n\n ```js\n import { useQuery } from \"@tanstack/react-query\";\n\n function Todo({ todoId }) {\n     const todos = useTodos();\n     const query = useQuery({\n         queryKey: [\"todo\", todoId],\n         queryFn: () => todos.getTodo(todoId),\n     });\n }\n\n const todoQueries = {\n     detail: (id) => ({ queryKey: [\"todo\", id], queryFn: () => fetchTodo(id) }),\n };\n ```\n\n ## Options\n\n ### `ignoredVariables`\n\n Names of variables that the query function can use without adding them to the query key.\n The query function can also read any property of these variables.\n\n Default: `[]`\n\n ```json,options\n {\n     \"options\": {\n         \"ignoredVariables\": [\"config\"]\n     }\n }\n ```\n\n ```js,use_options\n function useTodo(todoId, config) {\n     return useQuery({\n         queryKey: [\"todo\", todoId],\n         queryFn: () => fetchTodo(todoId, config.baseUrl),\n     });\n }\n ```\n\n ### `ignoredTypes`\n\n Names of TypeScript types. The query function can use a variable or parameter declared\n with one of these types without adding it to the query key. The rule reads the type\n written after the name of the variable or parameter, such as `config: Config`. It also\n finds the type inside unions, intersections, arrays, and tuples, such as\n `config: Config | undefined`.\n\n Default: `[]`\n\n ```json,options\n {\n     \"options\": {\n         \"ignoredTypes\": [\"Config\"]\n     }\n }\n ```\n\n ```ts,use_options\n function useTodo(todoId: string, config: Config) {\n     return useQuery({\n         queryKey: [\"todo\", todoId],\n         queryFn: () => fetchTodo(todoId, config.baseUrl),\n     });\n }\n ```\n\n"
+          },
+          "useTanstackQueryInfiniteQueryPropertyOrder": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useTanstackQueryInfiniteQueryPropertyOrder",
+            "link": "https://biomejs.dev/linter/rules/use-tanstack-query-infinite-query-property-order/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTanstackQuery": "infinite-query-property-order"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent property order in the options of TanStack Query infinite query functions.\n\n TanStack Query infers the types of an infinite query from the properties of its options\n object, in the order in which they are written. `queryFn` must come first, followed by\n `getPreviousPageParam` and `getNextPageParam`. A different order can make the inferred\n types of the page parameters wrong. The other properties can be in any position.\n\n This rule checks the options passed to the following functions, when they are imported\n from a TanStack Query package such as `@tanstack/react-query`:\n\n - `useInfiniteQuery`\n - `useSuspenseInfiniteQuery`\n - `infiniteQueryOptions`\n\n :::note\n The rule only checks functions imported by name. It doesn't check calls through a\n namespace import such as `rq.useInfiniteQuery()`.\n :::\n\n The code action moves the three properties to the positions they already occupy, in the\n expected order, and leaves the other properties where they are. It is unsafe because it\n changes the order in which the property values are evaluated.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { useInfiniteQuery } from \"@tanstack/react-query\";\n\n useInfiniteQuery({\n     queryKey: [\"projects\"],\n     getNextPageParam: (lastPage) => lastPage.nextId,\n     queryFn: ({ pageParam }) => fetchProjects(pageParam),\n     initialPageParam: 0,\n });\n ```\n\n ```js,expect_diagnostic\n import { infiniteQueryOptions } from \"@tanstack/react-query\";\n\n infiniteQueryOptions({\n     queryFn: ({ pageParam }) => fetchProjects(pageParam),\n     getNextPageParam: (lastPage) => lastPage.nextId,\n     getPreviousPageParam: (firstPage) => firstPage.previousId,\n });\n ```\n\n ### Valid\n\n ```js\n import { useInfiniteQuery } from \"@tanstack/react-query\";\n\n useInfiniteQuery({\n     queryKey: [\"projects\"],\n     queryFn: ({ pageParam }) => fetchProjects(pageParam),\n     initialPageParam: 0,\n     getPreviousPageParam: (firstPage) => firstPage.previousId,\n     getNextPageParam: (lastPage) => lastPage.nextId,\n });\n ```\n\n"
+          },
+          "useTanstackQueryMutationPropertyOrder": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useTanstackQueryMutationPropertyOrder",
+            "link": "https://biomejs.dev/linter/rules/use-tanstack-query-mutation-property-order/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTanstackQuery": "mutation-property-order"
+                }
+              }
+            ],
+            "docs": " Enforce that `onMutate` comes before `onError` and `onSettled` in the options of TanStack Query mutations.\n\n TanStack Query passes the value that `onMutate` returns to `onError` and `onSettled`.\n TypeScript works out the type of that value from the properties of the options object,\n in the order in which they are written. When `onMutate` comes after `onError` or\n `onSettled`, the type of the value in that function can be wrong. The other properties\n can be in any position, and `onError` and `onSettled` can be in either order.\n\n This rule checks the options object passed to `useMutation`, when `useMutation` is\n imported from a TanStack Query package such as `@tanstack/react-query`.\n\n :::note\n The rule only checks functions imported by name. It doesn't check calls through a\n namespace import such as `rq.useMutation()`.\n :::\n\n The code action moves `onMutate` in front of the first `onError` or `onSettled` property,\n and keeps the other properties in the same order. It is unsafe because it changes the\n order in which the property values are evaluated. When a spread such as `...sharedOptions`\n is written between the two properties, the code action can also change which of the\n spread and `onMutate` overrides the other. The code action isn't offered when it would\n move a property onto the same line as a comment that comes before it.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { useMutation } from \"@tanstack/react-query\";\n\n useMutation({\n     mutationFn: (todo) => saveTodo(todo),\n     onError: (error, todo, saved) => restoreTodo(saved.previousTodo),\n     onMutate: (todo) => ({ previousTodo: readTodo(todo.id) }),\n });\n ```\n\n ```js,expect_diagnostic\n import { useMutation } from \"@tanstack/react-query\";\n\n useMutation({\n     onSettled: (data, error, todo, saved) => refreshTodo(saved.previousTodo),\n     mutationFn: (todo) => saveTodo(todo),\n     onMutate: (todo) => ({ previousTodo: readTodo(todo.id) }),\n });\n ```\n\n ### Valid\n\n ```js\n import { useMutation } from \"@tanstack/react-query\";\n\n useMutation({\n     mutationFn: (todo) => saveTodo(todo),\n     onMutate: (todo) => ({ previousTodo: readTodo(todo.id) }),\n     onError: (error, todo, saved) => restoreTodo(saved.previousTodo),\n     onSettled: (data, error, todo, saved) => refreshTodo(saved.previousTodo),\n });\n\n useMutation({\n     onMutate: (todo) => ({ previousTodo: readTodo(todo.id) }),\n     onSettled: (data, error, todo, saved) => refreshTodo(saved.previousTodo),\n     onError: (error, todo, saved) => restoreTodo(saved.previousTodo),\n     mutationFn: (todo) => saveTodo(todo),\n });\n ```\n\n"
+          },
+          "useTanstackQueryQueryOptions": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useTanstackQueryQueryOptions",
+            "link": "https://biomejs.dev/linter/rules/use-tanstack-query-query-options/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTanstackQuery": "prefer-query-options"
+                }
+              }
+            ],
+            "docs": " Require TanStack Query options to be created with `queryOptions()`.\n\n TanStack Query stores the data of a query under its key (`queryKey`). When the key and\n the function that fetches the data (`queryFn`) are written again in each place that\n uses the query, the same key can end up with two different functions. `queryOptions()`\n and `infiniteQueryOptions()` create the options once, so the two stay together.\n\n This rule reports:\n\n - An object that sets `queryKey` or `queryFn`, written directly in a call to a query\n   hook such as `useQuery` or `useQueries`, or to a query client method such as\n   `fetchQuery`.\n - A query key written as an array, such as `[\"todos\"]`, in a call to `useIsFetching`\n   or to a query client method such as `getQueryData` or `invalidateQueries`.\n\n :::note\n The rule only checks functions imported by name from a TanStack Query package, and\n query clients created in the same file with `useQueryClient()` or `new QueryClient()`.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { useQuery } from \"@tanstack/react-query\";\n\n function Todo({ id }) {\n     const query = useQuery({\n         queryKey: [\"todo\", id],\n         queryFn: () => fetchTodo(id),\n     });\n }\n ```\n\n ```js,expect_diagnostic\n import { useQueries } from \"@tanstack/react-query\";\n\n function Dashboard() {\n     const results = useQueries({\n         queries: [{ queryKey: [\"todos\"], queryFn: fetchTodos }, userOptions],\n     });\n }\n ```\n\n ```js,expect_diagnostic\n import { useQueryClient } from \"@tanstack/react-query\";\n\n function useCachedTodo(id) {\n     const queryClient = useQueryClient();\n     return queryClient.getQueryData([\"todo\", id]);\n }\n ```\n\n ```js,expect_diagnostic\n import { useQueryClient } from \"@tanstack/react-query\";\n\n function useRefreshTodo(id) {\n     const queryClient = useQueryClient();\n     return () => queryClient.invalidateQueries({ queryKey: [\"todo\", id] });\n }\n ```\n\n ### Valid\n\n ```js\n import { queryOptions, useQuery, useQueryClient } from \"@tanstack/react-query\";\n\n function todoOptions(id) {\n     return queryOptions({\n         queryKey: [\"todo\", id],\n         queryFn: () => fetchTodo(id),\n     });\n }\n\n function Todo({ id }) {\n     const query = useQuery(todoOptions(id));\n     const title = useQuery({ ...todoOptions(id), select: (todo) => todo.title });\n }\n\n function useRefreshTodo(id) {\n     const queryClient = useQueryClient();\n     const cached = queryClient.getQueryData(todoOptions(id).queryKey);\n     return () => queryClient.invalidateQueries({ queryKey: todoOptions(id).queryKey });\n }\n ```\n\n"
+          },
+          "useTanstackQueryStableQueryClient": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useTanstackQueryStableQueryClient",
+            "link": "https://biomejs.dev/linter/rules/use-tanstack-query-stable-query-client/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTanstackQuery": "stable-query-client"
+                }
+              }
+            ],
+            "docs": " Require the TanStack Query `QueryClient` to be created once, not on every render.\n\n The `QueryClient` holds the cache that stores the results of your queries. A React\n component runs its function body again each time it renders. When the body creates the\n client with `new QueryClient()`, every render gets a new client with an empty cache, and\n the data that was already fetched is lost.\n\n Create the client outside of the component, or store it with `useState` so that React\n keeps the same client across renders.\n\n This rule checks `new QueryClient()` calls that are assigned to a variable inside a React\n component or a custom hook, when `QueryClient` is imported from `@tanstack/react-query`.\n A function counts as a component when its name starts with an uppercase letter, and as a\n hook when its name starts with `use` followed by an uppercase letter.\n\n Async components are allowed to create a client, because an async Server Component only\n runs once on the server for each request.\n\n The fix wraps the client in `React.useState`. It expects `React` to be available in the\n file.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n import { QueryClient, QueryClientProvider } from \"@tanstack/react-query\";\n\n function App() {\n     const queryClient = new QueryClient();\n     return (\n         <QueryClientProvider client={queryClient}>\n             <Home />\n         </QueryClientProvider>\n     );\n }\n ```\n\n ```js,expect_diagnostic\n import { QueryClient } from \"@tanstack/react-query\";\n\n const useQueryClient = () => {\n     const queryClient = new QueryClient();\n     return queryClient;\n };\n ```\n\n ### Valid\n\n ```jsx\n import { QueryClient, QueryClientProvider } from \"@tanstack/react-query\";\n import { useState } from \"react\";\n\n const sharedClient = new QueryClient();\n\n function App() {\n     const [queryClient] = useState(() => new QueryClient());\n     return (\n         <QueryClientProvider client={queryClient}>\n             <Home />\n         </QueryClientProvider>\n     );\n }\n\n async function ServerComponent() {\n     const queryClient = new QueryClient();\n     await queryClient.prefetchQuery(options);\n }\n ```\n\n"
+          },
+          "useTopLevelDescribe": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useTopLevelDescribe",
+            "link": "https://biomejs.dev/linter/rules/use-top-level-describe/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintJest": "require-top-level-describe"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVitest": "require-top-level-describe"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPlaywright": "require-top-level-describe"
+                }
+              }
+            ],
+            "docs": " Require tests and hooks to be inside a `describe` block.\n\n A `describe` block gives a group of tests a shared name and keeps their\n hooks next to them. A hook is a function such as `beforeEach` or\n `afterAll` that runs before or after tests. Tests and hooks written\n outside of any `describe` block have no such group, which makes a test\n file harder to navigate as it grows.\n\n This rule reports calls that declare a test, such as `test` and `it`,\n and calls that declare a hook, when they are not inside a `describe`\n block. It can also limit how many `describe` blocks a file has at its\n top level.\n\n Tests and hooks are recognized by the name of the function, such as\n `test`, `it`, `beforeEach`, or `after`. The rule doesn't check where\n that function comes from, so an unrelated function with one of these\n names is reported as well.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n test(\"adds two numbers\", () => {});\n ```\n\n ```js,expect_diagnostic\n beforeEach(() => {});\n\n describe(\"calculator\", () => {\n     test(\"adds two numbers\", () => {});\n });\n ```\n\n ### Valid\n\n ```js\n describe(\"calculator\", () => {\n     beforeEach(() => {});\n\n     test(\"adds two numbers\", () => {});\n\n     describe(\"division\", () => {\n         test(\"divides two numbers\", () => {});\n     });\n });\n ```\n\n ## Options\n\n ### `maxTopLevelDescribes`\n\n Default: no limit\n\n The maximum number of `describe` blocks allowed at the top level of a file.\n A `describe` block that is inside another `describe` block doesn't count\n towards this limit.\n\n ```json,options\n {\n     \"options\": {\n         \"maxTopLevelDescribes\": 1\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n describe(\"addition\", () => {\n     test(\"adds two numbers\", () => {});\n });\n\n describe(\"division\", () => {\n     test(\"divides two numbers\", () => {});\n });\n ```\n\n #### Valid\n\n ```js,use_options\n describe(\"calculator\", () => {\n     describe(\"addition\", () => {\n         test(\"adds two numbers\", () => {});\n     });\n\n     describe(\"division\", () => {\n         test(\"divides two numbers\", () => {});\n     });\n });\n ```\n\n"
+          },
+          "useTopLevelRequire": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "useTopLevelRequire",
+            "link": "https://biomejs.dev/linter/rules/use-top-level-require/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "global-require"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintN": "global-require"
+                }
+              }
+            ],
+            "docs": " Require `require()` calls to be placed at the top level of the module.\n\n When `require()` calls are spread across functions, blocks, and other expressions,\n it's hard to see at a glance which modules a file depends on. `require()` also loads\n modules synchronously, so a call inside a function that runs later can pause the\n program at a moment you don't expect.\n\n A `require()` call is allowed only at the top level of the module, and only when it is\n used as a statement on its own, in a variable declaration, in an assignment, in a\n conditional (`? :`) expression, as an argument of another call, or when its result is\n accessed with a property or called. The rule reports every other `require()` call,\n including top-level calls inside objects, arrays, `export` declarations, or loops.\n\n The rule doesn't report `require` when it's a variable, parameter, or function declared\n in your own code.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function readFile(filename, callback) {\n     const fs = require(\"fs\");\n     fs.readFile(filename, callback);\n }\n ```\n\n ```js,expect_diagnostic\n if (DEBUG) {\n     require(\"debug\");\n }\n ```\n\n ```js,expect_diagnostic\n const getModule = (name) => require(name);\n ```\n\n ```js,expect_diagnostic\n try {\n     require(unsafeModule);\n } catch (e) {\n     console.log(e);\n }\n ```\n\n ### Valid\n\n ```js\n require(\"x\");\n const y = require(\"y\");\n let z;\n z = require(\"z\").initialize();\n\n const fs = require(\"fs\");\n function readFile(filename, callback) {\n     fs.readFile(filename, callback);\n }\n\n const logger = DEBUG ? require(\"dev-logger\") : require(\"logger\");\n\n function localRequire(require) {\n     require(\"y\");\n }\n ```\n\n ## See Also\n\n - If you want to disallow `require` entirely, see [`noCommonJs`](https://biomejs.dev/linter/rules/no-common-js/).\n\n"
           },
           "useUnaryMinus": {
             "deprecated": false,
@@ -5980,6 +10008,40 @@ export function GET() {
               }
             ],
             "docs": " Enforce the use of the unary minus operator over multiplying or dividing by `-1`.\n\n Multiplying or dividing a value by `-1` is an indirect way to negate it (flip its sign).\n The unary minus operator (`-x`) is shorter and states the intent directly.\n\n The rule reports `x * -1`, `-1 * x`, and `x / -1`.\n It doesn't report `-1 / x`, because dividing `-1` by `x` doesn't produce `-x`.\n\n The fix is unsafe because it can change behavior for BigInt values:\n `x * -1` throws a `TypeError` when `x` is a BigInt, but `-x` doesn't.\n Biome doesn't offer a fix when the expression contains comments that the fix would remove.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const inverted = value * -1;\n ```\n\n ```js,expect_diagnostic\n const flipped = -1 * someNumber;\n ```\n\n ```js,expect_diagnostic\n const divided = value / -1;\n ```\n\n ### Valid\n\n ```js\n const inverted = -value;\n const reciprocal = -1 / value;\n const doubled = value * -2;\n ```\n\n"
+          },
+          "useValidCharacterComparison": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "useValidCharacterComparison",
+            "link": "https://biomejs.dev/linter/rules/use-valid-character-comparison/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "bad-char-at-comparison"
+                }
+              }
+            ],
+            "docs": " Disallow comparing a single character with a string that has more than one character.\n\n `charAt()` returns a string that has one character at most.\n The same is true when you read a character from a string with `at()` or square brackets, like `text[0]`.\n Comparing that result with a longer string with `===`, `==`, `!==`, or `!=` always gives the same answer, so the comparison is likely a mistake.\n\n JavaScript counts some characters, such as most emojis, as two characters in a string.\n For example, `\"😀\".length` is `2`, so `text.charAt(0)` can never be equal to `\"😀\"`.\n\n Arrays also have `at()` and square-bracket access, and their items can be longer strings.\n For this reason, the rule checks `at()` and square brackets only when the value is clearly a string:\n a string literal, or a variable declared with the `string` type or with a `const` string literal.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n text.charAt(4) === \"a2\";\n ```\n\n ```js,expect_diagnostic\n text.charAt(0) !== \"/n\";\n ```\n\n ```js,expect_diagnostic\n \"abc\".at(0) === \"ab\";\n ```\n\n ```js,expect_diagnostic\n const text = \"abc\";\n text[0] === \"ab\";\n ```\n\n ### Valid\n\n ```js\n text.charAt(4) === \"a\";\n text.charAt(4) === \"\\n\";\n text.charAt(4) === \"\";\n text.startsWith(\"a2\");\n ```\n\n"
+          },
+          "useValidNamespaceImports": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "useValidNamespaceImports",
+            "link": "https://biomejs.dev/linter/rules/use-valid-namespace-imports/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintImport": "namespace"
+                }
+              }
+            ],
+            "docs": " Require that names read from a namespace import are exported by the imported module.\n\n A namespace import, such as `import * as utils from \"./utils.js\"`, puts every export of a\n module into one object. Reading a name that the module doesn't export gives `undefined`,\n which usually means the name has a typo, or the export was renamed or removed.\n\n This rule reports:\n\n - reading a name from a namespace import that the imported module doesn't export,\n   including names read through destructuring, such as `const { name } = utils`, and\n   JSX elements, such as `<Components.Button />`;\n - assigning a value to a member of a namespace import, which throws an error at runtime\n   because namespace imports are read-only;\n - namespace imports and `export * as name from` statements of a module that has no exports.\n\n The rule also follows namespaces that a module exports, such as\n `export * as helpers from \"./helpers.js\"`, so `utils.helpers.missing` is checked as well.\n\n The rule only checks modules that use `import` or `export` statements. It skips CommonJS\n modules and TypeScript modules that use `export =`, because their exports can't be\n determined reliably.\n\n Note that if you use TypeScript, you probably don't need this rule, since TypeScript\n already reports these mistakes.\n\n ## Examples\n\n ### Invalid\n\n ```js,file=utils.js\n export const add = (a, b) => a + b;\n ```\n\n ```js,expect_diagnostic,file=invalid-read.js\n import * as utils from \"./utils.js\";\n\n utils.subtract(2, 1);\n ```\n\n ```js,expect_diagnostic,file=invalid-destructuring.js\n import * as utils from \"./utils.js\";\n\n const { subtract } = utils;\n ```\n\n ```js,expect_diagnostic,file=invalid-assignment.js\n import * as utils from \"./utils.js\";\n\n utils.add = () => 0;\n ```\n\n ### Valid\n\n ```js,file=utils.js\n export const add = (a, b) => a + b;\n ```\n\n ```js,file=valid.js\n import * as utils from \"./utils.js\";\n\n utils.add(2, 1);\n const { add } = utils;\n ```\n\n ## See Also\n\n - If you want to report imports of names that a module doesn't export, see [`noUnresolvedImports`](https://biomejs.dev/linter/rules/no-unresolved-imports/).\n - If you want to report reading a namespace import with a computed key, such as `utils[name]`, see [`noDynamicNamespaceImportAccess`](https://biomejs.dev/linter/rules/no-dynamic-namespace-import-access/).\n"
           },
           "useValidTestTitle": {
             "deprecated": false,
@@ -6021,6 +10083,193 @@ export function GET() {
             ],
             "docs": " Enforce importing Vue's public entry point instead of internal Vue packages.\n\n The `@vue/runtime-dom`, `@vue/runtime-core`, `@vue/reactivity`, and `@vue/shared` packages are internal implementation packages. Their public exports should be imported from `vue` instead.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { computed } from \"@vue/reactivity\";\n ```\n\n ```js,expect_diagnostic\n export * from \"@vue/shared\";\n ```\n\n ### Valid\n\n ```js\n import { computed } from \"vue\";\n import { internalOnly } from \"@vue/reactivity\";\n ```\n\n"
           },
+          "useVueBooleanPropTypeFirst": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueBooleanPropTypeFirst",
+            "link": "https://biomejs.dev/linter/rules/use-vue-boolean-prop-type-first/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "prefer-prop-type-boolean-first"
+                }
+              }
+            ],
+            "docs": " Require `Boolean` to be the first type of Vue props that accept several types.\n\n A prop can accept several types by listing them in an array, such as\n `[Boolean, String]`. When a Boolean prop is written in a template without a value, as in\n `<MyComponent disabled />`, Vue sets it to `true`. However, if `String` comes before\n `Boolean` in the list, Vue sets the prop to an empty string instead. Writing `Boolean`\n first makes such a prop behave the same as a prop that only accepts `Boolean`.\n\n This rule checks props declared through the `props` option and `defineProps()`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     disabled: [String, Boolean],\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineProps({\n   disabled: { type: [String, Number, Boolean] },\n });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n defineProps({\n   disabled: Boolean,\n   label: String,\n   loading: [Boolean, String],\n   size: { type: [Boolean, String, Number] },\n });\n </script>\n ```\n\n"
+          },
+          "useVueComputedPropertyReturn": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueComputedPropertyReturn",
+            "link": "https://biomejs.dev/linter/rules/use-vue-computed-property-return/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "return-in-computed-property"
+                }
+              }
+            ],
+            "docs": " Require computed properties in Vue components to return a value.\n\n The value of a computed property is whatever its getter function returns. When the\n getter can finish without returning a value, the computed property is `undefined`,\n which is almost always a mistake, such as a forgotten `return` keyword or a missing\n `else` branch.\n\n This rule checks the getters of properties in the `computed` option, and the getters\n passed to `computed()` at the top level of `<script setup>`. A `return` statement\n without a value is reported too, because it also makes the computed property\n `undefined`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   computed: {\n     fullName() {\n       this.firstName + \" \" + this.lastName;\n     },\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   computed: {\n     label() {\n       if (this.count > 0) {\n         return `${this.count} items`;\n       }\n     },\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n import { computed, ref } from \"vue\";\n\n const count = ref(0);\n const double = computed(() => {\n   count.value * 2;\n });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n import { computed, ref } from \"vue\";\n\n const count = ref(0);\n const double = computed(() => {\n   if (count.value > 0) {\n     return;\n   }\n   return count.value * 2;\n });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   computed: {\n     fullName() {\n       return this.firstName + \" \" + this.lastName;\n     },\n     label: {\n       get() {\n         return this.count > 0 ? `${this.count} items` : \"empty\";\n       },\n       set(value) {\n         this.count = Number.parseInt(value);\n       },\n     },\n   },\n };\n </script>\n ```\n\n ```vue\n <script setup>\n import { computed, ref } from \"vue\";\n\n const count = ref(0);\n const double = computed(() => count.value * 2);\n const label = computed(() => {\n   if (count.value > 0) {\n     return `${count.value} items`;\n   }\n   return \"empty\";\n });\n </script>\n ```\n\n ## See Also\n\n - To require `get` accessors of classes and objects to return a value, see [`useGetterReturn`](https://biomejs.dev/linter/rules/use-getter-return/).\n\n"
+          },
+          "useVueConsistentPropNameCasing": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueConsistentPropNameCasing",
+            "link": "https://biomejs.dev/linter/rules/use-vue-consistent-prop-name-casing/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "prop-name-casing"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent casing style for prop names in Vue components.\n\n Vue converts prop names between camelCase and kebab-case automatically, so a prop\n declared as `greetingText` can be passed in a template as `greeting-text`. The\n [Vue style guide](https://vuejs.org/style-guide/rules-strongly-recommended.html#prop-name-casing)\n recommends declaring prop names in camelCase, the usual naming style for JavaScript\n variables. Mixing naming styles makes props harder to find and to use.\n\n The rule checks props declared with the `props` option, `defineProps()`, and\n TypeScript types passed to `defineProps()`.\n\n Names written only with characters from writing systems without uppercase and\n lowercase letters, such as `漢字`, are accepted in both styles. Names that mix\n those characters with Latin letters are reported. Names that start with `_` or `$`,\n or that contain other symbols, don't follow either style.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     greeting_text: String,\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineProps([\"greeting-text\"]);\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n defineProps<{ GreetingText: string }>();\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup lang=\"ts\">\n defineProps<{ greetingText: string; size: number }>();\n </script>\n ```\n\n ## Options\n\n ### `casing`\n\n Default: `\"camelCase\"`\n\n The casing that prop names must follow: `\"camelCase\"` or `\"snake_case\"`.\n\n ```json,options\n {\n   \"options\": {\n     \"casing\": \"snake_case\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <script setup>\n defineProps({\n   greetingText: String,\n });\n </script>\n ```\n\n #### Valid\n\n ```vue,use_options\n <script setup>\n defineProps({\n   greeting_text: String,\n });\n </script>\n ```\n\n ### `ignore`\n\n Default: `[]`\n\n A list of prop names that aren't checked. Names are matched exactly.\n\n ```json,options\n {\n   \"options\": {\n     \"ignore\": [\"greeting_text\"]\n   }\n }\n ```\n\n #### Valid\n\n ```vue,use_options\n <script setup>\n defineProps({\n   greeting_text: String,\n });\n </script>\n ```\n\n ## See Also\n\n - If you want to enforce hyphenated prop names in templates, see [`useVueHyphenatedAttributes`](https://biomejs.dev/linter/rules/use-vue-hyphenated-attributes/).\n\n"
+          },
+          "useVueConsistentVOnHandlerStyle": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "useVueConsistentVOnHandlerStyle",
+            "link": "https://biomejs.dev/linter/rules/use-vue-consistent-v-on-handler-style/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "v-on-handler-style"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent style for event handlers in Vue `v-on` directives.\n\n Vue accepts three styles of event handler in `v-on` directives, also written as `@`:\n\n - A method handler is the name of a function, such as `@click=\"save\"`. Vue calls the\n   function with the arguments of the event.\n - An inline handler is code that Vue runs when the event happens, such as\n   `@click=\"save()\"` or `@click=\"count++\"`. The code can read the first argument of the\n   event as `$event`.\n - An inline function is a function written in the template, such as\n   `@click=\"() => save()\"`. Vue calls it with the arguments of the event.\n\n Mixing these styles makes templates harder to read. This rule reports event handlers\n that don't use the configured style.\n\n An inline handler or inline function that only calls a function by its name, and passes\n it the same arguments it receives, can be replaced by the name of that function. The fix\n for this is only offered when the function is declared in the `methods` option of the\n component with the same number of parameters, because otherwise Vue could pass the event\n to a parameter that the handler left empty.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <button @click=\"save()\">Save</button>\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <button @click=\"() => save()\">Save</button>\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <button @click=\"count++\">Add</button>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <button @click=\"save\">Save</button>\n   <button v-for=\"item in items\" @click=\"() => remove(item)\">Remove</button>\n </template>\n ```\n\n ## Options\n\n ### `style`\n\n Default: `\"methodOrInlineFunction\"`\n\n The handler style to enforce.\n\n - `\"methodOrInlineFunction\"`: use a method handler. Where a method handler can't be used,\n   such as when the handler passes a variable of `v-for` to a function, use an inline\n   function.\n - `\"methodOrInline\"`: use a method handler. Where a method handler can't be used, use an\n   inline handler.\n - `\"inlineFunction\"`: use an inline function.\n - `\"inline\"`: use an inline handler.\n\n The rule doesn't report handlers that call a method of an object by name, such as\n `@click=\"form.submit\"`.\n\n #### `\"methodOrInline\"`\n\n ```json,options\n {\n   \"options\": {\n     \"style\": \"methodOrInline\"\n   }\n }\n ```\n\n ##### Invalid\n\n ```vue,expect_diagnostic,use_options,ignore\n <template>\n   <button v-for=\"item in items\" @click=\"() => remove(item)\">Remove</button>\n </template>\n ```\n\n ##### Valid\n\n ```vue,use_options\n <template>\n   <button @click=\"save\">Save</button>\n   <button v-for=\"item in items\" @click=\"remove(item)\">Remove</button>\n </template>\n ```\n\n #### `\"inlineFunction\"`\n\n ```json,options\n {\n   \"options\": {\n     \"style\": \"inlineFunction\"\n   }\n }\n ```\n\n ##### Invalid\n\n ```vue,expect_diagnostic,use_options,ignore\n <template>\n   <button @click=\"save\">Save</button>\n </template>\n ```\n\n ```vue,expect_diagnostic,use_options,ignore\n <template>\n   <button @click=\"save()\">Save</button>\n </template>\n ```\n\n ##### Valid\n\n ```vue,use_options\n <template>\n   <button @click=\"() => save()\">Save</button>\n   <button @click=\"() => count++\">Add</button>\n </template>\n ```\n\n #### `\"inline\"`\n\n ```json,options\n {\n   \"options\": {\n     \"style\": \"inline\"\n   }\n }\n ```\n\n ##### Invalid\n\n ```vue,expect_diagnostic,use_options,ignore\n <template>\n   <button @click=\"save\">Save</button>\n </template>\n ```\n\n ```vue,expect_diagnostic,use_options,ignore\n <template>\n   <button @click=\"() => save()\">Save</button>\n </template>\n ```\n\n ##### Valid\n\n ```vue,use_options\n <template>\n   <button @click=\"save()\">Save</button>\n   <button @click=\"save($event)\">Save</button>\n   <button @click=\"count++\">Add</button>\n </template>\n ```\n\n ## See Also\n\n - To enforce a consistent way of writing the `v-on` directive itself, see [`useVueConsistentVOnStyle`](https://biomejs.dev/linter/rules/use-vue-consistent-v-on-style/).\n\n"
+          },
+          "useVueDefaultExport": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueDefaultExport",
+            "link": "https://biomejs.dev/linter/rules/use-vue-default-export/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-default-export"
+                }
+              }
+            ],
+            "docs": " Require the `<script>` block of a Vue component to have a default export.\n\n When a `.vue` file has no `<script setup>` block, Vue builds the component from the\n default export of its `<script>` block. If the block has no default export, the\n component can't use anything the block declares, such as data, props, or methods.\n\n A file with a `<script setup>` block is not checked, because Vue builds the component\n from that block instead.\n\n :::note\n This rule needs to read every block of a `.vue` file, which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`. Without that setting, the rule reports nothing.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic,ignore\n <script>\n const foo = \"foo\";\n </script>\n ```\n\n ```vue,expect_diagnostic,ignore\n <script>\n import { defineComponent } from \"vue\";\n\n export const component = defineComponent({});\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   data() {\n     return {\n       foo: \"foo\",\n     };\n   },\n };\n </script>\n ```\n\n ```vue\n <script>\n export const foo = \"foo\";\n </script>\n\n <script setup>\n const bar = \"bar\";\n </script>\n ```\n\n"
+          },
+          "useVueDefaultProp": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueDefaultProp",
+            "link": "https://biomejs.dev/linter/rules/use-vue-default-prop/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-default-prop"
+                }
+              }
+            ],
+            "docs": " Require a default value for optional props in Vue components.\n\n When a parent component doesn't pass an optional prop, Vue sets it to `undefined`. Code\n that uses the prop then has to handle `undefined` every time, and it's easy to forget.\n A default value says what the component should use when the prop is left out.\n\n This rule reports props that are neither required nor given a default value. Props that\n only accept `Boolean` are not reported, because Vue already sets them to `false` when they\n are left out.\n\n Props declared with a type, as in `defineProps<{ size?: number }>()`, are only checked\n when the component gives defaults through `withDefaults()` or by destructuring the props.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     size: Number,\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineProps({\n   size: {\n     type: Number,\n     required: false,\n   },\n });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n withDefaults(defineProps<{ size?: number; label?: string }>(), {\n   label: \"Button\",\n });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const { size } = defineProps<{ size?: number }>();\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup lang=\"ts\">\n const { size = 1, label, disabled } = defineProps<{\n   size?: number;\n   label: string;\n   disabled?: boolean;\n }>();\n </script>\n ```\n\n ```vue\n <script>\n export default {\n   props: {\n     size: {\n       type: Number,\n       default: 1,\n     },\n     label: {\n       type: String,\n       required: true,\n     },\n     disabled: Boolean,\n   },\n };\n </script>\n ```\n\n ## See Also\n\n - If you want to disallow default values for `Boolean` props, see [`noVueBooleanDefault`](https://biomejs.dev/linter/rules/no-vue-boolean-default/).\n - If you want to disallow required props that also have a default value, see [`noVueRequiredPropWithDefault`](https://biomejs.dev/linter/rules/no-vue-required-prop-with-default/).\n\n"
+          },
+          "useVueDefineOptions": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueDefineOptions",
+            "link": "https://biomejs.dev/linter/rules/use-vue-define-options/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "prefer-define-options"
+                }
+              }
+            ],
+            "docs": " Enforce `defineOptions()` instead of a default export in components that use `<script setup>`.\n\n A Vue single-file component can have two script blocks: a plain `<script>` block and a\n `<script setup>` block. Before Vue 3.3, options such as `name` or `inheritAttrs` could\n only be set with `export default { ... }` in the plain `<script>` block, so the component\n was split across both blocks.\n\n Since Vue 3.3, the `defineOptions()` macro sets these options directly inside\n `<script setup>`. A macro is a function that the Vue compiler handles at build time, so it\n doesn't need to be imported. Using it keeps the whole component in one block.\n\n This rule reports the default export of a plain `<script>` block when the same file also\n has a `<script setup>` block.\n\n :::note\n This rule needs to read every script block of a `.vue` file, which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`. Without that setting, Biome only checks the first script block of the file,\n and this rule reports nothing.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic,ignore\n <script>\n export default {\n   name: \"MyComponent\",\n   inheritAttrs: false,\n };\n </script>\n\n <script setup>\n const props = defineProps([\"title\"]);\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n defineOptions({\n   name: \"MyComponent\",\n   inheritAttrs: false,\n });\n\n const props = defineProps([\"title\"]);\n </script>\n ```\n\n A component without `<script setup>` still uses a default export:\n\n ```vue\n <script>\n export default {\n   name: \"MyComponent\",\n };\n </script>\n ```\n\n ## Resources\n\n - [`defineOptions()`](https://vuejs.org/api/sfc-script-setup.html#defineoptions)\n\n"
+          },
+          "useVueDefinePropsDestructuring": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueDefinePropsDestructuring",
+            "link": "https://biomejs.dev/linter/rules/use-vue-define-props-destructuring/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "define-props-destructuring"
+                }
+              }
+            ],
+            "docs": " Require destructuring the props returned by Vue's `defineProps` macro.\n\n Since Vue 3.5, the variables you destructure from `defineProps()` stay reactive, so they\n update when the parent component passes new values. Destructuring lets you read each prop\n as a plain variable and set its default value with regular JavaScript default value syntax.\n This rule reports `defineProps()` calls whose result is assigned to a variable without\n destructuring it into separate props.\n\n Once props are destructured, `withDefaults()` is no longer needed to set default values,\n so this rule also reports `withDefaults()` calls whose result is destructured or not\n assigned to a variable.\n\n Calls to `defineProps()` without arguments are ignored, and so are calls that receive only\n an empty object, an empty array, or the empty type `{}`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup>\n const props = defineProps([\"foo\"]);\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const props = withDefaults(defineProps<{ foo?: string }>(), { foo: \"default\" });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const { foo } = withDefaults(defineProps<{ foo?: string }>(), { foo: \"default\" });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n withDefaults(defineProps<{ foo?: string }>(), { foo: \"default\" });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup lang=\"ts\">\n const { foo } = defineProps<{ foo?: string }>();\n const { bar = \"default\" } = defineProps<{ bar?: string }>();\n defineProps<{ baz?: string }>();\n const props = defineProps();\n </script>\n ```\n\n"
+          },
+          "useVueEmitValidator": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueEmitValidator",
+            "link": "https://biomejs.dev/linter/rules/use-vue-emit-validator/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "require-emit-validator"
+                }
+              }
+            ],
+            "docs": " Require a validator function for each event declared in the `emits` option or in `defineEmits()`.\n\n A component can declare the events it sends to its parent with the `emits` option, or with\n `defineEmits()` in `<script setup>`. When the events are declared as an object, each event\n can have a validator: a function that receives the values passed with the event, and returns\n `true` when they are valid. Vue warns during development when a validator returns `false`.\n\n A validator also documents which values the event sends. In TypeScript, the parameter\n types of the validator become the types that the `emit` function accepts for that event.\n\n This rule reports events that are declared without a validator, either because they are\n listed in an array of names, or because their value in the object is `null` or another\n value that isn't a function. A variable used as the value is accepted, because it may hold\n a function declared elsewhere.\n\n Events declared with a type, as in `defineEmits<{ change: [id: number] }>()`, already\n describe their values and are not reported.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   emits: [\"change\"],\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineEmits({\n   change: null,\n });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n import { isNumber } from \"./validators\";\n\n export default {\n   emits: {\n     change: (id) => typeof id === \"number\",\n     close: () => true,\n     select: isNumber,\n   },\n };\n </script>\n ```\n\n ```vue\n <script setup lang=\"ts\">\n defineEmits<{ change: [id: number] }>();\n </script>\n ```\n\n"
+          },
+          "useVueEmitsValidatorReturn": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueEmitsValidatorReturn",
+            "link": "https://biomejs.dev/linter/rules/use-vue-emits-validator-return/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "return-in-emits-validator"
+                }
+              }
+            ],
+            "docs": " Require the validator function of a Vue event to return a true value when the event is valid.\n\n A component can check the values it passes along with an event by giving the event a\n validator function in the `emits` option or in `defineEmits()`. Vue calls the validator\n each time the event is emitted. When the validator doesn't return a true value, Vue prints\n a warning in development mode.\n\n A validator that never returns a value, or that only returns values such as `false`, `0`,\n `\"\"`, `null` or `undefined`, makes Vue print that warning every time the event is emitted,\n even when its values are correct. This is usually a mistake, such as a forgotten `return`.\n\n The rule reports a validator when none of its `return` statements can return a true value.\n A `return` statement inside another function written in the validator doesn't count.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   emits: {\n     submit(payload) {\n       payload.email.includes(\"@\");\n     },\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineEmits({\n   close: () => false,\n });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n defineEmits({\n   submit(payload) {\n     return payload.email.includes(\"@\");\n   },\n   select(id) {\n     if (typeof id !== \"number\") {\n       return false;\n     }\n     return true;\n   },\n   close: null,\n });\n </script>\n ```\n\n"
+          },
+          "useVueMacroVariableName": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueMacroVariableName",
+            "link": "https://biomejs.dev/linter/rules/use-vue-macro-variable-name/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-macro-variable-name"
+                }
+              }
+            ],
+            "docs": " Require specific variable names for the results of `defineProps()`, `defineEmits()`, `defineSlots()`, `useSlots()` and `useAttrs()`.\n\n Inside `<script setup>`, the results of `defineProps()`, `defineEmits()`, `defineSlots()`,\n `useSlots()` and `useAttrs()` are stored in variables. When every component uses the same\n names for these variables, components are easier to read, and searching the codebase for\n them finds every use.\n\n The variable that stores `withDefaults(defineProps(...), ...)` is checked like the one\n that stores `defineProps()`. Destructured results, such as `const { title } = defineProps()`,\n are ignored.\n\n The fix also renames every use of the variable in the script. It is only offered when Biome\n can tell that nothing outside the script uses the variable, such as the template, and when\n no other variable in the same component would get the same name.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup>\n const propsDefined = defineProps({ msg: String });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n const emits = defineEmits([\"update:msg\"]);\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n import { useAttrs, useSlots } from \"vue\";\n\n const props = defineProps({ msg: String });\n const emit = defineEmits([\"update:msg\"]);\n const slots = useSlots();\n const attrs = useAttrs();\n </script>\n ```\n\n ## Options\n\n Each option sets the required variable name for the result of one macro or function.\n\n ### `defineProps`\n\n Default: `\"props\"`\n\n The required name of the variable that stores the result of `defineProps()`.\n\n ```json,options\n {\n   \"options\": {\n     \"defineProps\": \"properties\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <script setup>\n const props = defineProps({ msg: String });\n </script>\n ```\n\n #### Valid\n\n ```vue,use_options\n <script setup>\n const properties = defineProps({ msg: String });\n </script>\n ```\n\n ### `defineEmits`\n\n Default: `\"emit\"`\n\n The required name of the variable that stores the result of `defineEmits()`.\n\n ```json,options\n {\n   \"options\": {\n     \"defineEmits\": \"emits\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <script setup>\n const emit = defineEmits([\"change\"]);\n </script>\n ```\n\n #### Valid\n\n ```vue,use_options\n <script setup>\n const emits = defineEmits([\"change\"]);\n </script>\n ```\n\n ### `defineSlots`\n\n Default: `\"slots\"`\n\n The required name of the variable that stores the result of `defineSlots()`.\n\n ```json,options\n {\n   \"options\": {\n     \"defineSlots\": \"componentSlots\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <script setup lang=\"ts\">\n const slots = defineSlots<{ default(): any }>();\n </script>\n ```\n\n #### Valid\n\n ```vue,use_options\n <script setup lang=\"ts\">\n const componentSlots = defineSlots<{ default(): any }>();\n </script>\n ```\n\n ### `useSlots`\n\n Default: `\"slots\"`\n\n The required name of the variable that stores the result of `useSlots()`.\n\n ```json,options\n {\n   \"options\": {\n     \"useSlots\": \"componentSlots\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <script setup>\n import { useSlots } from \"vue\";\n\n const slots = useSlots();\n </script>\n ```\n\n #### Valid\n\n ```vue,use_options\n <script setup>\n import { useSlots } from \"vue\";\n\n const componentSlots = useSlots();\n </script>\n ```\n\n ### `useAttrs`\n\n Default: `\"attrs\"`\n\n The required name of the variable that stores the result of `useAttrs()`.\n\n ```json,options\n {\n   \"options\": {\n     \"useAttrs\": \"attributes\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <script setup>\n import { useAttrs } from \"vue\";\n\n const attrs = useAttrs();\n </script>\n ```\n\n #### Valid\n\n ```vue,use_options\n <script setup>\n import { useAttrs } from \"vue\";\n\n const attributes = useAttrs();\n </script>\n ```\n\n"
+          },
           "useVueMatchingComponentFileName": {
             "deprecated": false,
             "version": "2.6.0",
@@ -6037,6 +10286,278 @@ export function GET() {
               }
             ],
             "docs": " Enforce that the name of a Vue component matches its file name.\n\n When a component's name differs from the name of the file that defines it, finding the\n component's source from its name, or the other way around, becomes harder.\n\n The names must be identical, including uppercase and lowercase letters: a component named\n `my-component` doesn't match the file `MyComponent.vue`.\n\n The rule checks every component whose name is written as a string, including when a file\n defines several components. It reads the component's name from:\n\n - the `name` option of `export default { ... }` in a `.vue`, `.jsx`, or `.tsx` file;\n - the `name` option passed to `defineComponent()`, `createApp()`, or `defineOptions()`;\n - the name passed to `app.component()` together with the component's definition.\n\n ## Examples\n\n ### Invalid\n\n ```vue,file=MyComponent.vue,expect_diagnostic\n <script>\n export default {\n   name: \"MyButton\"\n };\n </script>\n ```\n\n ```vue,file=MyComponent.vue,expect_diagnostic\n <script setup>\n defineOptions({\n   name: \"my-component\"\n });\n </script>\n ```\n\n ```js,file=MyComponent.js,expect_diagnostic\n app.component(\"MyButton\", {\n   template: \"<div />\"\n });\n ```\n\n ### Valid\n\n ```vue,file=MyComponent.vue\n <script>\n export default {\n   name: \"MyComponent\"\n };\n </script>\n ```\n\n"
+          },
+          "useVueOneComponentPerFile": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueOneComponentPerFile",
+            "link": "https://biomejs.dev/linter/rules/use-vue-one-component-per-file/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "one-component-per-file"
+                }
+              }
+            ],
+            "docs": " Enforce that each file defines at most one Vue component.\n\n When every component lives in its own file, components are easier to find, and each file\n stays small enough to read and change on its own.\n\n The rule counts every component that a file defines:\n\n - a `<script setup>` block;\n - `export default { ... }` in a `.vue` file;\n - `defineComponent()` called with an options object or a setup function;\n - `createApp()` called with an options object.\n\n A component that is only imported, as in `createApp(App)`, isn't counted. The default\n export of a plain `<script>` block that sits next to a `<script setup>` block is part of the\n same component, so it isn't counted either.\n\n When a file defines more than one component, the rule reports each of them, except the\n main component of a `.vue` file.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup>\n import { defineComponent, h } from \"vue\";\n\n const Badge = defineComponent({\n   render: () => h(\"span\", \"New\"),\n });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n import { defineComponent } from \"vue\";\n\n const TodoItem = defineComponent({\n   props: [\"title\"],\n });\n\n export default {\n   components: { TodoItem },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n import Badge from \"./Badge.vue\";\n </script>\n ```\n\n ```js\n import { createApp } from \"vue\";\n import App from \"./App.vue\";\n\n createApp(App).mount(\"#app\");\n ```\n\n ## Resources\n\n - [Vue style guide: component files](https://vuejs.org/style-guide/rules-strongly-recommended.html#component-files)\n\n"
+          },
+          "useVuePropTypeConstructor": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVuePropTypeConstructor",
+            "link": "https://biomejs.dev/linter/rules/use-vue-prop-type-constructor/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-prop-type-constructor"
+                }
+              }
+            ],
+            "docs": " Require the type of a Vue prop to be a constructor.\n\n Vue checks the value passed to a prop against the type the prop declares. That type must be\n a constructor, such as `String`, `Number` or a class, or an array of constructors. A common\n mistake is to write the name of the type as a string, as in `type: 'String'`. Vue can't\n check values against a string, so the prop loses the checks and the behavior of its type.\n For example, a prop declared with `type: 'Boolean'` isn't set to `true` when the attribute\n is written without a value.\n\n This rule reports prop types written as a string, a template string, a number, a boolean, a\n regular expression, a binary operation such as `Foo + ''`, or an increment or decrement such\n as `i++`. `null` is allowed, because Vue treats it as \"any type\". It checks props declared\n through the `props` option and through `defineProps()`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     size: 'Number',\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     value: ['Number', String],\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineProps({\n   options: {\n     type: 'Object',\n     default: () => ({}),\n   },\n });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   props: {\n     size: Number,\n     value: [Number, String],\n     options: {\n       type: Object,\n       default: () => ({}),\n     },\n     anything: null,\n   },\n };\n </script>\n ```\n\n"
+          },
+          "useVueRegisteredComponentNameCasing": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "useVueRegisteredComponentNameCasing",
+            "link": "https://biomejs.dev/linter/rules/use-vue-registered-component-name-casing/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "component-options-name-casing"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent casing style for the names of components registered in the `components` option of Vue components.\n\n A Vue component can make other components available to its template by listing them in\n its `components` option. The name of each entry is the name the template uses for that\n component. Using one naming style for all of these names makes components easier to find\n and to use.\n\n The naming style also decides how the template can refer to a component. A component\n registered as `TodoItem` can be written as both `<TodoItem>` and `<todo-item>` in a\n template. A component registered as `todo-item` can only be written as `<todo-item>`, and\n a component registered as `todoItem` can't be written as `<TodoItem>`.\n\n Names written only with characters from writing systems without uppercase and\n lowercase letters, such as `漢字`, follow every style. Names that contain symbols, such as\n `_` or `$`, don't follow any style.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   components: {\n     todoItem: TodoItem,\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   components: {\n     \"todo-item\": TodoItem,\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   components: {\n     TodoItem,\n     TodoList: List,\n   },\n };\n </script>\n ```\n\n ## Options\n\n ### `casing`\n\n Default: `\"PascalCase\"`\n\n The casing that component names must follow: `\"PascalCase\"`, `\"camelCase\"`, or\n `\"kebab-case\"`.\n\n ```json,options\n {\n   \"options\": {\n     \"casing\": \"kebab-case\"\n   }\n }\n ```\n\n #### Invalid\n\n ```vue,expect_diagnostic,use_options\n <script>\n export default {\n   components: {\n     TodoItem,\n   },\n };\n </script>\n ```\n\n #### Valid\n\n ```vue,use_options\n <script>\n export default {\n   components: {\n     \"todo-item\": TodoItem,\n   },\n };\n </script>\n ```\n\n"
+          },
+          "useVueRenderReturn": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueRenderReturn",
+            "link": "https://biomejs.dev/linter/rules/use-vue-render-return/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "require-render-return"
+                }
+              }
+            ],
+            "docs": " Require the `render` function of a Vue component to return a value.\n\n A `render` function describes what a component displays, and Vue uses the value it\n returns. When the function ends without a `return` statement, or uses `return;` without\n a value, the component renders nothing.\n\n The rule reports a `render` function when at least one way through the function\n ends without returning a value.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n import { h } from \"vue\";\n\n export default {\n   render() {\n     if (this.visible) {\n       return h(\"div\", \"hello\");\n     }\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   render: function () {\n     return;\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n import { h } from \"vue\";\n\n export default {\n   render() {\n     if (this.visible) {\n       return h(\"div\", \"hello\");\n     }\n     return null;\n   },\n };\n </script>\n ```\n\n"
+          },
+          "useVueSeparateStaticClass": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueSeparateStaticClass",
+            "link": "https://biomejs.dev/linter/rules/use-vue-separate-static-class/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "prefer-separate-static-class"
+                }
+              }
+            ],
+            "docs": " Require static class names to be in a separate `class` attribute.\n\n In Vue, the `:class` binding (also written `v-bind:class`) is for classes that are\n computed while the app runs, such as a class that is only added when a condition is true.\n A class name that never changes doesn't need a binding: putting it in the plain `class`\n attribute keeps the classes that always apply apart from the ones that change, and makes\n the template easier to read.\n\n Vue merges the `class` attribute and the `:class` binding, so an element can use both.\n\n :::note\n This rule reads the template of `.vue` files, which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`. Without that setting, the rule reports nothing.\n :::\n\n This rule reports class names in a `:class` binding that always apply:\n - a string, such as `:class=\"'header'\"`;\n - a string in an array, such as `:class=\"['header', theme]\"`;\n - an object key whose value is `true`, such as `:class=\"{ header: true }\"`;\n - a part of a template literal that is separated by spaces from every\n   `${}` placeholder, such as `header` in ``:class=\"`header ${theme}`\"``.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <template>\n   <div :class=\"'header'\"></div>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div :class=\"['header', theme]\"></div>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div :class=\"{ header: true, active: isActive }\"></div>\n </template>\n ```\n\n ```vue,expect_diagnostic\n <template>\n   <div :class=\"`header ${theme}`\"></div>\n </template>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <div class=\"header\"></div>\n   <div class=\"header\" :class=\"theme\"></div>\n   <div class=\"header\" :class=\"{ active: isActive }\"></div>\n   <div :class=\"`header-${theme}`\"></div>\n </template>\n ```\n"
+          },
+          "useVueSingleEventPayload": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueSingleEventPayload",
+            "link": "https://biomejs.dev/linter/rules/use-vue-single-event-payload/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "prefer-single-event-payload"
+                }
+              }
+            ],
+            "docs": " Require Vue component events to carry at most one value.\n\n A component can send a value along with an event, as in `emit('change', value)`, and it\n can send several, as in `emit('change', value, extra)`. A parent that listens to the event\n with a handler written inline in its template, such as `@change=\"onChange($event)\"`, can\n only read the first value through `$event`. The other values are silently lost.\n\n Put all the values in one object instead, as in `emit('change', { value, extra })`, so every\n listener receives all of them.\n\n This rule checks the calls that emit an event: `$emit()` in templates, `this.$emit()`, the\n `emit` function that `setup()` receives, and the function returned by `defineEmits()`.\n It also checks the events declared in the `emits` option and in `defineEmits()`, when the\n declaration lists the values the event carries.\n\n Calls whose event name is not written as a string, as in `emit(eventName, a, b)`, are not\n checked.\n\n :::note\n In `.vue` files, this rule needs to read the template to check the calls written there,\n which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup>\n const emit = defineEmits([\"change\"]);\n\n function onInput(value, extra) {\n   emit(\"change\", value, extra);\n }\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   emits: {\n     change: (value, extra) => value !== null,\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n defineEmits<{\n   change: [value: string, extra: number];\n }>();\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup lang=\"ts\">\n const emit = defineEmits<{\n   change: [payload: { value: string; extra: number }];\n   close: [];\n }>();\n\n function onInput(value: string, extra: number) {\n   emit(\"change\", { value, extra });\n }\n\n function onClose() {\n   emit(\"close\");\n }\n </script>\n ```\n\n"
+          },
+          "useVueSlotsAsFunctions": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueSlotsAsFunctions",
+            "link": "https://biomejs.dev/linter/rules/use-vue-slots-as-functions/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-slots-as-functions"
+                }
+              }
+            ],
+            "docs": " Require the slots in `this.$slots` to be called as functions.\n\n In Vue 3, each property of `$slots` is a function that returns the content of the slot.\n Code that treats a slot as the content itself, for example by reading its `length`,\n calling array methods on it, or spreading it into an array, doesn't work.\n Call the slot to get its content instead.\n\n See the [Vue documentation](https://vuejs.org/api/component-instance.html#slots) for more information.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n import { h } from \"vue\";\n\n export default {\n   render() {\n     return h(\"div\", this.$slots.default.filter(isVisible));\n   }\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n import { h } from \"vue\";\n\n export default {\n   render() {\n     return h(\"div\", [...this.$slots.default]);\n   }\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n import { h } from \"vue\";\n\n export default {\n   render() {\n     const children = this.$slots.default;\n     return h(\"div\", children.length);\n   }\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n import { h } from \"vue\";\n\n export default {\n   render() {\n     const children = this.$slots.default();\n     const header = this.$slots.header && this.$slots.header();\n     return h(\"div\", [header, children]);\n   }\n };\n </script>\n ```\n"
+          },
+          "useVueTemplateRef": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueTemplateRef",
+            "link": "https://biomejs.dev/linter/rules/use-vue-template-ref/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "prefer-use-template-ref"
+                }
+              }
+            ],
+            "docs": " Require `useTemplateRef()` instead of `ref()` or `shallowRef()` to access elements of the template.\n\n A template ref gives your script access to an element or a child component of the\n template. You name the element with the `ref` attribute, as in `<input ref=\"input\" />`.\n\n In `<script setup>`, Vue fills in a variable created with `ref()` or `shallowRef()` when the\n variable has the same name as a `ref` attribute. The link between the two is only the\n name, so renaming the variable silently breaks it. The variable also looks like any other\n piece of state, which makes it hard to tell that the template fills it in.\n\n Vue 3.5 added `useTemplateRef()`, which takes the name of the `ref` attribute as an\n argument. The variable can then have any name, and the call shows that the value comes from\n the template.\n\n This rule reports a variable declared at the top level of `<script setup>` with `ref()` or\n `shallowRef()` when an element of the template has a `ref` attribute with the same name.\n\n A `ref` attribute with a dynamic value, such as `:ref=\"(el) => (input = el)\"`, isn't\n reported, because the function decides where the element is stored.\n\n :::note\n This rule needs to read the template, which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <input ref=\"input\" />\n </template>\n\n <script setup>\n import { ref } from \"vue\";\n\n const input = ref();\n </script>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n   <div ref=\"root\" />\n </template>\n\n <script setup>\n import { shallowRef } from \"vue\";\n\n const root = shallowRef(null);\n </script>\n ```\n\n ### Valid\n\n ```vue\n <template>\n   <input ref=\"input\" />\n   <button :ref=\"(el) => (button = el)\">Send</button>\n </template>\n\n <script setup>\n import { ref, useTemplateRef } from \"vue\";\n\n const inputElement = useTemplateRef(\"input\");\n const button = ref();\n </script>\n ```\n\n"
+          },
+          "useVueTypedProps": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueTypedProps",
+            "link": "https://biomejs.dev/linter/rules/use-vue-typed-props/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-prop-types"
+                }
+              }
+            ],
+            "docs": " Require a type for every prop of a Vue component.\n\n A prop's type tells Vue what kind of value to expect. When a parent passes a value of\n the wrong kind, Vue warns about it during development. A prop declared without a type\n accepts anything, so these mistakes go unnoticed, and readers of the component can't tell\n what the prop is for.\n\n This rule checks props declared through the `props` option, `defineProps()`, and\n `defineModel()`. A prop counts as typed when it names a type, either as a constructor such\n as `String`, in a `type` option, or with a TypeScript type, or when it has a `validator`\n function.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: [\"title\"],\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     title: { default: \"\" },\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineProps({ title: {} });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n const title = defineModel(\"title\");\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n export default {\n   props: {\n     title: String,\n     size: [Number, String],\n     status: { type: String, required: true },\n     level: { validator: (value) => value > 0 },\n   },\n };\n </script>\n ```\n\n ```vue\n <script setup lang=\"ts\">\n defineProps<{ title: string }>();\n const count = defineModel<number>(\"count\");\n const visible = defineModel(\"visible\", { type: Boolean });\n </script>\n ```\n\n"
+          },
+          "useVueValidDefaultProp": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueValidDefaultProp",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-default-prop/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-valid-default-prop"
+                }
+              }
+            ],
+            "docs": " Require the default value of a Vue prop to match the type of the prop.\n\n When a prop declares its type, such as `type: Number`, its default value should have\n that type too. Otherwise, the component receives a value it doesn't expect whenever the\n parent doesn't pass the prop.\n\n Default values that are objects or arrays must be returned from a function, such as\n `() => []`. Vue calls this function for each instance of the component, so every\n instance gets its own copy. An object or array written directly would be shared by all\n instances, and changing it in one instance would change it in all of them.\n\n This rule checks default values given in the `props` option, in `defineProps()`, in\n `withDefaults()`, in a destructured `defineProps()`, and in `defineModel()`.\n\n A default value written in a destructuring pattern, such as\n `const { items = [] } = defineProps()`, is used as it is. Vue doesn't call it like a\n function, so it can be an object or an array, but it can't be a function that creates\n the value.\n\n The rule only checks props whose types are all built-in types such as `String`,\n `Number`, `Boolean`, `Array`, `Object`, or `Function`, and only default values whose\n type is clear from the code, such as numbers, strings, arrays, and objects.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     count: {\n       type: Number,\n       default: \"zero\",\n     },\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   props: {\n     items: {\n       type: Array,\n       default: [],\n     },\n   },\n };\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n withDefaults(defineProps<{ label?: string }>(), {\n   label: () => 42,\n });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n const { tags = () => [] } = defineProps({ tags: Array });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineModel({ type: Object, default: { size: \"small\" } });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n const { tags = [] } = defineProps({\n   count: { type: Number, default: 0 },\n   items: { type: Array, default: () => [] },\n   options: {\n     type: Object,\n     default() {\n       return { size: \"small\" };\n     },\n   },\n   format: { type: Function, default: (value) => String(value) },\n   tags: Array,\n });\n defineModel({ type: Object, default: () => ({ size: \"small\" }) });\n </script>\n ```\n\n"
+          },
+          "useVueValidDefineEmits": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueValidDefineEmits",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-define-emits/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "valid-define-emits"
+                }
+              }
+            ],
+            "docs": " Enforce valid usage of Vue's `defineEmits` macro.\n\n `defineEmits` declares the events that a component can send to its parent.\n Vue reads the call when it compiles the component, so the call must follow a\n few rules. This rule reports a `defineEmits` call in `<script setup>` when:\n\n - It declares the events with both a type and an argument. Vue accepts only\n   one of the two, and fails to compile the component when both are present.\n - Its argument uses a variable, function, or class declared in the same\n   `<script setup>` block. Vue evaluates the argument before the code in\n   `<script setup>` runs, so these names do not exist yet. Imported names and\n   names declared in a separate `<script>` block can be used.\n - It comes after another `defineEmits` call. Vue allows a single call per\n   component, and fails to compile the component when there are more.\n - It has neither a type nor an argument, so it declares no events.\n\n This rule only checks the `<script setup>` block. It does not read an `emits`\n option declared in a separate `<script>` block of the same file.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const emit = defineEmits<(e: 'notify') => void>(['submit'])\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n const events = ['notify']\n const emit = defineEmits(events)\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineEmits(['notify'])\n defineEmits(['submit'])\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n const emit = defineEmits()\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n import { events } from './events'\n\n const emit = defineEmits(events)\n </script>\n ```\n\n ```vue\n <script setup lang=\"ts\">\n const emit = defineEmits<(e: 'notify') => void>()\n </script>\n ```\n\n"
+          },
+          "useVueValidDefineOptions": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueValidDefineOptions",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-define-options/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "valid-define-options"
+                }
+              }
+            ],
+            "docs": " Enforce valid usage of Vue's `defineOptions()` macro.\n\n In `<script setup>`, `defineOptions()` sets component options, such as the component's\n `name` or `inheritAttrs`. Vue reads the call when it compiles the component, so the call\n must follow these rules:\n\n - It is called at most once.\n - It receives the options as an argument.\n - It doesn't receive type arguments, such as `defineOptions<{ name: \"Foo\" }>()`.\n - It doesn't declare `props`, `emits`, `expose`, or `slots`. `<script setup>` has dedicated\n   macros for these: `defineProps()`, `defineEmits()`, `defineExpose()`, and `defineSlots()`.\n - It doesn't use variables or functions declared in `<script setup>`. Vue moves the options\n   out of `<script setup>` when it compiles the component, so these declarations aren't\n   available to them. Imports, and constants whose value is a string, number, or other\n   literal value, can be used.\n\n Breaking one of these rules makes the Vue compiler report an error, or makes the call\n have no effect.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup>\n const options = { name: \"Foo\" };\n defineOptions(options);\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineOptions({ name: \"Foo\" });\n defineOptions({ inheritAttrs: false });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineOptions();\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n defineOptions<{ name: \"Foo\" }>({});\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineOptions({ props: { msg: String } });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n import { componentName } from \"./names\";\n\n const inheritAttrs = false;\n\n defineOptions({ name: componentName, inheritAttrs });\n defineProps({ msg: String });\n </script>\n ```\n\n"
+          },
+          "useVueValidDefineProps": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueValidDefineProps",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-define-props/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintVueJs": "valid-define-props"
+                }
+              }
+            ],
+            "docs": " Enforce valid `defineProps()` calls in Vue components.\n\n In `<script setup>`, a component declares its props with `defineProps()`. Vue reads this\n call when it compiles the component, so the call has to follow some rules. This rule\n reports a `defineProps()` call when:\n\n - its argument uses a variable declared in `<script setup>`. Vue moves the argument out of\n   the setup code, where these variables don't exist;\n - it declares the props both with a type, as in `defineProps<{ msg: string }>()`, and with\n   an argument, as in `defineProps({ msg: String })`;\n - the component calls it more than once;\n - the default export of the plain `<script>` block also declares props with the `props`\n   option;\n - it declares no props, and the plain `<script>` block doesn't declare any either.\n\n The rule checks the `defineProps()` calls at the top level of `<script setup>`: a call\n written as a statement of its own or as the value of a variable, also when it's wrapped in\n `withDefaults()`.\n\n :::note\n The last two checks read the plain `<script>` block of the file, which requires\n [`html.experimentalFullSupportEnabled`](https://biomejs.dev/reference/configuration/#htmlexperimentalfullsupportenabled)\n to be `true`. Without that setting, the rule skips them.\n :::\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup>\n const definition = { msg: String };\n defineProps(definition);\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n defineProps<{ msg?: string }>({ msg: String });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n defineProps({ msg: String });\n defineProps({ count: Number });\n </script>\n ```\n\n ```vue,expect_diagnostic,ignore\n <script>\n export default {\n   props: { msg: String },\n };\n </script>\n <script setup>\n defineProps({ count: Number });\n </script>\n ```\n\n ```vue,expect_diagnostic,ignore\n <script setup>\n defineProps();\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup>\n import { definition } from \"./definition\";\n\n defineProps(definition);\n </script>\n ```\n\n ```vue\n <script setup lang=\"ts\">\n defineProps<{ msg?: string }>();\n </script>\n ```\n\n ```vue\n <script>\n const definition = { msg: String };\n </script>\n <script setup>\n defineProps(definition);\n </script>\n ```\n\n"
+          },
+          "useVueValidNextTick": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueValidNextTick",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-next-tick/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "valid-next-tick"
+                }
+              }
+            ],
+            "docs": " Enforce valid calls to Vue's `nextTick` function.\n\n Vue updates the page some time after your data changes. `nextTick` lets you wait until\n that update is done, either by passing it a callback function or by awaiting the Promise\n it returns.\n\n This rule reports uses of `nextTick` that don't wait for the update:\n\n - `nextTick` is used without being called, such as `nextTick.then(callback)` or\n   `await nextTick`.\n - `nextTick()` is called without a callback, and the returned Promise isn't awaited,\n   returned, assigned or chained with `.then()`.\n - `nextTick` is called with more than one argument. It only accepts one callback.\n - `nextTick` is called with a callback, and the returned Promise is also awaited or\n   chained with `.then()`. Use one of the two, not both.\n\n This applies to `nextTick` imported from `vue`, `Vue.nextTick`, and `this.$nextTick`.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup>\n import { nextTick } from \"vue\";\n\n nextTick();\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n import { nextTick } from \"vue\";\n\n nextTick.then(() => {});\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup>\n import { nextTick } from \"vue\";\n\n nextTick(callback, anotherCallback);\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script>\n export default {\n   async mounted() {\n     await this.$nextTick(callback);\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script>\n import { nextTick } from \"vue\";\n\n export default {\n   async mounted() {\n     await nextTick();\n     nextTick().then(callback);\n     nextTick(callback);\n     await this.$nextTick();\n     promise.then(nextTick);\n   },\n };\n </script>\n ```\n\n"
+          },
+          "useVueValidVMemo": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useVueValidVMemo",
+            "link": "https://biomejs.dev/linter/rules/use-vue-valid-v-memo/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "valid-v-memo"
+                }
+              }
+            ],
+            "docs": " Enforce valid `v-memo` Vue directives.\n\n `v-memo` takes an array of values. Vue skips updating the element and its\n children until one of those values changes.\n\n This rule reports a `v-memo` value that can never be an array, such as an\n object, a string, a number, or a function. When the value is a condition,\n like `a ? b : c`, each possible result is checked.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic,ignore\n <template>\n     <div v-memo=\"{ x }\"></div>\n </template>\n ```\n\n ```vue,expect_diagnostic,ignore\n <template>\n     <div v-memo=\"selected ? [item.id] : item.id + 1\"></div>\n </template>\n ```\n\n ### Valid\n\n ```vue,ignore\n <template>\n     <div v-memo=\"[valueA, valueB]\"></div>\n     <div v-memo=\"dependencies\"></div>\n </template>\n ```\n\n"
+          },
+          "useWhileLoopCondition": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "useWhileLoopCondition",
+            "link": "https://biomejs.dev/linter/rules/use-while-loop-condition/javascript",
+            "recommended": true,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-while-loop-condition"
+                }
+              }
+            ],
+            "docs": " Require the condition that ends a loop to be written in the `while` statement.\n\n A loop such as `while (true)` or `for (;;)` that starts its body with\n `if (condition) { break; }` splits its stopping condition across two places.\n Writing the condition in the `while` statement shows when the loop stops\n without having to read its body.\n\n The rule reports `while (true)`, `do ... while (true)`, `for (;;)`, and\n `for (; true;)` loops whose body starts with an `if` statement that contains\n only a `break`. The rule ignores loops that have a label, and loops that can\n also be stopped by another `break` in their body.\n\n The fix isn't offered when comments in the loop header or in the `if`\n statement would be lost.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n while (true) {\n     if (!hasMore()) {\n         break;\n     }\n     processNext();\n }\n ```\n\n ```js,expect_diagnostic\n for (;;) {\n     if (done) break;\n     processNext();\n }\n ```\n\n ```js,expect_diagnostic\n do {\n     if (!hasMore()) {\n         break;\n     }\n     processNext();\n } while (true);\n ```\n\n ### Valid\n\n ```js\n while (hasMore()) {\n     processNext();\n }\n\n while (!done) {\n     processNext();\n }\n\n while (true) {\n     prepare();\n     if (!hasMore()) {\n         break;\n     }\n }\n\n while (true) {\n     if (!hasMore()) {\n         break;\n     }\n     if (cancelled) {\n         break;\n     }\n }\n ```\n\n"
           }
         },
         "performance": {
@@ -6098,7 +10619,7 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Disallow the use of the `delete` operator.\n\n The `delete` operator enables the removal of a property from an object.\n\n The `delete` operator should be avoided because it [can prevent some optimizations of _JavaScript_ engines](https://webkit.org/blog/10298/inline-caching-delete/).\n Moreover, it can lead to unexpected results.\n For instance, deleting an array element [does not change the length of the array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/delete#deleting_array_elements).\n\n The only legitimate use of `delete` is on an object that behaves like a _map_.\n To allow this pattern, this rule does not report `delete` on computed properties that are not literal values.\n Consider using [Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) instead of an object.\n An exception is [`delete process.env.NAME`](https://nodejs.org/api/process.html#processenv),\n which Node.js documents as the way to remove environment variables.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const arr = [1, 2, 3];\n delete arr[0];\n ```\n\n ```js,expect_diagnostic\n const obj = {a: {b: {c: 123}}};\n delete obj.a.b.c;\n ```\n\n ### Valid\n\n ```js\n const foo = new Set([1,2,3]);\n foo.delete(1);\n```\n\n ```js\n const map = Object.create(null);\n const key = \"key\"\n map[key] = \"value\"\n delete map[key];\n```\n\n ```js\n let x = 5;\n delete f(); // uncovered by this rule.\n```\n\n ```js\n delete process.env.FOO;\n```\n\n"
+            "docs": " Disallow the use of the `delete` operator.\n\n The `delete` operator enables the removal of a property from an object.\n\n The `delete` operator should be avoided because it [can prevent some optimizations of _JavaScript_ engines](https://webkit.org/blog/10298/inline-caching-delete/).\n Moreover, it can lead to unexpected results.\n For instance, deleting an array element [does not change the length of the array](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/delete#deleting_array_elements).\n\n The only legitimate use of `delete` is on an object that behaves like a _map_.\n To allow this pattern, this rule does not report `delete` on computed properties that are not literal values.\n Consider using [Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) instead of an object.\n An exception is [`delete process.env.NAME`](https://nodejs.org/api/process.html#processenv),\n which Node.js documents as the way to remove environment variables.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const arr = [1, 2, 3];\n delete arr[0];\n ```\n\n ```js,expect_diagnostic\n const obj = {a: {b: {c: 123}}};\n delete obj.a.b.c;\n ```\n\n ### Valid\n\n ```js\n const foo = new Set([1,2,3]);\n foo.delete(1);\n```\n\n ```js\n const map = Object.create(null);\n const key = \"key\"\n map[key] = \"value\"\n delete map[key];\n```\n\n ```js\n let x = 5;\n delete f(); // uncovered by this rule.\n```\n\n ```js\n delete process.env.FOO;\n```\n\n ## See Also\n\n - To report `delete` only on array elements, see\n   [`noArrayDelete`](https://biomejs.dev/linter/rules/no-array-delete/). That rule uses\n   type information to know whether a value is an array, so it also reports keys that are\n   variables, such as `delete array[index]`. Its fix removes the element with `splice()`\n   instead of assigning `undefined`.\n\n"
           },
           "noDynamicNamespaceImportAccess": {
             "deprecated": false,
@@ -7068,6 +11589,12 @@ export function GET() {
                 "source": {
                   "eslint": "prefer-destructuring"
                 }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "prefer-destructuring"
+                }
               }
             ],
             "docs": " Require destructuring from arrays and/or objects\n\n With JavaScript ES6, a new syntax was added for creating variables from an array index or object property,\n called destructuring. This rule enforces usage of destructuring instead of accessing a property through a member expression.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n var foo = array[0];\n ```\n\n ```js,expect_diagnostic\n var bar = foo.bar;\n ```\n\n\n ### Valid\n\n ```js\n var [foo] = array;\n ```\n\n ```js\n var { bar } = foo;\n ```\n\n ```ts\n // Variables with type annotations are ignored\n const foo: string = object.foo;\n ```\n\n ## Options\n\n ### `variableDeclarator`\n\n Default: `{ \"array\": true, \"object\": true }`\n\n Controls whether to enforce destructuring in variable declarations.\n Set `array` or `object` to `false` to disable enforcement for that pattern.\n\n In the following example, array destructuring is disabled in declarations:\n\n ```json\n {\n     \"//\": \"...\",\n     \"options\": {\n         \"variableDeclarator\": {\n             \"array\": false\n         }\n     }\n }\n ```\n\n ```js,ignore\n var foo = array[0]; // allowed\n var foo = object.foo; // still flagged\n ```\n\n ### `assignmentExpression`\n\n Default: `{ \"array\": true, \"object\": true }`\n\n Controls whether to enforce destructuring in assignment expressions.\n Set `array` or `object` to `false` to disable enforcement for that pattern.\n When enabled for objects, the diagnostic instructs users to wrap in parentheses: `({ prop } = object)`.\n\n In the following example, assignment destructuring is disabled entirely:\n\n ```json\n {\n     \"//\": \"...\",\n     \"options\": {\n         \"assignmentExpression\": {\n             \"array\": false,\n             \"object\": false\n         }\n     }\n }\n ```\n\n ```js,ignore\n foo = object.foo; // allowed\n ```\n\n"
@@ -7389,6 +11916,12 @@ export function GET() {
               {
                 "kind": "sameLogic",
                 "source": {
+                  "eslintReact": "self-closing-comp"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
                   "eslintStylistic": "jsx-self-closing-comp"
                 }
               }
@@ -7481,6 +12014,12 @@ export function GET() {
                 "kind": "sameLogic",
                 "source": {
                   "eslint": "prefer-template"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "prefer-template"
                 }
               }
             ],
@@ -7633,7 +12172,7 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Enforce the use of the `u` or `v` flag for regular expressions.\n\n The `u` flag (Unicode mode) and `v` flag (Unicode Sets mode) enable proper handling\n of Unicode characters in regular expressions. Without these flags, regex patterns\n may not correctly match Unicode characters like emoji or characters outside the\n Basic Multilingual Plane.\n\n The `u` flag was introduced in ES2015 and enables:\n - Correct handling of surrogate pairs (e.g., emoji)\n - Unicode code point escapes (`\\u{...}`)\n - Case-insensitive matching for Unicode characters\n\n The `v` flag was introduced in ES2024 and provides all `u` flag features plus:\n - Set notation in character classes\n - String literals in character classes\n - Improved Unicode property escapes\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n /foo/;\n ```\n\n ```js,expect_diagnostic\n /foo/gi;\n ```\n\n ```js,expect_diagnostic\n new RegExp(\"foo\");\n ```\n\n ```js,expect_diagnostic\n new RegExp(\"foo\", \"gi\");\n ```\n\n ### Valid\n\n ```js\n /foo/u;\n /foo/v;\n /foo/giu;\n new RegExp(\"foo\", \"u\");\n new RegExp(\"foo\", \"giv\");\n new RegExp(\"foo\", flags); // dynamic flags are ignored\n ```\n\n"
+            "docs": " Enforce the use of the `u` or `v` flag for regular expressions.\n\n The `u` flag (Unicode mode) and `v` flag (Unicode Sets mode) enable proper handling\n of Unicode characters in regular expressions. Without these flags, regex patterns\n may not correctly match Unicode characters like emoji or characters outside the\n Basic Multilingual Plane.\n\n The `u` flag was introduced in ES2015 and enables:\n - Correct handling of surrogate pairs (e.g., emoji)\n - Unicode code point escapes (`\\u{...}`)\n - Case-insensitive matching for Unicode characters\n\n The `v` flag was introduced in ES2024 and provides all `u` flag features plus:\n - Set notation in character classes\n - String literals in character classes\n - Improved Unicode property escapes\n\n Some patterns that are valid without these flags become a syntax error\n in Unicode mode, for example `/{/` or `/\\-/`. The rule still reports them,\n but no fix is offered because adding the `u` flag would break the code.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n /foo/;\n ```\n\n ```js,expect_diagnostic\n /foo/gi;\n ```\n\n ```js,expect_diagnostic\n new RegExp(\"foo\");\n ```\n\n ```js,expect_diagnostic\n new RegExp(\"foo\", \"gi\");\n ```\n\n ### Valid\n\n ```js\n /foo/u;\n /foo/v;\n /foo/giu;\n new RegExp(\"foo\", \"u\");\n new RegExp(\"foo\", \"giv\");\n new RegExp(\"foo\", flags); // dynamic flags are ignored\n ```\n\n"
           },
           "useVarsOnTop": {
             "deprecated": false,
@@ -7751,6 +12290,12 @@ export function GET() {
                 "kind": "sameLogic",
                 "source": {
                   "clippy": "approx_constant"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "prefer-math-constants"
                 }
               }
             ],
@@ -8701,6 +13246,12 @@ export function GET() {
                 "source": {
                   "clippy": "only_used_in_recursion"
                 }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "oxc": "only-used-in-recursion"
+                }
               }
             ],
             "docs": " Disallow function parameters that are only used in recursive calls.\n\n A parameter that is only passed to recursive calls is effectively unused\n and can be removed or replaced with a constant, simplifying the function.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function factorial(n, acc) {\n     if (n === 0) return 1;\n     return factorial(n - 1, acc);\n }\n ```\n\n ```js,expect_diagnostic\n function countdown(n, step) {\n     if (n === 0) return 0;\n     return countdown(n - step, step);\n }\n ```\n\n ```js,expect_diagnostic\n class Counter {\n     count(n, acc) {\n         if (n === 0) return 0;\n         return this.count(n - 1, acc);\n     }\n }\n ```\n\n ```js,expect_diagnostic\n function fn(n, acc) {\n     if (n === 0) return 0;\n     return fn(n - 1, acc || 0);\n }\n ```\n\n ```js,expect_diagnostic\n class Counter {\n     count(n, acc) {\n         if (n === 0) return 0;\n         return this?.count(n - 1, acc);\n     }\n }\n ```\n\n ### Valid\n\n ```js\n function factorial(n, acc) {\n     if (n === 0) return acc;\n     return factorial(n - 1, acc * n);\n }\n ```\n\n ```js\n function countdown(n, step) {\n     console.log(step);\n     if (n === 0) return 0;\n     return countdown(n - step, step);\n }\n ```\n\n ```js\n function fn(n, threshold) {\n     if (n > threshold) return n;\n     return fn(n + 1, threshold);\n }\n ```\n"
@@ -9198,7 +13749,7 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Disallow conditions that always evaluate to the same value.\n\n Using type information, this rule reports conditions whose result is\n statically known. It covers `if`/`while`/`for`/ternary tests, the `??`\n and `||`/`&&` operators, optional chaining (`?.`), comparisons against\n `null`/`undefined`, and `case` clauses that can never match the value\n passed to `switch`.\n\n ## Examples\n\n ### Invalid\n\n A non-nullable value never needs an `if` guard:\n\n ```ts,expect_diagnostic\n function head<T>(items: T[]) {\n     if (items) {\n         return items[0];\n     }\n }\n ```\n\n A literal-union type can never be empty, so the truthiness check is\n redundant:\n\n ```ts,expect_diagnostic\n function foo(arg: 'bar' | 'baz') {\n     if (arg) {}\n }\n ```\n\n `?.` and `??` on operands that are guaranteed to be non-nullish:\n\n ```ts,expect_diagnostic\n function bar(arg: string) {\n     return arg?.length;\n }\n ```\n\n ```ts,expect_diagnostic\n function withDefault(name: string) {\n     return name ?? \"anonymous\";\n }\n ```\n\n `||` and `&&` on always-truthy operands:\n\n ```ts,expect_diagnostic\n interface Config { items: string[] }\n function f(c: Config) {\n     return c.items || [];\n }\n ```\n\n `!expr` on a value that is always truthy:\n\n ```ts,expect_diagnostic\n const items = [];\n if (!items) {}\n ```\n\n Comparing a non-nullable value against `null` or `undefined`:\n\n ```ts,expect_diagnostic\n function f(x: string) {\n     return x === null;\n }\n ```\n\n A `case` whose value can never equal the value passed to `switch`:\n\n ```ts,expect_diagnostic\n function f(v: 'a' | 'b') {\n     switch (v) {\n         case 'c': return 1;\n     }\n }\n ```\n\n ### Valid\n\n When the type allows nullish or empty values, the check is meaningful.\n The rule also does not report bindings that are reassigned to values of\n different truthiness, since their narrowing cannot be inferred reliably.\n\n ```ts\n function head<T>(items: T[] | null) {\n     if (items) {\n         return items[0];\n     }\n }\n\n function bar(arg: string | undefined) {\n     return arg?.length;\n }\n\n function f(v: 'a' | 'b' | 'c') {\n     switch (v) {\n         case 'a': break;\n         case 'b': break;\n         case 'c': break;\n     }\n }\n\n let greeting = false;\n function update() { greeting = \"Hello\"; }\n if (greeting) {}\n ```\n\n"
+            "docs": " Disallow conditions that always evaluate to the same value.\n\n Using type information, this rule reports conditions whose result is\n statically known. It covers `if`/`while`/`for`/ternary tests, the `??`\n and `||`/`&&` operators, optional chaining (`?.`), comparisons against\n `null`/`undefined`, and `case` clauses that can never match the value\n passed to `switch`.\n\n ## Examples\n\n ### Invalid\n\n A non-nullable value never needs an `if` guard:\n\n ```ts,expect_diagnostic\n function head<T>(items: T[]) {\n     if (items) {\n         return items[0];\n     }\n }\n ```\n\n A literal-union type can never be empty, so the truthiness check is\n redundant:\n\n ```ts,expect_diagnostic\n function foo(arg: 'bar' | 'baz') {\n     if (arg) {}\n }\n ```\n\n `?.` and `??` on operands that are guaranteed to be non-nullish:\n\n ```ts,expect_diagnostic\n function bar(arg: string) {\n     return arg?.length;\n }\n ```\n\n ```ts,expect_diagnostic\n function withDefault(name: string) {\n     return name ?? \"anonymous\";\n }\n ```\n\n `||` and `&&` on always-truthy operands:\n\n ```ts,expect_diagnostic\n interface Config { items: string[] }\n function f(c: Config) {\n     return c.items || [];\n }\n ```\n\n `!expr` on a value that is always truthy:\n\n ```ts,expect_diagnostic\n const items = [];\n if (!items) {}\n ```\n\n Comparing a non-nullable value against `null` or `undefined`:\n\n ```ts,expect_diagnostic\n function f(x: string) {\n     return x === null;\n }\n ```\n\n A `case` whose value can never equal the value passed to `switch`:\n\n ```ts,expect_diagnostic\n function f(v: 'a' | 'b') {\n     switch (v) {\n         case 'c': return 1;\n     }\n }\n ```\n\n ### Valid\n\n When the type allows nullish or empty values, the check is meaningful.\n The rule also does not report bindings that are reassigned to values of\n different truthiness, since their narrowing cannot be inferred reliably.\n Loops whose condition is the literal `true` are not reported either.\n\n ```ts\n function head<T>(items: T[] | null) {\n     if (items) {\n         return items[0];\n     }\n }\n\n function bar(arg: string | undefined) {\n     return arg?.length;\n }\n\n function f(v: 'a' | 'b' | 'c') {\n     switch (v) {\n         case 'a': break;\n         case 'b': break;\n         case 'c': break;\n     }\n }\n\n let greeting = false;\n function update() { greeting = \"Hello\"; }\n if (greeting) {}\n\n // A loop that runs until it hits `break` or `return`\n while (true) {\n     if (Math.random() > 0.5) break;\n }\n ```\n\n"
           },
           "noUnsafeNegation": {
             "deprecated": false,
@@ -9238,7 +13789,7 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Disallow expression statements that are neither a function call nor an\n assignment.\n\n When an expression is used as a statement, it should be explicitly clear\n what the intention behind the expression is. This is clear for function\n calls and assignments, because the call or the assignment itself is the\n primary intention behind the statement. For other expression kinds, the\n intention is much more ambiguous; it could be the expression contains\n side-effects that are not very explicit, but it could also be that it is\n an error where the author forgot to use the result of the expression,\n such as a forgotten `return` keyword, or it could point to a function\n that the author forgot to call.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n 0\n ```\n\n ```js,expect_diagnostic\n if(0) 0\n ```\n\n ```js,expect_diagnostic\n {0}\n ```\n\n ```js,expect_diagnostic\n f(0), {}\n ```\n\n ```js,expect_diagnostic\n a && b()\n ```\n\n ```js,expect_diagnostic\n a, b()\n ```\n\n ```js,expect_diagnostic\n c = a, b\n ```\n\n ```js,expect_diagnostic\n a() && function namedFunctionInExpressionContext () {f();}\n ```\n\n ```js,expect_diagnostic\n (function anIncompleteIIFE () {});\n ```\n\n ```js,expect_diagnostic\n injectGlobal`body{ color: red; }`\n ```\n\n ```ts,expect_diagnostic\n Set<number>\n ```\n\n ```ts,expect_diagnostic\n 1 as number\n ```\n\n ```ts,expect_diagnostic\n window!\n ```\n\n JSX expressions are considered invalid when used as a statement too:\n\n ```jsx,expect_diagnostic\n <MyComponent />\n ```\n\n ```jsx,expect_diagnostic\n <></>\n ```\n\n ### Valid\n\n ```js\n {} // In this context, this is a block statement, not an object literal\n\n { myLabel: foo() } // In this context, this is a block statement with a label and expression, not an object literal\n\n function namedFunctionDeclaration () {}\n\n (function aGenuineIIFE () {}());\n\n f()\n\n a = 0\n\n new C\n\n delete a.b\n\n void a\n ```\n\n ### Handling of Directives\n\n Any stand-alone string at the start of a script, module, or function is\n considered a directive and is therefore allowed.\n\n ```js\n \"use strict\";\n \"use asm\"\n \"use stricter\";\n \"use babel\"\n \"any other strings like this in the directive prologue\";\n \"this is still the directive prologue\";\n\n function foo() {\n     \"bar\";\n }\n\n class Foo {\n     someMethod() {\n         \"use strict\";\n     }\n }\n ```\n\n The following are **not** considered valid directives:\n\n ```js,expect_diagnostic\n doSomething();\n \"use strict\"; // this isn't in a directive prologue, because there is a non-directive statement before it\n ```\n\n ```js,expect_diagnostic\n function foo() {\n     \"bar\" + 1;\n }\n ```\n\n ```js,expect_diagnostic\n class Foo {\n     static {\n         \"use strict\"; // class static blocks do not have directive prologues\n     }\n }\n ```\n"
+            "docs": " Disallow expression statements that are neither a function call nor an\n assignment.\n\n When an expression is used as a statement, it should be explicitly clear\n what the intention behind the expression is. This is clear for function\n calls and assignments, because the call or the assignment itself is the\n primary intention behind the statement. For other expression kinds, the\n intention is much more ambiguous; it could be the expression contains\n side-effects that are not very explicit, but it could also be that it is\n an error where the author forgot to use the result of the expression,\n such as a forgotten `return` keyword, or it could point to a function\n that the author forgot to call.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n 0\n ```\n\n ```js,expect_diagnostic\n if(0) 0\n ```\n\n ```js,expect_diagnostic\n {0}\n ```\n\n ```js,expect_diagnostic\n f(0), {}\n ```\n\n ```js,expect_diagnostic\n a && b()\n ```\n\n ```js,expect_diagnostic\n a, b()\n ```\n\n ```js,expect_diagnostic\n c = a, b\n ```\n\n ```js,expect_diagnostic\n a() && function namedFunctionInExpressionContext () {f();}\n ```\n\n ```js,expect_diagnostic\n (function anIncompleteIIFE () {});\n ```\n\n ```js,expect_diagnostic\n injectGlobal`body{ color: red; }`\n ```\n\n ```ts,expect_diagnostic\n Set<number>\n ```\n\n ```ts,expect_diagnostic\n 1 as number\n ```\n\n ```ts,expect_diagnostic\n window!\n ```\n\n JSX expressions are considered invalid when used as a statement too:\n\n ```jsx,expect_diagnostic\n <MyComponent />\n ```\n\n ```jsx,expect_diagnostic\n <></>\n ```\n\n ### Valid\n\n ```js\n {} // In this context, this is a block statement, not an object literal\n\n { myLabel: foo() } // In this context, this is a block statement with a label and expression, not an object literal\n\n function namedFunctionDeclaration () {}\n\n (function aGenuineIIFE () {}());\n\n f()\n\n a = 0\n\n new C\n\n delete a.b\n\n void a\n ```\n\n A `satisfies` expression is allowed, because it checks the type of its\n operand at compile time. This is commonly used to ensure a `switch`\n statement is exhaustive:\n\n ```ts\n declare const shape: \"circle\" | \"square\";\n switch (shape) {\n     case \"circle\":\n     case \"square\":\n         break;\n     default:\n         shape satisfies never;\n }\n ```\n\n ### Handling of Directives\n\n Any stand-alone string at the start of a script, module, or function is\n considered a directive and is therefore allowed.\n\n ```js\n \"use strict\";\n \"use asm\"\n \"use stricter\";\n \"use babel\"\n \"any other strings like this in the directive prologue\";\n \"this is still the directive prologue\";\n\n function foo() {\n     \"bar\";\n }\n\n class Foo {\n     someMethod() {\n         \"use strict\";\n     }\n }\n ```\n\n The following are **not** considered valid directives:\n\n ```js,expect_diagnostic\n doSomething();\n \"use strict\"; // this isn't in a directive prologue, because there is a non-directive statement before it\n ```\n\n ```js,expect_diagnostic\n function foo() {\n     \"bar\" + 1;\n }\n ```\n\n ```js,expect_diagnostic\n class Foo {\n     static {\n         \"use strict\"; // class static blocks do not have directive prologues\n     }\n }\n ```\n"
           },
           "noUselessEscapeInString": {
             "deprecated": false,
@@ -9620,6 +14171,108 @@ export function GET() {
               }
             ],
             "docs": " Enforce JSON keys with consistent Unicode representation.\n\n Unicode characters can have different internal representations that look identical.\n For example, \"é\" can be stored as one code point (U+00E9) or as \"e\" plus a combining accent (U+0065 + U+0301).\n Unicode normalization converts text to a standard form (such as NFC) so visually identical keys share the same representation.\n This avoids confusing behavior in JSON objects where equality checks and key lookups should treat matching text consistently.\n\n See [Unicode Standard Annex #15](https://www.unicode.org/reports/tr15/) for the normalization\n standard.\n\n ## Examples\n\n ### Invalid\n\n In JSON, `\\u` followed by four hexadecimal digits represents a Unicode code point. The\n following key uses `\\u0065` for `e` followed by `\\u0301` for a separate combining accent:\n\n ```json,expect_diagnostic\n {\n     \"caf\\u0065\\u0301\": \"espresso\"\n }\n ```\n\n ### Valid\n\n The same visible key can use the single precomposed character `é`:\n\n ```json\n {\n     \"caf\\u00e9\": \"espresso\"\n }\n ```\n\n ## Options\n\n ### `form`\n\n Selects the Unicode normalization form. Defaults to `NFC`.\n\n - `NFC` combines equivalent character sequences where possible;\n - `NFD` separates characters into their base character and combining marks;\n - `NFKC` replaces compatibility characters with ordinary equivalents, then combines\n   sequences;\n - `NFKD` makes the same compatibility replacements but keeps sequences separated.\n\n For example, the compatibility forms rewrite the single character `½` as the three-character\n sequence `1⁄2`.\n\n The following configuration selects `NFC`:\n\n ```json,options\n {\n     \"options\": {\n         \"form\": \"NFC\"\n     }\n }\n ```\n\n ```json,expect_diagnostic,use_options\n {\n     \"caf\\u0065\\u0301\": \"espresso\"\n }\n ```\n\n The following configuration selects `NFD`:\n\n ```json,options\n {\n     \"options\": {\n         \"form\": \"NFD\"\n     }\n }\n ```\n\n ```json,expect_diagnostic,use_options\n {\n     \"\\u00C5\": \"precomposed A-ring\"\n }\n ```\n\n The following configuration selects `NFKC`:\n\n ```json,options\n {\n     \"options\": {\n         \"form\": \"NFKC\"\n     }\n }\n ```\n\n ```json,expect_diagnostic,use_options\n {\n     \"\\u00BD\": \"vulgar fraction one half\"\n }\n ```\n\n The following configuration selects `NFKD`:\n\n ```json,options\n {\n     \"options\": {\n         \"form\": \"NFKD\"\n     }\n }\n ```\n\n ```json,expect_diagnostic,use_options\n {\n     \"\\u00BD\": \"vulgar fraction one half\"\n }\n ```\n\n"
+          },
+          "useConsistentUnicodeBom": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useConsistentUnicodeBom",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-unicode-bom/json",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "unicode-bom"
+                }
+              }
+            ],
+            "docs": " Require or disallow a Unicode byte order mark at the beginning of a file.\n\n A byte order mark (BOM) is the invisible U+FEFF character at the start of a file.\n UTF-8 does not need a BOM, so this rule disallows it by default.\n Set `bom` to `\"always\"` if your tools require one.\n U+FEFF characters elsewhere in the file are not checked by this rule.\n Embedded JSON is checked through the containing file.\n\n ## Examples\n\n ### Invalid\n\n The following example starts with an invisible U+FEFF character.\n\n ```json,expect_diagnostic\n ﻿{\"value\": 1}\n ```\n\n ### Valid\n\n ```json\n {\"value\": 1}\n ```\n\n ## Options\n\n ### `bom`\n\n Type: `\"always\" | \"never\"`\n\n Default: `\"never\"`\n\n Whether files must start with a BOM.\n Use `\"always\"` to require a BOM, including in empty files.\n\n ```json,options\n { \"options\": { \"bom\": \"always\" } }\n ```\n\n #### Invalid\n\n ```json,expect_diagnostic,use_options\n {\"value\": 1}\n ```\n\n #### Valid\n\n The following example starts with an invisible U+FEFF character.\n\n ```json,use_options\n ﻿{\"value\": 1}\n ```\n\n"
+          },
+          "usePackageJsonCpu": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "usePackageJsonCpu",
+            "link": "https://biomejs.dev/linter/rules/use-package-json-cpu/json",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPackageJson": "require-cpu"
+                }
+              }
+            ],
+            "docs": " Require the `cpu` field in `package.json`.\n\n The `cpu` field lists the processor types that a package can run on, such as `x64` or\n `arm64`. Package managers read it to avoid installing the package on a processor that the\n package doesn't support. Without the field, the package is installed on every processor,\n and a package that can't run there fails later, when it is used.\n\n This rule reports a `package.json` file whose outermost object has no `cpu` field. A `cpu`\n field inside another object doesn't count. The rule doesn't check the value of the field.\n\n ## Examples\n\n ### Invalid\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"name\": \"my-package\",\n     \"version\": \"1.0.0\"\n }\n ```\n\n ### Valid\n\n ```json,file=package.json\n {\n     \"name\": \"my-package\",\n     \"version\": \"1.0.0\",\n     \"cpu\": [\"x64\", \"arm64\"]\n }\n ```\n\n"
+          },
+          "usePackageJsonEngines": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "usePackageJsonEngines",
+            "link": "https://biomejs.dev/linter/rules/use-package-json-engines/json",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPackageJson": "require-engines"
+                }
+              }
+            ],
+            "docs": " Require the `engines` field in `package.json`.\n\n The `engines` field lists the versions of Node.js and other tools that a package works\n with. Package managers such as npm read this field and warn when someone installs the\n package with a version outside that range. Without the field, nobody gets that warning,\n and the package can fail in ways that are hard to connect to an unsupported version.\n\n The rule only checks that the field exists at the top level of the file. It does not check\n what the field contains. It applies to every `package.json` file, including packages that\n set `\"private\": true`.\n\n ## Examples\n\n ### Invalid\n\n ```json,file=package.json,expect_diagnostic\n {\n     \"name\": \"my-package\",\n     \"version\": \"1.0.0\"\n }\n ```\n\n ### Valid\n\n ```json,file=package.json\n {\n     \"name\": \"my-package\",\n     \"version\": \"1.0.0\",\n     \"engines\": {\n         \"node\": \">=20\"\n     }\n }\n ```\n\n"
+          },
+          "usePackageJsonValidCpu": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "usePackageJsonValidCpu",
+            "link": "https://biomejs.dev/linter/rules/use-package-json-valid-cpu/json",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPackageJson": "valid-cpu"
+                }
+              }
+            ],
+            "docs": " Require the `cpu` field in `package.json` to be a valid list of processor types.\n\n The `cpu` field lists the processor types that a package can run on, such as `x64` or\n `arm64`. Package managers compare the field with the processor type of the machine to\n decide whether the package can be installed there. A value that isn't a processor type\n never matches, so the package may be installed on, or refused by, the wrong machines.\n\n This rule checks the `cpu` field of the outermost object in a `package.json` file. It\n reports the field when its value isn't an array. It also reports each entry of the array\n that isn't one of the following processor types, written as a string:\n\n - `arm`\n - `arm64`\n - `ia32`\n - `loong64`\n - `mips`\n - `mipsel`\n - `ppc64`\n - `riscv64`\n - `s390`\n - `s390x`\n - `x64`\n\n An entry can start with `!` to exclude a processor type. For example, `\"!arm\"` means that\n the package can't run on `arm` processors. The rule accepts these entries.\n\n The rule doesn't report a `package.json` file that has no `cpu` field.\n\n ## Examples\n\n ### Invalid\n\n The value of the `cpu` field must be an array:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"cpu\": \"x64\"\n }\n ```\n\n Every entry must be a string:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"cpu\": [\"x64\", 64]\n }\n ```\n\n An entry can't be empty or contain only spaces:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"cpu\": [\"x64\", \"\"]\n }\n ```\n\n Every entry must be one of the processor types listed above:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"cpu\": [\"x86\"]\n }\n ```\n\n ### Valid\n\n ```json,file=package.json\n {\n     \"cpu\": [\"x64\", \"arm64\"]\n }\n ```\n\n"
+          },
+          "usePackageJsonValidEngines": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "usePackageJsonValidEngines",
+            "link": "https://biomejs.dev/linter/rules/use-package-json-valid-engines/json",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPackageJson": "valid-engines"
+                }
+              }
+            ],
+            "docs": " Enforce that the `engines` field in `package.json` is valid.\n\n The `engines` field lists the programs that a package works with, such as Node.js or npm,\n and the versions of each program that the package supports. Package managers read this\n field to warn people who install the package with an unsupported version.\n\n The field must be an object. Each property name is the name of a program, and each property\n value is a version range: a string such as `>=20` that describes the supported versions.\n\n This rule reports the `engines` field when:\n\n - it is not an object;\n - one of its property values is not a string;\n - one of its property values is an empty string, or a string that contains only whitespace.\n\n The rule doesn't check whether a string is a valid version range.\n\n ## Examples\n\n ### Invalid\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"engines\": {\n         \"node\": 24\n     }\n }\n ```\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"engines\": {\n         \"node\": \"\"\n     }\n }\n ```\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"engines\": [\"node >=24\"]\n }\n ```\n\n ### Valid\n\n ```json,file=package.json\n {\n     \"engines\": {\n         \"node\": \"^24.11.0\",\n         \"npm\": \">=11\"\n     }\n }\n ```\n\n ## See Also\n\n - To report empty property names, including those in `engines`, see [`noEmptyObjectKeys`](https://biomejs.dev/linter/rules/no-empty-object-keys/).\n\n"
+          },
+          "usePackageJsonValidLicense": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "usePackageJsonValidLicense",
+            "link": "https://biomejs.dev/linter/rules/use-package-json-valid-license/json",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPackageJson": "valid-license"
+                }
+              }
+            ],
+            "docs": " Require the `license` field in `package.json` to be a valid license.\n\n The `license` field tells people how they're allowed to use, change, and share a package.\n Package registries, such as the npm registry, and license checking tools read this field.\n They only understand a license that is written in a standard way. A misspelled or made-up\n name, such as `GPL3` or `Apache 2.0`, leaves the terms of the package unclear.\n\n This rule checks the `license` field of the outermost object in a `package.json` file. The\n field is also checked when it's spelled `licence`. The rule reports the field when its value\n isn't a string, when the string is empty, and when the string isn't one of the following:\n\n - An identifier from the [SPDX license list](https://spdx.org/licenses/), such as `MIT` or\n   `Apache-2.0`. SPDX is a standard that gives each common license a short, unique name.\n   Identifiers are case-sensitive, so `mit` isn't accepted.\n - An identifier followed by `+`, such as `LGPL-2.1+`, which means \"this version of the\n   license or any later version\".\n - Several identifiers combined with `AND`, `OR`, and parentheses, such as\n   `(MIT OR Apache-2.0)`. An identifier can also be followed by `WITH` and the name of an\n   exception to the license, such as `GPL-2.0-only WITH Classpath-exception-2.0`. The rule\n   doesn't check the name of the exception.\n - `UNLICENSED`, which means that the package isn't licensed for use by others.\n - `SEE LICENSE IN` followed by the name of a file, such as `SEE LICENSE IN LICENSE.md`, for a\n   license that isn't on the SPDX list. The rule doesn't check that the file exists.\n\n The rule doesn't report a `package.json` file that has no `license` field.\n\n ## Examples\n\n ### Invalid\n\n The value must be the SPDX identifier of the license:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"license\": \"GPL3\"\n }\n ```\n\n The value must be a string:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"license\": { \"type\": \"MIT\" }\n }\n ```\n\n The value can't be empty or contain only spaces:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"license\": \"\"\n }\n ```\n\n ### Valid\n\n ```json,file=package.json\n {\n     \"license\": \"GPL-3.0-only\"\n }\n ```\n\n"
           }
         },
         "style": {
@@ -10789,6 +15442,26 @@ export function GET() {
             "link": "https://biomejs.dev/linter/rules/no-render-return-value/javascript",
             "recommended": true,
             "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintReact": "no-render-return-value"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintReactDom": "no-render-return-value"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintReactXyz": "dom-no-render-return-value"
+                }
+              }
+            ],
             "docs": " Prevent the usage of the return value of `React.render`.\n\n > `ReactDOM.render()` currently returns a reference to the root `ReactComponent` instance. However, using this return value is legacy\n and should be avoided because future versions of React may render components asynchronously in some cases.\n If you need a reference to the root `ReactComponent` instance, the preferred solution is to attach a [callback ref](https://reactjs.org/docs/refs-and-the-dom.html#callback-refs)\n to the root element.\n\n Source: [ReactDOM documentation](https://facebook.github.io/react/docs/react-dom.html#render)\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n const foo = ReactDOM.render(<div />, document.body);\n ```\n\n ### Valid\n\n ```jsx\n ReactDOM.render(<div />, document.body);\n ```\n"
           },
           "noRestrictedElements": {
@@ -11048,6 +15721,15 @@ export function GET() {
             ],
             "docs": " Disallow the use of Astro's `set:html` directive.\n\n `set:html` renders HTML without escaping it. Using `set:html` can introduce cross-site scripting vulnerabilities.\n When raw HTML is required, sanitize the value before passing it to `set:html`, then suppress the diagnostic with an explanation.\n\n ## Examples\n\n ### Invalid\n\n ```astro,expect_diagnostic,ignore\n {show && <span set:html={content} />}\n ```\n\n ### Valid\n\n ```astro,ignore\n {show && <span>{content}</span>}\n ```\n\n ## References\n\n - [Astro `set:html` directive](https://docs.astro.build/en/reference/directives-reference/#sethtml)\n - [OWASP HTML sanitization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html#html-sanitization)\n"
           },
+          "noDisabledAttribute": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noDisabledAttribute",
+            "link": "https://biomejs.dev/linter/rules/no-disabled-attribute/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "docs": " Discourages the `disabled` attribute on form controls and on elements that act as buttons.\n\n This is an opinionated usability rule, not a Web Content Accessibility Guidelines (WCAG)\n requirement. A form control with the native `disabled` attribute can't receive keyboard\n focus, so people who move through a page with the Tab key skip over it. Keeping an\n unavailable control focusable can make it easier to discover with a keyboard or assistive\n technology.\n\n The rule reports the following elements when `disabled` is set:\n\n - Buttons: `button` elements, and `input` elements with the `button`, `submit`, `reset`,\n   or `image` type. A `button` is still reported when a role other than `button` is\n   assigned, because `disabled` continues to change its native behavior.\n - Fields that support the `readOnly` attribute: `textarea` elements, and `input` elements\n   whose type accepts typed input, such as `text`, `email`, `number`, or `date`. An `input`\n   with no `type`, or with a `type` that browsers don't recognize, is a text field.\n - Other form controls: `select` elements, and `input` elements with the `checkbox`,\n   `radio`, `range`, `color`, or `file` type.\n - `fieldset` elements, because a disabled `fieldset` disables every form control inside it.\n - Built-in elements that aren't form controls and whose first valid explicit role is\n   `button`. The `disabled` attribute has no effect on these elements.\n\n The rule doesn't report `option` and `optgroup` elements, `input` elements with the\n `hidden` type, or `input` elements whose `type` is a dynamic expression or can come from\n a spread attribute.\n\n ## Replacing `disabled`\n\n The unsafe fix depends on the reported element:\n\n - For fields that support it, the fix replaces `disabled` with `readOnly`. A read-only\n   field can receive focus and can't be edited. Unlike a disabled field, its value is\n   still submitted with the form, and browsers don't apply disabled styling to it.\n - For buttons, other form controls, and elements with the `button` role, the fix replaces\n   `disabled` with `aria-disabled`. The ARIA attribute only exposes the disabled state to\n   assistive technology. It does not prevent pointer or keyboard activation, change form\n   submission or validation, omit values from submitted data, or add disabled styling.\n   Implement those behaviors and provide disabled styling, including for forced-colors\n   mode.\n - A `fieldset` has no fix. Mark each form control inside it instead. Disabling a\n   `fieldset` can be appropriate when the whole group doesn't apply to the user, for\n   example the details of a second applicant when there is only one applicant. In that\n   case, suppress the diagnostic.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <button disabled>Save</button>\n ```\n\n ```jsx,expect_diagnostic\n <input type=\"email\" disabled />\n ```\n\n ```jsx,expect_diagnostic\n <select disabled><option>Monthly</option></select>\n ```\n\n ```jsx,expect_diagnostic\n <fieldset disabled><input type=\"text\" /></fieldset>\n ```\n\n ```jsx,expect_diagnostic\n <div role=\"button\" disabled>Save</div>\n ```\n\n ### Valid\n\n ```jsx\n <>\n     <button aria-disabled=\"true\">Save</button>\n     <input type=\"email\" readOnly />\n     <select aria-disabled=\"true\"><option>Monthly</option></select>\n     <input type=\"hidden\" disabled />\n </>\n ```\n\n ## References\n\n - [MDN: `aria-disabled`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled)\n - [MDN: `readonly`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly)\n - [Making Disabled Buttons More Inclusive](https://css-tricks.com/making-disabled-buttons-more-inclusive/)\n\n"
+          },
           "noInvalidFileInputAccept": {
             "deprecated": false,
             "version": "2.5.12",
@@ -11099,6 +15781,23 @@ export function GET() {
             ],
             "docs": " Disallow disabling zoom with `user-scalable=no` in the `<meta name=\"viewport\">` element.\n\n Disabling zoom can make page content difficult to read for people with low vision.\n\n See [WCAG 1.4.4](https://www.w3.org/WAI/WCAG21/Understanding/resize-text.html) and the\n [html-eslint rule](https://html-eslint.org/docs/rules/no-non-scalable-viewport) for details.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <meta name=\"viewport\" content=\"width=device-width, user-scalable=no\" />\n ```\n\n ```jsx,expect_diagnostic\n <meta name={\"viewport\"} content={\"user-scalable=no\"} />\n ```\n\n ### Valid\n\n ```jsx\n <>\n   <meta name=\"viewport\" content=\"width=device-width, user-scalable=yes\" />\n   <meta name=\"viewport\" content=\"width=device-width\" />\n   <Meta name=\"viewport\" content=\"user-scalable=no\" />\n </>\n ```\n\n"
           },
+          "noObsoleteAttributes": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noObsoleteAttributes",
+            "link": "https://biomejs.dev/linter/rules/no-obsolete-attributes/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "htmlEslint": "no-obsolete-attrs"
+                }
+              }
+            ],
+            "docs": " Disallow obsolete attributes on HTML elements.\n\n The HTML specification marks these attributes as obsolete, so they should\n no longer be used. Browsers might ignore them or handle them differently\n from each other. Most of them changed how a page looks, which is now done\n with CSS. Others have a modern replacement, such as the `id` attribute\n instead of `name` on `<a>` elements.\n\n Element and attribute names must match exactly, including uppercase and\n lowercase letters. The rule reports both the HTML spelling of an attribute,\n such as `cellpadding`, and its React spelling, such as `cellPadding`.\n Components such as `<Table />` and elements inside `<svg>` are ignored.\n\n Attributes with the value `false`, `null`, or `undefined` are also ignored,\n because they are not added to the page.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <table bgcolor=\"#ffffff\"></table>;\n ```\n\n ```jsx,expect_diagnostic\n <table cellPadding=\"5\"></table>;\n ```\n\n ```jsx,expect_diagnostic\n <a name=\"top\">Back to top</a>;\n ```\n\n ```jsx,expect_diagnostic\n <iframe src=\"/page.html\" frameBorder=\"0\"></iframe>;\n ```\n\n ### Valid\n\n ```jsx\n <table style={{ backgroundColor: \"#ffffff\" }}></table>;\n <a id=\"top\">Back to top</a>;\n <iframe src=\"/page.html\" style={{ border: 0 }}></iframe>;\n <input name=\"email\" />;\n <Table bgcolor=\"#ffffff\" />;\n <a name={undefined}>Back to top</a>;\n ```\n\n ## Resources\n\n - [HTML specification: Non-conforming features](https://html.spec.whatwg.org/multipage/obsolete.html#non-conforming-features)\n\n ## See Also\n\n - To disallow obsolete elements, such as `<font>` and `<center>`, see [`noObsoleteTags`](https://biomejs.dev/linter/rules/no-obsolete-tags/).\n\n"
+          },
           "noObsoleteTags": {
             "deprecated": false,
             "version": "2.5.14",
@@ -11139,6 +15838,46 @@ export function GET() {
             ],
             "docs": " Disallow arbitrary values in Tailwind CSS utility classes.\n\n Arbitrary values (e.g. `w-[400px]`, `text-[#555]`) and arbitrary properties\n (e.g. `[color:red]`) bypass Tailwind's configured theme scales. This rule reports\n them so teams can keep styling constrained to named utilities from their Tailwind\n configuration.\n\n Arbitrary variants, such as `[&_svg]:size-4`, and arbitrary modifiers, such as\n `/[0.5]` in `bg-black/[0.5]`, are not reported.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <div className=\"w-[400px]\" />;\n ```\n\n ```jsx,expect_diagnostic\n <div className=\"text-[#555] bg-white\" />;\n ```\n\n ```jsx,expect_diagnostic\n <div className=\"[color:red]\" />;\n ```\n\n ### Valid\n\n ```jsx\n <div className=\"w-4 text-red-500 bg-white\" />;\n <div className=\"[&:nth-child(3)]:px-2 bg-black/[0.5]\" />;\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Options\n\n ### allowedCategories\n\n Default: `[]`\n\n Categories of utilities that may use arbitrary values:\n\n - `layout`, such as `w-[320px]`, `m-[13px]`, and `top-[3px]`\n - `color`, such as `bg-[#333]`\n - `typography`, such as `text-[13px]`\n - `spacing`, such as `p-[13px]` and `gap-[3px]`\n - `shape`, such as `rounded-[10px]` and `border-[3px]`\n - `effects`, such as `shadow-[0_1px_2px_black]` and `opacity-[0.15]`\n - `motion`, such as `duration-[250ms]`\n\n An arbitrary property belongs to the category of the CSS property it sets, so `[padding:13px]` is in `spacing`.\n\n ```json,options\n { \"options\": { \"allowedCategories\": [\"layout\"] } }\n ```\n\n ```jsx,use_options\n <div className=\"w-[320px] m-[13px]\" />;\n ```\n\n ```jsx,expect_diagnostic,use_options\n <div className=\"p-[13px]\" />;\n ```\n\n ### allowedClasses\n\n Default: `[]`\n\n Classes that may use arbitrary values. Write each class without variants or `!`.\n An allowed class is also allowed with variants and `!`, so allowing `p-[13px]`\n also allows `md:p-[13px]` and `p-[13px]!`.\n\n ```json,options\n { \"options\": { \"allowedClasses\": [\"p-[13px]\"] } }\n ```\n\n ```jsx,use_options\n <div className=\"p-[13px] md:p-[13px]\" />;\n ```\n\n ```jsx,expect_diagnostic,use_options\n <div className=\"p-[15px]\" />;\n ```\n\n"
           },
+          "noTailwindConflictingClasses": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noTailwindConflictingClasses",
+            "link": "https://biomejs.dev/linter/rules/no-tailwind-conflicting-classes/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintBetterTailwindcss": "no-conflicting-classes"
+                }
+              }
+            ],
+            "docs": " Disallow Tailwind CSS classes that set the same CSS properties on an element.\n\n When two classes in a class list set the same CSS properties, only one of them takes effect.\n The other class does nothing, and it hides which style you meant to apply.\n In a `class` attribute, Tailwind CSS decides which class wins from the order of the styles\n it generates, so changing the order of the classes doesn't change the result.\n\n Two classes only conflict when they have the same variants.\n For example, `flex` and `md:grid` don't conflict, because `md:grid` only applies on wider screens.\n A class that sets some of the properties of another class doesn't conflict with it either,\n so you can write `p-2 px-4` to change the horizontal padding.\n\n To make the rule aware of your own theme values and variants, point the\n [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option at the CSS file that holds your Tailwind CSS configuration. Without it, the rule\n only knows the default configuration, and skips classes that use your own theme values\n or variants.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <div className=\"flex grid\" />;\n ```\n\n ```jsx,expect_diagnostic\n <div className=\"p-2 hover:text-red-500 hover:text-blue-500\" />;\n ```\n\n ### Valid\n\n ```jsx\n <div className=\"flex w-full\" />;\n <div className=\"flex md:grid\" />;\n <div className=\"p-2 px-4\" />;\n <div className=\"text-lg text-red-500\" />;\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Known limitations\n\n This rule compares the classes of one string at a time.\n It doesn't report classes that conflict across strings:\n\n ```jsx\n <div className={clsx(\"flex\", isGrid && \"grid\")} />;\n ```\n\n It only checks a class that your stylesheet declares with `@utility` when the\n `@utility` rule holds nothing but declarations, and the declarations that apply to\n the class each set a different property. It skips a class whose rule nests other\n rules or uses `@apply`, and a class that more than one utility defines, such as a\n name that two `@utility` rules declare.\n\n It doesn't compare classes whose variants are written in a different order,\n such as `sm:hover:flex` and `hover:sm:grid`.\n\n"
+          },
+          "noTailwindLegacyImportant": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "noTailwindLegacyImportant",
+            "link": "https://biomejs.dev/linter/rules/no-tailwind-legacy-important/javascript",
+            "recommended": true,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintBetterTailwindcss": "enforce-consistent-important-position"
+                }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTailwindcss": "important-modifier-suffix"
+                }
+              }
+            ],
+            "docs": " Disallow the leading `!` important modifier in Tailwind CSS classes.\n\n The `!` modifier makes all the styles of a class `!important`.\n In Tailwind CSS v4, the `!` goes at the end of the class name, as in `flex!` or `hover:bg-red-500!`.\n Tailwind CSS v3 wrote it at the start of the utility name instead, as in `!flex` or `hover:!bg-red-500`.\n Tailwind CSS v4 still accepts the old form for backward compatibility, but it's deprecated.\n\n This rule reports classes that put the `!` at the start, and moves it to the end.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <div className=\"!flex\" />;\n ```\n\n ```jsx,expect_diagnostic\n <div className=\"hover:!bg-red-500\" />;\n ```\n\n ### Valid\n\n ```jsx\n <div className=\"flex! hover:bg-red-500! -m-4!\" />;\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n"
+          },
           "noTailwindLegacyUtilities": {
             "deprecated": false,
             "version": "2.6.0",
@@ -11171,7 +15910,24 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Disallow Tailwind CSS utility classes that use raw palette colors.\n\n Palette colors such as `pink-500` and `slate-950` tie styles to specific\n colors instead of the role those colors play. Design system color names such as `primary`\n or `muted` let a design system change its palette without editing each component.\n This rule checks color utilities, including variants and opacity modifiers.\n It allows custom color names, `black`, `white`, `transparent`, `current`, and `inherit`.\n This rule does not check arbitrary values such as `bg-[#ff00aa]`.\n Giving a default palette name another value in your Tailwind CSS theme\n does not exempt it.\n\n When the [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option points at the CSS file that holds your Tailwind CSS configuration, the rule\n also lists up to three classes to use instead, such as `bg-brand` for `bg-pink-500`.\n Each one sets a color from your theme that looks similar to the reported one.\n It can only compare theme colors whose value is written out, such as\n `--color-brand: #00f`. It skips colors that refer to another value, such as\n `--color-brand: var(--brand)`.\n\n Biome scans your project when this rule is enabled, so that it can read the\n stylesheet and the files it imports. The scan happens even if `tailwind.stylesheet`\n isn't set.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <div className=\"bg-pink-500\" />;\n ```\n\n ```jsx,expect_diagnostic\n <div className=\"hover:text-red-500/80\" />;\n ```\n\n ### Valid\n\n ```jsx\n <div className=\"bg-primary hover:text-muted-foreground\" />;\n ```\n\n ```jsx\n <div className=\"bg-white text-black border-transparent fill-current stroke-inherit\" />;\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Options\n\n ### allowedColors\n\n Default: `[]`\n\n Exact palette colors to allow.\n Entries are case-sensitive color names, such as `slate-950` or `pink-500`,\n without utility prefixes, variants, or opacity modifiers.\n Allowing `pink-500` permits it in every color utility, including variants\n and opacity modifiers; it does not allow other pink shades.\n\n ```json,options\n { \"options\": { \"allowedColors\": [\"pink-500\"] } }\n ```\n\n ```jsx,use_options\n <div className=\"bg-pink-500 hover:text-pink-500/80 border-black\" />;\n ```\n\n ## See Also\n\n - [noTailwindArbitraryValue](https://biomejs.dev/linter/rules/no-tailwind-arbitrary-value/)\n\n"
+            "docs": " Disallow Tailwind CSS utility classes that use raw palette colors.\n\n Palette colors such as `pink-500` and `slate-950` tie styles to specific\n colors instead of the role those colors play. Design system color names such as `primary`\n or `muted` let a design system change its palette without editing each component.\n This rule checks color utilities, including variants and opacity modifiers.\n It allows custom color names, `transparent`, `current`, and `inherit`.\n It also allows `black` and `white`, unless the `allowBlackAndWhite` option is turned off.\n This rule does not check arbitrary values such as `bg-[#ff00aa]`.\n Giving a default palette name another value in your Tailwind CSS theme\n does not exempt it.\n\n When the [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option points at the CSS file that holds your Tailwind CSS configuration, the rule\n also lists up to three classes to use instead, such as `bg-brand` for `bg-pink-500`.\n Each one sets a color from your theme that looks similar to the reported one.\n It can only compare theme colors whose value is written out, such as\n `--color-brand: #00f`. It skips colors that refer to another value, such as\n `--color-brand: var(--brand)`.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <div className=\"bg-pink-500\" />;\n ```\n\n ```jsx,expect_diagnostic\n <div className=\"hover:text-red-500/80\" />;\n ```\n\n ### Valid\n\n ```jsx\n <div className=\"bg-primary hover:text-muted-foreground\" />;\n ```\n\n ```jsx\n <div className=\"bg-white text-black border-transparent fill-current stroke-inherit\" />;\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Options\n\n ### allowedColors\n\n Default: `[]`\n\n Exact palette colors to allow.\n Entries are case-sensitive color names, such as `slate-950` or `pink-500`,\n without utility prefixes, variants, or opacity modifiers.\n Allowing `pink-500` permits it in every color utility, including variants\n and opacity modifiers; it does not allow other pink shades.\n\n ```json,options\n { \"options\": { \"allowedColors\": [\"pink-500\"] } }\n ```\n\n ```jsx,use_options\n <div className=\"bg-pink-500 hover:text-pink-500/80 border-black\" />;\n ```\n\n ### allowBlackAndWhite\n\n Default: `true`\n\n Whether to allow `black` and `white`.\n Set it to `false` to report them like other palette colors, so that black and\n white also come from your design system, such as `bg-surface` instead of `bg-white`.\n You can still allow one of them with `allowedColors`, such as `[\"white\"]`.\n\n ```json,options\n { \"options\": { \"allowBlackAndWhite\": false } }\n ```\n\n #### Invalid\n\n ```jsx,expect_diagnostic,use_options\n <div className=\"hover:bg-white/80\" />;\n ```\n\n #### Valid\n\n ```jsx,use_options\n <div className=\"bg-surface text-foreground border-transparent fill-current\" />;\n ```\n\n ## See Also\n\n - [noTailwindArbitraryValue](https://biomejs.dev/linter/rules/no-tailwind-arbitrary-value/)\n\n"
+          },
+          "noTailwindRestrictedClasses": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noTailwindRestrictedClasses",
+            "link": "https://biomejs.dev/linter/rules/no-tailwind-restricted-classes/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintBetterTailwindcss": "no-restricted-classes"
+                }
+              }
+            ],
+            "docs": " Disallow Tailwind CSS classes and variants that your project doesn't allow.\n\n Teams often agree to avoid some Tailwind CSS classes, for example raw colors\n that have a named replacement in their design system, or layout utilities\n such as `float-left` that they've replaced with flexbox or grid.\n This rule reports the classes and variants that you list in its options,\n and shows the message you configure for each of them.\n Without any classes or variants configured, this rule doesn't report anything.\n\n ## Examples\n\n ```json,options\n {\n     \"options\": {\n         \"classes\": {\n             \"text-green-500\": \"Use the success color from the design system.\",\n             \"float-*\": \"Use flexbox or grid for layout.\"\n         }\n     }\n }\n ```\n\n ### Invalid\n\n ```jsx,expect_diagnostic,use_options\n <div className=\"text-green-500\" />;\n ```\n\n ```jsx,expect_diagnostic,use_options\n <div className=\"md:float-left\" />;\n ```\n\n ### Valid\n\n ```jsx,use_options\n <div className=\"text-success flex\" />;\n ```\n\n ## How classes and variants are matched\n\n A class is matched without its variants, its `!`, or its modifier, which is the\n part after a `/`, such as `/50` in `bg-red-500/50`.\n So restricting `bg-red-500` also reports `hover:bg-red-500/50!`.\n To match the modifier as well, include it in the key, such as `bg-red-500/50`.\n A fraction such as `1/2` in `w-1/2` is part of the class, so restricting `w-1` doesn't report `w-1/2`.\n\n A key matches a negative value only when the key starts with `-`.\n So restricting `mt-4` doesn't report `-mt-4`.\n\n ## Wildcards\n\n In a key, `*` stands for a whole part of a class, not for any characters.\n A class such as `bg-red-500` has a utility name, `bg`, and a value, `red-500`.\n\n - `bg-*` matches every value of the `bg` utility, such as `bg-red-500` and `bg-[#fff]`.\n - `*-md` matches every utility whose value is `md`, such as `shadow-md` and `max-w-md`.\n - `[color:*]` matches every value of the `color` property written as an arbitrary property,\n   such as `[color:red]`.\n\n Since the value of `bg-red-500` is `red-500`, the key `bg-red-*` doesn't match it.\n To restrict a color in every utility, use `*-red-500`.\n\n In a variant key, `*` stands for one or more parts separated by `-`:\n\n - `group-*` matches variants that start with `group-`, such as `group-hover` and `group-focus`.\n - `*-hover` matches variants that end with `-hover`, such as `group-hover` and `peer-hover`.\n - `[*]` matches every arbitrary variant, such as `[&_p]`.\n\n Biome reports a configuration error for a `*` used in any other way, such as in `bg-*-500`.\n\n Biome splits a class into its utility name and value using the utilities that Tailwind CSS\n provides by default. When the\n [`tailwind.stylesheet`](https://biomejs.dev/reference/configuration/#tailwindstylesheet)\n option points at the CSS file that holds your Tailwind CSS configuration, Biome also uses\n the utilities defined there with `@utility`. For example, with `@utility slide-in-from-top-*`,\n the key `slide-in-from-top-*` matches `slide-in-from-top-4`.\n\n When several keys match the same class or variant, the rule uses the first one.\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Options\n\n ### `classes`\n\n Default: `{}`\n\n The classes to report. Each key is a class, written without variants or `!`.\n Each value is the message to show, or an object with these optional fields:\n\n - `message`: the message to show.\n - `use`: the class to use instead. When the key doesn't contain `*`,\n   the rule offers a fix that replaces the class with this value and keeps its variants, `!`, and modifier.\n   The rule doesn't offer the fix when this value is also restricted.\n\n ```json,options\n {\n     \"options\": {\n         \"classes\": {\n             \"bg-green-500\": {\n                 \"message\": \"Use the success color from the design system.\",\n                 \"use\": \"bg-success\"\n             }\n         }\n     }\n }\n ```\n\n #### Invalid\n\n ```jsx,expect_diagnostic,use_options\n <div className=\"hover:bg-green-500/50\" />;\n ```\n\n #### Valid\n\n ```jsx,use_options\n <div className=\"hover:bg-success/50 bg-green-600\" />;\n ```\n\n ### `variants`\n\n Default: `{}`\n\n The variants to report, such as `dark` or `group-hover`.\n Each key is a variant, written without the `:` that follows it.\n A variant is matched without its modifier, so `group-hover` also matches `group-hover/menu`.\n The values work the same way as in `classes`.\n\n ```json,options\n {\n     \"options\": {\n         \"variants\": {\n             \"dark\": \"This project doesn't support dark mode.\",\n             \"[*]\": \"Add a named variant to the Tailwind CSS configuration instead.\"\n         }\n     }\n }\n ```\n\n #### Invalid\n\n ```jsx,expect_diagnostic,use_options\n <div className=\"dark:bg-black\" />;\n ```\n\n ```jsx,expect_diagnostic,use_options\n <div className=\"[&_p]:mt-2\" />;\n ```\n\n #### Valid\n\n ```jsx,use_options\n <div className=\"hover:bg-black md:mt-2\" />;\n ```\n\n"
           },
           "noTailwindRestyledComponents": {
             "deprecated": false,
@@ -11189,6 +15945,15 @@ export function GET() {
               }
             ],
             "docs": " Disallow Tailwind utilities that override the appearance of components.\n\n A design system should own its components' appearance. Use component props\n for supported visual variants instead of overriding them with utility classes.\n\n The rule reports utilities in these categories:\n\n - `color`, such as `bg-red-500` and `text-white`\n - `typography`, such as `text-sm` and `font-bold`\n - `spacing`, such as `p-4` and `gap-2`\n - `shape`, such as `rounded-none` and `border-2`\n - `effects`, such as `shadow` and `opacity-50`\n - `motion`, such as `transition` and `animate-spin`\n\n Variants, important modifiers, and arbitrary values don't change the category, so\n `hover:bg-red-500`, `rounded-none!`, and `p-[3px]` are reported too. Arbitrary\n properties that set these styles, such as `[font-size:14px]`, are also reported.\n Other utilities, such as sizing, positioning, and margins, are ignored.\n\n Components are elements with capitalized names such as `Button`, member names\n such as `UI.Button`, and custom elements with hyphenated names such as `my-button`.\n Native elements are not checked. The rule checks `class` and `className`,\n including literal branches of conditionals and common class helper calls.\n In Astro, Svelte, and Vue files, it also checks class expressions such as\n `class={...}`, Astro's `class:list={...}`, and Vue's `:class=\"...\"`.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <Button className=\"rounded-none\" />;\n ```\n\n ### Valid\n\n ```jsx\n <Button variant=\"danger\" className=\"mt-4 w-full\" />;\n <button className=\"rounded-none\" />;\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n ## Options\n\n ### allow\n\n Default: `[]`.\n\n Allows categories or classes on selected components. Each entry contains:\n\n - `components`: a component name, an array of names, or `\"*\"` for all components.\n - `categories`: any of `color`, `typography`, `spacing`, `shape`, `effects`, or `motion`. Default: `[]`.\n - `classes`: exact classes, including variants and modifiers. Default: `[]`.\n - `advice`: instructions on how to fix the problem, shown in diagnostics for the\n   matching components in place of the default advice. If several matching entries\n   have `advice`, the first one is shown. Default: none.\n\n A name matches any segment of a member name, so both `UI` and `Button` match\n `UI.Button`. Dotted names such as `UI.Button` match consecutive segments.\n\n ```json,options\n {\n   \"options\": {\n     \"allow\": [\n       { \"components\": \"Button\", \"categories\": [\"shape\"], \"classes\": [\"hover:shadow-lg\"] }\n     ]\n   }\n }\n ```\n\n ```jsx,use_options\n <Button className=\"rounded-none hover:shadow-lg\" />;\n ```\n\n An entry can tell users how to change the appearance of a component:\n\n ```json,options\n {\n   \"options\": {\n     \"allow\": [\n       { \"components\": \"Button\", \"advice\": \"Use the `variant` prop of `Button` to change its appearance.\" }\n     ]\n   }\n }\n ```\n\n ```jsx,expect_diagnostic,use_options\n <Button className=\"rounded-none\" />;\n ```\n\n"
+          },
+          "useConsistentBooleanProps": {
+            "deprecated": false,
+            "version": "2.6.10",
+            "name": "useConsistentBooleanProps",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-boolean-props/javascript",
+            "recommended": false,
+            "fixKind": "safe",
+            "docs": " Require a consistent style for JSX props with the value `true`\n\n In JSX, `<Foo bar />` and `<Foo bar={true} />` are equivalent.\n\n If `style.noImplicitBoolean` is enabled, turn it off before using `implicit` mode.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <Foo bar />\n ```\n\n ### Valid\n\n ```jsx\n <Foo bar={true} enabled={false} disabled={disabled} />\n ```\n\n ## Options\n\n ### `mode`\n\n The default, `explicit`, requires `={true}`. Use `implicit` to require the shorthand.\n\n ```json,options\n { \"options\": { \"mode\": \"implicit\" } }\n ```\n\n ```jsx,use_options,expect_diagnostic\n <Foo bar={true} />\n ```\n\n"
           },
           "useControlLabel": {
             "deprecated": false,
@@ -11212,6 +15977,23 @@ export function GET() {
               }
             ],
             "docs": " Enforce that interactive control elements have an accessible label.\n\n A control with no accessible label is announced by assistive technology\n as an anonymous control (e.g. just \"button\"), leaving its purpose\n unclear. A label can come from text content anywhere inside the\n control, `aria-label`, `aria-labelledby`, or `title` attribute.\n\n This rule checks native controls whose accessible name is expected to\n come from their own content or attributes (`button`, `menuitem`).\n Elements hidden from assistive technology with `aria-hidden` are\n skipped, as are elements that already require a text alternative under\n a dedicated rule (e.g. `area`, `img`, checked by `useAltText`).\n\n The search through the content of a control is permissive: anything\n whose rendered output cannot be determined statically, such as an\n expression, a spread, or a custom component, is assumed to provide a\n label.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <button />;\n ```\n\n ```jsx,expect_diagnostic\n <button></button>;\n ```\n\n An icon button whose content renders nothing announceable:\n\n ```jsx,expect_diagnostic\n <button><i className=\"icon-save\" /></button>;\n ```\n\n ### Valid\n\n ```jsx\n <button>Submit</button>;\n ```\n\n ```jsx\n <button aria-label=\"Close\" />;\n ```\n\n ```jsx\n <button><Icon /><span>Delete</span></button>;\n ```\n\n ```jsx\n <button><img src=\"save.png\" alt=\"Save\" /></button>;\n ```\n\n ## Accessibility guidelines\n\n - [WCAG 1.3.1](https://www.w3.org/WAI/WCAG21/Understanding/info-and-relationships)\n - [WCAG 3.3.2](https://www.w3.org/WAI/WCAG21/Understanding/labels-or-instructions)\n - [WCAG 4.1.2](https://www.w3.org/WAI/WCAG21/Understanding/name-role-value)\n\n"
+          },
+          "useNextScriptForGoogleAnalytics": {
+            "deprecated": false,
+            "version": "2.6.6",
+            "name": "useNextScriptForGoogleAnalytics",
+            "link": "https://biomejs.dev/linter/rules/use-next-script-for-google-analytics/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintNext": "next-script-for-ga"
+                }
+              }
+            ],
+            "docs": " Enforce the use of the `@next/third-parties/google` components to load Google Analytics and Google Tag Manager.\n\n Adding the Google Analytics or Google Tag Manager script with a plain `<script>` element\n can slow down your page. The `GoogleAnalytics` and `GoogleTagManager` components from\n `@next/third-parties/google` load these scripts after the page becomes interactive.\n\n This rule reports `<script>` elements that load one of these scripts, either through\n the `src` attribute or through inline code in `dangerouslySetInnerHTML`.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <script async src=\"https://www.googletagmanager.com/gtag/js?id=G-XYZ\" />\n ```\n\n ```jsx,expect_diagnostic\n <script\n   dangerouslySetInnerHTML={{\n     __html: `\n       (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':\n       new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],\n       j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=\n       'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\n       })(window,document,'script','dataLayer','GTM-XYZ');\n     `,\n   }}\n />\n ```\n\n ### Valid\n\n ```jsx\n import { GoogleAnalytics, GoogleTagManager } from \"@next/third-parties/google\";\n\n export default function RootLayout({ children }) {\n   return (\n     <html lang=\"en\">\n       <GoogleTagManager gtmId=\"GTM-XYZ\" />\n       <body>{children}</body>\n       <GoogleAnalytics gaId=\"G-XYZ\" />\n     </html>\n   );\n }\n ```\n\n"
           },
           "useReactFunctionComponentDefinition": {
             "deprecated": false,
@@ -11313,9 +16095,32 @@ export function GET() {
                 "source": {
                   "eslintShadcn": "require-static-classes"
                 }
+              },
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintBetterTailwindcss": "no-concatenated-classes"
+                }
               }
             ],
             "docs": " Require complete, statically written class names.\n\n Tailwind detects class names in source text. Dynamic string construction\n can hide complete class names from its source scanner.\n Choose between complete class names instead. Template interpolation and\n concatenation are reported even when separated by whitespace or composed\n entirely of literals. Variables and conditional choices are allowed.\n This rule does not follow variable assignments or inspect tagged templates.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <div className={`bg-${color}`} />;\n ```\n\n ```jsx,expect_diagnostic\n <div className={\"text-\" + color} />;\n ```\n\n ```js,expect_diagnostic\n clsx(`bg-${color}`);\n ```\n\n ```jsx,expect_diagnostic\n <div className={`p-4 ${classes}`} />;\n ```\n\n ### Valid\n\n ```jsx\n <div className={active ? \"bg-red-500\" : \"bg-blue-500\"} />;\n <div className=\"p-4 text-white\" />;\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n"
+          },
+          "useTailwindVariablesShorthand": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useTailwindVariablesShorthand",
+            "link": "https://biomejs.dev/linter/rules/use-tailwind-variables-shorthand/javascript",
+            "recommended": true,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintBetterTailwindcss": "enforce-consistent-variable-syntax"
+                }
+              }
+            ],
+            "docs": " Enforce the shorthand syntax for CSS variables in Tailwind CSS classes.\n\n Tailwind CSS has a shorthand for a class whose value is a single CSS variable.\n You write the variable in parentheses, and Tailwind CSS adds `var()` for you.\n For example, `bg-(--brand)` generates the same CSS as `bg-[var(--brand)]`.\n This rule reports the longer form, so that every class in a project\n reads CSS variables the same way.\n\n The rule checks the value of a class and the part after `/`,\n such as `[var(--opacity)]` in `bg-red-500/[var(--opacity)]`.\n A fallback value is kept, so `bg-[var(--brand,#000)]` becomes `bg-(--brand,#000)`.\n\n The rule only reports a value that is a single `var()` with nothing around it.\n It doesn't report `w-[calc(var(--width)+1rem)]` or `text-[length:var(--size)]`.\n It also doesn't report classes that set a CSS property directly,\n such as `[color:var(--brand)]`.\n\n The shorthand requires Tailwind CSS v4.0 or later.\n\n ## Examples\n\n ### Invalid\n\n ```jsx,expect_diagnostic\n <div className=\"bg-[var(--brand)]\" />;\n ```\n\n ```jsx,expect_diagnostic\n <div className=\"hover:bg-red-500/[var(--opacity)]\" />;\n ```\n\n ### Valid\n\n ```jsx\n <div className=\"bg-(--brand) hover:bg-red-500/(--opacity)\" />;\n <div className=\"w-[calc(var(--width)+1rem)] [color:var(--brand)]\" />;\n ```\n\n ## Recognized class strings\n\n This rule checks the attributes and functions recognized by the top-level\n [`tailwind` configuration](https://biomejs.dev/reference/configuration/#tailwind).\n\n"
           }
         },
         "performance": {
@@ -11933,6 +16738,23 @@ export function GET() {
           }
         },
         "nursery": {
+          "noDuplicateTypeConstituents": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noDuplicateTypeConstituents",
+            "link": "https://biomejs.dev/linter/rules/no-duplicate-type-constituents/javascript",
+            "recommended": true,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintTypeScript": "no-duplicate-type-constituents"
+                }
+              }
+            ],
+            "docs": " Disallow duplicate types in union and intersection types.\n\n A union type (`A | B`) accepts a value of any of the listed types.\n An intersection type (`A & B`) requires a value to match all of the listed types.\n Listing the same type more than once has no effect in either case.\n A repeated type is usually a copy-paste mistake, and it makes the type harder to read.\n\n Two types are duplicates when they are written the same way.\n The rule ignores spaces, comments, quote styles, and parentheses around a listed type, so `\"A\" | ('A')` is reported.\n The rule also looks inside parenthesized groups of the same kind, so `A | (B | A)` is reported.\n The rule doesn't look up what a type name refers to, so `A | B` isn't reported even when `B` is another name for `A`.\n\n The rule also reports `undefined` in the type of an optional parameter (a parameter marked with `?`),\n because an optional parameter already accepts `undefined`.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n type T = string | number | string;\n ```\n\n ```ts,expect_diagnostic\n type T = \"a\" | \"b\" | \"a\";\n ```\n\n ```ts,expect_diagnostic\n type T = Foo & Bar & Foo;\n ```\n\n ```ts,expect_diagnostic\n type T = (A | B) | (A | B);\n ```\n\n ```ts,expect_diagnostic\n function f(a?: string | undefined) {}\n ```\n\n ### Valid\n\n ```ts\n type T1 = string | number;\n type T2 = \"a\" | \"b\";\n type T3 = Foo & Bar;\n type T4 = (A | B) | (A & B);\n type T5 = Set<string> | Set<number>;\n function f(a: string | undefined) {}\n ```\n\n ## Options\n\n ### `ignoreIntersections`\n\n Default: `false`\n\n When set to `true`, the rule doesn't check intersection types.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreIntersections\": true\n     }\n }\n ```\n\n #### Valid\n\n ```ts,use_options\n type T = Foo & Foo;\n ```\n\n #### Invalid\n\n ```ts,use_options,expect_diagnostic\n type T = Foo | Foo;\n ```\n\n ### `ignoreUnions`\n\n Default: `false`\n\n When set to `true`, the rule doesn't check union types.\n This also turns off the check for `undefined` in the type of an optional parameter.\n\n ```json,options\n {\n     \"options\": {\n         \"ignoreUnions\": true\n     }\n }\n ```\n\n #### Valid\n\n ```ts,use_options\n type T = Foo | Foo;\n function f(a?: string | undefined) {}\n ```\n\n #### Invalid\n\n ```ts,use_options,expect_diagnostic\n type T = Foo & Foo;\n ```\n\n"
+          },
           "noFloatingPromises": {
             "deprecated": false,
             "version": "2.0.0",
@@ -11976,6 +16798,40 @@ export function GET() {
             ],
             "docs": " Disallow Promises to be used in places where they are almost certainly a\n mistake.\n\n In most cases, if you assign a `Promise` somewhere a `Promise` is not\n allowed, the TypeScript compiler will be able to catch such a mistake.\n But there are a few places where TypeScript allows them -- they're not\n _necessarily_ a mistake -- even though they could be considered almost\n certainly to be one.\n\n This rule disallows using Promises in such places.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic,file=promise-in-condition.js\n const promise = Promise.resolve('value');\n if (promise) { /* This branch will always execute */ }\n ```\n\n ```js,expect_diagnostic,file=promise-in-ternary-condition.js\n const promise = Promise.resolve('value');\n const val = promise ? 123 : 456; // Always evaluates to `123`.\n ```\n\n ```js,expect_diagnostic,file=promise-in-filter.js\n // The following filter has no effect:\n const promise = Promise.resolve('value');\n [1, 2, 3].filter(() => promise);\n ```\n\n ```js,expect_diagnostic,file=promise-while-condition.js\n const promise = Promise.resolve('value');\n while (promise) { /* This is an endless loop */ }\n ```\n\n ```js,expect_diagnostic,file=spread-promise.js\n // Using a `Promise` as an iterable expands to nothing:\n const getData = () => fetch('/');\n console.log({ foo: 42, ...getData() });\n ```\n\n ```js,expect_diagnostic,file=promise-in-forEach.js\n // These `fetch`-es are not `await`-ed in order:\n [1, 2, 3].forEach(async value => {\n     await fetch(`/${value}`);\n });\n ```\n\n ### Valid\n\n ```js,file=valid-promises.js\n const promise = Promise.resolve('value');\n if (await promise) { /* Do something */ }\n\n const val = (await promise) ? 123 : 456;\n\n while (await promise) { /* Do something */ }\n\n const getData = () => fetch('/');\n console.log({ foo: 42, ...(await getData()) });\n\n // for-of puts `await` in outer context:\n for (const value of [1, 2, 3]) {\n     await doSomething(value);\n }\n ```\n\n"
           },
+          "noRedundantTypeConstituents": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noRedundantTypeConstituents",
+            "link": "https://biomejs.dev/linter/rules/no-redundant-type-constituents/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintTypeScript": "no-redundant-type-constituents"
+                }
+              }
+            ],
+            "docs": " Disallow members of union and intersection types that have no effect.\n\n A union type (`A | B`) accepts a value if it matches any of its members.\n An intersection type (`A & B`) accepts a value only if it matches all of its members.\n Some members make the others pointless, or are pointless themselves:\n\n - In a union, `any` and `unknown` accept every value, so the other members have no effect.\n - In a union, `never` accepts no value, so it has no effect.\n   It's allowed when the union is the return type of a function.\n - In a union, a literal type such as `\"a\"` or `1` has no effect when the union also includes\n   its primitive type, such as `string` or `number`.\n - In an intersection, `any` and `never` replace the whole type, so the other members have no effect.\n - In an intersection, `unknown` has no effect.\n - In an intersection, a primitive type such as `string` has no effect when the intersection\n   also includes one of its literal types, such as `\"a\"`.\n\n These members usually point to a mistake, such as a type that is wider than intended.\n\n This rule only looks at the types written directly in the union or intersection.\n It doesn't follow type aliases or other named types.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n type UnionAny = any | \"foo\";\n ```\n\n ```ts,expect_diagnostic\n type UnionUnknown = unknown | \"foo\";\n ```\n\n ```ts,expect_diagnostic\n type UnionNever = never | \"foo\";\n ```\n\n ```ts,expect_diagnostic\n type UnionBooleanLiteral = boolean | false;\n ```\n\n ```ts,expect_diagnostic\n type UnionNumberLiteral = number | 1;\n ```\n\n ```ts,expect_diagnostic\n type UnionStringLiteral = string | \"foo\";\n ```\n\n ```ts,expect_diagnostic\n type IntersectionAny = any & \"foo\";\n ```\n\n ```ts,expect_diagnostic\n type IntersectionUnknown = string & unknown;\n ```\n\n ```ts,expect_diagnostic\n type IntersectionNever = string & never;\n ```\n\n ```ts,expect_diagnostic\n type IntersectionBooleanLiteral = boolean & false;\n ```\n\n ```ts,expect_diagnostic\n type IntersectionNumberLiteral = number & 1;\n ```\n\n ```ts,expect_diagnostic\n type IntersectionStringLiteral = string & \"foo\";\n ```\n\n ### Valid\n\n ```ts\n type UnionAny = any;\n type UnionUnknown = unknown;\n type UnionNever = never;\n type UnionBooleanLiteral = boolean;\n type UnionNumberLiteral = number;\n type UnionStringLiteral = string;\n type IntersectionAny = any;\n type IntersectionUnknown = string;\n type IntersectionNever = never;\n type IntersectionBooleanLiteral = false;\n type IntersectionNumberLiteral = 1;\n type IntersectionStringLiteral = \"foo\";\n declare function fail(): string | never;\n ```\n\n"
+          },
+          "noUnsafeReturn": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "noUnsafeReturn",
+            "link": "https://biomejs.dev/linter/rules/no-unsafe-return/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "no-unsafe-return"
+                }
+              }
+            ],
+            "docs": " Disallow returning a value typed as `any` from a function.\n\n TypeScript doesn't check how values typed as `any` are used. When a\n function returns such a value, every caller receives it without type\n checking, which can hide bugs far away from where the `any` came from.\n\n This rule reports functions that return a value typed as `any` or\n `any[]`, and `async` functions that return a `Promise<any>`. It also\n reports returned values that use `any` in a type argument where the\n return type expects a specific type, such as returning a `Set<any>`\n from a function whose return type is `Set<string>`.\n\n Returning `any` is allowed when the return type is declared as `any`\n or `unknown`, and returning `any[]` is allowed when the return type is\n `unknown[]`.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-any.ts\n function parse(text: string) {\n     return JSON.parse(text);\n }\n ```\n\n ```ts,expect_diagnostic,file=invalid-any-array.ts\n const getItems = () => [] as any[];\n ```\n\n ```ts,expect_diagnostic,file=invalid-promise-any.ts\n declare const pending: Promise<any>;\n async function load() {\n     return pending;\n }\n ```\n\n ```ts,expect_diagnostic,file=invalid-type-argument.ts\n function getNames(): Set<string> {\n     return new Set<any>([1]);\n }\n ```\n\n ### Valid\n\n ```ts,file=valid.ts\n function parse(text: string): unknown {\n     return JSON.parse(text);\n }\n\n function getNames(): Set<string> {\n     return new Set<string>([\"a\"]);\n }\n\n const getItems = () => [\"a\"];\n ```\n\n ## See Also\n\n - If you want to disallow writing the `any` type, see [`noExplicitAny`](https://biomejs.dev/linter/rules/no-explicit-any/).\n"
+          },
           "noUnsafeTypeAssertion": {
             "deprecated": false,
             "version": "2.5.9",
@@ -11984,6 +16840,108 @@ export function GET() {
             "recommended": false,
             "fixKind": "none",
             "docs": " Disallow TypeScript type assertions other than const assertions.\n\n Type assertions override TypeScript's inferred type without performing any runtime checks.\n This can hide invalid assumptions about a value and lead to runtime errors.\n\n Safer alternatives include:\n\n - [Type annotations](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-annotations-on-variables)\n - The [`satisfies` operator](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator)\n - [Type predicates](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates)\n - [Assertion functions](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-7.html#assertion-functions)\n - [Control-flow narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#control-flow-analysis)\n - Validation libraries, like [Zod](https://zod.dev/), [Valibot](https://valibot.dev/), or [arktype](https://arktype.dev/)\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n interface SomeType {\n     value: string;\n }\n declare const value;\n const asserted = value as SomeType;\n ```\n\n ```ts,expect_diagnostic\n interface SomeType {\n     value: string;\n }\n declare const value;\n const asserted = <SomeType>value;\n ```\n\n ```ts,expect_diagnostic\n interface SomeType {\n     value: string;\n }\n declare const asserted;\n (asserted as SomeType).value = \"foo\";\n ```\n\n ### Valid\n\n `const` assertions are allowed:\n\n ```ts\n const tuple = [\"value\", 1] as const;\n ```\n\n Use a [type annotation](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-annotations-on-variables):\n\n ```ts\n const annotated: string = \"value\";\n ```\n\n Use the [`satisfies` operator](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html#the-satisfies-operator):\n\n ```ts\n const checked = { value: \"value\" } satisfies { value: string };\n ```\n\n Use a [type predicate](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates):\n\n ```ts\n function isString(value: unknown): value is string {\n     return typeof value === \"string\";\n }\n ```\n\n Use an [assertion function](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-7.html#assertion-functions):\n\n ```ts\n function assertIsString(value: unknown): asserts value is string {\n     if (!isString(value)) {\n         throw new TypeError(\"Expected a string\");\n     }\n }\n ```\n\n Use [control-flow narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html#control-flow-analysis):\n\n ```ts\n function narrow(value: string | undefined) {\n     if (value !== undefined) {\n         return value.length;\n     }\n }\n ```\n"
+          },
+          "noUselessDefaultAssignment": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "noUselessDefaultAssignment",
+            "link": "https://biomejs.dev/linter/rules/no-useless-default-assignment/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintTypeScript": "no-useless-default-assignment"
+                }
+              }
+            ],
+            "docs": " Disallow default values that can never be used.\n\n A default value only applies when the value it replaces is `undefined`.\n If the type says the value can't be `undefined`, the default is dead code.\n\n This rule checks destructured object properties, destructured tuple\n elements, and parameters of callbacks passed directly to a call.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-parameter-property.ts\n function greet({ name = \"friend\" }: { name: string }) {\n     return `Hello, ${name}`;\n }\n ```\n\n ```ts,expect_diagnostic,file=invalid-variable-property.ts\n const { name = \"friend\" } = { name: \"Ada\" };\n ```\n\n ```ts,expect_diagnostic,file=invalid-tuple-element.ts\n declare const pair: [string, number];\n const [label = \"none\", count] = pair;\n ```\n\n ```ts,expect_diagnostic,file=invalid-callback-parameter.ts\n declare function onMessage(listener: (message: string) => void): void;\n onMessage((message = \"\") => console.log(message));\n ```\n\n ### Valid\n\n ```ts\n function greet({ name = \"friend\" }: { name?: string }) {\n     return `Hello, ${name}`;\n }\n\n const { label = \"none\" } = { label: undefined };\n\n declare const names: string[];\n const [first = \"nobody\"] = names;\n\n declare function onMessage(listener: (message?: string) => void): void;\n onMessage((message = \"\") => console.log(message));\n ```\n\n ## See Also\n\n - If you want to remove default values that are `undefined`, see [`noUselessUndefined`](https://biomejs.dev/linter/rules/no-useless-undefined/).\n\n"
+          },
+          "noUselessParameterPropertyAssignment": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noUselessParameterPropertyAssignment",
+            "link": "https://biomejs.dev/linter/rules/no-useless-parameter-property-assignment/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "no-unnecessary-parameter-property-assignment"
+                }
+              }
+            ],
+            "docs": " Disallow assigning a parameter property to itself in the constructor.\n\n A parameter property is a constructor parameter marked with `public`, `protected`,\n `private`, `readonly`, or `override`. TypeScript creates a class property with the\n same name and sets it to the parameter's value before the constructor body runs.\n\n Writing `this.name = name` in the constructor body sets the property to the value\n it already has. The line does nothing and can be removed.\n\n The rule doesn't report the assignment if the parameter or the property is\n changed before it, because then the assignment can change the value of the property.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n class User {\n     constructor(public name: string) {\n         this.name = name;\n     }\n }\n ```\n\n ```ts,expect_diagnostic\n class User {\n     constructor(private readonly id?: string) {\n         this.id ??= id;\n     }\n }\n ```\n\n ### Valid\n\n ```ts\n class User {\n     constructor(public name: string) {}\n }\n\n class Label {\n     constructor(public text: string) {\n         text = text.trim();\n         this.text = text;\n     }\n }\n\n class Point {\n     x: number;\n     constructor(x: number) {\n         this.x = x;\n     }\n }\n ```\n\n ## See Also\n\n - If you want to disallow parameter properties entirely, see [`noParameterProperties`](https://biomejs.dev/linter/rules/no-parameter-properties/).\n\n"
+          },
+          "noUselessQualifier": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "noUselessQualifier",
+            "link": "https://biomejs.dev/linter/rules/no-useless-qualifier/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "no-unnecessary-qualifier"
+                }
+              }
+            ],
+            "docs": " Disallow unnecessary namespace and enum qualifiers.\n\n The members of a TypeScript namespace or enum are usually accessed through\n the name of the namespace or enum, for example `Direction.Up`. The\n `Direction.` part is called a qualifier.\n\n Inside the namespace or enum itself, the members can be used by their name\n alone, so the qualifier only repeats what is already known.\n\n This rule doesn't report a qualifier when the member name alone would refer\n to something else, for example because a local variable has the same name.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n enum Direction {\n     Up,\n     Down = Direction.Up + 1,\n }\n ```\n\n ```ts,expect_diagnostic\n namespace Shapes {\n     export type Point = { x: number; y: number };\n     const origin: Shapes.Point = { x: 0, y: 0 };\n }\n ```\n\n ```ts,expect_diagnostic\n namespace Config {\n     export const timeout = 1000;\n     export function getTimeout() {\n         return Config.timeout;\n     }\n }\n ```\n\n ### Valid\n\n ```ts\n enum Direction {\n     Up,\n     Down = Up + 1,\n }\n\n namespace Shapes {\n     export type Point = { x: number; y: number };\n     const origin: Point = { x: 0, y: 0 };\n }\n\n namespace Outer {\n     export type Id = number;\n     namespace Inner {\n         type Id = string;\n         // `Id` alone would refer to `Inner.Id`.\n         const id: Outer.Id = 0;\n     }\n }\n ```\n\n"
+          },
+          "noUselessTypeAssertion": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "noUselessTypeAssertion",
+            "link": "https://biomejs.dev/linter/rules/no-useless-type-assertion/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "no-unnecessary-type-assertion"
+                }
+              }
+            ],
+            "docs": " Disallow type assertions that don't change the type of an expression.\n\n A type assertion tells TypeScript to treat a value as a different type.\n This includes `as` assertions (`value as string`), angle-bracket\n assertions (`<string>value`), and non-null assertions (`value!`), which\n tell TypeScript that a value isn't `null` or `undefined`.\n\n When the value already has the asserted type, the assertion does nothing.\n It only adds noise, and it makes the assertions that do matter harder to\n notice.\n\n This rule reports:\n\n - non-null assertions on values that can't be `null` or `undefined`;\n - non-null assertions on the left side of an `=` assignment, because\n   assigning a value never reads the old one;\n - `as` and angle-bracket assertions to a type that the value already has.\n   This check only covers `string`, `number`, `bigint`, `boolean`,\n   `symbol`, `null`, `undefined`, and unions of them, such as\n   `string | undefined`. It only checks function calls, awaited function\n   calls, `+`, comparisons, and other type assertions. It doesn't check\n   variables and properties, because TypeScript can give them a more\n   specific type where the assertion is written, for example inside\n   `if (typeof value === \"string\")`.\n\n The rule doesn't report `as const` assertions.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-non-null.ts\n const foo = 3;\n const bar = foo!;\n ```\n\n ```ts,expect_diagnostic,file=invalid-parameter.ts\n function foo(x: number): number {\n     return x!;\n }\n ```\n\n ```ts,expect_diagnostic,file=invalid-angle-bracket.ts\n const foo = <number>(3 + 5);\n ```\n\n ```ts,expect_diagnostic,file=invalid-alias.ts\n type Foo = number;\n const foo = (3 + 5) as Foo;\n ```\n\n ```ts,expect_diagnostic,file=invalid-double.ts\n declare function getName(): string;\n const foo = getName() as unknown as string;\n ```\n\n ```ts,expect_diagnostic,file=invalid-assignment.ts\n let foo: number | undefined;\n foo! = 1;\n ```\n\n ### Valid\n\n ```ts\n const a = <number>3;\n const b = 3 as number;\n let c = \"foo\" as const;\n\n function foo(x: number | undefined): number {\n     return x!;\n }\n ```\n\n"
+          },
+          "useConsistentIndexedObjectStyle": {
+            "deprecated": false,
+            "version": "2.6.9",
+            "name": "useConsistentIndexedObjectStyle",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-indexed-object-style/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "consistent-indexed-object-style"
+                }
+              }
+            ],
+            "docs": " Require a consistent style for object types with arbitrary keys.\n\n TypeScript offers several ways to write the type of an object whose keys are not known in advance:\n an index signature (`{ [key: string]: unknown }`), a mapped type (`{ [key in string]: unknown }`),\n or the built-in `Record` type (`Record<string, unknown>`).\n All three describe the same type.\n\n Using one style throughout the code makes these types easier to read.\n By default, this rule requires the `Record` type.\n\n The rule doesn't report object types that refer to themselves,\n such as `interface Tree { [key: string]: Tree }`, because TypeScript doesn't allow a `Record` type to refer to itself.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n interface Scores {\n     [name: string]: number;\n }\n ```\n\n ```ts,expect_diagnostic\n type Scores = {\n     [name: string]: number;\n };\n ```\n\n ```ts,expect_diagnostic\n type Scores = {\n     [name in string]: number;\n };\n ```\n\n ### Valid\n\n ```ts\n type Scores = Record<string, number>;\n\n interface Player {\n     name: string;\n     [key: string]: unknown;\n }\n\n interface Tree {\n     [key: string]: Tree;\n }\n ```\n\n ## Options\n\n ### `style`\n\n Default: `\"record\"`\n\n The style to require:\n - `\"record\"`: object types with arbitrary keys must use the `Record` type.\n - `\"indexSignature\"`: object types with arbitrary keys must use an index signature.\n\n ```json,options\n {\n     \"options\": {\n         \"style\": \"indexSignature\"\n     }\n }\n ```\n\n #### Invalid\n\n ```ts,expect_diagnostic,use_options\n type Scores = Record<string, number>;\n ```\n\n #### Valid\n\n ```ts,use_options\n type Scores = {\n     [name: string]: number;\n };\n ```\n\n ## See Also\n\n - If you want to require `interface` or `type` for object types, see [`useConsistentTypeDefinitions`](https://biomejs.dev/linter/rules/use-consistent-type-definitions/).\n"
+          },
+          "useConsistentTupleLabels": {
+            "deprecated": false,
+            "version": "2.6.7",
+            "name": "useConsistentTupleLabels",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-tuple-labels/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintUnicorn": "consistent-tuple-labels"
+                }
+              }
+            ],
+            "docs": " Require either all or none of the elements of a tuple type to have labels.\n\n A tuple type describes an array with a fixed number of elements, where each position has its own type.\n Each element can have a label, such as `x` in `[x: number, y: number]`, that describes what the position means.\n When only some elements have labels, the elements without one look like they were forgotten,\n and the tuple is harder to read.\n\n This rule reports the elements without a label in a tuple type where at least one other element has a label.\n Tuple types where no element has a label are allowed.\n A rest element, such as `...rest: number[]`, can also have a label, and is checked the same way as the other elements.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n type Point = [x: number, number];\n ```\n\n ```ts,expect_diagnostic\n type Route = [name: string, ...string[]];\n ```\n\n ### Valid\n\n ```ts\n type Point = [x: number, y: number];\n type Pair = [number, number];\n type Route = [name: string, ...segments: string[]];\n ```\n\n"
           },
           "useExplicitReturnType": {
             "deprecated": false,
@@ -12024,6 +16982,57 @@ export function GET() {
               }
             ],
             "docs": " Enforce types in functions, methods, variables, and parameters.\n\n Functions in TypeScript often don't need to be given an explicit return type annotation.\n Leaving off the return type is less code to read or write and allows the compiler to infer it from the contents of the function.\n\n However, explicit return types do make it visually clearer what type is returned by a function.\n They can also speed up TypeScript type-checking performance in large codebases with many large functions.\n Explicit return types also reduce the chance of bugs by asserting the return type, and it avoids surprising \"action at a distance,\" where changing the body of one function may cause failures inside another function.\n\n Annotating module-level variables serves a similar purpose. This rule only allows assignment of literals and some objects to untyped variables.\n Objects that are allowed must not contain spread syntax and values that aren't literals.\n Additionally, `let` and `var` variables with `null` or `undefined` as value require explicit annotation.\n\n This rule enforces that functions do have an explicit return type annotation.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n // Should indicate that no value is returned (void)\n function test() {\n   return;\n }\n ```\n\n ```ts,expect_diagnostic\n // Should indicate that a number is returned\n var fn = function () {\n    return 1;\n };\n ```\n\n ```ts,expect_diagnostic\n // Should indicate that a string is returned\n var arrowFn = () => 'test';\n ```\n\n ```ts,expect_diagnostic\n class Test {\n   // Should indicate that no value is returned (void)\n   method() {\n     return;\n   }\n }\n ```\n\n ```ts,expect_diagnostic\n // Should indicate that no value is returned (void)\n function test(a: number) {\n   a += 1;\n }\n ```\n\n ```ts,expect_diagnostic\n // Should use const assertions\n var func = (value: number) => ({ type: 'X', value }) as any;\n ```\n\n ```ts,expect_diagnostic\n // let bindings of null and undefined are usually overwritten by other code\n let foo = null;\n ```\n\n The following example is considered incorrect for a higher-order function, as the returned function does not specify a return type:\n\n ```ts,expect_diagnostic\n var arrowFn = () => () => {};\n ```\n\n ```ts,expect_diagnostic\n var arrowFn = () => {\n   return () => { };\n }\n ```\n\n The following example is considered incorrect for a higher-order function because the function body contains multiple statements. We only check whether the first statement is a function return.\n\n ```ts,expect_diagnostic\n // A function has multiple statements in the body\n function f() {\n   if (x) {\n     return 0;\n   }\n   return (): void => {}\n }\n ```\n\n ```ts,expect_diagnostic\n // A function has multiple statements in the body\n function f() {\n   let str = \"test\";\n   return (): string => {\n     str;\n   }\n }\n ```\n\n ```ts,expect_diagnostic\n // A function has multiple statements in the body\n function f() {\n   let str = \"test\";\n }\n ```\n\n The following example is considered incorrect for an interface method without a return type:\n\n ```ts,expect_diagnostic\n interface Array<Type> {\n   method();\n }\n ```\n\n The following example is considered incorrect for a type declaration of a function without a return type:\n\n ```ts,expect_diagnostic\n type MyObject = {\n   (input: string);\n   propertyName: string;\n };\n ```\n\n The following example is considered incorrect for an abstract class method without a return type:\n\n ```ts,expect_diagnostic\n abstract class MyClass {\n   public abstract method();\n }\n ```\n\n The following example is considered incorrect for an abstract class getter without a return type:\n\n ```ts,expect_diagnostic\n abstract class P<T> {\n   abstract get poke();\n }\n ```\n\n The following example is considered incorrect for a function declaration in a namespace without a return type:\n\n ```ts,expect_diagnostic\n declare namespace myLib {\n   function makeGreeting(s: string);\n }\n ```\n\n The following example is considered incorrect for a module function export without a return type:\n\n ```ts,expect_diagnostic\n declare module \"foo\" {\n   export default function bar();\n }\n ```\n\n ### Valid\n ```ts\n // No return value should be expected (void)\n function test(): void {\n   return;\n }\n ```\n\n ```ts\n // A return value of type number\n var fn = function (): number {\n   return 1;\n }\n ```\n\n ```ts\n // A return value of type string\n var arrowFn = (): string => 'test';\n ```\n\n ```ts\n // A literal value\n const PREFIX = \"/prefix\";\n ```\n\n ```ts\n // Explicit variable annotation\n function func(): string {\n     return \"\";\n }\n let something: string = func();\n ```\n\n ```ts\n class Test {\n   // No return value should be expected (void)\n   method(): void {\n     return;\n   }\n }\n ```\n\n The following example is considered correct code for a function immediately returning a value with `as const`:\n\n ```ts\n var func = (value: number) => ({ foo: 'bar', value }) as const;\n ```\n\n The following example is considered correct code for a value assigned using type assertion:\n\n ```ts\n function fn(): string {\n     return \"Not inline\";\n }\n const direct = fn() as string;\n const nested = { result: fn() as string };\n ```\n\n The following examples are considered correct code for a function allowed within specific expression contexts, such as an IIFE, a function passed as an argument, or a function inside an array:\n\n ```ts\n // Callbacks without return types\n setTimeout(function() { console.log(\"Hello!\"); }, 1000);\n ```\n\n ```ts\n // Callbacks without argument types (immediately nested in a function call)\n new Promise((resolve) => resolve(1));\n ```\n\n ```ts\n // IIFE\n (() => {})();\n ```\n\n The following example is considered correct code for a higher-order function, where the returned function explicitly specifies a return type and the function body contains only one statement:\n\n ```ts\n // the outer function returns an inner function that has a `void` return type\n var arrowFn = () => (): void => {};\n ```\n\n ```ts\n // the outer function returns an inner function that has a `void` return type\n var arrowFn = () => {\n   return (): void => { };\n }\n ```\n\n The following examples are considered correct for type annotations on variables in function expressions:\n\n ```ts\n // A function with a type assertion using `as`\n var asTyped = (() => '') as () => string;\n ```\n\n ```ts\n // A function with a type assertion using `<>`\n var castTyped = <() => string>(() => '');\n ```\n\n ```ts\n // A variable declarator with a type annotation.\n type FuncType = () => string;\n var arrowFn: FuncType = () => 'test';\n ```\n\n ```ts\n // A function is a default parameter with a type annotation\n type CallBack = () => void;\n var f = (gotcha: CallBack = () => { }): void => { };\n ```\n\n ```ts\n // A class property with a type annotation\n type MethodType = () => void;\n class App {\n     private method: MethodType = () => { };\n }\n ```\n\n"
+          },
+          "useVueConsistentDefineEmitsDeclaration": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueConsistentDefineEmitsDeclaration",
+            "link": "https://biomejs.dev/linter/rules/use-vue-consistent-define-emits-declaration/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "define-emits-declaration"
+                }
+              }
+            ],
+            "docs": " Enforce a consistent declaration style for Vue's `defineEmits` macro.\n\n In `<script setup lang=\"ts\">`, Vue lets you declare the events a component emits in two\n ways: with a TypeScript type passed between angle brackets, or with an argument, such as a\n list of event names. A type lets TypeScript check the name and the arguments of every\n event that the component emits. This rule enforces one style throughout the project.\n\n Only `<script setup lang=\"ts\">` blocks are checked, because the type style requires\n TypeScript.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const emit = defineEmits([\"change\", \"update\"]);\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n const emit = defineEmits({\n   change: (id) => typeof id === \"number\",\n });\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup lang=\"ts\">\n defineEmits<{\n   (e: \"change\", id: number): void;\n   (e: \"update\", value: string): void;\n }>();\n\n defineEmits<{\n   change: [id: number];\n   update: [value: string];\n }>();\n </script>\n ```\n\n ## Options\n\n ### `style`\n\n Default: `\"type\"`\n\n The style that `defineEmits` calls must use:\n\n - `\"type\"`: declare events with a type.\n - `\"typeLiteral\"`: declare events with a type in which each property is an event name,\n   and the type of the property lists the arguments of the event, such as\n   `{ change: [id: number] }`. This style is shorter than function signatures such as\n   `(e: \"change\", id: number): void`, and requires Vue 3.3 or later.\n - `\"runtime\"`: declare events with an argument, such as `defineEmits([\"change\"])`.\n\n #### `typeLiteral`\n\n ```json,options\n {\n     \"options\": {\n         \"style\": \"typeLiteral\"\n     }\n }\n ```\n\n ##### Invalid\n\n ```vue,use_options,expect_diagnostic\n <script setup lang=\"ts\">\n const emit = defineEmits<{\n   (e: \"change\", id: number): void;\n }>();\n </script>\n ```\n\n ```vue,use_options,expect_diagnostic\n <script setup lang=\"ts\">\n const emit = defineEmits([\"change\"]);\n </script>\n ```\n\n ##### Valid\n\n ```vue,use_options\n <script setup lang=\"ts\">\n const emit = defineEmits<{\n   change: [id: number];\n }>();\n </script>\n ```\n\n #### `runtime`\n\n ```json,options\n {\n     \"options\": {\n         \"style\": \"runtime\"\n     }\n }\n ```\n\n ##### Invalid\n\n ```vue,use_options,expect_diagnostic\n <script setup lang=\"ts\">\n const emit = defineEmits<{\n   change: [id: number];\n }>();\n </script>\n ```\n\n ##### Valid\n\n ```vue,use_options\n <script setup lang=\"ts\">\n defineEmits([\"change\", \"update\"]);\n\n defineEmits({\n   change: (id) => typeof id === \"number\",\n });\n </script>\n ```\n\n ## See Also\n\n - To enforce a declaration style for `defineProps`, see [`useVueConsistentDefinePropsDeclaration`](https://biomejs.dev/linter/rules/use-vue-consistent-define-props-declaration/).\n\n"
+          },
+          "useVueTypedObjectProps": {
+            "deprecated": false,
+            "version": "2.6.5",
+            "name": "useVueTypedObjectProps",
+            "link": "https://biomejs.dev/linter/rules/use-vue-typed-object-props/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-typed-object-prop"
+                }
+              }
+            ],
+            "docs": " Require a TypeScript type for Vue props declared with `Object` or `Array`.\n\n When a prop is declared with `Object` or `Array` as its type, TypeScript only knows that\n the prop is an object or an array. It doesn't know which properties the object has or\n what the array holds, so it can't catch mistakes when the prop is passed or used.\n\n Add the full type with `as PropType<...>`, where `PropType` is imported from `vue`.\n\n This rule checks props declared through the `props` option and `defineProps()`. Only\n TypeScript files and Vue files with `<script lang=\"ts\">` are checked.\n\n ## Examples\n\n ### Invalid\n\n ```vue,expect_diagnostic\n <script setup lang=\"ts\">\n defineProps({\n   user: Object,\n });\n </script>\n ```\n\n ```vue,expect_diagnostic\n <script lang=\"ts\">\n export default {\n   props: {\n     items: { type: Array, required: true },\n   },\n };\n </script>\n ```\n\n ### Valid\n\n ```vue\n <script setup lang=\"ts\">\n import type { PropType } from \"vue\";\n\n interface User {\n   name: string;\n }\n\n defineProps({\n   user: Object as PropType<User>,\n   items: { type: Array as PropType<string[]>, required: true },\n   label: [String, Number],\n });\n </script>\n ```\n\n"
+          },
+          "useVueTypedRef": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useVueTypedRef",
+            "link": "https://biomejs.dev/linter/rules/use-vue-typed-ref/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintVueJs": "require-typed-ref"
+                }
+              }
+            ],
+            "docs": " Require a type for refs created with `ref()` or `shallowRef()` in TypeScript.\n\n When `ref()` or `shallowRef()` is called without a type argument and without an initial\n value, TypeScript gives the ref the `any` type. You can then put any value in the ref, and\n TypeScript won't report a mistake, even when\n [`noImplicitAny`](https://www.typescriptlang.org/tsconfig#noImplicitAny) is enabled.\n The same applies when the initial value is `null` or `undefined`: TypeScript can't tell\n which other values the ref is meant to hold.\n\n This rule reports these calls, unless the type of the ref is already written next to the\n call:\n\n - in a variable declaration, such as `const count: Ref<number | undefined> = ref()`;\n - in a class property declaration;\n - in an assignment to a variable or parameter that has a type;\n - with `as`, `satisfies` or `<Type>`;\n - as the default value of a parameter that has a type;\n - as an argument to a function declared in the same file, when the matching parameter has\n   a type.\n\n The rule doesn't know the types of functions imported from other files, so a call passed\n to one of them is still reported.\n\n Only TypeScript files and Vue files with `<script lang=\"ts\">` are checked.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n import { ref } from \"vue\";\n\n const count = ref();\n ```\n\n ```ts,expect_diagnostic\n import { shallowRef } from \"vue\";\n\n const user = shallowRef(null);\n ```\n\n ### Valid\n\n ```ts\n import { ref, type Ref } from \"vue\";\n\n const a = ref<number>();\n const b = ref(0);\n const c: Ref<number | undefined> = ref();\n const d = ref() as Ref<number | undefined>;\n\n function useCount(count: Ref<number | undefined>) {}\n useCount(ref());\n ```\n\n"
           }
         },
         "style": {
@@ -12302,6 +17311,12 @@ export function GET() {
                 "source": {
                   "eslintTypeScript": "consistent-type-imports"
                 }
+              },
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintImport": "consistent-type-specifier-style"
+                }
               }
             ],
             "docs": " Promotes the use of `import type` for types.\n\n _TypeScript_ allows specifying a `type` keyword on an `import` to indicate that the `import` doesn't exist at runtime.\n This allows compilers to safely drop imports of types without looking for their definition.\n This also ensures that some modules are not loaded at runtime.\n\n The rule ensures that all imports used only as a type use a type-only `import`.\n It also groups inline type imports into a grouped `import type`.\n\n If you use the TypeScript Compiler (TSC) to compile your code into JavaScript,\n then you can disable this rule, as TSC can remove imports only used as types.\n However, for consistency and compatibility with other compilers, you may want to enable this rule.\n In that case, it's recommended to enable TSC's [`verbatimModuleSyntax`](https://www.typescriptlang.org/tsconfig/#verbatimModuleSyntax).\n This configuration ensures that TSC preserves imports not marked with the `type` keyword.\n\n You may also want to enable the editor setting [`typescript.preferences.preferTypeOnlyAutoImports`](https://devblogs.microsoft.com/typescript/announcing-typescript-5-3-rc/#settings-to-prefer-type-auto-imports) from the TypeScript LSP.\n This setting is available in Visual Studio Code.\n It ensures the `type` is used when the editor automatically imports a type.\n\n ## Caveat with TypeScript experimental decorators\n\n Some frameworks like Angular and NestJS rely on\n [experimental TypeScript decorators](https://www.typescriptlang.org/docs/handbook/decorators.html)\n which allow code to be generated based on type annotations.\n This is mainly used for dependency injection.\n\n Since Biome doesn't know how a decorator is implemented,\n it is unable to detect that an import used as a type is also used as a value in the code generated by a decorator.\n This leads Biome to suggest importing some imports as type, which are actually used as value at runtime.\n\n We haven't found a way to support this pattern yet.\n We recommend disabling this rule when using such decorators.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n import { A } from \"./mod.js\";\n type TypeOfA = typeof A;\n let a: A;\n ```\n\n ```ts,expect_diagnostic\n import { type A, type B } from \"./mod.js\";\n ```\n\n ```ts,expect_diagnostic\n import { type A, B } from \"./mod.js\";\n let c: A;\n let d: typeof B;\n ```\n\n ### Valid\n\n ```ts\n import type { A } from \"./mod.js\";\n let a: A;\n ```\n\n ```ts\n import { B } from \"./mod.js\";\n let a: B = new B();\n ```\n\n ```ts\n import { type A, B } from \"./mod.js\";\n let c: A;\n let d = new B();\n ```\n\n The rule ignores unused imports and imports with import attributes.\n\n ```ts\n import { A } from \"./mod.js\";\n\n import { B } from \"./mod.js\" with {};\n export type { B };\n ```\n\n ## Options\n\n This rule respects the [`jsxRuntime`](https://biomejs.dev/reference/configuration/#javascriptjsxruntime)\n setting and will make an exception for React globals if it is set to\n `\"reactClassic\"`.\n\n ### `style`\n\n The `style` option allows enforcing a style for importing types.\n The option supports three values:\n\n - `inlineType`: always use `import { type T }` instead of `import type { T }`\n - `separatedType`: always use `import type { T }` instead of `import { type T }`\n - `auto`: use `import type { T }` or `import { type T, V }` when values are imported alongside types (default)\n\n ```jsonc,options\n {\n     \"options\": {\n         \"style\": \"inlineType\"\n     }\n }\n ```\n\n ```ts,expect_diagnostic,use_options\n import { A } from \"./mod.ts\";\n export type { A };\n ```\n\n ```jsonc,options\n {\n     \"options\": {\n         \"style\": \"separatedType\"\n     }\n }\n ```\n\n ```ts,expect_diagnostic,use_options\n import { A } from \"./mod.ts\";\n export type { A };\n ```\n\n ```ts,expect_diagnostic,use_options\n import { type A, type B } from \"./mod.ts\";\n export type { A, B };\n ```\n"
@@ -12571,7 +17586,7 @@ export function GET() {
         }
       }
     },
-    "numberOrRules": 672
+    "numberOrRules": 953
   },
   "syntax": {
     "languages": {
@@ -12646,7 +17661,7 @@ export function GET() {
             "link": "https://biomejs.dev/assist/actions/use-sorted-properties/css",
             "recommended": false,
             "fixKind": "safe",
-            "docs": " Sort CSS properties and nested rules into a consistent order.\n\n The action uses a predefined order that groups related properties by purpose.\n Custom properties come first, and nested rules or at-rules such as `@media` come after\n declarations.\n\n The main groups are:\n\n 1. Custom properties.\n 2. Layout properties, including `display`, `visibility`, flexbox, and grid.\n 3. Margin and padding properties.\n 4. Typography properties, including `font` and `color`.\n 5. Interaction properties, including `pointer-events`.\n 6. Background and border properties.\n 7. Transition and animation properties.\n 8. Nested rules, media queries, and other at-rules.\n\n Biome skips blocks containing unknown properties because their correct position is not\n known. If sorting could change the result of a shorthand and longhand combination, Biome\n reports the block but does not offer the action.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diff\n p {\n   transition: opacity 1s ease;\n   border: 1px solid black;\n   pointer-events: none;\n   color: black;\n   margin: 8px;\n   display: block;\n   --custom: 100;\n }\n ```\n\n ```css,expect_diff\n p {\n   span { color: blue; }\n   color: red;\n }\n ```\n\n ### Valid\n\n ```css\n p {\n   --custom: 100;\n   display: block;\n   margin: 8px;\n   color: black;\n   pointer-events: none;\n   border: 1px solid black;\n   transition: opacity 1s ease;\n }\n ```\n\n ```css\n p {\n   color: red;\n   span { color: blue; }\n }\n ```\n\n"
+            "docs": " Sort CSS properties into a consistent order.\n\n The action uses a predefined order that groups related properties by purpose.\n Custom properties come first within each group. Nested rules, at-rules, Sass variable\n declarations, and other non-property items stay in place and separate the groups.\n\n Properties inside CSS and SCSS keyframe steps use the same order.\n\n The main groups are:\n\n 1. Custom properties.\n 2. Layout properties, including `display`, `visibility`, flexbox, and grid.\n 3. Margin and padding properties.\n 4. Typography properties, including `font` and `color`.\n 5. Interaction properties, including `pointer-events`.\n 6. Background and border properties.\n 7. Transition and animation properties.\n\n Biome skips blocks containing unknown properties because their correct position is not\n known. If sorting could change the result of a shorthand and longhand combination, Biome\n reports the block but does not offer the action.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diff\n p {\n   transition: opacity 1s ease;\n   border: 1px solid black;\n   pointer-events: none;\n   color: black;\n   margin: 8px;\n   display: block;\n   --custom: 100;\n }\n ```\n\n ```css,expect_diff\n p {\n   span { color: blue; }\n   color: red;\n   display: block;\n }\n ```\n\n ```css,expect_diff\n @keyframes fade {\n   from {\n     opacity: 0;\n     display: block;\n   }\n }\n ```\n\n ### Valid\n\n ```css\n p {\n   --custom: 100;\n   display: block;\n   margin: 8px;\n   color: black;\n   pointer-events: none;\n   border: 1px solid black;\n   transition: opacity 1s ease;\n }\n ```\n\n ```css\n p {\n   span { color: blue; }\n   display: block;\n   color: red;\n }\n ```\n\n"
           }
         }
       },

@@ -1,0 +1,115 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noArrayReduce (JavaScript)
+description: JavaScript (and super languages) documentation for noArrayReduce
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-array-reduce/javascript/"}]} />
+
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Rule available since: `v2.6.10`
+- Diagnostic Category: [`lint/nursery/noArrayReduce`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**information**](/reference/diagnostics#information).
+- Sources: 
+  - Same as [`unicorn/no-array-reduce`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-array-reduce.md)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noArrayReduce": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow the `reduce()` and `reduceRight()` array methods.
+
+The function passed to `reduce()` receives the result of its previous call along with
+the next item, and it has to return the result for the following call.
+This makes it hard to see what the code computes, especially when the result is an object
+or an array that is built up step by step.
+A `for...of` loop, or methods such as `map()` and `filter()`, usually express the same
+thing more clearly.
+
+This rule also reports `reduce()` and `reduceRight()` when they are borrowed from
+`Array.prototype` or `[]` with `call()` or `apply()`.
+
+Calls whose function only returns the result of a single arithmetic, comparison, or
+bitwise operation, such as `(total, item) => total + item`, are allowed, because they are
+short and easy to read. Logical operations, such as `(found, item) => found || item`, are
+still reported.
+
+This rule doesn't report calls when the value is known not to be an array,
+such as a `Map` or a `Set`, either because it is created with `new Map()`
+or because its type annotation says so.
+
+## Examples
+
+### Invalid
+
+```js
+const counts = words.reduce((counts, word) => {
+    counts[word] = (counts[word] ?? 0) + 1;
+    return counts;
+}, {});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:22 <a href=\"https://biomejs.dev/linter/rules/no-array-reduce\">lint/nursery/noArrayReduce</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Avoid calling </span><span style=\"color: lightgreen;\"><strong>reduce()</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>const counts = words.reduce((counts, word) =&gt; &#123;<br />   <strong>   │ </strong>                     <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong>    counts[word] = (counts[word] ?? 0) + 1;<br />    <strong>3 │ </strong>    return counts;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The function passed to </span><span style=\"color: lightgreen;\"><strong>reduce()</strong></span><span style=\"color: lightgreen;\"> has to pass its result along to the next call, which makes it hard to see what the code computes.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use a </span><span style=\"color: lightgreen;\"><strong>for...of</strong></span><span style=\"color: lightgreen;\"> loop, or methods such as </span><span style=\"color: lightgreen;\"><strong>map()</strong></span><span style=\"color: lightgreen;\"> and </span><span style=\"color: lightgreen;\"><strong>filter()</strong></span><span style=\"color: lightgreen;\">, instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+const result = array.reduceRight(reducer, initialValue);
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:22 <a href=\"https://biomejs.dev/linter/rules/no-array-reduce\">lint/nursery/noArrayReduce</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Avoid calling </span><span style=\"color: lightgreen;\"><strong>reduceRight()</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>const result = array.reduceRight(reducer, initialValue);<br />   <strong>   │ </strong>                     <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The function passed to </span><span style=\"color: lightgreen;\"><strong>reduceRight()</strong></span><span style=\"color: lightgreen;\"> has to pass its result along to the next call, which makes it hard to see what the code computes.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use a </span><span style=\"color: lightgreen;\"><strong>for...of</strong></span><span style=\"color: lightgreen;\"> loop instead. To go through the items from last to first, loop over </span><span style=\"color: lightgreen;\"><strong>toReversed()</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+const result = Array.prototype.reduce.call(array, reducer);
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:32 <a href=\"https://biomejs.dev/linter/rules/no-array-reduce\">lint/nursery/noArrayReduce</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Avoid calling </span><span style=\"color: lightgreen;\"><strong>reduce()</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>const result = Array.prototype.reduce.call(array, reducer);<br />   <strong>   │ </strong>                               <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The function passed to </span><span style=\"color: lightgreen;\"><strong>reduce()</strong></span><span style=\"color: lightgreen;\"> has to pass its result along to the next call, which makes it hard to see what the code computes.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use a </span><span style=\"color: lightgreen;\"><strong>for...of</strong></span><span style=\"color: lightgreen;\"> loop, or methods such as </span><span style=\"color: lightgreen;\"><strong>map()</strong></span><span style=\"color: lightgreen;\"> and </span><span style=\"color: lightgreen;\"><strong>filter()</strong></span><span style=\"color: lightgreen;\">, instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+const result = [].reduce.apply(array, [reducer, initialValue]);
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:19 <a href=\"https://biomejs.dev/linter/rules/no-array-reduce\">lint/nursery/noArrayReduce</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Avoid calling </span><span style=\"color: lightgreen;\"><strong>reduce()</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>const result = [].reduce.apply(array, [reducer, initialValue]);<br />   <strong>   │ </strong>                  <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">The function passed to </span><span style=\"color: lightgreen;\"><strong>reduce()</strong></span><span style=\"color: lightgreen;\"> has to pass its result along to the next call, which makes it hard to see what the code computes.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use a </span><span style=\"color: lightgreen;\"><strong>for...of</strong></span><span style=\"color: lightgreen;\"> loop, or methods such as </span><span style=\"color: lightgreen;\"><strong>map()</strong></span><span style=\"color: lightgreen;\"> and </span><span style=\"color: lightgreen;\"><strong>filter()</strong></span><span style=\"color: lightgreen;\">, instead.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+const counts = {};
+for (const word of words) {
+    counts[word] = (counts[word] ?? 0) + 1;
+}
+
+const total = array.reduce((total, item) => total + item, 0);
+
+const product = array.reduce(function (product, item) {
+    return product * item;
+});
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_array_reduce.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noArrayReduce)
+- <RulePlaygroundLink rule="noArrayReduce" category="lint" language="js" code={"const counts = words.reduce((counts, word) => {\n    counts[word] = (counts[word] ?? 0) + 1;\n    return counts;\n}, {});\n"} />
+

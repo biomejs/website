@@ -1,11 +1,22 @@
 ---
 title: Integrate with your VCS
-description: Learn how you can integrate Biome with VCS
+description: Make Biome skip the files your VCS ignores, check only the files you changed or staged, and run Biome in Git hooks.
 ---
 
-The VCS (Version Control System) integration is meant to take advantage of **additional** features that only a VCS can provide. At the moment, Biome only supports Git. The integration is **opt-in**.
+import { Code, Steps } from "@astrojs/starlight/components";
+import { getLatestVersion } from "@biomejs/version-utils";
+import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
+export const version = await getLatestVersion("stable");
+// Defined here because MDX strips the indentation of multi-line template literals in JSX attributes.
+export const preCommitConfig = `repos:
+  - repo: https://github.com/biomejs/pre-commit
+    rev: "v${version}"
+    hooks:
+      - id: biome-check`;
 
-You have to enable `vcs.enabled` and set `vcs.clientKind` in the Biome configuration file:
+The VCS (Version Control System) integration gives Biome **additional** features that only a VCS can provide, such as reading your ignore files and finding the files you changed. Biome supports only Git, and the integration is **opt-in**.
+
+To enable the integration, set [`vcs.enabled`](/reference/configuration#vcsenabled) and [`vcs.clientKind`](/reference/configuration#vcsclientkind) in the Biome configuration file:
 
 ```json title="biome.json"
 {
@@ -16,13 +27,13 @@ You have to enable `vcs.enabled` and set `vcs.clientKind` in the Biome configura
 }
 ```
 
-This configuration doesn't do **anything per se**. You need to opt-in the features you want.
+This configuration does not change **anything on its own**. Opt in to the features you want, as described in the following sections.
 
 ## Use the ignore file
 
-Enable `vcs.useIgnoreFile` to allow Biome to ignore all the files and directories listed in the project's VCS ignore files as well as `.ignore` files.
+Enable `vcs.useIgnoreFile` to make Biome ignore all the files and directories listed in the project's VCS ignore files, as well as in `.ignore` files.
 
-For Git repositories, Biome reads `.gitignore` files and Git's local exclude file at `.git/info/exclude`. In linked worktrees, `.git/info/exclude` is read from the common Git directory, matching Git's own behavior.
+For Git repositories, Biome reads `.gitignore` files and Git's local exclude file at `.git/info/exclude`. In linked worktrees, Biome reads `.git/info/exclude` from the common Git directory, matching Git's own behavior.
 
 ```json title="biome.json" ins={5}
 {
@@ -36,9 +47,9 @@ For Git repositories, Biome reads `.gitignore` files and Git's local exclude fil
 
 ## Process only changed files
 
-This is a feature that is available only via CLI, and allows processing **only** the files that have **changed** from one revision to another.
+The `--changed` option processes **only** the files that have **changed** from one revision to another. It is available only in the CLI.
 
-First, you have to update your configuration file and tell Biome what's the default branch via the `vcs.defaultBranch` field:
+First, set the default branch in the `vcs.defaultBranch` field of your configuration file:
 
 ```json title="biome.json" ins={6}
 {
@@ -51,31 +62,219 @@ First, you have to update your configuration file and tell Biome what's the defa
 }
 ```
 
-Then, add the `--changed` option to your command, to process only those files that your VCS acknowledged as "changed". Biome, with the help of the VCS, will determine the changed file from the branch `main` and your current revision:
+Then, add the `--changed` option to your command. Biome asks the VCS which files changed between the `main` branch and your current revision, and processes only those files:
 
-```shell showLineNumbers=false
-biome check --changed
-```
+<PackageManagerBiomeCommand command="check --changed" />
+
+`--changed` compares only committed changes. It does not include staged or unstaged changes, so it is intended for CI. To check your changes locally before you commit them, [process only staged files](#process-only-staged-files) instead.
 
 :::caution
-Biome doesn't check what's actually changed in the code, meaning even adding spaces or newlines to a file will mark it as "changed".
+Biome does not check what actually changed in the code, so even adding spaces or newlines to a file marks it as "changed".
 
-Also note that `--changed` applies to both the formatter and the linter. Biome only processes the files that have diffs — it won't automatically check downstream files that import from them. If you change an exported type in one file, you might still need to run a full lint to catch related errors in other files.
+`--changed` applies to both the formatter and the linter. Biome processes only the files that have diffs, and does not check downstream files that import from them. If you change an exported type in one file, you might still need to run a full lint to catch related errors in other files.
 :::
 
-Alternatively, you can use the option `--since` to specify an arbitrary branch. This option **takes precedence** over the option `vcs.defaultBranch`. For example, you might want to check your changes against the `next` branch:
+To compare against another branch, use the `--since` option. It **takes precedence** over `vcs.defaultBranch`. For example, to check your changes against the `next` branch:
 
-```shell showLineNumbers=false
-biome check --changed --since=next
-```
+<PackageManagerBiomeCommand command="check --changed --since=next" />
 
 ## Process only staged files
 
-Before committing your changes, you may want to check formatting and linting for files added to the index (also known as staged files) without running Biome on the entire project.
-To limit Biome to only processing files slated for committing, pass the `--staged` option to the command:
+Before you commit your changes, you can check formatting and linting for the files added to the index (also known as staged files), without running Biome on the entire project.
 
-```shell showLineNumbers=false
-biome check --staged
+To process only the files that you are about to commit, pass the `--staged` option to the command:
+
+<PackageManagerBiomeCommand command="check --staged" />
+
+To also format, lint, sort imports, and apply safe fixes to them, add `--write`:
+
+<PackageManagerBiomeCommand command="check --write --staged" />
+
+The `--staged` option is not available in the `ci` command, because you usually do not commit changes during CI. To run it before every commit, [use a Git hook](#run-biome-in-git-hooks).
+
+## Run Biome in Git hooks
+
+[Git hooks](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks) run scripts during Git commands, for example to format and lint the files you staged before you commit or push them. You can write the hook script yourself, or call Biome from one of the common hook managers.
+
+Most examples in this section also pass two flags:
+
+- `--files-ignore-unknown=true` skips files that Biome does not support, so the hook handles every file type that Biome supports today and in later versions.
+- `--no-errors-on-unmatched` prevents an error when no files are processed, for example when you only staged files that Biome ignores.
+
+### Write your own hook
+
+Shell scripts can behave differently across platforms, so a dedicated tool such as [Lefthook](#lefthook) or [pre-commit](#pre-commit) is more reliable.
+
+To check your staged files before every commit, save this script as `.git/hooks/pre-commit`:
+
+```shell title=".git/hooks/pre-commit"
+#!/bin/sh
+set -eu
+
+npx @biomejs/biome check --staged --files-ignore-unknown=true --no-errors-on-unmatched
 ```
 
-The `--staged` option is not available in the `ci` command, as you are usually not expected to commit changes during CI.
+To also apply safe fixes, and stage them:
+
+```shell title=".git/hooks/pre-commit"
+#!/bin/sh
+set -eu
+
+if git status --short | grep --quiet '^MM'; then
+  printf '%s\n' "ERROR: Some staged files have unstaged changes" >&2
+  exit 1;
+fi
+
+npx @biomejs/biome check --write --staged --files-ignore-unknown=true --no-errors-on-unmatched
+
+git update-index --again
+```
+
+This hook fails if a staged file also has unstaged changes, because `git update-index --again` would stage those changes along with the fixes.
+
+### Lefthook
+
+[Lefthook](https://github.com/evilmartians/lefthook) is a fast, cross-platform hook manager without dependencies.
+
+<Steps>
+  1. [Install Lefthook](https://github.com/evilmartians/lefthook#install), for example with npm.
+
+  2. Create `lefthook.yml` at the root of your Git repository. This configuration checks formatting and linting before every commit:
+
+     ```yaml title="lefthook.yml"
+     pre-commit:
+       commands:
+         check:
+           run: npx @biomejs/biome check --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+     ```
+
+  3. Run `lefthook install` to set up the hooks.
+</Steps>
+
+To format, lint, and apply safe fixes before every commit, add `--write`. Then, `stage_fixed: true` adds the fixed files back to the staging area:
+
+```yaml title="lefthook.yml" ins="--write" ins={5}
+pre-commit:
+  commands:
+    check:
+      run: npx @biomejs/biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      stage_fixed: true
+```
+
+To check formatting and linting before every push instead, use the `pre-push` hook and the `{push_files}` placeholder:
+
+```yaml title="lefthook.yml"
+pre-push:
+  commands:
+    check:
+      run: npx @biomejs/biome check --no-errors-on-unmatched --files-ignore-unknown=true {push_files}
+```
+
+To process only some files, add a Lefthook `glob`, such as `glob: "*.{js,ts,jsx,tsx}"`, to the command. You then do not need `--files-ignore-unknown=true`.
+
+:::note[Raw escape sequences in the output]
+If you use a Lefthook version older than `v2.1.6` and see raw ANSI escape sequences in your terminal, upgrade Lefthook, configure the Lefthook colors, or set `NO_COLOR`. You can also pass `--colors=off` to Biome.
+:::
+
+### Husky
+
+[Husky](https://github.com/typicode/husky) is a widely used hook manager in the JavaScript ecosystem. Husky does not hide unstaged changes and cannot provide the list of staged files, so it is often used together with [lint-staged](#lint-staged) or [git-format-staged](#git-format-staged).
+
+If your project contains a `package.json`, you can set up the Husky hooks every time you install your packages with `scripts.prepare`:
+
+```json title="package.json"
+{
+  "scripts": {
+    "prepare": "husky"
+  }
+}
+```
+
+#### lint-staged
+
+[lint-staged](https://github.com/lint-staged/lint-staged) runs commands on your staged files, and is one of the most used tools in the JavaScript ecosystem.
+
+<Steps>
+  1. Add the following Husky hook:
+
+     ```shell title=".husky/pre-commit"
+     lint-staged
+     ```
+
+  2. Configure lint-staged in `package.json`. This configuration formats, lints, sorts imports, and applies safe fixes to every staged file that Biome supports:
+
+     ```json title="package.json"
+     {
+       "lint-staged": {
+         "*": [
+           "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
+         ]
+       }
+     }
+     ```
+</Steps>
+
+lint-staged runs every command in the array, so each entry adds a step instead of offering an alternative. To change what the hook does, adjust the command:
+
+- Remove `--write` to only report formatting and lint problems, without changing your files.
+- Add `--unsafe` to also apply unsafe fixes.
+- Add `--assist-enabled=false` to format and apply safe fixes without running assist actions such as import sorting.
+- Use `biome format --write` to only format, or `biome lint --write` to only lint and apply safe fixes.
+- Replace `"*"` with a glob such as `"*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,css}"` to process only some files. You then do not need `--files-ignore-unknown=true`.
+
+Keep `--no-errors-on-unmatched` in every command, so that the hook does not fail when no files are processed.
+
+#### git-format-staged
+
+Unlike Lefthook, pre-commit, and lint-staged, [git-format-staged](https://github.com/hallettj/git-format-staged) does not use `git stash` internally. This avoids manual intervention when your unstaged changes conflict with the updated staged changes. See the [comparison of git-format-staged with other tools](https://github.com/hallettj/git-format-staged#comparisons-to-similar-utilities).
+
+To check formatting and linting before every commit:
+
+```shell title=".husky/pre-commit"
+git-format-staged --formatter 'biome check --files-ignore-unknown=true --no-errors-on-unmatched --stdin-file-path="{}"' '*'
+```
+
+To format, lint, and apply safe fixes before every commit:
+
+```shell title=".husky/pre-commit"
+git-format-staged --formatter 'biome check --write --files-ignore-unknown=true --no-errors-on-unmatched --stdin-file-path="{}"' '*'
+```
+
+### pre-commit
+
+[pre-commit](https://pre-commit.com/) is a hook manager for projects in any language. Biome provides four hooks in the [biomejs/pre-commit](https://github.com/biomejs/pre-commit) repository:
+
+| Hook ID | Description |
+| --- | --- |
+| `biome-ci` | Checks formatting, import sorting, and lint rules. |
+| `biome-check` | Formats, sorts imports, lints, and applies safe fixes to the committed files. |
+| `biome-format` | Formats the committed files. |
+| `biome-lint` | Lints and applies safe fixes to the committed files. |
+
+<Steps>
+  1. [Install pre-commit](https://pre-commit.com/index.html#install).
+
+  2. Create `.pre-commit-config.yaml` at the root of your project. This configuration uses the `biome-check` hook, which runs `biome check --write` every time you run `git commit`:
+
+     <Code title=".pre-commit-config.yaml" lang="yaml" code={preCommitConfig} />
+
+     Each tag of the repository installs the Biome version with the same number. To upgrade to the latest version, run `pre-commit autoupdate`.
+
+  3. Run `pre-commit install` in your repository.
+</Steps>
+
+If your project already installs Biome as an npm package, you then have to update both `package.json` and `.pre-commit-config.yaml` every time you upgrade Biome. To avoid this, use a [local hook](https://pre-commit.com/index.html#repository-local-hooks) instead of the hooks that Biome provides. For example, if you use npm:
+
+```yaml title=".pre-commit-config.yaml"
+repos:
+  - repo: local
+    hooks:
+      - id: local-biome-check
+        name: biome check
+        entry: npx @biomejs/biome check --write --files-ignore-unknown=true --no-errors-on-unmatched
+        language: system
+        types: [text]
+        files: "\\.(jsx?|tsx?|c(js|ts)|m(js|ts)|d\\.(ts|cts|mts)|jsonc?|css)$"
+```
+
+The `files` option is optional, because `--files-ignore-unknown=true` already makes Biome skip the files it does not support.

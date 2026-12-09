@@ -7,9 +7,9 @@ import { Code } from '@astrojs/starlight/components';
 import { getLatestVersion } from "@biomejs/version-utils";
 export const version = await getLatestVersion("stable");
 
-{/** Make sure to update the redirect in `static/_redirects` when changing the configuration title --> **/}
+{/** Make sure to update the redirect in `manual-redirects.ts` when changing the configuration title --> **/}
 
-This reference covers all supported options in `biome.json`/`biome.jsonc`. For a step-by-step introduction, see the [Configure Biome](/guides/configure-biome/) guide.
+This reference covers all supported options in `biome.json`/`biome.jsonc`. For a step-by-step introduction, see [Configure your project](/configuration/configure-biome).
 
 To get started, scaffold a minimal `biome.jsonc` file using the `biome init` CLI command:
 
@@ -44,7 +44,7 @@ If your editor cannot resolve the local file, use the schema published on the Bi
 :::tip
 The version in the `$schema` URL above tracks Biome's latest stable release. If your project uses a different Biome version, replace it with that version to get accurate validation and documentation.
 
-Biome will also warn you when your `$schema` URL version doesn't match the package version.
+Biome also warns you when your `$schema` URL version does not match the package version.
 :::
 
 ## `extends`
@@ -53,7 +53,7 @@ Biome will also warn you when your `$schema` URL version doesn't match the packa
 
 Extends the current configuration with settings from one or more other Biome configurations.
 
-When a subdirectory has its own Biome configuration (a [nested configuration](/guides/big-projects#monorepo)), use `"//"` to extend the configuration at the project root without specifying a relative path. This works at any nesting depth:
+When a subdirectory has its own Biome configuration (a nested configuration), use `"//"` to extend the configuration at the project root without specifying a relative path. This works at any nesting depth:
 
 ```json title="packages/frontend/biome.json"
 {
@@ -71,7 +71,7 @@ To extend configurations using relative paths or installed package specifiers, u
 
 Biome merges configurations from left to right. For options that accept a single value, later configurations take precedence. For options that accept a list, Biome combines their entries. The current file is applied last.
 
-For monorepo setup and shared configuration examples, see [Use Biome in big projects](/guides/big-projects#monorepo). To publish a configuration as an npm package, see [Publish packages](/guides/publish-packages).
+For monorepo setup and shared configuration examples, see [Use in big projects](/configuration/big-projects#monorepo). To publish a configuration as an npm package, see [Publish packages](/guides/publish-packages).
 
 ## `root`
 
@@ -86,7 +86,7 @@ Biome implicitly treats `root` as `false` when a nested configuration uses `"ext
 
 **Type:** `(string | { path: string, includes?: string[], resolutionKind?: "project" | "config" })[]`
 
-A list of [GritQL plugins](/linter/plugins/#gritql-plugins) and [JavaScript/TypeScript](/linter/plugins#javascript-plugins) plugins to load. Each entry is either a plugin path or an object containing a path and optional settings:
+A list of [GritQL](/guides/plugins) and [JavaScript](/guides/plugins#create-a-javascript-plugin) plugins to load. Each entry is either a plugin path or an object containing a path and optional settings:
 
 ```json title="biome.json"
 {
@@ -109,7 +109,13 @@ A list of [GritQL plugins](/linter/plugins/#gritql-plugins) and [JavaScript/Type
 
 **Type:** `string`
 
-Path to the plugin's `.grit` file or a directory containing `biome-manifest.jsonc`.
+Path to a plugin or the name of an installed package. The path can point to:
+
+- A GritQL plugin, a `.grit` file.
+- A JavaScript plugin, a `.js` or `.ts` file.
+- A directory that contains a [Biome manifest](/guides/publish-packages), `biome-manifest.json` or `biome-manifest.jsonc`.
+
+For a package that exports plugins through a Biome manifest, use `<PACKAGE_NAME>/<RULE_NAME>` to load one rule, or `<PACKAGE_NAME>/presets/<PRESET_NAME>` to load a preset. See [Publish packages](/guides/publish-packages).
 
 ### `plugins.<ITEM>.includes`
 
@@ -172,21 +178,7 @@ For example, this includes all JavaScript files below `src`:
 Biome ignores files under `node_modules/` even if they match a `files.includes` pattern.
 :::
 
-#### Scanner behavior
-
-Biome's [scanner](/internals/architecture/#scanner) is responsible for discovering nested configuration and ignore files. When enabled rules use the [`project` or `types` domains](/linter/domains/), it also indexes source files and project dependencies.
-
-The scanner respects `files.includes` and, when enabled, VCS ignore files. However, it may still discover required metadata or index excluded source files needed for analysis. To ensure that a path is never indexed, use a [force-ignore pattern](#glob-syntax-reference):
-
-```json title="biome.json"
-{
-  "files": {
-    "includes": ["**", "!!**/dist"]
-  }
-}
-```
-
-Force-ignore build output and nested projects that Biome should not inspect. Prefer a regular exclusion for generated source files that provide types or other project information.
+`files.includes` also controls which files the [scanner](/internals/architecture#scanner) indexes. To make sure a path is never indexed, even when project rules need it, use a force-ignore pattern, which starts with `!!`. See [Exclude files via configuration](/configuration/configure-biome#exclude-files-via-configuration).
 
 ### `files.ignoreUnknown`
 
@@ -212,7 +204,7 @@ This option is deprecated and will be removed in a future release. Use [force-ig
 
 A list of file or directory names that the scanner ignores unconditionally while crawling. Each value matches a complete path component, not a glob.
 
-Ignored files are not added to the module graph and therefore types won't be inferred from them.
+Ignored files are not added to the module graph, so Biome does not infer types from them.
 
 ## `vcs`
 
@@ -231,7 +223,7 @@ Enables or disables version-control integration. Enabling it requires `vcs.clien
 
 **Type:** `"git"`
 
-Selects the version-control client. Currently, only `"git"` is supported.
+Selects the version-control client. Only `"git"` is supported.
 
 ### `vcs.useIgnoreFile`
 
@@ -426,13 +418,13 @@ Run `biome explain <RULE>` to inspect its documentation and default severity.
 
 **Type:** `"none" | "safe" | "unsafe"`
 
-Overrides how Biome classifies or emits a rule's code fix. Only rules with a configurable fix accept this property:
+Overrides how Biome classifies or emits a rule's code fix. Only rules that have a fix accept this property:
 
 - `"none"`: Prevents the rule from emitting a code fix.
 - `"safe"`: Marks the fix as safe. Biome can apply it when writing files.
 - `"unsafe"`: Marks the fix as unsafe. Biome applies it only when unsafe fixes are explicitly enabled.
 
-Changing a fix's classification does not change the fix itself. Review a fix before marking it as safe. See [Configure the code fix](/linter/#configure-the-code-fix) for an example and details about safe and unsafe fixes.
+Changing a fix's classification does not change the fix itself. Review a fix before marking it as safe. See [Configure the code fix](/guides/linter#configure-the-code-fix) for an example and details about safe and unsafe fixes.
 
 This property is also available for rule configurations inside [`overrides`](#overrides).
 
@@ -541,7 +533,7 @@ An object contains the required `level` and `options` properties. The available 
 }
 ```
 
-See the [assist documentation](/assist/) for the options supported by each action.
+See the [list of assist actions](/assist/actions) for the options supported by each action.
 
 ## `formatter`
 
@@ -1693,9 +1685,9 @@ Biome automatically recognizes `.vue` files. Use this option only when `.html` f
 ### `html.formatter.enabled`
 
 **Type:** `boolean`<br />
-**Default:** `true`
+**Default:** `false`
 
-Enables or disables the formatter for HTML and languages that extend it. Formatting complete HTML, Vue, Svelte, and Astro files requires `html.experimentalFullSupportEnabled` to be `true`.
+Enables or disables the formatter for HTML and languages that extend it. The formatter is experimental, so it is disabled by default. Formatting complete HTML, Vue, Svelte, and Astro files requires `html.experimentalFullSupportEnabled` to be `true`.
 
 ### `html.formatter.indentStyle`
 
@@ -2162,7 +2154,7 @@ Start with a positive pattern because a list containing only exclusions selects 
 | Exclude `dist` directories at any depth | `!**/dist` | `!**/dist/**` |
 | Force-ignore `dist` directories at any depth | `!!**/dist` | Not supported |
 
-The `!!` prefix creates a force-ignore pattern only in `files.includes`. In other `includes` settings, it behaves like a regular `!` exclusion. See [scanner behavior](#scanner-behavior) for details.
+The `!!` prefix creates a force-ignore pattern only in `files.includes`. In other `includes` settings, it behaves like a regular `!` exclusion. See [Exclude files via configuration](/configuration/configure-biome#exclude-files-via-configuration) for details.
 
 Biome intentionally has a limited glob syntax, with a few expected features not supported:
 

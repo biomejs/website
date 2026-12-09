@@ -1,6 +1,6 @@
 ---
-title: People and Credits
-description: Contributors and acknowledgments for projects that inspire us.
+title: People and credits
+description: The people who build Biome, and the projects whose code Biome builds on.
 ---
 
 import Contributors from "@/components/generated/Contributors.astro";
@@ -8,7 +8,9 @@ import CoreContributors from "@/components/CoreContributors.astro";
 import Maintainers from "@/components/Maintainers.astro";
 import {Image} from "astro:assets"
 
-## Core Contributors
+Biome is built by its core contributors, maintainers, and community, and contains code inspired by or forked from other open-source projects.
+
+## Core contributors
 
 <CoreContributors />
 
@@ -18,7 +20,6 @@ import {Image} from "astro:assets"
 
 ## Logo creator
 
-
 <div class="logo-creator">
     <a href="https://github.com/ugudango"><Image width="250" height="250" src="https://avatars.githubusercontent.com/u/33418415?v=4" alt="Alexandru-Ștefan Gârleanu" /><span>Alexandru-Ștefan Gârleanu</span></a>
 </div>
@@ -27,19 +28,19 @@ import {Image} from "astro:assets"
 
 ## Acknowledgements
 
-Biome contains code that is heavily inspired from other projects. They have been adapted to Biome's
-language/infrastructure.
+Biome contains code that is heavily inspired by other projects, adapted to Biome's
+language and infrastructure.
 
 - [Prettier](https://github.com/prettier/prettier/)
   - [LICENSE](https://github.com/biomejs/biome/blob/main/crates/biome_js_formatter/LICENSE)
 
 ## Forks
 
-Biome is a community fork of [Rome Tools](https://github.com/biomejs/biome/).
-_Rome Tools_ and _Biome_ are licensed under The MIT license.
+Biome is a community fork of [Rome Tools](https://github.com/rome/tools).
+_Rome Tools_ and _Biome_ are licensed under the MIT license.
 
 Biome contains code forked from other projects.
-They have been transformed in some way, sometimes substantially rewritten.
+This code has been transformed in some way, and sometimes substantially rewritten.
 
 - [`crates/biome_diagnostics`](https://github.com/biomejs/biome/tree/main/crates/biome_diagnostics)
   - **Original**: [`rslint/rslint_errors`](https://github.com/rslint/rslint/tree/master/crates/rslint_errors)

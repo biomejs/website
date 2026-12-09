@@ -166,6 +166,21 @@ delete a.b
 void a
 ```
 
+A `satisfies` expression is allowed, because it checks the type of its
+operand at compile time. This is commonly used to ensure a `switch`
+statement is exhaustive:
+
+```ts
+declare const shape: "circle" | "square";
+switch (shape) {
+    case "circle":
+    case "square":
+        break;
+    default:
+        shape satisfies never;
+}
+```
+
 ### Handling of Directives
 
 Any stand-alone string at the start of a script, module, or function is

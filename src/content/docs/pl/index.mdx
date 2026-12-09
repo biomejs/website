@@ -41,11 +41,9 @@ import { Image } from "astro:assets";
 import "@/styles/_performance.css";
 import "@/styles/_installation.css";
 import "@/styles/_community.css";
-import Netlify from "@/components/Netlify.astro";
 import Sponsors from "@/components/Sponsors.astro";
 import LinterExample from "@/components/linter/example.md";
 import NumberOfRules from "@/components/generated/linter/NumberOfRules.astro";
-import AwardBanner from "@/components/AwardBanner.astro";
 import FeaturedUsers from "@/components/FeaturedUsers.astro"
 import PromoVideo from "@/components/PromoVideo.astro";
 
@@ -109,7 +107,7 @@ import PromoVideo from "@/components/PromoVideo.astro";
     <h2 class="head">Naprawiaj problemy, ucz się najlepszych praktyk</h2>
 
     **Biome to [wydajny linter](https://github.com/biomejs/biome/tree/main/benchmark#linting)** dla _JavaScript_,
-    _TypeScript_, _JSX_, _JSON_, _HTML_, _CSS_, _SCSS_, _GraphQL_, _YAML_ i _Markdown_, który zawiera **[<NumberOfRules/> reguł](/pl/linter/)** z ESLint,
+    _TypeScript_, _JSX_, _JSON_, _HTML_, _CSS_, _SCSS_, _GraphQL_, _YAML_ i _Markdown_, który zawiera **[<NumberOfRules/> reguł](/pl/guides/linter)** z ESLint,
     TypeScript ESLint i [innych źródeł](/linter/rules-sources/).
 
     **Biome generuje szczegółowe i skontekstualizowane diagnostyki**, które pomagają Ci poprawić kod i zostać lepszym
@@ -198,12 +196,9 @@ import PromoVideo from "@/components/PromoVideo.astro";
     </div>
 </div>
 
-<AwardBanner/>
-
 <FeaturedUsers/>
 
 <div class="community">
-    <div class="community-grid"></div>
     <h2 class="head">Społeczność</h2>
     <div class="community-connect">
         <div class="community-description">
@@ -234,5 +229,3 @@ import PromoVideo from "@/components/PromoVideo.astro";
 </div>
 
 <Sponsors title="Sponsors"/>
-
-<Netlify/>
