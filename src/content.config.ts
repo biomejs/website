@@ -27,6 +27,12 @@ export const collections = {
 				logo: image(),
 				url: z.url(),
 				featured: z.boolean(),
+				// Official vector logo; preferred over `logo` when present
+				logoSvg: image().optional(),
+				// Variant of `logoSvg` for dark mode
+				logoSvgDark: image().optional(),
+				// Invert a single-colour `logoSvg` in dark mode when no dark variant exists
+				logoSvgInvertDark: z.boolean().optional(),
 			});
 		},
 	}),
@@ -49,7 +55,7 @@ export const collections = {
 					description: z.string().max(500),
 				}),
 			}),
-		loader: file("src/content/plugins.json"),
+		loader: file("src/content/plugins.yaml"),
 	}),
 	changelogs: defineCollection({
 		loader: changelogsLoader([
@@ -58,7 +64,7 @@ export const collections = {
 				pagefind: false,
 				provider: "changeset",
 				title: {
-					en: "Version History",
+					en: "Changelog",
 					es: "Registro de cambios",
 					ja: "変更履歴",
 					"zh-CN": "更新日志",
@@ -86,6 +92,11 @@ export const collections = {
 				"home.video.play": z.string().optional(),
 				"home.video.pause": z.string().optional(),
 				"home.video.fullscreen": z.string().optional(),
+				"home.sponsors.description": z.string().optional(),
+				"home.sponsors.cta": z.string().optional(),
+				"home.sponsors.platinum": z.string().optional(),
+				"home.sponsors.gold": z.string().optional(),
+				"home.sponsors.hostedBy": z.string().optional(),
 			}),
 		}),
 	}),

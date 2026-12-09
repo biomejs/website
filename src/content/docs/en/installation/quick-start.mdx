@@ -27,7 +27,7 @@ To see every installation method, go to the [Install Biome](/installation/instal
    />
 
    :::note[Version pinning]
-   When using a package manager, the `-E` flag pins the exact version in your `package.json`, so every contributor and your CI run the same version of Biome. See [why pinning matters](/internals/versioning#why-pinning-the-version-is-important).
+   When using a package manager, the `-E` flag pins the exact version in your `package.json`, so every contributor and your CI run the same version of Biome. See [why pinning matters](/installation/upgrade-biome#why-pinning-the-version-is-important).
    :::
 
 2. **Create a configuration file**. Biome works without one, but a `biome.json` lets you share settings with your team and your code editor:
@@ -52,9 +52,13 @@ To see every installation method, go to the [Install Biome](/installation/instal
 
 Success! You're now ready to use Biome. 🥳
 
+:::tip
+Show that your project uses Biome with a [badge in your README](/recipes/badges).
+:::
+
 ## Next steps
 
 - [Set up your editor](/configuration/editors) to see diagnostics as you type and format on save.
-- [Configure Biome](/configuration/configure-biome) to change formatter options, enable or disable rules, and choose which files Biome processes.
-- [Integrate with your VCS](/configuration/integrate-with-vcs) to reuse your `.gitignore` and check only changed files.
-- [Add Biome to your CI pipeline](/recipes/continuous-integration) to ensure your code is checked before merging.
+- [Configure your project](/configuration/configure-biome) to change formatter options, enable or disable rules, and choose which files Biome processes.
+- [Integrate with your VCS](/configuration/integrate-with-vcs) to reuse your `.gitignore`, check only changed files, and run Biome before each commit.
+- [Add to your CI pipeline](/configuration/continuous-integration) to check every change before you merge it.

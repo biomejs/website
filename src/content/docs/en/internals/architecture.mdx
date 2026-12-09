@@ -1,15 +1,14 @@
 ---
 title: Architecture
-description: How Biome works under the hood.
+description: How Biome's scanner, parser, and daemon work under the hood.
 ---
 
-This document covers some of the internals of Biome, and how they are used inside the project.
+This page explains some of Biome's internals and how the project uses them. It is for contributors, and for anyone curious about how Biome processes code.
 
 ## Scanner
 
-Biome has a scanner that is responsible for crawling the file system to extract
-important metadata about projects. Specifically, there are three ways in which
-the scanner is used:
+Biome has a scanner that crawls the file system to extract important metadata
+about projects. Biome uses the scanner in three ways:
 
 - To discover nested `biome.json`/`biome.jsonc` files in monorepos.
 - To discover nested `.gitignore` files if the [`vcs.useIgnoreFile`](/reference/configuration/#vcsuseignorefile) setting is enabled.
@@ -21,49 +20,50 @@ the scanner is used:
 If project rules are not enabled, the scanner automatically targets only the
 folders that are relevant for a given session.
 
-This means that if you have a large monorepo, and you run `biome check` from
-inside the `packages/foo/` folder, that folder will be "targeted". This means
-the following folders get scanned for nested configuration files and/or nested ignore files:
+For example, if you have a large monorepo and you run `biome check` from
+inside the `packages/foo/` folder, the scanner targets that folder. It scans
+the following folders for nested configuration files and nested ignore files:
 
 - The root folder of the repository.
 - The `packages/` folder.
 - The `packages/foo/` folder.
-- Any folders that exist under `packages/foo/`, except `node_modules/` or
-  those that are excluded by your configuration (see
+- Any folders under `packages/foo/`, except `node_modules/` and
+  those that your configuration excludes (see
   [below](#configuring-the-scanner)).
 
-Other folders that may be adjacent to either `packages/` or `packages/foo/` will
-be automatically skipped.
+The scanner skips other folders next to `packages/` or `packages/foo/`.
 
 Similarly, if you run `biome format packages/bar/src/index.ts` from the root
-of the repository, the scanner will target the `packages/bar/src/` folder.
+of the repository, the scanner targets the `packages/bar/src/` folder.
 
-If project rules are enabled, these optimisations don't apply.
+If project rules are enabled, these optimizations do not apply.
 
 ### Configuring the scanner
 
 The scanner can be configured through the
-[`files.includes`](/reference/configuration/#interactionwiththescanner) setting.
+[`files.includes`](/configuration/configure-biome#exclude-files-via-configuration) setting.
 
 ## Parser and CST
 
-The architecture of the parser is bumped by an internal fork of [rowan], a library
+The architecture of the parser is backed by an internal fork of [rowan], a library
 that implements the [Green and Red tree] pattern.
 
 The CST (Concrete Syntax Tree) is a data structure very similar to an AST (Abstract Syntax Tree) that keeps track of all the information of a program, trivia included.
 
-**Trivia** is represented by all that information that is important to a program to run:
+**Trivia** is all the information that is not important for a program to run:
+
 - spaces
 - tabs
 - comments
 
-Trivia is attached to a node. A node can have leading trivia and trailing trivia. If you read code from left to right, leading trivia appears before a keyword, and trialing trivia appears after a keyword.
+Trivia is attached to a node. A node can have leading trivia and trailing trivia. If you read code from left to right, leading trivia appears before a keyword, and trailing trivia appears after a keyword.
 
-Leading trivia and trailing trivia are categorized as follows:
-- Every trivia up to the token/keyword (including line breaks) will be the **leading trivia**;
-- Everything until the next linebreak (but not including it) will be the **trailing trivia**;
+Biome categorizes leading trivia and trailing trivia as follows:
 
-Given the following JavaScript snippet, `// comment 1` is a trailing trivia of the token `;`, and `// comment 2` is a leading trivia to the keyword `const`. Below is a minimized version of the CST represented by Biome:
+- Everything up to the token or keyword, including line breaks, is **leading trivia**.
+- Everything until the next line break, but not including it, is **trailing trivia**.
+
+In the following JavaScript snippet, `// comment 1` is trailing trivia of the token `;`, and `// comment 2` is leading trivia of the keyword `const`. After the snippet is a minimized version of the CST that Biome builds for it:
 
 ```js
 const a = "foo"; // comment 1
@@ -81,21 +81,20 @@ const b = "bar";
   3: EOF@55..55 "" [] []
 ```
 
-The CST is never directly accessible by design; a developer can read its information using the Red tree, using a number of APIs that are autogenerated from the grammar of the language.
+By design, the CST is never directly accessible. Developers read its information through the Red tree, using APIs that are generated from the grammar of the language.
 
+### Resilient and recoverable parser
 
-#### Resilient and recoverable parser
+To build a CST, a parser needs to be error-resilient and recoverable:
 
-In order to construct a CST, a parser needs to be error-resilient and recoverable:
-- resilient: a parser that is able to resume parsing after encountering syntax errors that belong to the language;
-- recoverable: a parser that is able to **understand** where an error occurred and being able to resume the parsing by creating **correct** information;
+- Resilient: the parser can resume parsing after it encounters syntax errors that belong to the language.
+- Recoverable: the parser can **understand** where an error occurred, and resume parsing by creating **correct** information.
 
-The recoverable part of the parser is not a science, and no rules are set in stone. This means that depending on what the parser was parsing and where an error occurred, the parser might be able to recover itself in an expected way.
+The recoverable part of the parser is not a science, and no rules are set in stone. Depending on what the parser was parsing and where an error occurred, the parser might be able to recover in an expected way.
 
-The parser also uses' Bogus' nodes to protect the consumers from consuming incorrect syntax. These nodes are used to decorate the broken code caused by a syntax error.
+The parser also uses bogus nodes to protect consumers from consuming incorrect syntax. These nodes decorate the broken code caused by a syntax error.
 
-In the following example, the parentheses in the `while` are missing, although the parser can recover itself in a good manner and can represent the code with a decent CST. The parenthesis and condition of the loop are marked as missing, and the code block is correctly parsed:
-
+In the following example, the parentheses of the `while` loop are missing, but the parser recovers well and represents the code with a decent CST. It marks the parentheses and the condition of the loop as missing, and parses the code block correctly:
 
 ```js
 while {}
@@ -122,7 +121,7 @@ JsModule {
 }
 ```
 
-This is an error emitted during parsing:
+The parser emits this error:
 
 ```
 main.tsx:1:7 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -135,7 +134,7 @@ main.tsx:1:7 parse ━━━━━━━━━━━━━━━━━━━━�
   ℹ Remove {
 ```
 
-The same can't be said for the following snippet. The parser can't properly understand the syntax during the recovery phase, so it needs to rely on the bogus nodes to mark some syntax as erroneous. Notice the `JsBogusStatement`:
+The parser cannot recover as well from the following snippet. It cannot properly understand the syntax during the recovery phase, so it relies on bogus nodes to mark some syntax as erroneous. Notice the `JsBogusStatement`:
 
 ```js
 function}
@@ -165,7 +164,7 @@ JsModule {
 }
 ```
 
-This is the error we get from the parsing phase:
+The parser emits this error:
 
 ```
 main.tsx:1:9 parse ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -176,29 +175,5 @@ main.tsx:1:9 parse ━━━━━━━━━━━━━━━━━━━━�
       │         ^
 ```
 
-## Formatter
-
-:::note
-Work in progress
-:::
-
-## Linter
-
-:::note
-Work in progress
-:::
-## Daemon
-
-:::note
-Work in progress
-:::
-
-Biome uses a server-client architecture to run its tasks.
-
-A [daemon] is a long-running server
-that Biome spawns in the background and uses to process requests from the editor and CLI.
-
-
 [rowan]: https://github.com/rust-analyzer/rowan
 [Green and Red tree]: https://learn.microsoft.com/en-us/archive/blogs/ericlippert/persistence-facades-and-roslyns-red-green-trees
-[daemon]: https://en.wikipedia.org/wiki/Daemon_(computing)

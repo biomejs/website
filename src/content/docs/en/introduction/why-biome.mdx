@@ -15,7 +15,7 @@ Out of the box, you get:
 
 ## Design principles
 
-Biome was built with clear design principles from the start. In fact, there are already tons of excellent formatters and linters for web projects, but Biome exists because using them together isn't great: different configuration files that overlap, several packages to keep track of, and slow feedback loops as your project grows.
+Biome was built with clear design principles from the start. There are many excellent formatters and linters for web projects, but using them together has a cost: different configuration files that overlap, several packages to keep track of, and slow feedback loops as your project grows.
 
 These are some of the pain points Biome seeks to solve as part of its design.
 
@@ -25,13 +25,13 @@ These are some of the pain points Biome seeks to solve as part of its design.
 
 You only need to install one package: `@biomejs/biome`. No need for parser plugins to get support for TypeScript or JSX, no extra packages to make the formatter and linter compatible with each other, and no separate ignore file.
 
-Under the hood, Biome parses each file once and hands the same context to the formatter, linter, and assist actions. A lint fix never produces code that the formatter rewrites nor vice-versa, different from other tools that parse files separately.
+Under the hood, Biome parses each file once and hands the same context to the formatter, linter, and assist actions. Unlike tools that parse files separately, a lint fix never produces code that the formatter then rewrites, and the formatter never produces code that a lint fix rewrites.
 
 ### Fast by default
 
 **Biome is fast enough to run on every save without you having to think about it.**
 
-Your time is precious and you should not lose it waiting for your code to be formatted and linted. Biome is written in Rust, which gives it predictable memory use, true parallelism, and no dependency on Node.js.
+Biome is written in Rust, which gives it predictable memory use, true parallelism, and no dependency on Node.js, so you do not wait for your code to be formatted and linted.
 
 On the [official benchmark](https://github.com/biomejs/benchmark#results), Biome formats about 25 times faster than Prettier and lints about 15 times faster than ESLint.
 
@@ -41,17 +41,17 @@ On the [official benchmark](https://github.com/biomejs/benchmark#results), Biome
 
 After installing, run `biome check --write` to format, lint, and tidy your code. In your CI pipeline, run `biome ci` instead to check your code and fail the build if anything needs fixing.
 
-When you want more control, run `biome init` to create a `biome.json` file with formatter, linter, and assist options. The formatter follows the same [option philosophy](/formatter/option-philosophy) as Prettier: a small set of useful options, so teams do not spend their energy debating style. The linter is the opposite, with <NumberOfRules /> rules that you can enable or disable individually, by group, or by domain.
+When you want more control, run `biome init` to create a `biome.json` file with formatter, linter, and assist options. The formatter follows the same [option philosophy](/guides/formatter#why-biome-has-few-options) as Prettier: a small set of useful options, so teams do not spend their energy debating style. The linter is the opposite, with <NumberOfRules /> rules that you can enable or disable individually, by group, or by domain.
 
 ### Informative and actionable
 
 **Biome does not only find problems in your code. It teaches you how to avoid them.**
 
-Every lint rule is built on three [pillars](/linter/#rule-pillars): it must explain the error, explain why it is a problem, and tell you what to do about it. That is why Biome's diagnostics show you the exact range in your code, explain the problem in plain language, and offer a fix when one exists:
+Every lint rule is built on three pillars: it must explain the error, explain why it is a problem, and tell you what to do about it. That is why Biome's diagnostics show you the exact range in your code, explain the problem in plain language, and offer a fix when one exists:
 
 <LinterExample />
 
-The goal is not only to solve the issues for you, but to introduce you to the patterns behind them, so that over time you write code that needs fewer fixes in the first place.
+The goal is not only to solve the issues for you, but to introduce you to the patterns behind them, so that over time you write code that needs fewer fixes in the first place. If a rule does not live up to this, [open an issue](https://github.com/biomejs/biome/issues/new/choose).
 
 ### Built for the editor
 
@@ -59,7 +59,7 @@ The goal is not only to solve the issues for you, but to introduce you to the pa
 
 Biome comes with a first-party [language server](/reference/language-server), so whichever editor you use gets the same diagnostics, formatting, and code actions as the CLI, with nothing to reimplement.
 
-Since it can format and lint code while you type, even while the code is still malformed, you get feedback as you write instead of after you finish. The team maintains [official extensions](/configuration/editors) for VS Code, IntelliJ, and Zed, and the community maintains [extensions for other editors](/configuration/editors#other-editors), so you are not constrained in your choice of editor.
+Biome formats and lints your code as you type, even while it is still malformed, so you get feedback as you write instead of after you finish. The team maintains [official extensions](/configuration/editors) for VS Code, Zed, and IntelliJ, and the community maintains [extensions for other editors](/configuration/editors#other-editors), so you can keep the editor you already use.
 
 ### Compatible with what you already use
 
@@ -67,6 +67,6 @@ Since it can format and lint code while you type, even while the code is still m
 
 Biome's formatter matches Prettier's output in 97% of cases, and the linter ports most rules from ESLint and its most popular plugins.
 
-If your project already uses either tool, run `biome migrate eslint` or `biome migrate prettier`. Each command reads the existing configuration and writes the equivalent `biome.json` for you.
+If your project already uses either tool, run `biome migrate eslint` or `biome migrate prettier`. Each command reads the existing configuration and, with `--write`, writes the equivalent settings to your `biome.json`.
 
 For a more detailed look at what changes when you switch, see [Comparison with other tools](/introduction/comparison-with-other-tools).

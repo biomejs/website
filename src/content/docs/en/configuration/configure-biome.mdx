@@ -1,101 +1,70 @@
 ---
-title: Configure Biome
-description: Learn how Biome configuration works.
+title: Configure your project
+description: Set up a configuration file, see how Biome finds it, and choose which files Biome processes.
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 4
 ---
 import { Code, FileTree } from '@astrojs/starlight/components';
 import { getLatestVersion } from "@biomejs/version-utils";
+import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
 export const version = await getLatestVersion("stable");
+// Defined here because MDX strips the indentation of multi-line template literals in JSX attributes.
+export const disabledTools = `{
+  "$schema": "https://biomejs.dev/schemas/${version}/schema.json",
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": false
+  },
+  "assist": {
+    "enabled": false
+  }
+}`;
 
-This guide will help you to understand how to configure Biome.
-It explains the structure of a Biome configuration file and how Biome resolves its configuration.
-If you are already familiar with the configuration, you may want to take a look at the [configuration reference](/reference/configuration/), which details all the options available.
-
-Biome allows you to customize its behavior using CLI options or a configuration file named `biome.json` or `biome.jsonc`.
-We recommend that you create a configuration file for each project.
-This ensures that each team member has the same configuration in the CLI and in any editor that allows Biome integration.
-Many of the options available in a configuration file are also available in the CLI.
+Biome works without configuration, but most projects add a `biome.json` file to adjust the defaults and share them with the team. This page explains how the file is structured, how Biome finds it, and how to choose which files it processes. For every option, see the [configuration reference](/reference/configuration/).
 
 ## Configuration file structure
 
-A Biome configuration file is named `biome.json` or `biome.jsonc`. It is usually
-placed in your project's root folder, next to your project's `package.json`.
+Because Biome is a toolchain, its configuration is organized around the tools it provides: the formatter, the linter, and the assist. All of them are enabled by default. To disable one or more of them, set the `<tool>.enabled` field to `false`:
 
-Because Biome is a toolchain, its configuration is organized around the tools it
-provides. At the moment, Biome provides three tools: the formatter, the linter
-and the assist. All of these tools are enabled by default. You can disable one
-or several of them using the `<tool>.enabled` field:
+<Code title="biome.json" lang="json" code={disabledTools} />
 
-<Code title="biome.json" lang="json" code={`{
-  "$schema": "https://biomejs.dev/schemas/${version}/schema.json",
-    "formatter": {
-      "enabled": false
-    },
-    "linter": {
-      "enabled": false
-    },
-    "assist": {
-      "enabled": false
-    }
-}`} />
+Options that apply to every language go under the tool, such as `formatter.lineWidth`. Options for a single language go under that language, such as `javascript.formatter.quoteStyle`.
 
-Options that apply to more than one language are placed in the corresponding tool field.
-Language-specific options of a tool are placed under a `<language>.<tool>` field.
-This also allows overriding general options for a given language.
-You can also enable or disable a tool based on the language.
-In the following example, we configure the general options `formatter.indentStyle` and `formatter.lineWidth` for all the languages.
-Also, we set the JavaScript-specific option `quoteStyle` in `javascript.formatter` and we override `formatter.lineWidth`.
-We disabled the formatter for JSON files.
-
-```json5 title="biome.jsonc"
-{
-  "formatter": {
-    "indentStyle": "space", // default is `tab`
-    "lineWidth": 100 // default is `80`
-  },
-  "javascript": {
-    "formatter": {
-      "quoteStyle": "single", // default is `double`
-      "lineWidth": 120 // override `formatter.lineWidth`
-    }
-  },
-  "json": {
-    "formatter": {
-      "enabled": false
-    }
-  }
-}
-```
+A language can also override the general options of a tool, or turn the tool off for its files, such as with `json.formatter.enabled`. See [Configure the formatter](/guides/formatter#configure-the-formatter) for an example.
 
 :::note
 Biome refers to all variants of the JavaScript language as `javascript`.
 This includes TypeScript, JSX and TSX.
 :::
 
+## How Biome finds the configuration file
 
-## Configuration file resolution
+The configuration file usually sits in your project's root folder, next to your project's `package.json`.
 
-Biome supports the following configuration files, in the following order:
+Biome supports the following configuration files, in this order:
+
 1. `biome.json`
 2. `biome.jsonc`
 3. `.biome.json`
 4. `.biome.jsonc`
 
-Biome attempts to discover the configuration file in the following order:
-1. The current working directory
-  - From the CLI, the working directory is where the command is executed
-  - From the editor, the working directory is the root of the project
-2. Parent folders, recursively
-3. The home directory, which depends on your operative system:
-  - [`$XDG_CONFIG_HOME`](https://specifications.freedesktop.org/basedir/latest/#variables) or `$HOME/.config/biome` on Linux
-  - `/Users/$USER/Library/Application Support/biome` on macOS
-  - `C:\Users\$USER\AppData\Roaming\biome\config` on Windows
+Biome looks for the configuration file in the following places, in this order:
 
-If no configuration is found, Biome's default configuration is used.
+1. The current working directory:
+   - From the CLI, the working directory is where you run the command.
+   - From the editor, the working directory is the root of the project.
+2. Parent folders, recursively.
+3. The home directory, which depends on your operating system:
+   - [`$XDG_CONFIG_HOME`](https://specifications.freedesktop.org/basedir/latest/#variables) or `$HOME/.config/biome` on Linux
+   - `/Users/$USER/Library/Application Support/biome` on macOS
+   - `C:\Users\$USER\AppData\Roaming\biome\config` on Windows
 
-Here's an example:
+If Biome finds no configuration file, it uses its default configuration.
+
+For example, take the following project:
 
 <FileTree>
 - app/
@@ -110,69 +79,48 @@ Here's an example:
     - biome.json
 </FileTree>
 
-
-- Biome commands that run in `app/backend/package.json` will use the configuration file `app/backend/biome.json`;
-- Biome commands that run in `app/frontend/legacy/package.json` and `app/frontend/new/package.json`
-will use the configuration file `app/frontend/biome.json`;
+- Biome commands that run in `app/backend/` use the configuration file `app/backend/biome.json`.
+- Biome commands that run in `app/frontend/legacy/` and `app/frontend/new/` use the configuration file `app/frontend/biome.json`.
 
 :::note
-Biome supports nested `biome.json` files. For more information, read [Use Biome in big projects](/guides/big-projects#use-multiple-configuration-files).
+Biome supports nested `biome.json` files. For more information, see [Use in big projects](/configuration/big-projects#use-multiple-configuration-files).
 :::
 
-## Specifying files to process
+## Choose which files Biome processes
 
-You can control the files/folders to process using different strategies, either CLI, configuration and VCS.
+You can choose which files and folders Biome processes on the command line, in the configuration file, and through your VCS.
 
-:::note
-By default, Biome always ignores some files that are said to be **protected files**.
-This means that no diagnostics will be ever emitted by Biome for those files.
-At the moment, the following files are protected:
+:::note[Protected files]
+Biome always ignores some files, called **protected files**, and never emits diagnostics for them. The protected files are:
 
 - `composer.lock`
 - `npm-shrinkwrap.json`
 - `package-lock.json`
+- `pnpm-lock.yaml`
 - `yarn.lock`
 :::
 
-### Include files via CLI
+### Pass files on the command line
 
-The first way to control which files and folders are processed by Biome is to
-list them in the CLI. In the following command, we only format `file1.js` and
-all the files in the `src` folder, because folders are recursively traversed.
+List the files and folders you want Biome to process in the command. Biome traverses folders recursively, so the following command formats `file1.js` and all the files in the `src` folder:
 
-```shell showLineNumbers=false
-biome format file1.js src/
-```
+<PackageManagerBiomeCommand command="format file1.js src/" />
 
-:::caution
-Glob patterns used on the command line are not interpreted by Biome.
-They are expanded by your shell.
-Some shells don't support the recursive glob `**`.
+:::caution[Avoid shell globs]
+Biome does not interpret glob patterns that you use on the command line. If you pass a glob such as `./src/**/*.test.{js,ts}`, your shell expands it before Biome sees it, and the result depends on the shell. Some shells do not support the recursive glob `**` at all. To choose files with glob patterns, [list them in your configuration](#include-files-via-configuration) instead.
 :::
 
-### Control files via configuration
+### Include files via configuration
 
-The Biome configuration file can be used to refine which files are processed.
-You can explicitly list the files to be processed using
-[the `files.includes` field](/reference/configuration/#filesincludes).
-`files.includes` accepts
-[glob patterns](/reference/configuration/#glob-syntax-reference) such as
-`src/**/*.js`. Negated patterns starting with `!` can be used to exclude files.
+To choose which files Biome processes, list them in [the `files.includes` field](/reference/configuration/#filesincludes). `files.includes` accepts [glob patterns](/reference/configuration/#glob-syntax-reference) such as `src/**/*.js`. Negated patterns, which start with `!`, exclude files.
 
-Paths and globs inside Biome's configuration file are resolved from the directory containing that file. When a configuration file is [extended](/reference/configuration/#extends) by another, they are resolved from the directory containing the extending configuration instead.
+Paths and globs inside Biome's configuration file are resolved from the directory containing that file. When another configuration file [extends](/reference/configuration/#extends) it, they are resolved from the directory containing the extending configuration instead.
 
-Plugins can opt out of this rule. See [Resolve plugins from shared configurations](/linter/plugins#resolve-plugins-from-shared-configurations).
+Plugins can opt out of this rule. See [Load a plugin from a shared configuration](/guides/plugins#load-a-plugin-from-a-shared-configuration).
 
-`files.includes` applies to all of Biome's tools, meaning the files specified
-here are processed by the linter, the formatter and the assist, unless specified
-otherwise. For the individual tools, you can further refine the matching files
-using `<tool>.includes`.
+`files.includes` applies to all of Biome's tools: the linter, the formatter, and the assist process the files it matches, unless you configure them otherwise. To refine the matching files for a single tool, use `<tool>.includes`.
 
-
-#### Include files via configuration
-
-Let's take the following configuration, where we want to include only JavaScript files (`.js`) that are inside
-the `src/` folder, the `test/` folder, and ignore files that have `.min.js` in their name:
+The following configuration includes only the JavaScript files (`.js`) inside the `src/` and `test/` folders, ignores the files that have `.min.js` in their name, and excludes the `test/` folder from the linter:
 
 ```json title="biome.json"
 {
@@ -185,51 +133,40 @@ the `src/` folder, the `test/` folder, and ignore files that have `.min.js` in t
 }
 ```
 
-And run the following command:
+The following command formats the files in the `test/` folder that end with `.js` and do not end with `.min.js`:
 
-```shell showLineNumbers=false
-biome format test/
-```
+<PackageManagerBiomeCommand command="format test/" />
 
-The command will format the files that end with the `.js` extension and don't
-end with the `.min.js` extension from the `test/` folder.
+The files in `src/` are not formatted, because the command does not list that folder.
 
-The files in `src/` are not formatted because the folder is not listed in the
-CLI.
+The following command lints no files, because the configuration excludes the `test/` folder from the linter:
 
-If we run the following command, no files are linted because files inside the
-`test/` folder are explicitly ignored for the linter.
-
-```shell showLineNumbers=false
-biome lint test/
-```
+<PackageManagerBiomeCommand command="lint test/" />
 
 :::caution
-The global `files.includes` has slightly different semantics than the more
-specific `<tool>.includes` fields. Any file or folder that doesn't match
-`files.includes` is excluded from use by any of Biome's tools. This means that
-any tool-specific `includes` field can never match a file that doesn't also
-match `files.includes`.
+The global `files.includes` has slightly different semantics than the more specific `<tool>.includes` fields. No tool processes a file or folder that does not match `files.includes`, so a tool-specific `includes` field can never match a file that `files.includes` does not also match.
 :::
 
-#### Exclude files via configuration
+### Exclude files via configuration
 
-If you want to exclude files and folders from being processed by Biome, you can use the `files.includes` configuration
-and use the negated patterns:
-- use of the leading `!` to ignore files from being linted/formatted
-- use of the double leading `!!` to ignore files from any project-related operation
+To exclude files and folders, add negated patterns to `files.includes`:
+
+- A pattern with a leading `!` excludes files from linting and formatting.
+- A pattern with a leading `!!` excludes files from any project-related operation.
 
 Project-related operations are:
-- Construction of the internal module graph, so that [some project rules](/linter/domains/#project) can resolve information from imports and exports.
-- Inference of types, so that type-aware lint rules can correct infer types.
 
-A file that is considered for project-related operations is **indexed**.
+- Building the internal module graph, so that [some project rules](/linter/domains/#project) can resolve information from imports and exports.
+- Inferring types, so that type-aware lint rules can infer types correctly.
 
-Before listing the negated globs, **they must be preceded by the `**` pattern**.
+A file that Biome considers for project-related operations is **indexed**.
 
-In the following example, we tell Biome to include all files, except:
-- `dist/` folder, which will be ignored from any project-related operation, hence they aren't indexed.
-- Any file that ends `.generated.js`, which are ignored from formatting and linting, by are still indexed.
+The negated globs **must come after the `**` pattern**.
+
+The following configuration includes all files, except:
+
+- The `dist/` folder, which Biome ignores for any project-related operation, so its files are not indexed.
+- Files that end with `.generated.js`, which Biome does not format or lint, but still indexes.
 
 ```json title="biome.json"
 {
@@ -243,67 +180,34 @@ In the following example, we tell Biome to include all files, except:
 }
 ```
 
-For more information on how interact with scanner and how it indexes your files, check the [relative reference page](/reference/configuration#interaction-with-the-scanner)
+To learn how the scanner works, see [Scanner](/internals/architecture#scanner).
 
+### Ignore the files your VCS ignores
 
-### Control files via VCS
+You can [make Biome ignore the files that your VCS ignores](/configuration/integrate-with-vcs#use-the-ignore-file).
 
-You can [ignore files ignored by your VCS](/guides/integrate-in-vcs#use-the-ignore-file).
+## Use different settings for some files
 
-## Well-known files
+To change options for only some files, add an entry to [`overrides`](/reference/configuration#overrides). Select the files with `includes`, then set only the options that change for them.
 
-Here are some well-known files that we specifically treat based on their file names, rather than their extensions.
-Currently, the well-known files are JSON-like files only, but we may broaden the list to include other types when we support new parsers.
+The following configuration uses a line width of 120 and single quotes for the files in the `scripts/` folder:
 
-The following files are parsed as `JSON` files with both the options `json.parser.allowComments` and `json.parser.allowTrailingCommas` set to `false`.
+```json title="biome.json"
+{
+  "overrides": [
+    {
+      "includes": ["scripts/**"],
+      "formatter": {
+        "lineWidth": 120
+      },
+      "javascript": {
+        "formatter": {
+          "quoteStyle": "single"
+        }
+      }
+    }
+  ]
+}
+```
 
-- `.all-contributorsrc`
-- `.arcconfig`
-- `.auto-changelog`
-- `.bowerrc`
-- `.c8rc`
-- `.htmlhintrc`
-- `.imgbotconfig`
-- `.jslintrc`
-- `.nycrc`
-- `.tern-config`
-- `.tern-project`
-- `.vuerc`
-- `.watchmanconfig`
-- `mcmod.info`
-
-The following files are parsed as `JSON` files with the options `json.parser.allowComments` set to `true` but `json.parser.allowTrailingCommas` set to `false`. This is because the tools consuming these files can only strip comments.
-
-- `.ember-cli`
-- `.eslintrc.json`
-- `.jscsrc`
-- `.jshintrc`
-- `tslint.json`
-- `turbo.json`
-
-The following files are parsed as `JSON` files with the options `json.parser.allowComments` and `json.parser.allowTrailingCommas` set to `true`. This is because the tools consuming these files are designed to accommodate such settings.
-
-- `.babelrc`
-- `.babelrc.json`
-- `.devcontainer.json`
-- `.hintrc`
-- `.hintrc.json`
-- `.oxlintrc.json`
-- `.swcrc`
-- `api-documenter.json`
-- `api-extractor.json`
-- `babel.config.json`
-- `deno.json`
-- `devcontainer.json`
-- `dprint.json`
-- `jsconfig.json`
-- `jsr.json`
-- `language-configuration.json`
-- `nx.json`
-- `project.json`
-- `tsconfig.json`
-- `typedoc.json`
-- `typescript.json`
-- All `.json` files under the `$PROJECT/.vscode/*` folder and under the [user VS Code settings folder](https://code.visualstudio.com/docs/configure/settings#_user-settingsjson-location)
-- All `.json` files under the `$PROJECT/.zed/*` folder and under the [user Zed settings folder](https://zed.dev/docs/configuring-zed#user-settings-file)
-- All `.json` files under the `$PROJECT/.cursor/*` folder and under the user Cursor settings folder
+When several entries match a file and set the same option, the last one takes precedence.

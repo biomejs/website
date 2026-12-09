@@ -18,14 +18,30 @@ biome_crates=$(
     | awk '{print $1}'
 )
 
-# Update each biome crate to point to the new revision
+# Cargo ignores the lockfile of git dependencies, so start from Biome's own
+# Cargo.lock at the new revision. Cargo keeps the entries we still need and
+# resolves only what is missing, which keeps us on the versions Biome uses.
+curl --fail --silent --show-error --location \
+  --output Cargo.lock \
+  "https://raw.githubusercontent.com/biomejs/biome/$new_rev/Cargo.lock"
+
+# Use the same Rust toolchain as Biome, so we can compile it
+biome_channel=$(
+  curl --fail --silent --show-error --location \
+    "https://raw.githubusercontent.com/biomejs/biome/$new_rev/rust-toolchain.toml" \
+    | sed -n 's/^channel = "\(.*\)"/\1/p'
+)
+if [ -n "$biome_channel" ]; then
+  sed -i "s/^channel = \".*\"/channel = \"$biome_channel\"/" rust-toolchain.toml
+fi
+
+# Point each biome crate to the new revision
 if [ -n "$biome_crates" ]; then
   # shellcheck disable=SC2086
-  set -- $biome_crates
   cargo add \
     --git https://github.com/biomejs/biome.git \
     --rev "$new_rev" \
-    "$@"
+    $biome_crates
 fi
 
 # Update the biome-revision file

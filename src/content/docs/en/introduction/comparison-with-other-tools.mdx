@@ -15,17 +15,17 @@ Biome can replace both your formatter and your linter. See how it compares with 
 
 Biome's formatter matches Prettier's output in 97% of cases. It won the [Prettier challenge](/blog/biome-wins-prettier-challenge/), launched by Christopher Chedeau, one of Prettier's creators.
 
-Some output differences exist, and they are intentional. You can find them on the [Differences with Prettier](/formatter/differences-with-prettier) page.
+Some output differences exist, and they are intentional. You can find them in [Formatting differences](#formatting-differences) below.
 
 Biome's default options also differ from Prettier's. For example, Biome indents with tabs while Prettier uses spaces.
 
 :::tip[Migrate quickly]
-Run `biome migrate prettier` in your project to convert your Prettier configuration file into a `biome.json` configuration file. See [Migrate from ESLint and Prettier](/installation/migrate-eslint-prettier) for details.
+Run `biome migrate prettier` in your project to convert your Prettier configuration file into a `biome.json` configuration file. See [Migrate from other tools](/installation/migrate-from-other-tools#migrate-from-prettier) for details.
 :::
 
 ### Performance
 
-According to our [official benchmark](https://github.com/biomejs/benchmark#results), Biome formats about 25 times faster than Prettier.
+According to the [official benchmark](https://github.com/biomejs/benchmark#results), Biome formats about 25 times faster than Prettier.
 
 The performance difference is especially noticeable where formatting speed gets in your way: formatting on save, pre-commit hooks, and CI jobs that check the whole repository.
 
@@ -33,7 +33,153 @@ The performance difference is especially noticeable where formatting speed gets 
 
 Prettier and Biome support a different set of languages out of the box. Prettier has more stable support for HTML and for HTML super languages such as Vue and Angular, and it has a large ecosystem of community plugins.
 
-For more in-depth information about language support, refer to [Prettier's documentation](https://prettier.io/docs/) and [Biome's language support](/introduction/language-support) page.
+See [Prettier's documentation](https://prettier.io/docs/) and [Biome's language support](/introduction/language-support) page for details.
+
+### Formatting differences
+
+In a few cases, Biome intentionally formats code differently from Prettier, usually to be more consistent. You are unlikely to run into most of them, but they explain why a migration might change a handful of lines.
+
+#### Unquoted object properties
+
+Both formatters remove quotes from property names that are valid identifiers. Prettier only does so for identifiers that were valid in ES5, while Biome does so for any identifier that is valid today:
+
+```js title="example.js" del={4} ins={5}
+const obj = {
+  a: true,
+  b: true,
+  "𐊧": true, // Prettier
+  𐊧: true, // Biome
+};
+```
+
+#### Assignments in computed keys
+
+Prettier wraps an assignment in a computed key with parentheses in object literals, but not in classes. Biome never adds them, in both cases:
+
+```js title="example.js" del={2} ins={3}
+a = {
+  [(x = 0)]: 1, // Prettier
+  [x = 0]: 1, // Biome
+};
+
+class C {
+  [x = 0] = 1;
+}
+```
+
+#### Trailing commas in arrow function type parameters
+
+In `.tsx` files, a type parameter list sometimes needs a trailing comma so that it is not mistaken for a JSX element. Prettier adds the comma even when a default type already makes the code unambiguous. Biome only adds it when it is needed:
+
+```tsx title="example.tsx" del={1} ins={2}
+<T = unknown,>() => {}; // Prettier
+<T = unknown>() => {}; // Biome
+```
+
+#### Parentheses around non-null assertions
+
+In TypeScript, `(a?.b)!`, `(a?.b!)`, and `a?.b!` all mean the same thing. Prettier keeps the parentheses, and moves the `!` outside of them. Biome removes the parentheses so that all three are written the same way:
+
+```ts title="example.ts" del={1} ins={2}
+(a?.b)! // Prettier
+a?.b! // Biome
+```
+
+#### Code with syntax errors
+
+Biome's parser is stricter than Prettier's. It reports errors that Prettier accepts, such as duplicate class modifiers, a `return` outside of a function, or an assignment to an optional chain.
+
+When a piece of code contains such an error, Biome leaves it exactly as you wrote it instead of formatting it, because formatting invalid code could change what it means. Prettier formats it as if it were valid, and can silently drop part of it:
+
+```ts title="example.ts" del={2, 6} ins={3, 7}
+class Foo {
+  private a = 1; // Prettier
+  private public a  = 1; // Biome
+}
+
+a?.b = c; // Prettier
+(a?.b) = c; // Biome
+```
+
+Once you fix the error, Biome formats the code normally.
+
+#### Prettier wraps MDX expressions like prose
+
+When [`markdown.formatter.proseWrap`](/reference/configuration/#markdownformatterprosewrap) is set to `"always"`, Prettier treats the JavaScript inside an MDX expression, such as `{formatCurrency(price)}`, as ordinary text.
+It can break the expression across lines, and it escapes characters that have a meaning in Markdown, such as `*`.
+The escape changes the JavaScript code: `item.price \* item.quantity` is no longer valid JavaScript.
+
+When Biome wraps a paragraph, it never breaks an MDX expression across lines.
+The expression stays on one line, even when that line is longer than the configured `lineWidth`.
+
+Input
+
+```mdx title="example.mdx"
+Total: {formatCurrency(order.items.reduce((sum, item) => sum + item.price * item.quantity, 0), "EUR")}
+```
+
+Diff, with `proseWrap` set to `"always"`
+
+```mdx title="example.mdx" del={1, 2} ins={3}
+Total: {formatCurrency(order.items.reduce((sum, item) => sum + item.price \*
+item.quantity, 0), "EUR")}
+Total: {formatCurrency(order.items.reduce((sum, item) => sum + item.price * item.quantity, 0), "EUR")}
+```
+
+#### Prettier can leave a JSX tag or an MDX expression alone on a line
+
+In MDX, a line that contains only JSX tags or MDX expressions is parsed as a block, not as part of a paragraph (see [interleaving](https://mdxjs.com/docs/what-is-mdx/#interleaving) in the MDX documentation).
+When Prettier wraps a paragraph with `proseWrap` set to `"always"`, it can move a tag or an expression to a line of its own.
+That turns the tag or the expression into a block, and splits the paragraph in two.
+
+Biome never leaves a JSX tag or an MDX expression alone on a line, so it stays inside the paragraph.
+If a tag or an expression doesn't fit at the end of a line, Biome moves it to the next line together with the word that comes before it.
+If a paragraph starts with a tag or an expression, Biome keeps it on the same line as the word that comes after it.
+As a result, a line can be longer than the configured `lineWidth`.
+
+In the following example, Biome moves `see` to the next line together with the two tags, and keeps `{lead}` on the same line as the long word after it.
+
+Input
+
+```mdx title="example.mdx"
+Two tags close this paragraph, see <A /> <B />
+
+{lead} unusually_long_identifier_that_cannot_fit_on_the_line
+```
+
+Diff, with `proseWrap` set to `"always"` and `lineWidth` set to `40`
+
+```mdx title="example.mdx" del={1, 2, 6, 7} ins={3, 4, 8}
+Two tags close this paragraph, see <A />
+<B />
+Two tags close this paragraph,
+see <A /> <B />
+
+{lead}
+unusually_long_identifier_that_cannot_fit_on_the_line
+{lead} unusually_long_identifier_that_cannot_fit_on_the_line
+```
+
+#### Prettier doesn't format JSX inside MDX paragraphs
+
+Prettier formats a JSX tag that stands on a line of its own, but it keeps a tag inside a paragraph as written.
+
+Biome also formats the JSX tags and MDX expressions inside a paragraph.
+It keeps each of them on one line, even when the line becomes longer than the configured `lineWidth`, because a line break inside a paragraph can change how MDX parses the document.
+When the code needs a line break, for example after a `//` comment, Biome keeps the tag or the expression as written.
+
+Input
+
+```mdx title="example.mdx"
+A short one: <Badge   color='green' /> and {  value  }.
+```
+
+Diff
+
+```mdx title="example.mdx" del={1} ins={2}
+A short one: <Badge   color='green' /> and { value }.
+A short one: <Badge color="green" /> and {value}.
+```
 
 ## Biome vs ESLint
 
@@ -41,19 +187,19 @@ For more in-depth information about language support, refer to [Prettier's docum
 
 ### Rules and compatibility
 
-Biome ships <NumberOfRules /> rules, most of them ported from ESLint and its popular plugins, such as `eslint-plugin-react`, `eslint-plugin-jsx-a11y`, `eslint-plugin-import`, and `eslint-plugin-unicorn`. You can find the origin of each Biome rule on the [Rule sources](/linter/rules-sources) page.
+Biome ships <NumberOfRules /> rules, most of them ported from ESLint and its popular plugins, such as `eslint-plugin-react`, `eslint-plugin-jsx-a11y`, `eslint-plugin-import`, and `eslint-plugin-unicorn`. You can find the origin of each Biome rule in the [rule sources](/linter/rules#rule-sources).
 
-Biome's lint rules are carefully curated by the team and follow a set of [rule pillars](/linter#rule-pillars) to improve the user experience. That means some rules have different names from their ESLint counterparts, support fewer options, or behave slightly differently, in favor of a more consistent experience across languages.
+The Biome team curates every lint rule, and each one follows the [rule pillars](/introduction/why-biome#informative-and-actionable). As a result, some rules have different names from their ESLint counterparts, support fewer options, or behave slightly differently, in favor of a more consistent experience across languages.
 
 Rule names use `camelCase` rather than ESLint's `kebab-case`, and Biome often chooses a different name to make a rule's intent clearer. For example, ESLint's `eqeqeq` is Biome's `noDoubleEquals`.
 
 :::tip[Migrate quickly]
-Run `biome migrate eslint` in your project to convert your ESLint configuration into a `biome.json` configuration file. See [Migrate from ESLint and Prettier](/installation/migrate-eslint-prettier) for details.
+Run `biome migrate eslint` in your project to convert your ESLint configuration into a `biome.json` configuration file. See [Migrate from other tools](/installation/migrate-from-other-tools#migrate-from-eslint) for details.
 :::
 
 ### Performance
 
-According to our [official benchmark](https://github.com/biomejs/benchmark#results), Biome lints about 15 times faster than ESLint.
+According to the [official benchmark](https://github.com/biomejs/benchmark#results), Biome lints about 15 times faster than ESLint.
 
 The performance difference is especially noticeable where linting speed gets in your way: diagnostics that keep up with you as you type, and CI jobs that lint the whole repository.
 
@@ -63,7 +209,7 @@ In a typical ESLint setup, you wire together a parser, the TypeScript plugin, fr
 
 Biome only needs `@biomejs/biome` and, optionally, a `biome.json` configuration file for finer control.
 
-ESLint has an ecosystem of JavaScript plugins that Biome cannot run. Biome's plugins are written in [GritQL](/linter/plugins), a pattern language that matches code and reports a diagnostic.
+ESLint has an ecosystem of JavaScript plugins that Biome cannot run. Instead, you write Biome plugins in [GritQL](/guides/plugins), a pattern language that matches code and reports a diagnostic, or in [JavaScript](/guides/plugins#create-a-javascript-plugin) with Biome's own plugin API.
 
 ### Type-aware linting
 
@@ -91,11 +237,11 @@ Part of the difference comes from a design choice. Biome's parser produces a [co
 
 ### Language support
 
-Oxlint is scoped as a linter for JavaScript and TypeScript only, while Biome also includes support for linting CSS, JSON, GraphQL, and HTML.
+Oxlint is scoped as a linter for JavaScript and TypeScript only, while Biome also lints CSS, SCSS, JSON, GraphQL, HTML, YAML, and Markdown.
 
 Oxfmt and Biome support a different set of languages out of the box. Oxfmt supports more languages overall, because it bundles Prettier for the languages it has not implemented natively yet. Biome implements every language it supports natively.
 
-For more in-depth information about language support, refer to [Oxfmt's language support](https://oxc.rs/docs/guide/usage/formatter/language-support.html) and [Biome's language support](/introduction/language-support) pages.
+See the [Oxfmt language support](https://oxc.rs/docs/guide/usage/formatter/language-support.html) and [Biome language support](/introduction/language-support) pages for details.
 
 ### Type-aware linting
 

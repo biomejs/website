@@ -37,11 +37,9 @@ import { Image } from "astro:assets";
 import "@/styles/_performance.css";
 import "@/styles/_installation.css";
 import "@/styles/_community.css";
-import Netlify from "@/components/Netlify.astro";
 import Sponsors from "@/components/Sponsors.astro";
 import LinterExample from "@/components/linter/example.md";
 import NumberOfRules from "@/components/generated/linter/NumberOfRules.astro";
-import AwardBanner from "@/components/AwardBanner.astro";
 import FeaturedUsers from "@/components/FeaturedUsers.astro";
 import PromoVideo from "@/components/PromoVideo.astro";
 
@@ -105,7 +103,7 @@ import PromoVideo from "@/components/PromoVideo.astro";
   <h2 class="head">Виправляйте проблеми, вивчайте найкращі практики</h2>
 
   **Biome - це [продуктивний лінтер](https://github.com/biomejs/biome/tree/main/benchmark#linting)** для _JavaScript_,
-  _TypeScript_, _JSX_, _JSON_, _HTML_, _CSS_, _SCSS_, _GraphQL_, _YAML_ та _Markdown_, який містить **[<NumberOfRules/> правил](/linter/)** з ESLint,
+  _TypeScript_, _JSX_, _JSON_, _HTML_, _CSS_, _SCSS_, _GraphQL_, _YAML_ та _Markdown_, який містить **[<NumberOfRules/> правил](/guides/linter)** з ESLint,
   TypeScript ESLint та [інших джерел](/linter/rules-sources/).
 
   **Biome видає детальні та контекстуалізовані діагностики**, які допомагають покращити ваш код та стати кращим
@@ -189,12 +187,9 @@ import PromoVideo from "@/components/PromoVideo.astro";
 
 </div>
 
-<AwardBanner />
-
 <FeaturedUsers/>
 
 <div class="community">
-  <div class="community-grid"></div>
   <h2 class="head">Спільнота</h2>
   <div class="community-connect">
     <div class="community-description">
@@ -225,5 +220,3 @@ import PromoVideo from "@/components/PromoVideo.astro";
 </div>
 
 <Sponsors title="Спонсори" />
-
-<Netlify />

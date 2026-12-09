@@ -6,11 +6,13 @@ const ProgressBar = ({
 	duration,
 	maxDuration,
 	color,
+	showTime,
 }: {
 	label: string;
 	duration: number;
 	maxDuration: number;
 	color: string;
+	showTime: boolean;
 }) => {
 	const [progress, setProgress] = useState(0);
 	// Calculate the relative progress based on maxDuration
@@ -43,15 +45,17 @@ const ProgressBar = ({
 
 	return (
 		<div className="prog-cont">
-			<span className="label">{label}</span>
+			<span className="progress-label">{label}</span>
 			<div className="progress-bar-container">
 				<div
-					className="bar"
+					className="progress-bar"
 					style={{ width: `${progress}%`, backgroundColor: `${color}` }}
 				>
-					<span className="time">
-						{((progress / maxRelativeProgress) * duration).toFixed(2)}s
-					</span>
+					{showTime && (
+						<span className="progress-time">
+							{((progress / maxRelativeProgress) * duration).toFixed(2)}s
+						</span>
+					)}
 				</div>
 			</div>
 		</div>
@@ -60,8 +64,10 @@ const ProgressBar = ({
 
 const ProgressBarContainer = ({
 	data,
+	showTime = true,
 }: {
 	data: Array<{ duration: number; label: string; color: string }>;
+	showTime?: boolean;
 }) => {
 	const maxDuration = data.reduce(
 		(max, { duration }) => Math.max(max, duration),
@@ -76,6 +82,7 @@ const ProgressBarContainer = ({
 					label={label}
 					maxDuration={maxDuration}
 					color={color}
+					showTime={showTime}
 					key={label}
 				/>
 			))}

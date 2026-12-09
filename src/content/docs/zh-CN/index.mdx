@@ -37,10 +37,8 @@ import { Image } from "astro:assets";
 import "@/styles/_performance.css";
 import "@/styles/_installation.css";
 import "@/styles/_community.css";
-import Netlify from "@/components/Netlify.astro";
 import Sponsors from "@/components/Sponsors.astro";
 import LinterExample from "@/components/linter/example.md";
-import AwardBanner from "@/components/AwardBanner.astro";
 import FeaturedUsers from "@/components/FeaturedUsers.astro"
 import NumberOfRules from "@/components/generated/linter/NumberOfRules.astro";
 import PromoVideo from "@/components/PromoVideo.astro";
@@ -101,7 +99,7 @@ import PromoVideo from "@/components/PromoVideo.astro";
 <div class="hero-code">
     <h2 class="head">修复错误，学习最佳实践</h2>
 
-    Biome 是一个适用于 _JavaScript_、_TypeScript_、_JSX_、_JSON_、_HTML_、_CSS_、_SCSS_、_GraphQL_、_YAML_ 和 _Markdown_ 的[**高性能 linter**](https://github.com/biomejs/biome/tree/main/benchmark#linting)，拥有来自 ESLint、typescript-eslint 以及[其它规则源](https://github.com/biomejs/biome/discussions/3)的[<NumberOfRules/> 条规则](/zh-cn/linter/)。
+    Biome 是一个适用于 _JavaScript_、_TypeScript_、_JSX_、_JSON_、_HTML_、_CSS_、_SCSS_、_GraphQL_、_YAML_ 和 _Markdown_ 的[**高性能 linter**](https://github.com/biomejs/biome/tree/main/benchmark#linting)，拥有来自 ESLint、typescript-eslint 以及[其它规则源](https://github.com/biomejs/biome/discussions/3)的[<NumberOfRules/> 条规则](/guides/linter)。
 
     **Biome 可以输出详细且上下文相结合的诊断信息**来帮助你改进你的代码，成为更优秀的程序员！
 
@@ -179,12 +177,9 @@ import PromoVideo from "@/components/PromoVideo.astro";
   </div>
 </div>
 
-<AwardBanner />
-
 <FeaturedUsers/>
 
 <div class="community">
-  <div class="community-grid"></div>
   <h2 class="head">社区</h2>
   <div class="community-connect">
     <div class="community-description">由我们的开源贡献者提供支持</div>
@@ -213,5 +208,3 @@ import PromoVideo from "@/components/PromoVideo.astro";
 </div>
 
 <Sponsors title="赞助商" />
-
-<Netlify />

@@ -1,0 +1,179 @@
+---
+title: Assist
+description: Sort imports, keys, and attributes automatically with Biome's assist actions.
+---
+
+import NumberOfRules from "@/components/generated/assist/NumberOfRules.astro";
+import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
+
+Assist actions tidy up your code, for example by sorting imports or the keys of an object. Unlike lint rules, they do not look for bugs or bad practices: every action comes with a fix, and the fix is safe to apply. Biome has <NumberOfRules /> assist actions.
+
+## Apply assist actions
+
+`biome check` reports code that an enabled action would change, and fails if it finds any. Add `--write` to apply the actions:
+
+<PackageManagerBiomeCommand command="check --write" />
+
+To apply only assist actions, without formatting or linting, disable the other tools for that run:
+
+<PackageManagerBiomeCommand command="check --write --formatter-enabled=false --linter-enabled=false" />
+
+To apply assist actions when you ask for them, without failing when they have not been applied, pass `--enforce-assist=false`:
+
+<PackageManagerBiomeCommand command="check --enforce-assist=false" />
+
+See the [CLI reference](/reference/cli#biome-check) for every option of the `check` command.
+
+:::tip[Apply actions on save]
+Assist actions work best in your editor, where they can run every time you save. To sort imports on save, see [Set up your editor](/configuration/editors).
+
+Other actions work the same way with their own code action, which you can find on the documentation page of each action, such as `source.action.useSortedKeys.biome` for [`useSortedKeys`](/assist/actions/use-sorted-keys).
+:::
+
+## Sort imports
+
+The most common assist action is [`organizeImports`](/assist/actions/organize-imports). It is enabled by default, and it:
+
+- Sorts imports and exports by how "far" their source is, from URLs and packages to relative paths.
+- Merges imports from the same module.
+- Sorts the names inside each import.
+
+```ts title="example.ts"
+// Before
+import { b, a } from "./utils";
+import fs from "node:fs";
+import { c } from "./utils";
+import React from "react";
+
+// After
+import fs from "node:fs";
+import React from "react";
+import { a, b, c } from "./utils";
+```
+
+Biome never moves an import past other code. Imports separated by another statement, or by a comment followed by a blank line, are sorted separately, but a blank line alone does not split them. To customize the order, for example to put your own packages in a separate group, see the options of [`organizeImports`](/assist/actions/organize-imports).
+
+## Configure assist actions
+
+Assist actions are configured under `assist.actions` in your `biome.json` file, grouped the same way they appear in the [list of assist actions](/assist/actions). All current actions belong to the `source` group.
+
+### Enable an action
+
+Some actions, like `organizeImports`, are enabled by default. Set an action to `"on"` to enable it:
+
+```json title="biome.json" ins={5}
+{
+  "assist": {
+    "actions": {
+      "source": {
+        "useSortedKeys": "on"
+      }
+    }
+  }
+}
+```
+
+### Disable an action
+
+Set an action to `"off"` to disable it:
+
+```json title="biome.json" ins={5}
+{
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "off"
+      }
+    }
+  }
+}
+```
+
+### Action options
+
+Some actions accept options. To set them, replace `"on"` with an object that has a `level` and an `options` field:
+
+```json title="biome.json"
+{
+  "assist": {
+    "actions": {
+      "source": {
+        "useSortedKeys": {
+          "level": "on",
+          "options": {
+            "sortOrder": "lexicographic"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+The documentation page of each action lists the options it supports.
+
+### Apply actions differently to some files
+
+To configure actions differently for some files, use [`overrides`](/configuration/configure-biome#use-different-settings-for-some-files). For example, a file that loads polyfills might need its imports to stay in their original order:
+
+```json title="biome.json"
+{
+  "overrides": [
+    {
+      "includes": ["src/polyfills.ts"],
+      "assist": {
+        "actions": {
+          "source": {
+            "organizeImports": "off"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+### Apply actions to only some files
+
+To skip files that you do not want changed, such as generated code, exclude them with [`assist.includes`](/reference/configuration#assistincludes):
+
+```json title="biome.json"
+{
+  "assist": {
+    "includes": ["**", "!**/generated/**"]
+  }
+}
+```
+
+The formatter and the linter still process these files. To exclude a file from every tool, use [`files.includes`](/reference/configuration#filesincludes) instead.
+
+### Disable assist actions
+
+If another tool already sorts your imports, such as an ESLint or Prettier plugin, and you want to keep it for now, disable assist actions with [`assist.enabled`](/reference/configuration#assistenabled):
+
+```json title="biome.json"
+{
+  "assist": {
+    "enabled": false
+  }
+}
+```
+
+Biome then stops applying assist actions, both in the CLI and in your editor, while the formatter and the linter keep working.
+
+## Skip an action in part of a file
+
+If an action should not apply to some code, such as an object whose keys are in a meaningful order, add a suppression comment above it:
+
+```js title="example.js" ins={1}
+// biome-ignore assist/source/useSortedKeys: keys follow the visual order
+const layout = { top: 0, right: 0, bottom: 0, left: 0 };
+```
+
+The [Suppressions](/guides/suppressions) guide covers every way to write these comments.
+
+## Coming from other tools
+
+Assist actions replace the rules that sort code in other tools, such as ESLint's `sort-imports` and `sort-keys`, or the import ordering rules of `eslint-plugin-import` and `eslint-plugin-perfectionist`. To find the action that replaces a rule you use, check the [action sources](/assist/actions#action-sources).
+
+When you switch, turn off the rule in your previous tool, so that the two tools do not reorder the same code in different ways.

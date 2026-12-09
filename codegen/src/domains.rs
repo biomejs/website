@@ -35,6 +35,12 @@ pub fn generate_domains() -> anyhow::Result<()> {
     writeln!(buffer, "title: Domains")?;
     writeln!(buffer, "description: List of available domains")?;
     writeln!(buffer, "---")?;
+    writeln!(buffer)?;
+    writeln!(
+        buffer,
+        "This page lists every domain in Biome. A domain groups the rules for a framework or tool, such as React or Vitest, so you can turn them on together. Biome enables a domain's recommended rules automatically when your project depends on it."
+    )?;
+    writeln!(buffer)?;
 
     domains.write_description(&mut buffer)?;
 
@@ -74,7 +80,7 @@ impl DocDomains {
             writeln!(buffer, "## {name}")?;
             writeln!(buffer, "{}", domain.as_description())?;
 
-            Self::write_activation(name.as_str(), rules.as_slice(), buffer)?;
+            Self::write_activation(name.as_str(), domain.as_str(), rules.as_slice(), buffer)?;
             Self::write_dependencies(domain, name.as_str(), buffer)?;
             Self::write_globals(domain, name.as_str(), buffer)?;
             Self::write_rules(rules.as_slice(), name.as_str(), buffer)?
@@ -136,15 +142,17 @@ impl DocDomains {
         Ok(())
     }
 
+    /// `config_key` is the domain name as written in `linter.domains`, e.g. `tanstackQuery`.
     fn write_activation(
         name: &str,
+        config_key: &str,
         rules: &[(String, RuleMetadata)],
         buffer: &mut Vec<u8>,
     ) -> anyhow::Result<()> {
         writeln!(buffer, "### {name} activation")?;
         let recommended = format_node(
             JsonFormatOptions::default().with_expand(Expand::Always),
-            make_config_json(Case::Lower.convert(name).as_str(), "recommended").syntax(),
+            make_config_json(config_key, "recommended").syntax(),
         )?
         .print()?;
 
@@ -168,7 +176,7 @@ impl DocDomains {
 
         let all = format_node(
             JsonFormatOptions::default().with_expand(Expand::Always),
-            make_config_json(Case::Lower.convert(name).as_str(), "all").syntax(),
+            make_config_json(config_key, "all").syntax(),
         )?
         .print()?;
 
@@ -179,7 +187,7 @@ impl DocDomains {
 
         let none = format_node(
             JsonFormatOptions::default().with_expand(Expand::Always),
-            make_config_json(Case::Lower.convert(name).as_str(), "none").syntax(),
+            make_config_json(config_key, "none").syntax(),
         )?
         .print()?;
 
