@@ -2632,6 +2632,22 @@ export function GET() {
 					},
 				],
 			},
+			GenericConstructorStyle: {
+				oneOf: [
+					{
+						description:
+							"Write type arguments on the constructor call: `const map = new Map<string, number>();`",
+						type: "string",
+						const: "constructor",
+					},
+					{
+						description:
+							"Write type arguments on the type annotation: `const map: Map<string, number> = new Map();`",
+						type: "string",
+						const: "typeAnnotation",
+					},
+				],
+			},
 			Glob: {
 				description:
 					"Matches case-sensitive paths with `/` separators. Supports `*` within a path segment,\nsegment-only `**`, brace alternatives such as `{js,ts}`, backslash escaping, and leading `!` or\n`!!` negation. Does not support `?`, character classes, nested brace alternatives, partial\nglobstars, or consecutive globstars.",
@@ -8308,6 +8324,24 @@ export function GET() {
 				type: "object",
 				additionalProperties: false,
 			},
+			NoUnknownAtRuleDescriptorConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithNoUnknownAtRuleDescriptorOptions" },
+				],
+			},
+			NoUnknownAtRuleDescriptorOptions: {
+				type: "object",
+				properties: {
+					allow: {
+						description:
+							"Descriptor names to allow in any at-rule (case-insensitive).",
+						type: ["array", "null"],
+						items: { type: "string" },
+					},
+				},
+				additionalProperties: false,
+			},
 			NoUnknownAtRulesConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -8572,6 +8606,16 @@ export function GET() {
 				],
 			},
 			NoUnsafeIframeSandboxOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
+			NoUnsafeMemberAccessConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithNoUnsafeMemberAccessOptions" },
+				],
+			},
+			NoUnsafeMemberAccessOptions: {
 				type: "object",
 				additionalProperties: false,
 			},
@@ -11423,6 +11467,14 @@ export function GET() {
 							{ type: "null" },
 						],
 					},
+					noUnknownAtRuleDescriptor: {
+						description:
+							"Disallow unknown descriptors in at-rules.\nSee https://biomejs.dev/linter/rules/no-unknown-at-rule-descriptor",
+						anyOf: [
+							{ $ref: "#/$defs/NoUnknownAtRuleDescriptorConfiguration" },
+							{ type: "null" },
+						],
+					},
 					noUnmodifiedLoopCondition: {
 						description:
 							"Disallow loop conditions whose variables are never modified in the loop.\nSee https://biomejs.dev/linter/rules/no-unmodified-loop-condition",
@@ -11468,6 +11520,14 @@ export function GET() {
 							"Disallow allow-scripts together with allow-same-origin in an iframe sandbox.\nSee https://biomejs.dev/linter/rules/no-unsafe-iframe-sandbox",
 						anyOf: [
 							{ $ref: "#/$defs/NoUnsafeIframeSandboxConfiguration" },
+							{ type: "null" },
+						],
+					},
+					noUnsafeMemberAccess: {
+						description:
+							"Disallow accessing members of a value typed as any.\nSee https://biomejs.dev/linter/rules/no-unsafe-member-access",
+						anyOf: [
+							{ $ref: "#/$defs/NoUnsafeMemberAccessConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -12253,6 +12313,14 @@ export function GET() {
 							{ type: "null" },
 						],
 					},
+					useAwaitInsteadOfThen: {
+						description:
+							"Require await instead of .then(), .catch(), and .finally() to read promise results.\nSee https://biomejs.dev/linter/rules/use-await-instead-of-then",
+						anyOf: [
+							{ $ref: "#/$defs/UseAwaitInsteadOfThenConfiguration" },
+							{ type: "null" },
+						],
+					},
 					useAwaitThenable: {
 						description:
 							"Enforce that await is only used on Promise values.\nSee https://biomejs.dev/linter/rules/use-await-thenable",
@@ -12378,6 +12446,14 @@ export function GET() {
 							"Enforce consistent use of function declarations or expressions assigned to variables.\nSee https://biomejs.dev/linter/rules/use-consistent-function-style",
 						anyOf: [
 							{ $ref: "#/$defs/UseConsistentFunctionStyleConfiguration" },
+							{ type: "null" },
+						],
+					},
+					useConsistentGenericConstructors: {
+						description:
+							"Require the type arguments of a constructor call to be written in a consistent place.\nSee https://biomejs.dev/linter/rules/use-consistent-generic-constructors",
+						anyOf: [
+							{ $ref: "#/$defs/UseConsistentGenericConstructorsConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -12773,6 +12849,22 @@ export function GET() {
 							{ type: "null" },
 						],
 					},
+					usePackageJsonValidOs: {
+						description:
+							"Require the os field in package.json to be a valid list of operating systems.\nSee https://biomejs.dev/linter/rules/use-package-json-valid-os",
+						anyOf: [
+							{ $ref: "#/$defs/UsePackageJsonValidOsConfiguration" },
+							{ type: "null" },
+						],
+					},
+					usePromiseParamNames: {
+						description:
+							"Enforce standard names for the parameters of the function passed to new Promise().\nSee https://biomejs.dev/linter/rules/use-promise-param-names",
+						anyOf: [
+							{ $ref: "#/$defs/UsePromiseParamNamesConfiguration" },
+							{ type: "null" },
+						],
+					},
 					usePromiseRejectErrors: {
 						description:
 							"Require Error objects as Promise rejection reasons.\nSee https://biomejs.dev/linter/rules/use-promise-reject-errors",
@@ -12817,11 +12909,27 @@ export function GET() {
 							{ type: "null" },
 						],
 					},
+					useRegexIgnoreCase: {
+						description:
+							"Require the i flag when it makes a regular expression simpler.\nSee https://biomejs.dev/linter/rules/use-regex-ignore-case",
+						anyOf: [
+							{ $ref: "#/$defs/UseRegexIgnoreCaseConfiguration" },
+							{ type: "null" },
+						],
+					},
 					useRegexpExec: {
 						description:
 							"Enforce RegExp#exec over String#match if no global flag is provided.\nSee https://biomejs.dev/linter/rules/use-regexp-exec",
 						anyOf: [
 							{ $ref: "#/$defs/UseRegexpExecConfiguration" },
+							{ type: "null" },
+						],
+					},
+					useSetHas: {
+						description:
+							"Prefer a Set and its has() method over an array and its includes() method when checking whether a value is present.\nSee https://biomejs.dev/linter/rules/use-set-has",
+						anyOf: [
+							{ $ref: "#/$defs/UseSetHasConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -14343,6 +14451,7 @@ export function GET() {
 					biomePlugin: { $ref: "#/$defs/RuleDomainValue" },
 					convex: { $ref: "#/$defs/RuleDomainValue" },
 					drizzle: { $ref: "#/$defs/RuleDomainValue" },
+					github: { $ref: "#/$defs/RuleDomainValue" },
 					next: { $ref: "#/$defs/RuleDomainValue" },
 					playwright: { $ref: "#/$defs/RuleDomainValue" },
 					project: { $ref: "#/$defs/RuleDomainValue" },
@@ -18458,6 +18567,15 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
+			RuleWithNoUnknownAtRuleDescriptorOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/NoUnknownAtRuleDescriptorOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
 			RuleWithNoUnknownAtRulesOptions: {
 				type: "object",
 				properties: {
@@ -18676,6 +18794,15 @@ export function GET() {
 				properties: {
 					level: { $ref: "#/$defs/RulePlainConfiguration" },
 					options: { $ref: "#/$defs/NoUnsafeIframeSandboxOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithNoUnsafeMemberAccessOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/NoUnsafeMemberAccessOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -20461,6 +20588,15 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
+			RuleWithUseAwaitInsteadOfThenOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseAwaitInsteadOfThenOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
 			RuleWithUseAwaitOptions: {
 				type: "object",
 				properties: {
@@ -20805,6 +20941,20 @@ export function GET() {
 				properties: {
 					level: { $ref: "#/$defs/RulePlainConfiguration" },
 					options: { $ref: "#/$defs/UseConsistentFunctionStyleOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithUseConsistentGenericConstructorsOptions: {
+				type: "object",
+				properties: {
+					fix: {
+						description:
+							"Controls the applicability of the rule's fix. `none` suppresses the fix, while `safe` and `unsafe` reclassify its applicability. This setting does not change the fix itself.",
+						anyOf: [{ $ref: "#/$defs/FixKind" }, { type: "null" }],
+					},
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseConsistentGenericConstructorsOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -22249,6 +22399,15 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
+			RuleWithUsePackageJsonValidOsOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UsePackageJsonValidOsOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
 			RuleWithUseParseIntRadixOptions: {
 				type: "object",
 				properties: {
@@ -22270,6 +22429,15 @@ export function GET() {
 					options: {
 						$ref: "#/$defs/UsePlaywrightValidDescribeCallbackOptions",
 					},
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithUsePromiseParamNamesOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UsePromiseParamNamesOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -22424,6 +22592,20 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
+			RuleWithUseRegexIgnoreCaseOptions: {
+				type: "object",
+				properties: {
+					fix: {
+						description:
+							"Controls the applicability of the rule's fix. `none` suppresses the fix, while `safe` and `unsafe` reclassify its applicability. This setting does not change the fix itself.",
+						anyOf: [{ $ref: "#/$defs/FixKind" }, { type: "null" }],
+					},
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseRegexIgnoreCaseOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
 			RuleWithUseRegexLiteralsOptions: {
 				type: "object",
 				properties: {
@@ -22503,6 +22685,20 @@ export function GET() {
 				properties: {
 					level: { $ref: "#/$defs/RulePlainConfiguration" },
 					options: { $ref: "#/$defs/UseSemanticElementsOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithUseSetHasOptions: {
+				type: "object",
+				properties: {
+					fix: {
+						description:
+							"Controls the applicability of the rule's fix. `none` suppresses the fix, while `safe` and `unsafe` reclassify its applicability. This setting does not change the fix itself.",
+						anyOf: [{ $ref: "#/$defs/FixKind" }, { type: "null" }],
+					},
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseSetHasOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -26812,6 +27008,16 @@ export function GET() {
 					{ $ref: "#/$defs/RuleWithUseAwaitOptions" },
 				],
 			},
+			UseAwaitInsteadOfThenConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseAwaitInsteadOfThenOptions" },
+				],
+			},
+			UseAwaitInsteadOfThenOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
 			UseAwaitOptions: { type: "object", additionalProperties: false },
 			UseAwaitThenableConfiguration: {
 				oneOf: [
@@ -27267,6 +27473,26 @@ export function GET() {
 						description:
 							'The function style to enforce. Default: `"expression"`.',
 						anyOf: [{ $ref: "#/$defs/FunctionStyle" }, { type: "null" }],
+					},
+				},
+				additionalProperties: false,
+			},
+			UseConsistentGenericConstructorsConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseConsistentGenericConstructorsOptions" },
+				],
+			},
+			UseConsistentGenericConstructorsOptions: {
+				type: "object",
+				properties: {
+					style: {
+						description:
+							"Where the type arguments of a constructor call must be written.",
+						anyOf: [
+							{ $ref: "#/$defs/GenericConstructorStyle" },
+							{ type: "null" },
+						],
 					},
 				},
 				additionalProperties: false,
@@ -28927,6 +29153,16 @@ export function GET() {
 				type: "object",
 				additionalProperties: false,
 			},
+			UsePackageJsonValidOsConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUsePackageJsonValidOsOptions" },
+				],
+			},
+			UsePackageJsonValidOsOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
 			UseParseIntRadixConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -28945,6 +29181,30 @@ export function GET() {
 			},
 			UsePlaywrightValidDescribeCallbackOptions: {
 				type: "object",
+				additionalProperties: false,
+			},
+			UsePromiseParamNamesConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUsePromiseParamNamesOptions" },
+				],
+			},
+			UsePromiseParamNamesOptions: {
+				type: "object",
+				properties: {
+					rejectNames: {
+						description:
+							'Names allowed for the second parameter of the function passed to `new Promise()`.\nEach name is also allowed with a leading underscore.\n\nDefault: `["reject"]`',
+						type: ["array", "null"],
+						items: { type: "string" },
+					},
+					resolveNames: {
+						description:
+							'Names allowed for the first parameter of the function passed to `new Promise()`.\nEach name is also allowed with a leading underscore.\n\nDefault: `["resolve"]`',
+						type: ["array", "null"],
+						items: { type: "string" },
+					},
+				},
 				additionalProperties: false,
 			},
 			UsePromiseRejectErrorsConfiguration: {
@@ -29127,6 +29387,16 @@ export function GET() {
 				type: "object",
 				additionalProperties: false,
 			},
+			UseRegexIgnoreCaseConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseRegexIgnoreCaseOptions" },
+				],
+			},
+			UseRegexIgnoreCaseOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
 			UseRegexLiteralsConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -29199,6 +29469,25 @@ export function GET() {
 			},
 			UseSemanticElementsOptions: {
 				type: "object",
+				additionalProperties: false,
+			},
+			UseSetHasConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseSetHasOptions" },
+				],
+			},
+			UseSetHasOptions: {
+				type: "object",
+				properties: {
+					minimumItems: {
+						description:
+							"The smallest number of items an array must have before the rule reports it (default: 0).\n\nWhen this is greater than `0`, the rule only reports arrays whose number of items is\nwritten directly in the code, such as `[1, 2, 3]`, `Array.of(1, 2, 3)`, or `new Array(3)`.",
+						type: ["integer", "null"],
+						format: "uint32",
+						minimum: 0,
+					},
+				},
 				additionalProperties: false,
 			},
 			UseSetMethodsConfiguration: {
