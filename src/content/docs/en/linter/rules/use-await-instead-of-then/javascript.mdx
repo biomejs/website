@@ -1,0 +1,121 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: useAwaitInsteadOfThen (JavaScript)
+description: JavaScript (and super languages) documentation for useAwaitInsteadOfThen
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/use-await-instead-of-then/javascript/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/useAwaitInsteadOfThen`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**information**](/reference/diagnostics#information).
+- Sources: 
+  - Inspired from [`promise/prefer-await-to-then`](https://github.com/eslint-community/eslint-plugin-promise/blob/main/docs/rules/prefer-await-to-then.md)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"useAwaitInsteadOfThen": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Require `await` instead of `.then()`, `.catch()`, and `.finally()` to read promise results.
+
+Code that uses `await` reads from top to bottom, like code that doesn't wait for anything.
+Chains of `.then()`, `.catch()`, and `.finally()` callbacks split the same logic across
+several functions, which makes it harder to follow and to share variables between steps.
+
+Inside a function, use `await` to get the value of a promise, and use
+`try`/`catch`/`finally` to handle errors and cleanup.
+
+## Examples
+
+### Invalid
+
+```js
+function example() {
+    return myPromise.then(doSomethingSync);
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:2:22 <a href=\"https://biomejs.dev/linter/rules/use-await-instead-of-then\">lint/nursery/useAwaitInsteadOfThen</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This promise is handled with </span><span style=\"color: lightgreen;\"><strong>.then()</strong></span><span style=\"color: lightgreen;\"> instead of </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />    <strong>1 │ </strong>function example() &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    return myPromise.then(doSomethingSync);<br />   <strong>   │ </strong>                     <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>&#125;<br />    <strong>4 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Callbacks split the logic across several functions, which makes the code harder to follow than code that uses </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\"> in an </span><span style=\"color: lightgreen;\"><strong>async</strong></span><span style=\"color: lightgreen;\"> function, and </span><span style=\"color: lightgreen;\"><strong>try</strong></span><span style=\"color: lightgreen;\">/</span><span style=\"color: lightgreen;\"><strong>catch</strong></span><span style=\"color: lightgreen;\">/</span><span style=\"color: lightgreen;\"><strong>finally</strong></span><span style=\"color: lightgreen;\"> to handle errors and cleanup.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+function example() {
+    return myPromise.catch(handleError);
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:2:22 <a href=\"https://biomejs.dev/linter/rules/use-await-instead-of-then\">lint/nursery/useAwaitInsteadOfThen</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This promise is handled with </span><span style=\"color: lightgreen;\"><strong>.catch()</strong></span><span style=\"color: lightgreen;\"> instead of </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />    <strong>1 │ </strong>function example() &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    return myPromise.catch(handleError);<br />   <strong>   │ </strong>                     <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>&#125;<br />    <strong>4 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Callbacks split the logic across several functions, which makes the code harder to follow than code that uses </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\"> in an </span><span style=\"color: lightgreen;\"><strong>async</strong></span><span style=\"color: lightgreen;\"> function, and </span><span style=\"color: lightgreen;\"><strong>try</strong></span><span style=\"color: lightgreen;\">/</span><span style=\"color: lightgreen;\"><strong>catch</strong></span><span style=\"color: lightgreen;\">/</span><span style=\"color: lightgreen;\"><strong>finally</strong></span><span style=\"color: lightgreen;\"> to handle errors and cleanup.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+function example() {
+    return myPromise.finally(cleanup);
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:2:22 <a href=\"https://biomejs.dev/linter/rules/use-await-instead-of-then\">lint/nursery/useAwaitInsteadOfThen</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This promise is handled with </span><span style=\"color: lightgreen;\"><strong>.finally()</strong></span><span style=\"color: lightgreen;\"> instead of </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />    <strong>1 │ </strong>function example() &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    return myPromise.finally(cleanup);<br />   <strong>   │ </strong>                     <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>&#125;<br />    <strong>4 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Callbacks split the logic across several functions, which makes the code harder to follow than code that uses </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\"> in an </span><span style=\"color: lightgreen;\"><strong>async</strong></span><span style=\"color: lightgreen;\"> function, and </span><span style=\"color: lightgreen;\"><strong>try</strong></span><span style=\"color: lightgreen;\">/</span><span style=\"color: lightgreen;\"><strong>catch</strong></span><span style=\"color: lightgreen;\">/</span><span style=\"color: lightgreen;\"><strong>finally</strong></span><span style=\"color: lightgreen;\"> to handle errors and cleanup.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+async function example() {
+    await myPromise.then(doSomethingSync);
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:2:21 <a href=\"https://biomejs.dev/linter/rules/use-await-instead-of-then\">lint/nursery/useAwaitInsteadOfThen</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This promise is handled with </span><span style=\"color: lightgreen;\"><strong>.then()</strong></span><span style=\"color: lightgreen;\"> instead of </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />    <strong>1 │ </strong>async function example() &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    await myPromise.then(doSomethingSync);<br />   <strong>   │ </strong>                    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>&#125;<br />    <strong>4 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Callbacks split the logic across several functions, which makes the code harder to follow than code that uses </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Use </span><span style=\"color: lightgreen;\"><strong>await</strong></span><span style=\"color: lightgreen;\"> in an </span><span style=\"color: lightgreen;\"><strong>async</strong></span><span style=\"color: lightgreen;\"> function, and </span><span style=\"color: lightgreen;\"><strong>try</strong></span><span style=\"color: lightgreen;\">/</span><span style=\"color: lightgreen;\"><strong>catch</strong></span><span style=\"color: lightgreen;\">/</span><span style=\"color: lightgreen;\"><strong>finally</strong></span><span style=\"color: lightgreen;\"> to handle errors and cleanup.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+async function example() {
+    let value = await myPromise;
+    value = doSomethingSync(value);
+    return doSomethingElseAsync(value);
+}
+
+async function exampleTwo() {
+    try {
+        let value = await myPromise;
+        value = doSomethingSync(value);
+        return await doSomethingElseAsync(value);
+    } catch (error) {
+        handleError(error);
+    } finally {
+        cleanup();
+    }
+}
+
+function isThenable(value) {
+    return value && typeof value.then === "function";
+}
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/use_await_instead_of_then.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/useAwaitInsteadOfThen)
+- <RulePlaygroundLink rule="useAwaitInsteadOfThen" category="lint" language="js" code={"function example() {\n    return myPromise.then(doSomethingSync);\n}\n"} />
+

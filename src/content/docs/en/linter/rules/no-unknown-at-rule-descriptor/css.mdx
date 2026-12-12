@@ -1,0 +1,138 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noUnknownAtRuleDescriptor (CSS)
+description: CSS documentation for noUnknownAtRuleDescriptor
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="css" languages={[{"id":"css","label":"CSS","href":"/linter/rules/no-unknown-at-rule-descriptor/css/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/noUnknownAtRuleDescriptor`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**error**](/reference/diagnostics#error).
+- Sources: 
+  - Inspired from [`at-rule-descriptor-no-unknown`](https://github.com/stylelint/stylelint/blob/main/lib/rules/at-rule-descriptor-no-unknown/README.md)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noUnknownAtRuleDescriptor": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow unknown descriptors in at-rules.
+
+Some at-rules, such as `@font-face` and `@property`, contain descriptors instead of
+properties. A descriptor looks like a property, but each at-rule accepts only the
+descriptors defined for it. Browsers ignore a descriptor they do not know, so it has no
+effect. An unknown descriptor is often a typo, or a descriptor that belongs to another
+at-rule.
+
+## Examples
+
+### Invalid
+
+```css
+@font-face {
+  font-famliy: "Example";
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.css:2:3 <a href=\"https://biomejs.dev/linter/rules/no-unknown-at-rule-descriptor\">lint/nursery/noUnknownAtRuleDescriptor</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Tomato;\">✖</span></strong> <span style=\"color: Tomato;\">Unknown descriptor </span><span style=\"color: Tomato;\"><strong>font-famliy</strong></span><span style=\"color: Tomato;\"> in the </span><span style=\"color: Tomato;\"><strong>@font-face</strong></span><span style=\"color: Tomato;\"> at-rule.</span><br />  <br />    <strong>1 │ </strong>@font-face &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>  font-famliy: &quot;Example&quot;;<br />   <strong>   │ </strong>  <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>&#125;<br />    <strong>4 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Browsers ignore descriptors that the at-rule does not define, so this declaration has no effect.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Fix the descriptor name if it is a typo, or remove the declaration.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+`system` is a descriptor of `@counter-style`, not of `@property`.
+
+```css
+@property --size {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+  system: cyclic;
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.css:5:3 <a href=\"https://biomejs.dev/linter/rules/no-unknown-at-rule-descriptor\">lint/nursery/noUnknownAtRuleDescriptor</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Tomato;\">✖</span></strong> <span style=\"color: Tomato;\">Unknown descriptor </span><span style=\"color: Tomato;\"><strong>system</strong></span><span style=\"color: Tomato;\"> in the </span><span style=\"color: Tomato;\"><strong>@property</strong></span><span style=\"color: Tomato;\"> at-rule.</span><br />  <br />    <strong>3 │ </strong>  inherits: false;<br />    <strong>4 │ </strong>  initial-value: 0px;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>5 │ </strong>  system: cyclic;<br />   <strong>   │ </strong>  <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>6 │ </strong>&#125;<br />    <strong>7 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Browsers ignore descriptors that the at-rule does not define, so this declaration has no effect.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Fix the descriptor name if it is a typo, or remove the declaration.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```css
+@font-face {
+  font-family: "Example";
+  src: url("example.woff2") format("woff2");
+}
+
+@counter-style stars {
+  system: cyclic;
+  symbols: "*";
+  suffix: " ";
+}
+```
+
+## Options
+
+### `allow`
+
+Type: `string[]`
+
+Default: `[]`
+
+Descriptor names to accept in every at-rule, without regard to letter case. Use this for
+descriptors that a browser or tool supports but that this rule does not know yet.
+
+```json title='biome.json'
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noUnknownAtRuleDescriptor": {
+					"level": "on",
+					"options": {
+						"allow": [
+							"font-loading-hint"
+						]
+					}
+				}
+			}
+		}
+	}
+}
+
+```
+
+#### Valid
+
+```css
+@font-face {
+  font-family: "Example";
+  font-loading-hint: eager;
+}
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_css_analyze/src/lint/nursery/no_unknown_at_rule_descriptor.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_css_analyze/tests/specs/nursery/noUnknownAtRuleDescriptor)
+- <RulePlaygroundLink rule="noUnknownAtRuleDescriptor" category="lint" language="css" code={"@font-face {\n  font-famliy: \"Example\";\n}\n"} />
+
