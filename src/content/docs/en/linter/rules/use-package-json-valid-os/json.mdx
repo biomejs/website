@@ -1,0 +1,109 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: usePackageJsonValidOs (JSON)
+description: JSON (and super languages) documentation for usePackageJsonValidOs
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="json" languages={[{"id":"json","label":"JSON (and super languages)","href":"/linter/rules/use-package-json-valid-os/json/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/usePackageJsonValidOs`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- Sources: 
+  - Same as [`package-json/valid-os`](https://eslint-plugin-package-json.dev/rules/valid-properties/valid-os)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"usePackageJsonValidOs": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Require the `os` field in `package.json` to be a valid list of operating systems.
+
+The `os` field lists the operating systems that a package can run on, such as `linux` or
+`win32`. Package managers compare the field with the operating system of the machine to
+decide whether the package can be installed there. A value that isn't an operating system
+never matches, so the package may be installed on, or refused by, the wrong machines.
+
+## Examples
+
+### Invalid
+
+The value of the `os` field must be an array:
+
+```json title='package.json'
+{
+    "os": "linux"
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\"><a href=\"file:///package.json\">/package.json</a>:2:11 <a href=\"https://biomejs.dev/linter/rules/use-package-json-valid-os\">lint/nursery/usePackageJsonValidOs</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The value of the </span><span style=\"color: Orange;\"><strong>os</strong></span><span style=\"color: Orange;\"> field isn't an array.</span><br />  <br />    <strong>1 │ </strong>&#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    &quot;os&quot;: &quot;linux&quot;<br />   <strong>   │ </strong>          <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>&#125;<br />    <strong>4 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Package managers expect a list of the operating systems that the package supports. They compare the list with the operating system of the machine to decide whether the package can be installed there.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">List the supported operating systems in an array, for example </span><span style=\"color: lightgreen;\"><strong>[&quot;darwin&quot;, &quot;linux&quot;]</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+Every entry must be a string:
+
+```json title='package.json'
+{
+    "os": ["linux", 32]
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\"><a href=\"file:///package.json\">/package.json</a>:2:21 <a href=\"https://biomejs.dev/linter/rules/use-package-json-valid-os\">lint/nursery/usePackageJsonValidOs</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This entry of the </span><span style=\"color: Orange;\"><strong>os</strong></span><span style=\"color: Orange;\"> field isn't a string.</span><br />  <br />    <strong>1 │ </strong>&#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    &quot;os&quot;: [&quot;linux&quot;, 32]<br />   <strong>   │ </strong>                    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>&#125;<br />    <strong>4 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Package managers compare each entry with the operating system of the machine to decide whether the package can be installed there. An entry that isn't an operating system never matches, so the package may be installed on, or refused by, the wrong machines.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Replace the entry with one of the following operating systems, in quotes. To exclude an operating system instead, add </span><span style=\"color: lightgreen;\"><strong>!</strong></span><span style=\"color: lightgreen;\"> before its name.</span><br />  <br />  - aix<br />  - android<br />  - darwin<br />  - freebsd<br />  - linux<br />  - openbsd<br />  - sunos<br />  - win32<br />  <br /></code></pre>"} />
+
+An entry can't be empty or contain only spaces:
+
+```json title='package.json'
+{
+    "os": ["linux", ""]
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\"><a href=\"file:///package.json\">/package.json</a>:2:21 <a href=\"https://biomejs.dev/linter/rules/use-package-json-valid-os\">lint/nursery/usePackageJsonValidOs</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This entry of the </span><span style=\"color: Orange;\"><strong>os</strong></span><span style=\"color: Orange;\"> field is empty or contains only spaces.</span><br />  <br />    <strong>1 │ </strong>&#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    &quot;os&quot;: [&quot;linux&quot;, &quot;&quot;]<br />   <strong>   │ </strong>                    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>&#125;<br />    <strong>4 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Package managers compare each entry with the operating system of the machine to decide whether the package can be installed there. An entry that isn't an operating system never matches, so the package may be installed on, or refused by, the wrong machines.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Replace the entry with one of the following operating systems, in quotes. To exclude an operating system instead, add </span><span style=\"color: lightgreen;\"><strong>!</strong></span><span style=\"color: lightgreen;\"> before its name.</span><br />  <br />  - aix<br />  - android<br />  - darwin<br />  - freebsd<br />  - linux<br />  - openbsd<br />  - sunos<br />  - win32<br />  <br /></code></pre>"} />
+
+Every entry must be a known operating system:
+
+```json title='package.json'
+{
+    "os": ["windows"]
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\"><a href=\"file:///package.json\">/package.json</a>:2:12 <a href=\"https://biomejs.dev/linter/rules/use-package-json-valid-os\">lint/nursery/usePackageJsonValidOs</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This entry of the </span><span style=\"color: Orange;\"><strong>os</strong></span><span style=\"color: Orange;\"> field isn't a known operating system.</span><br />  <br />    <strong>1 │ </strong>&#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>    &quot;os&quot;: [&quot;windows&quot;]<br />   <strong>   │ </strong>           <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>3 │ </strong>&#125;<br />    <strong>4 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Package managers compare each entry with the operating system of the machine to decide whether the package can be installed there. An entry that isn't an operating system never matches, so the package may be installed on, or refused by, the wrong machines.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Replace the entry with one of the following operating systems, in quotes. To exclude an operating system instead, add </span><span style=\"color: lightgreen;\"><strong>!</strong></span><span style=\"color: lightgreen;\"> before its name.</span><br />  <br />  - aix<br />  - android<br />  - darwin<br />  - freebsd<br />  - linux<br />  - openbsd<br />  - sunos<br />  - win32<br />  <br /></code></pre>"} />
+
+### Valid
+
+```json title='package.json'
+{
+    "os": ["darwin", "linux", "!win32"]
+}
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_json_analyze/src/lint/nursery/use_package_json_valid_os.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_json_analyze/tests/specs/nursery/usePackageJsonValidOs)
+- <RulePlaygroundLink rule="usePackageJsonValidOs" category="lint" language="json" code={"{\n    \"os\": \"linux\"\n}\n"} />
+

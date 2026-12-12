@@ -1,0 +1,187 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: usePromiseParamNames (JavaScript)
+description: JavaScript (and super languages) documentation for usePromiseParamNames
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/use-promise-param-names/javascript/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/usePromiseParamNames`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- Sources: 
+  - Same as [`promise/param-names`](https://github.com/eslint-community/eslint-plugin-promise/blob/main/docs/rules/param-names.md)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"usePromiseParamNames": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Enforce standard names for the parameters of the function passed to `new Promise()`.
+
+When you create a Promise with `new Promise()`, you pass it a function called the _executor_.
+The executor receives two functions as parameters: the first one completes the Promise with a value,
+and the second one fails it with an error.
+
+Naming these parameters `resolve` and `reject`, in this order, makes it clear what each one does.
+Other names, or the same names in the wrong order, make it easy to call the wrong function by mistake.
+
+A leading underscore is allowed, such as `_resolve`, to mark a parameter that isn't used.
+
+## Examples
+
+### Invalid
+
+```js
+new Promise((reject) => {});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:14 <a href=\"https://biomejs.dev/linter/rules/use-promise-param-names\">lint/nursery/usePromiseParamNames</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The first parameter of the function passed to </span><span style=\"color: Orange;\"><strong>new Promise()</strong></span><span style=\"color: Orange;\"> is named </span><span style=\"color: Orange;\"><strong>reject</strong></span><span style=\"color: Orange;\">.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>new Promise((reject) =&gt; &#123;&#125;);<br />   <strong>   │ </strong>             <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This parameter completes the Promise with a value. A standard name makes it clear which function does what, and helps avoid calling the wrong one.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Rename this parameter to </span><span style=\"color: lightgreen;\"><strong>resolve</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+new Promise(function (resolve, fail) {});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:32 <a href=\"https://biomejs.dev/linter/rules/use-promise-param-names\">lint/nursery/usePromiseParamNames</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The second parameter of the function passed to </span><span style=\"color: Orange;\"><strong>new Promise()</strong></span><span style=\"color: Orange;\"> is named </span><span style=\"color: Orange;\"><strong>fail</strong></span><span style=\"color: Orange;\">.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>new Promise(function (resolve, fail) &#123;&#125;);<br />   <strong>   │ </strong>                               <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This parameter fails the Promise with an error. A standard name makes it clear which function does what, and helps avoid calling the wrong one.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Rename this parameter to </span><span style=\"color: lightgreen;\"><strong>reject</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```js
+new Promise((_, reject) => {});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:14 <a href=\"https://biomejs.dev/linter/rules/use-promise-param-names\">lint/nursery/usePromiseParamNames</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The first parameter of the function passed to </span><span style=\"color: Orange;\"><strong>new Promise()</strong></span><span style=\"color: Orange;\"> is named </span><span style=\"color: Orange;\"><strong>&#95;</strong></span><span style=\"color: Orange;\">.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>new Promise((&#95;, reject) =&gt; &#123;&#125;);<br />   <strong>   │ </strong>             <strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This parameter completes the Promise with a value. A standard name makes it clear which function does what, and helps avoid calling the wrong one.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Rename this parameter to </span><span style=\"color: lightgreen;\"><strong>resolve</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```js
+new Promise((resolve) => {});
+new Promise((resolve, reject) => {});
+new Promise(function (_resolve, _reject) {});
+```
+
+## Options
+
+### `resolveNames`
+
+Type: `string[]`
+
+Default: `["resolve"]`
+
+The names allowed for the first parameter.
+Each name is also allowed with a leading underscore.
+An empty list allows any name.
+
+```json title='biome.json'
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"usePromiseParamNames": {
+					"level": "on",
+					"options": {
+						"resolveNames": [
+							"resolve",
+							"ok"
+						]
+					}
+				}
+			}
+		}
+	}
+}
+
+```
+
+#### Invalid
+
+```js
+new Promise((done) => {});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:14 <a href=\"https://biomejs.dev/linter/rules/use-promise-param-names\">lint/nursery/usePromiseParamNames</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The first parameter of the function passed to </span><span style=\"color: Orange;\"><strong>new Promise()</strong></span><span style=\"color: Orange;\"> is named </span><span style=\"color: Orange;\"><strong>done</strong></span><span style=\"color: Orange;\">.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>new Promise((done) =&gt; &#123;&#125;);<br />   <strong>   │ </strong>             <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This parameter completes the Promise with a value. A standard name makes it clear which function does what, and helps avoid calling the wrong one.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Rename this parameter to </span><span style=\"color: lightgreen;\"><strong>resolve</strong></span><span style=\"color: lightgreen;\"> or </span><span style=\"color: lightgreen;\"><strong>ok</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+#### Valid
+
+```js
+new Promise((ok) => {});
+new Promise((resolve) => {});
+```
+
+### `rejectNames`
+
+Type: `string[]`
+
+Default: `["reject"]`
+
+The names allowed for the second parameter.
+Each name is also allowed with a leading underscore.
+An empty list allows any name.
+
+```json title='biome.json'
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"usePromiseParamNames": {
+					"level": "on",
+					"options": {
+						"rejectNames": [
+							"fail"
+						]
+					}
+				}
+			}
+		}
+	}
+}
+
+```
+
+#### Invalid
+
+```js
+new Promise((resolve, reject) => {});
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.js:1:23 <a href=\"https://biomejs.dev/linter/rules/use-promise-param-names\">lint/nursery/usePromiseParamNames</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">The second parameter of the function passed to </span><span style=\"color: Orange;\"><strong>new Promise()</strong></span><span style=\"color: Orange;\"> is named </span><span style=\"color: Orange;\"><strong>reject</strong></span><span style=\"color: Orange;\">.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>new Promise((resolve, reject) =&gt; &#123;&#125;);<br />   <strong>   │ </strong>                      <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This parameter fails the Promise with an error. A standard name makes it clear which function does what, and helps avoid calling the wrong one.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Rename this parameter to </span><span style=\"color: lightgreen;\"><strong>fail</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+#### Valid
+
+```js
+new Promise((resolve, fail) => {});
+```
+
+## See Also
+
+- To disallow returning values from the executor, see [`noPromiseExecutorReturn`](https://biomejs.dev/linter/rules/no-promise-executor-return/).
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/use_promise_param_names.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/usePromiseParamNames)
+- <RulePlaygroundLink rule="usePromiseParamNames" category="lint" language="js" code={"new Promise((reject) => {});\n"} />
+

@@ -439,6 +439,23 @@ export function GET() {
             "fixKind": "none",
             "docs": " Reports custom properties used with `var()` that have no visible declaration.\n\n This rule checks custom properties defined by declarations such as `--theme: blue`,\n registrations such as `@property --theme`, imported stylesheets, linked stylesheets, and\n `<style>` blocks in HTML-like files. Files that aren't imported by the project\n aren't analyzed.\n\n Locally scoped styles in Vue, Svelte, and Astro are visible only within their component.\n Global styles can provide custom properties to imported child components.\n\n ## Examples\n\n ### Invalid\n\n ```css,file=invalid.css\n a {\n   color: var(--link-color);\n }\n ```\n\n ### Valid\n\n ```css,file=valid.css\n :root {\n   --link-color: blue;\n }\n\n a {\n   color: var(--link-color);\n }\n ```\n\n"
           },
+          "noUnknownAtRuleDescriptor": {
+            "deprecated": false,
+            "version": "next",
+            "name": "noUnknownAtRuleDescriptor",
+            "link": "https://biomejs.dev/linter/rules/no-unknown-at-rule-descriptor/css",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "stylelint": "at-rule-descriptor-no-unknown"
+                }
+              }
+            ],
+            "docs": " Disallow unknown descriptors in at-rules.\n\n Some at-rules, such as `@font-face` and `@property`, contain descriptors instead of\n properties. A descriptor looks like a property, but each at-rule accepts only the\n descriptors defined for it. Browsers ignore a descriptor they do not know, so it has no\n effect. An unknown descriptor is often a typo, or a descriptor that belongs to another\n at-rule.\n\n ## Examples\n\n ### Invalid\n\n ```css,expect_diagnostic\n @font-face {\n   font-famliy: \"Example\";\n }\n ```\n\n `system` is a descriptor of `@counter-style`, not of `@property`.\n\n ```css,expect_diagnostic\n @property --size {\n   syntax: \"<length>\";\n   inherits: false;\n   initial-value: 0px;\n   system: cyclic;\n }\n ```\n\n ### Valid\n\n ```css\n @font-face {\n   font-family: \"Example\";\n   src: url(\"example.woff2\") format(\"woff2\");\n }\n\n @counter-style stars {\n   system: cyclic;\n   symbols: \"*\";\n   suffix: \" \";\n }\n ```\n\n ## Options\n\n ### `allow`\n\n Type: `string[]`\n\n Default: `[]`\n\n Descriptor names to accept in every at-rule, without regard to letter case. Use this for\n descriptors that a browser or tool supports but that this rule does not know yet.\n\n ```json,options\n {\n   \"options\": {\n     \"allow\": [\"font-loading-hint\"]\n   }\n }\n ```\n\n #### Valid\n\n ```css,use_options\n @font-face {\n   font-family: \"Example\";\n   font-loading-hint: eager;\n }\n ```\n\n"
+          },
           "noUnusedClasses": {
             "deprecated": false,
             "version": "2.5.0",
@@ -8750,6 +8767,23 @@ export function GET() {
             ],
             "docs": " Disallow assignments that can be based on outdated values because of `await` or `yield`.\n\n A function pauses at every `await` and `yield`, and other code can run\n during the pause. If the function reads a variable, pauses, and then\n assigns a new value computed from what it read before the pause, the\n assignment can undo a change that other code made in the meantime.\n\n ```js,expect_diagnostic\n let total = 0;\n\n async function addToTotal(getAmount) {\n     // `total` is read here, before `getAmount()` finishes.\n     total += await getAmount();\n }\n\n // Both calls read `total` while it's still 0, so one of the amounts is lost.\n await Promise.all([addToTotal(getFirstAmount), addToTotal(getSecondAmount)]);\n ```\n\n The rule also reports assignments to properties of objects that other code\n can access, such as parameters and variables declared outside of the function.\n\n Variables that are declared inside the function and aren't used by any\n other function are ignored, because no other code can change them.\n Variables that aren't declared in the file, such as `window` or `process`,\n are ignored too.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n let total = 0;\n\n async function addToTotal(getAmount) {\n     total = total + await getAmount();\n }\n ```\n\n ```js,expect_diagnostic\n let count = 0;\n\n async function refresh() {\n     const previous = count;\n     await reload();\n     count = previous + 1;\n }\n ```\n\n ```js,expect_diagnostic\n async function addBonus(player) {\n     player.score += await fetchBonus();\n }\n ```\n\n ```js,expect_diagnostic\n let ids = [];\n\n function* collect() {\n     ids = ids.concat(yield);\n }\n ```\n\n ### Valid\n\n ```js\n let total = 0;\n\n async function addToTotal(getAmount) {\n     const amount = await getAmount();\n     total += amount;\n }\n\n async function sum(getAmount) {\n     let localTotal = 0;\n     localTotal += await getAmount();\n     return localTotal;\n }\n\n async function addBonus(player) {\n     const bonus = await fetchBonus();\n     player.score += bonus;\n }\n ```\n\n"
           },
+          "useAwaitInsteadOfThen": {
+            "deprecated": false,
+            "version": "next",
+            "name": "useAwaitInsteadOfThen",
+            "link": "https://biomejs.dev/linter/rules/use-await-instead-of-then/javascript",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintPromise": "prefer-await-to-then"
+                }
+              }
+            ],
+            "docs": " Require `await` instead of `.then()`, `.catch()`, and `.finally()` to read promise results.\n\n Code that uses `await` reads from top to bottom, like code that doesn't wait for anything.\n Chains of `.then()`, `.catch()`, and `.finally()` callbacks split the same logic across\n several functions, which makes it harder to follow and to share variables between steps.\n\n Inside a function, use `await` to get the value of a promise, and use\n `try`/`catch`/`finally` to handle errors and cleanup.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n function example() {\n     return myPromise.then(doSomethingSync);\n }\n ```\n\n ```js,expect_diagnostic\n function example() {\n     return myPromise.catch(handleError);\n }\n ```\n\n ```js,expect_diagnostic\n function example() {\n     return myPromise.finally(cleanup);\n }\n ```\n\n ```js,expect_diagnostic\n async function example() {\n     await myPromise.then(doSomethingSync);\n }\n ```\n\n ### Valid\n\n ```js\n async function example() {\n     let value = await myPromise;\n     value = doSomethingSync(value);\n     return doSomethingElseAsync(value);\n }\n\n async function exampleTwo() {\n     try {\n         let value = await myPromise;\n         value = doSomethingSync(value);\n         return await doSomethingElseAsync(value);\n     } catch (error) {\n         handleError(error);\n     } finally {\n         cleanup();\n     }\n }\n\n function isThenable(value) {\n     return value && typeof value.then === \"function\";\n }\n ```\n\n"
+          },
           "useAwaitThenable": {
             "deprecated": false,
             "version": "2.3.9",
@@ -9558,6 +9592,23 @@ export function GET() {
             ],
             "docs": " Enforce using `Object.fromEntries()` to build an object from a list of key-value pairs.\n\n `Object.fromEntries()` turns a list of `[key, value]` pairs into an object in a single call.\n Building the same object with `Array#reduce()`, a `for...of` loop, or a helper function\n such as Lodash's `_.fromPairs()` takes more code and hides what the code is doing.\n Spreading the previous object on each step of `reduce()` also copies the whole object\n every time, which gets slow for long lists.\n\n This rule reports:\n\n - `reduce()` calls that start from `{}` and add one property on each step,\n   either with object spread or with `Object.assign()`;\n - `for...of` loops that only copy each pair of a list into an object declared\n   as `{}` right before the loop;\n - calls to `_.fromPairs()`, `lodash.fromPairs()`, and the functions listed in the\n   [`functions`](#functions) option.\n\n `reduce()` calls on typed arrays, such as `new Uint8Array(values)`, aren't reported,\n because a typed array can't hold key-value pairs.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const object = pairs.reduce((object, [key, value]) => ({ ...object, [key]: value }), {});\n ```\n\n ```js,expect_diagnostic\n const object = pairs.reduce((object, [key, value]) => Object.assign(object, { [key]: value }), {});\n ```\n\n ```js,expect_diagnostic\n const object = {};\n for (const [key, value] of pairs) {\n     object[key] = value;\n }\n ```\n\n ```js,expect_diagnostic\n const object = _.fromPairs(pairs);\n ```\n\n ### Valid\n\n ```js\n const object = Object.fromEntries(pairs);\n\n // `Object.fromEntries()` always creates an object that inherits from `Object.prototype`.\n const dictionary = pairs.reduce((object, [key, value]) => ({ ...object, [key]: value }), Object.create(null));\n ```\n\n ## Options\n\n ### `functions`\n\n Type: `string[]`\n\n Default: `[]`\n\n Other functions that build an object from a list of key-value pairs.\n A name can contain dots, such as `utils.fromPairs`, to match a function that is accessed through an object.\n `_.fromPairs()` and `lodash.fromPairs()` are always reported.\n\n ```json,options\n {\n     \"options\": {\n         \"functions\": [\"utils.fromPairs\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n const object = utils.fromPairs(pairs);\n ```\n\n #### Valid\n\n ```js,use_options\n const object = Object.fromEntries(pairs);\n ```\n\n"
           },
+          "usePromiseParamNames": {
+            "deprecated": false,
+            "version": "next",
+            "name": "usePromiseParamNames",
+            "link": "https://biomejs.dev/linter/rules/use-promise-param-names/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPromise": "param-names"
+                }
+              }
+            ],
+            "docs": " Enforce standard names for the parameters of the function passed to `new Promise()`.\n\n When you create a Promise with `new Promise()`, you pass it a function called the _executor_.\n The executor receives two functions as parameters: the first one completes the Promise with a value,\n and the second one fails it with an error.\n\n Naming these parameters `resolve` and `reject`, in this order, makes it clear what each one does.\n Other names, or the same names in the wrong order, make it easy to call the wrong function by mistake.\n\n A leading underscore is allowed, such as `_resolve`, to mark a parameter that isn't used.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n new Promise((reject) => {});\n ```\n\n ```js,expect_diagnostic\n new Promise(function (resolve, fail) {});\n ```\n\n ```js,expect_diagnostic\n new Promise((_, reject) => {});\n ```\n\n ### Valid\n\n ```js\n new Promise((resolve) => {});\n new Promise((resolve, reject) => {});\n new Promise(function (_resolve, _reject) {});\n ```\n\n ## Options\n\n ### `resolveNames`\n\n Type: `string[]`\n\n Default: `[\"resolve\"]`\n\n The names allowed for the first parameter.\n Each name is also allowed with a leading underscore.\n An empty list allows any name.\n\n ```json,options\n {\n     \"options\": {\n         \"resolveNames\": [\"resolve\", \"ok\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n new Promise((done) => {});\n ```\n\n #### Valid\n\n ```js,use_options\n new Promise((ok) => {});\n new Promise((resolve) => {});\n ```\n\n ### `rejectNames`\n\n Type: `string[]`\n\n Default: `[\"reject\"]`\n\n The names allowed for the second parameter.\n Each name is also allowed with a leading underscore.\n An empty list allows any name.\n\n ```json,options\n {\n     \"options\": {\n         \"rejectNames\": [\"fail\"]\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n new Promise((resolve, reject) => {});\n ```\n\n #### Valid\n\n ```js,use_options\n new Promise((resolve, fail) => {});\n ```\n\n ## See Also\n\n - To disallow returning values from the executor, see [`noPromiseExecutorReturn`](https://biomejs.dev/linter/rules/no-promise-executor-return/).\n\n"
+          },
           "usePromiseRejectErrors": {
             "deprecated": false,
             "version": "2.5.15",
@@ -9607,6 +9658,23 @@ export function GET() {
             ],
             "docs": " Require `PlatformColor()` and `DynamicColorIOS()` calls to use values written directly in the call.\n\n React Native can optimize `PlatformColor()` and `DynamicColorIOS()` calls,\n but only when it can read their values without running the code.\n Values that come from variables or other expressions are only known when the app runs.\n\n This rule checks that:\n - `PlatformColor()` receives at least one argument, and every argument is a literal\n   such as a string. The last argument can also be an object with a single\n   `fallback` property whose value is a literal.\n - `DynamicColorIOS()` receives exactly one object, and every value in that object is\n   either a literal or a `PlatformColor()` call.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n import { PlatformColor } from \"react-native\";\n\n const color = PlatformColor();\n ```\n\n ```js,expect_diagnostic\n import { PlatformColor } from \"react-native\";\n\n const labelColor = \"labelColor\";\n const color = PlatformColor(labelColor);\n ```\n\n ```js,expect_diagnostic\n import { DynamicColorIOS } from \"react-native\";\n\n const colors = { light: \"black\", dark: \"white\" };\n const color = DynamicColorIOS(colors);\n ```\n\n ```js,expect_diagnostic\n import { DynamicColorIOS } from \"react-native\";\n\n const black = \"black\";\n const color = DynamicColorIOS({ light: black, dark: \"white\" });\n ```\n\n ### Valid\n\n ```js\n import { DynamicColorIOS, PlatformColor } from \"react-native\";\n\n const label = PlatformColor(\"labelColor\");\n const accent = PlatformColor(\"controlAccentColor\", \"controlColor\", { fallback: \"red\" });\n const text = DynamicColorIOS({ light: \"black\", dark: PlatformColor(\"labelColor\") });\n ```\n\n"
           },
+          "useRegexIgnoreCase": {
+            "deprecated": false,
+            "version": "next",
+            "name": "useRegexIgnoreCase",
+            "link": "https://biomejs.dev/linter/rules/use-regex-ignore-case/javascript",
+            "recommended": true,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintRegexp": "use-ignore-case"
+                }
+              }
+            ],
+            "docs": " Require the `i` flag when it makes a regular expression simpler.\n\n The `i` (ignore case) flag makes a regular expression treat uppercase and lowercase letters as equal.\n With this flag, a character class (a list of characters between square brackets) doesn't need to list both cases.\n For example, `/[a-zA-Z]/` matches the same text as `/[a-z]/i`.\n\n This rule only reports a regular expression when adding the flag doesn't change the text it matches.\n It checks literals, such as `/pattern/`, and strings passed to `RegExp()` or `new RegExp()`.\n It ignores regular expressions whose `source` property is read, because the flag isn't part of that text.\n This includes reading it through a variable, but not through a property,\n a function parameter, a default value, or another file.\n\n The fix is unsafe because it changes the `source` and `flags` properties of the regular expression.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const letters = /[a-zA-Z]/;\n ```\n\n ```js,expect_diagnostic\n const hex = /\\b0[xX][a-fA-F0-9]+\\b/;\n ```\n\n ```js,expect_diagnostic\n const letters = new RegExp(\"[a-zA-Z]\", \"g\");\n ```\n\n ### Valid\n\n ```js\n const letters = /[a-z]/i;\n const word = /\\w\\d+a/;\n const hex = /\\b0x[a-fA-F0-9]+\\b/;\n const source = /[a-zA-Z]/.source;\n ```\n\n"
+          },
           "useRegexpExec": {
             "deprecated": false,
             "version": "2.3.9",
@@ -9628,7 +9696,24 @@ export function GET() {
                 }
               }
             ],
-            "docs": " Enforce `RegExp#exec` over `String#match` if no global flag is provided.\n\n String#match is defined to work the same as RegExp#exec when the regular expression does not include the g flag.\n Keeping to consistently using one of the two can help improve code readability.\n\n RegExp#exec may also be slightly faster than String#match; this is the reason to choose it as the preferred usage.\n\n ## Examples\n\n ### Invalid\n\n ```ts,file=invalid.ts,expect_diagnostic\n 'something'.match(/thing/);\n ```\n\n ### Valid\n\n ```ts,file=valid.ts\n /thing/.exec('something');\n ```\n\n"
+            "docs": " Enforce `RegExp#exec` over `String#match` if no global flag is provided.\n\n String#match is defined to work the same as RegExp#exec when the regular expression does not include the g flag.\n Keeping to consistently using one of the two can help improve code readability.\n\n RegExp#exec may also be slightly faster than String#match; this is the reason to choose it as the preferred usage.\n\n ## Examples\n\n ### Invalid\n\n ```ts,file=invalid.ts,expect_diagnostic\n 'something'.match(/thing/);\n ```\n\n ```ts,file=invalid-constructor.ts,expect_diagnostic\n 'something'.match(new RegExp('thing'));\n ```\n\n ### Valid\n\n ```ts,file=valid.ts\n /thing/.exec('something');\n 'something'.match(new RegExp('thing', 'g'));\n ```\n\n"
+          },
+          "useSetHas": {
+            "deprecated": false,
+            "version": "next",
+            "name": "useSetHas",
+            "link": "https://biomejs.dev/linter/rules/use-set-has/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintUnicorn": "prefer-set-has"
+                }
+              }
+            ],
+            "docs": " Prefer a `Set` and its `has()` method over an array and its `includes()` method when checking whether a value is present.\n\n `includes()` searches an array one item at a time, while `has()` on a `Set` finds a value directly.\n The rule reports arrays that can become a `Set` when `includes()` is called more than once, or is called inside a loop or a function.\n\n The fix is unsafe because the rule can't always tell whether a value is really an array.\n\n ## Examples\n\n ### Invalid\n\n ```js,expect_diagnostic\n const allowed = [\"read\", \"write\"];\n function isAllowed(permission) {\n     return allowed.includes(permission);\n }\n ```\n\n ```js,expect_diagnostic\n const vowels = [\"a\", \"e\", \"i\", \"o\", \"u\"];\n for (const letter of word) {\n     if (vowels.includes(letter)) {\n         count++;\n     }\n }\n ```\n\n ```js,expect_diagnostic\n const primes = [2, 3, 5, 7];\n console.log(`Checking ${primes.length} primes`);\n const hasValue = (value) => primes.includes(value);\n ```\n\n ### Valid\n\n ```js\n const allowed = new Set([\"read\", \"write\"]);\n function isAllowed(permission) {\n     return allowed.has(permission);\n }\n\n // `includes()` is only called once, outside of any loop or function.\n const colors = [\"red\", \"green\"];\n const hasRed = colors.includes(\"red\");\n\n // `push()` doesn't exist on a `Set`.\n const names = [\"Ada\", \"Grace\"];\n const isKnown = (name) => names.includes(name);\n names.push(\"Linus\");\n ```\n\n ## Options\n\n ### `minimumItems`\n\n Default: `0`\n\n The smallest number of items an array must have before the rule reports it.\n When this is greater than `0`, the rule only reports arrays whose number of items is written directly in the code, such as `[1, 2, 3]`, `Array.of(1, 2, 3)`, or `new Array(3)`.\n\n ```json,options\n {\n     \"options\": {\n         \"minimumItems\": 5\n     }\n }\n ```\n\n #### Invalid\n\n ```js,expect_diagnostic,use_options\n const digits = [1, 2, 3, 4, 5];\n const isDigit = (value) => digits.includes(value);\n ```\n\n #### Valid\n\n ```js,use_options\n const small = [1, 2, 3, 4];\n const isSmall = (value) => small.includes(value);\n\n // The number of items isn't written in the code.\n const doubled = values.map((value) => value * 2);\n const isDoubled = (value) => doubled.includes(value);\n ```\n\n"
           },
           "useSetMethods": {
             "deprecated": false,
@@ -14273,6 +14358,23 @@ export function GET() {
               }
             ],
             "docs": " Require the `license` field in `package.json` to be a valid license.\n\n The `license` field tells people how they're allowed to use, change, and share a package.\n Package registries, such as the npm registry, and license checking tools read this field.\n They only understand a license that is written in a standard way. A misspelled or made-up\n name, such as `GPL3` or `Apache 2.0`, leaves the terms of the package unclear.\n\n This rule checks the `license` field of the outermost object in a `package.json` file. The\n field is also checked when it's spelled `licence`. The rule reports the field when its value\n isn't a string, when the string is empty, and when the string isn't one of the following:\n\n - An identifier from the [SPDX license list](https://spdx.org/licenses/), such as `MIT` or\n   `Apache-2.0`. SPDX is a standard that gives each common license a short, unique name.\n   Identifiers are case-sensitive, so `mit` isn't accepted.\n - An identifier followed by `+`, such as `LGPL-2.1+`, which means \"this version of the\n   license or any later version\".\n - Several identifiers combined with `AND`, `OR`, and parentheses, such as\n   `(MIT OR Apache-2.0)`. An identifier can also be followed by `WITH` and the name of an\n   exception to the license, such as `GPL-2.0-only WITH Classpath-exception-2.0`. The rule\n   doesn't check the name of the exception.\n - `UNLICENSED`, which means that the package isn't licensed for use by others.\n - `SEE LICENSE IN` followed by the name of a file, such as `SEE LICENSE IN LICENSE.md`, for a\n   license that isn't on the SPDX list. The rule doesn't check that the file exists.\n\n The rule doesn't report a `package.json` file that has no `license` field.\n\n ## Examples\n\n ### Invalid\n\n The value must be the SPDX identifier of the license:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"license\": \"GPL3\"\n }\n ```\n\n The value must be a string:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"license\": { \"type\": \"MIT\" }\n }\n ```\n\n The value can't be empty or contain only spaces:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"license\": \"\"\n }\n ```\n\n ### Valid\n\n ```json,file=package.json\n {\n     \"license\": \"GPL-3.0-only\"\n }\n ```\n\n"
+          },
+          "usePackageJsonValidOs": {
+            "deprecated": false,
+            "version": "next",
+            "name": "usePackageJsonValidOs",
+            "link": "https://biomejs.dev/linter/rules/use-package-json-valid-os/json",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintPackageJson": "valid-os"
+                }
+              }
+            ],
+            "docs": " Require the `os` field in `package.json` to be a valid list of operating systems.\n\n The `os` field lists the operating systems that a package can run on, such as `linux` or\n `win32`. Package managers compare the field with the operating system of the machine to\n decide whether the package can be installed there. A value that isn't an operating system\n never matches, so the package may be installed on, or refused by, the wrong machines.\n\n ## Examples\n\n ### Invalid\n\n The value of the `os` field must be an array:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"os\": \"linux\"\n }\n ```\n\n Every entry must be a string:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"os\": [\"linux\", 32]\n }\n ```\n\n An entry can't be empty or contain only spaces:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"os\": [\"linux\", \"\"]\n }\n ```\n\n Every entry must be a known operating system:\n\n ```json,expect_diagnostic,file=package.json\n {\n     \"os\": [\"windows\"]\n }\n ```\n\n ### Valid\n\n ```json,file=package.json\n {\n     \"os\": [\"darwin\", \"linux\", \"!win32\"]\n }\n ```\n\n"
           }
         },
         "style": {
@@ -16815,6 +16917,23 @@ export function GET() {
             ],
             "docs": " Disallow members of union and intersection types that have no effect.\n\n A union type (`A | B`) accepts a value if it matches any of its members.\n An intersection type (`A & B`) accepts a value only if it matches all of its members.\n Some members make the others pointless, or are pointless themselves:\n\n - In a union, `any` and `unknown` accept every value, so the other members have no effect.\n - In a union, `never` accepts no value, so it has no effect.\n   It's allowed when the union is the return type of a function.\n - In a union, a literal type such as `\"a\"` or `1` has no effect when the union also includes\n   its primitive type, such as `string` or `number`.\n - In an intersection, `any` and `never` replace the whole type, so the other members have no effect.\n - In an intersection, `unknown` has no effect.\n - In an intersection, a primitive type such as `string` has no effect when the intersection\n   also includes one of its literal types, such as `\"a\"`.\n\n These members usually point to a mistake, such as a type that is wider than intended.\n\n This rule only looks at the types written directly in the union or intersection.\n It doesn't follow type aliases or other named types.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n type UnionAny = any | \"foo\";\n ```\n\n ```ts,expect_diagnostic\n type UnionUnknown = unknown | \"foo\";\n ```\n\n ```ts,expect_diagnostic\n type UnionNever = never | \"foo\";\n ```\n\n ```ts,expect_diagnostic\n type UnionBooleanLiteral = boolean | false;\n ```\n\n ```ts,expect_diagnostic\n type UnionNumberLiteral = number | 1;\n ```\n\n ```ts,expect_diagnostic\n type UnionStringLiteral = string | \"foo\";\n ```\n\n ```ts,expect_diagnostic\n type IntersectionAny = any & \"foo\";\n ```\n\n ```ts,expect_diagnostic\n type IntersectionUnknown = string & unknown;\n ```\n\n ```ts,expect_diagnostic\n type IntersectionNever = string & never;\n ```\n\n ```ts,expect_diagnostic\n type IntersectionBooleanLiteral = boolean & false;\n ```\n\n ```ts,expect_diagnostic\n type IntersectionNumberLiteral = number & 1;\n ```\n\n ```ts,expect_diagnostic\n type IntersectionStringLiteral = string & \"foo\";\n ```\n\n ### Valid\n\n ```ts\n type UnionAny = any;\n type UnionUnknown = unknown;\n type UnionNever = never;\n type UnionBooleanLiteral = boolean;\n type UnionNumberLiteral = number;\n type UnionStringLiteral = string;\n type IntersectionAny = any;\n type IntersectionUnknown = string;\n type IntersectionNever = never;\n type IntersectionBooleanLiteral = false;\n type IntersectionNumberLiteral = 1;\n type IntersectionStringLiteral = \"foo\";\n declare function fail(): string | never;\n ```\n\n"
           },
+          "noUnsafeMemberAccess": {
+            "deprecated": false,
+            "version": "next",
+            "name": "noUnsafeMemberAccess",
+            "link": "https://biomejs.dev/linter/rules/no-unsafe-member-access/javascript",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "no-unsafe-member-access"
+                }
+              }
+            ],
+            "docs": " Disallow accessing members of a value typed as `any`.\n\n TypeScript doesn't check how values typed as `any` are used. Reading or\n writing a property of such a value is never checked, so a typo in the\n property name, or a value that is actually `null` or `undefined`, is only\n discovered when the code runs.\n\n This rule reports property accesses such as `value.name` and\n `value[\"name\"]` when `value` is typed as `any`. In a chain such as\n `value.a.b.c`, only the first unsafe access is reported. The rule also\n reports computed accesses such as `object[key]` when `key` is typed as\n `any`, because TypeScript can't check which property is accessed.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-static.ts\n declare const value: any;\n value.name;\n ```\n\n ```ts,expect_diagnostic,file=invalid-computed.ts\n declare const value: any;\n value[\"name\"];\n ```\n\n ```ts,expect_diagnostic,file=invalid-nested.ts\n declare const config: { options: any };\n config.options.verbose;\n ```\n\n ```ts,expect_diagnostic,file=invalid-computed-key.ts\n declare const key: any;\n const scores = { alice: 1, bob: 2 };\n scores[key];\n ```\n\n ### Valid\n\n ```ts,file=valid.ts\n declare const user: { name: string };\n user.name;\n user[\"name\"];\n\n declare const key: \"alice\" | \"bob\";\n const scores = { alice: 1, bob: 2 };\n scores[key];\n\n declare const items: string[];\n items[0];\n ```\n\n ## See Also\n\n - If you want to disallow writing the `any` type, see [`noExplicitAny`](https://biomejs.dev/linter/rules/no-explicit-any/).\n - If you want to disallow returning values typed as `any`, see [`noUnsafeReturn`](https://biomejs.dev/linter/rules/no-unsafe-return/).\n"
+          },
           "noUnsafeReturn": {
             "deprecated": false,
             "version": "2.6.3",
@@ -16908,6 +17027,23 @@ export function GET() {
               }
             ],
             "docs": " Disallow type assertions that don't change the type of an expression.\n\n A type assertion tells TypeScript to treat a value as a different type.\n This includes `as` assertions (`value as string`), angle-bracket\n assertions (`<string>value`), and non-null assertions (`value!`), which\n tell TypeScript that a value isn't `null` or `undefined`.\n\n When the value already has the asserted type, the assertion does nothing.\n It only adds noise, and it makes the assertions that do matter harder to\n notice.\n\n This rule reports:\n\n - non-null assertions on values that can't be `null` or `undefined`;\n - non-null assertions on the left side of an `=` assignment, because\n   assigning a value never reads the old one;\n - `as` and angle-bracket assertions to a type that the value already has.\n   This check only covers `string`, `number`, `bigint`, `boolean`,\n   `symbol`, `null`, `undefined`, and unions of them, such as\n   `string | undefined`. It only checks function calls, awaited function\n   calls, `+`, comparisons, and other type assertions. It doesn't check\n   variables and properties, because TypeScript can give them a more\n   specific type where the assertion is written, for example inside\n   `if (typeof value === \"string\")`.\n\n The rule doesn't report `as const` assertions.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic,file=invalid-non-null.ts\n const foo = 3;\n const bar = foo!;\n ```\n\n ```ts,expect_diagnostic,file=invalid-parameter.ts\n function foo(x: number): number {\n     return x!;\n }\n ```\n\n ```ts,expect_diagnostic,file=invalid-angle-bracket.ts\n const foo = <number>(3 + 5);\n ```\n\n ```ts,expect_diagnostic,file=invalid-alias.ts\n type Foo = number;\n const foo = (3 + 5) as Foo;\n ```\n\n ```ts,expect_diagnostic,file=invalid-double.ts\n declare function getName(): string;\n const foo = getName() as unknown as string;\n ```\n\n ```ts,expect_diagnostic,file=invalid-assignment.ts\n let foo: number | undefined;\n foo! = 1;\n ```\n\n ### Valid\n\n ```ts\n const a = <number>3;\n const b = 3 as number;\n let c = \"foo\" as const;\n\n function foo(x: number | undefined): number {\n     return x!;\n }\n ```\n\n"
+          },
+          "useConsistentGenericConstructors": {
+            "deprecated": false,
+            "version": "next",
+            "name": "useConsistentGenericConstructors",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-generic-constructors/javascript",
+            "recommended": false,
+            "fixKind": "unsafe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintTypeScript": "consistent-generic-constructors"
+                }
+              }
+            ],
+            "docs": " Require the type arguments of a constructor call to be written in a consistent place.\n\n Type arguments can go on the type annotation (`const map: Map<string, number> = new Map();`)\n or on the constructor call (`const map = new Map<string, number>();`).\n By default, this rule requires them on the constructor call.\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n const map: Map<string, number> = new Map();\n ```\n\n ```ts,expect_diagnostic\n class Cache {\n     keys: Set<string> = new Set();\n }\n ```\n\n ```ts,expect_diagnostic\n function track(seen: Set<string> = new Set()) {}\n ```\n\n ### Valid\n\n ```ts\n const map = new Map<string, number>();\n const set = new Set();\n const names: Set<string> = new Set<string>();\n const shapes: Collection<Shape> = new ShapeList();\n ```\n\n ## Options\n\n ### `style`\n\n Default: `\"constructor\"`\n\n Where type arguments must be written:\n - `\"constructor\"`: on the constructor call, as in `new Map<string, number>()`.\n - `\"typeAnnotation\"`: on the type annotation, as in `const map: Map<string, number> = new Map()`.\n\n :::note\n If your project enables the TypeScript option [`isolatedDeclarations`](https://www.typescriptlang.org/tsconfig/#isolatedDeclarations),\n use `\"typeAnnotation\"`.\n That option requires type annotations on exported variables, so moving the type arguments to the constructor call causes a type error.\n :::\n\n ```json,options\n {\n     \"options\": {\n         \"style\": \"typeAnnotation\"\n     }\n }\n ```\n\n #### Invalid\n\n ```ts,expect_diagnostic,use_options\n const map = new Map<string, number>();\n ```\n\n #### Valid\n\n ```ts,use_options\n const map: Map<string, number> = new Map();\n const set = new Set();\n ```\n"
           },
           "useConsistentIndexedObjectStyle": {
             "deprecated": false,
@@ -17586,7 +17722,7 @@ export function GET() {
         }
       }
     },
-    "numberOrRules": 953
+    "numberOrRules": 961
   },
   "syntax": {
     "languages": {
