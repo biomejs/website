@@ -441,7 +441,7 @@ export function GET() {
           },
           "noUnknownAtRuleDescriptor": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.11",
             "name": "noUnknownAtRuleDescriptor",
             "link": "https://biomejs.dev/linter/rules/no-unknown-at-rule-descriptor/css",
             "recommended": false,
@@ -8769,7 +8769,7 @@ export function GET() {
           },
           "useAwaitInsteadOfThen": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.11",
             "name": "useAwaitInsteadOfThen",
             "link": "https://biomejs.dev/linter/rules/use-await-instead-of-then/javascript",
             "recommended": false,
@@ -9594,7 +9594,7 @@ export function GET() {
           },
           "usePromiseParamNames": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.11",
             "name": "usePromiseParamNames",
             "link": "https://biomejs.dev/linter/rules/use-promise-param-names/javascript",
             "recommended": true,
@@ -9660,7 +9660,7 @@ export function GET() {
           },
           "useRegexIgnoreCase": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.11",
             "name": "useRegexIgnoreCase",
             "link": "https://biomejs.dev/linter/rules/use-regex-ignore-case/javascript",
             "recommended": true,
@@ -9700,7 +9700,7 @@ export function GET() {
           },
           "useSetHas": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.11",
             "name": "useSetHas",
             "link": "https://biomejs.dev/linter/rules/use-set-has/javascript",
             "recommended": false,
@@ -14361,7 +14361,7 @@ export function GET() {
           },
           "usePackageJsonValidOs": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.11",
             "name": "usePackageJsonValidOs",
             "link": "https://biomejs.dev/linter/rules/use-package-json-valid-os/json",
             "recommended": true,
@@ -16919,7 +16919,7 @@ export function GET() {
           },
           "noUnsafeMemberAccess": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.11",
             "name": "noUnsafeMemberAccess",
             "link": "https://biomejs.dev/linter/rules/no-unsafe-member-access/javascript",
             "recommended": true,
@@ -17030,7 +17030,7 @@ export function GET() {
           },
           "useConsistentGenericConstructors": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.11",
             "name": "useConsistentGenericConstructors",
             "link": "https://biomejs.dev/linter/rules/use-consistent-generic-constructors/javascript",
             "recommended": false,

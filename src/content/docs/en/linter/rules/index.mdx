@@ -343,7 +343,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [noUnreadableIife](/linter/rules/no-unreadable-iife/javascript) | Disallow immediately called arrow functions whose body is wrapped in parentheses. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noUnresolvedDefaultImport](/linter/rules/no-unresolved-default-import/javascript) | Disallow default imports from modules that have no default export. |  |
 | [noUnsafeIframeSandbox](/linter/rules/no-unsafe-iframe-sandbox/javascript) | Disallow an unsafe combination of the `sandbox` attribute. |  |
-| [noUnsafeMemberAccess](/linter/rules/no-unsafe-member-access/javascript) | Disallow accessing members of a value typed as `any`. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [noUnsafeMemberAccess](/linter/rules/no-unsafe-member-access/javascript) | Disallow accessing members of a value typed as `any`. |  |
 | [noUnsafePlusOperands](/linter/rules/no-unsafe-plus-operands/javascript) | Disallow `+` operations with operands that are known to be unsafe. |  |
 | [noUnsafeReturn](/linter/rules/no-unsafe-return/javascript) | Disallow returning a value typed as `any` from a function. |  |
 | [noUnsafeSqliteInterpolation](/linter/rules/no-unsafe-sqlite-interpolation/javascript) | Disallow inserting values into SQL strings passed to the `exec()` and `prepare()` methods of `node:sqlite` databases. |  |
@@ -406,7 +406,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [noZeroFractions](/linter/rules/no-zero-fractions/javascript) | Disallow number literals with zero fractions or dangling dots. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
 | [useAccessorPairs](/linter/rules/use-accessor-pairs/javascript) | Require a getter for every setter in objects and classes. |  |
 | [useAtomicUpdates](/linter/rules/use-atomic-updates/javascript) | Disallow assignments that can be based on outdated values because of `await` or `yield`. |  |
-| [useAwaitInsteadOfThen](/linter/rules/use-await-instead-of-then/javascript) | Require `await` instead of `.then()`, `.catch()`, and `.finally()` to read promise results. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useAwaitInsteadOfThen](/linter/rules/use-await-instead-of-then/javascript) | Require `await` instead of `.then()`, `.catch()`, and `.finally()` to read promise results. |  |
 | [useAwaitThenable](/linter/rules/use-await-thenable/javascript) | Enforce that `await` is only used on `Promise` values. |  |
 | [useBetterDomTraversing](/linter/rules/use-better-dom-traversing/javascript) | Prefer modern DOM traversal APIs over positional indexes and chained walks. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useBigintLiterals](/linter/rules/use-bigint-literals/javascript) | Enforce the use of bigint literals over the `BigInt()` constructor. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
@@ -421,7 +421,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [useConsistentDefaultExportStyle](/linter/rules/use-consistent-default-export-style/javascript) | Enforce a consistent style for default-exported functions and classes. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useConsistentExistenceIndexCheck](/linter/rules/use-consistent-existence-index-check/javascript) | Enforce comparing with `-1` when checking whether `indexOf()`, `lastIndexOf()`, `findIndex()`, or `findLastIndex()` found an element. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useConsistentFunctionStyle](/linter/rules/use-consistent-function-style/javascript) | Enforce consistent use of function declarations or expressions assigned to variables. |  |
-| [useConsistentGenericConstructors](/linter/rules/use-consistent-generic-constructors/javascript) | Require the type arguments of a constructor call to be written in a consistent place. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span><span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useConsistentGenericConstructors](/linter/rules/use-consistent-generic-constructors/javascript) | Require the type arguments of a constructor call to be written in a consistent place. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useConsistentIndexedObjectStyle](/linter/rules/use-consistent-indexed-object-style/javascript) | Require a consistent style for object types with arbitrary keys. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useConsistentJsonFileRead](/linter/rules/use-consistent-json-file-read/javascript) | Enforce a consistent way of reading JSON files before passing them to `JSON.parse()`. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useConsistentTupleLabels](/linter/rules/use-consistent-tuple-labels/javascript) | Require either all or none of the elements of a tuple type to have labels. |  |
@@ -459,15 +459,15 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [useNextScriptForGoogleAnalytics](/linter/rules/use-next-script-for-google-analytics/javascript) | Enforce the use of the `@next/third-parties/google` components to load Google Analytics and Google Tag Manager. |  |
 | [useNullishCoalescing](/linter/rules/use-nullish-coalescing/javascript) | Enforce using the nullish coalescing operator (`??`) instead of logical or (`||`). | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
 | [useObjectFromEntries](/linter/rules/use-object-from-entries/javascript) | Enforce using `Object.fromEntries()` to build an object from a list of key-value pairs. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
-| [usePromiseParamNames](/linter/rules/use-promise-param-names/javascript) | Enforce standard names for the parameters of the function passed to `new Promise()`. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [usePromiseParamNames](/linter/rules/use-promise-param-names/javascript) | Enforce standard names for the parameters of the function passed to `new Promise()`. |  |
 | [usePromiseRejectErrors](/linter/rules/use-promise-reject-errors/javascript) | Require Error objects as Promise rejection reasons. |  |
 | [useReactCompiler](/linter/rules/use-react-compiler/javascript) | Validate files with React Compiler. |  |
 | [useReactFunctionComponentDefinition](/linter/rules/use-react-function-component-definition/javascript) | Enforce a specific function type for React function components. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useReactNamingConvention](/linter/rules/use-react-naming-convention/javascript) | Enforces naming conventions for React `createContext`, `useId`, and `useRef`. |  |
 | [useReactNativeValidPlatformColors](/linter/rules/use-react-native-valid-platform-colors/javascript) | Require `PlatformColor()` and `DynamicColorIOS()` calls to use values written directly in the call. |  |
-| [useRegexIgnoreCase](/linter/rules/use-regex-ignore-case/javascript) | Require the `i` flag when it makes a regular expression simpler. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span><span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useRegexIgnoreCase](/linter/rules/use-regex-ignore-case/javascript) | Require the `i` flag when it makes a regular expression simpler. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useRegexpExec](/linter/rules/use-regexp-exec/javascript) | Enforce `RegExp#exec` over `String#match` if no global flag is provided. |  |
-| [useSetHas](/linter/rules/use-set-has/javascript) | Prefer a `Set` and its `has()` method over an array and its `includes()` method when checking whether a value is present. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span><span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useSetHas](/linter/rules/use-set-has/javascript) | Prefer a `Set` and its `has()` method over an array and its `includes()` method when checking whether a value is present. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useSetMethods](/linter/rules/use-set-methods/javascript) | Prefer the methods of `Set` for combining and comparing `Set`s. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useSetSize](/linter/rules/use-set-size/javascript) | Prefer reading the `size` property of a `Set` over converting the `Set` to an array to read its `length`. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useSimplifiedBooleanReturn](/linter/rules/use-simplified-boolean-return/javascript) | Return conditions directly instead of using `if` statements that only return `true` or `false`. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
@@ -852,7 +852,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [noSelfNestedLayer](/linter/rules/no-self-nested-layer/css) | Disallow nesting a cascade layer inside a layer with the same name. |  |
 | [noShortTimeValues](/linter/rules/no-short-time-values/css) | Disallow animation and transition times that are shorter than a configured minimum. |  |
 | [noUndeclaredCustomProperties](/linter/rules/no-undeclared-custom-properties/css) | Reports custom properties used with `var()` that have no visible declaration. |  |
-| [noUnknownAtRuleDescriptor](/linter/rules/no-unknown-at-rule-descriptor/css) | Disallow unknown descriptors in at-rules. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [noUnknownAtRuleDescriptor](/linter/rules/no-unknown-at-rule-descriptor/css) | Disallow unknown descriptors in at-rules. |  |
 | [noUnusedClasses](/linter/rules/no-unused-classes/css) | Reports CSS class selectors that are never referenced in any JSX or HTML file. |  |
 | [noZeroLengthUnit](/linter/rules/no-zero-length-unit/css) | Disallow units on zero lengths. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useConsistentFontWeightNotation](/linter/rules/use-consistent-font-weight-notation/css) | Enforce a consistent notation for font weights. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
@@ -912,7 +912,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [usePackageJsonValidCpu](/linter/rules/use-package-json-valid-cpu/json) | Require the `cpu` field in `package.json` to be a valid list of processor types. |  |
 | [usePackageJsonValidEngines](/linter/rules/use-package-json-valid-engines/json) | Enforce that the `engines` field in `package.json` is valid. |  |
 | [usePackageJsonValidLicense](/linter/rules/use-package-json-valid-license/json) | Require the `license` field in `package.json` to be a valid license. |  |
-| [usePackageJsonValidOs](/linter/rules/use-package-json-valid-os/json) | Require the `os` field in `package.json` to be a valid list of operating systems. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [usePackageJsonValidOs](/linter/rules/use-package-json-valid-os/json) | Require the `os` field in `package.json` to be a valid list of operating systems. |  |
 
 <RuleLegend />
 
@@ -1780,6 +1780,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 
 | Stylelint rule | Biome rule |
 | --- | --- |
+| [at-rule-descriptor-no-unknown](https://github.com/stylelint/stylelint/blob/main/lib/rules/at-rule-descriptor-no-unknown/README.md) | [noUnknownAtRuleDescriptor](/linter/rules/no-unknown-at-rule-descriptor/css) (inspired) |
 | [at-rule-no-unknown](https://github.com/stylelint/stylelint/blob/main/lib/rules/at-rule-no-unknown/README.md) | [noUnknownAtRules](/linter/rules/no-unknown-at-rules/css) |
 | [block-no-empty](https://github.com/stylelint/stylelint/blob/main/lib/rules/block-no-empty/README.md) | [noEmptyBlock](/linter/rules/no-empty-block/css) |
 | [color-no-hex](https://github.com/stylelint/stylelint/blob/main/lib/rules/color-no-hex/README.md) | [noHexColors](/linter/rules/no-hex-colors/css) |
@@ -2031,6 +2032,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [valid-cpu](https://eslint-plugin-package-json.dev/rules/valid-properties/valid-cpu) | [usePackageJsonValidCpu](/linter/rules/use-package-json-valid-cpu/json) |
 | [valid-engines](https://eslint-plugin-package-json.dev/rules/valid-properties/valid-engines) | [usePackageJsonValidEngines](/linter/rules/use-package-json-valid-engines/json) |
 | [valid-license](https://eslint-plugin-package-json.dev/rules/valid-properties/valid-license) | [usePackageJsonValidLicense](/linter/rules/use-package-json-valid-license/json) |
+| [valid-os](https://eslint-plugin-package-json.dev/rules/valid-properties/valid-os) | [usePackageJsonValidOs](/linter/rules/use-package-json-valid-os/json) |
 
 ### eslint-plugin-package-json-dependencies
 
@@ -2077,6 +2079,8 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | --- | --- |
 | [no-nesting](https://github.com/eslint-community/eslint-plugin-promise/blob/main/docs/rules/no-nesting.md) | [noNestedPromises](/linter/rules/no-nested-promises/javascript) |
 | [no-return-in-finally](https://github.com/eslint-community/eslint-plugin-promise/blob/main/docs/rules/no-return-in-finally.md) | [noReturnInFinally](/linter/rules/no-return-in-finally/javascript) (inspired) |
+| [param-names](https://github.com/eslint-community/eslint-plugin-promise/blob/main/docs/rules/param-names.md) | [usePromiseParamNames](/linter/rules/use-promise-param-names/javascript) |
+| [prefer-await-to-then](https://github.com/eslint-community/eslint-plugin-promise/blob/main/docs/rules/prefer-await-to-then.md) | [useAwaitInsteadOfThen](/linter/rules/use-await-instead-of-then/javascript) (inspired) |
 
 ### eslint-plugin-qwik
 
@@ -2213,6 +2217,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | --- | --- |
 | [no-useless-backreference](https://ota-meshi.github.io/eslint-plugin-regexp/rules/no-useless-backreference.html) | [noUselessRegexBackrefs](/linter/rules/no-useless-regex-backrefs/javascript) |
 | [prefer-regexp-exec](https://ota-meshi.github.io/eslint-plugin-regexp/rules/prefer-regexp-exec.html) | [useRegexpExec](/linter/rules/use-regexp-exec/javascript) |
+| [use-ignore-case](https://ota-meshi.github.io/eslint-plugin-regexp/rules/use-ignore-case.html) | [useRegexIgnoreCase](/linter/rules/use-regex-ignore-case/javascript) |
 
 ### eslint-plugin-solid
 
@@ -2384,6 +2389,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [prefer-object-from-entries](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-object-from-entries.md) | [useObjectFromEntries](/linter/rules/use-object-from-entries/javascript) |
 | [prefer-query-selector](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-query-selector.md) | [useDomQuerySelector](/linter/rules/use-dom-query-selector/javascript) (inspired) |
 | [prefer-regexp-test](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-regexp-test.md) | [useRegexpTest](/linter/rules/use-regexp-test/javascript) |
+| [prefer-set-has](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-set-has.md) | [useSetHas](/linter/rules/use-set-has/javascript) (inspired) |
 | [prefer-set-methods](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-set-methods.md) | [useSetMethods](/linter/rules/use-set-methods/javascript) |
 | [prefer-set-size](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-set-size.md) | [useSetSize](/linter/rules/use-set-size/javascript) |
 | [prefer-string-slice](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-string-slice.md) | [noSubstr](/linter/rules/no-substr/javascript) |
@@ -2608,6 +2614,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [array-type](https://typescript-eslint.io/rules/array-type) | [useConsistentArrayType](/linter/rules/use-consistent-array-type/javascript) |
 | [ban-ts-comment](https://typescript-eslint.io/rules/ban-ts-comment) | [noTsIgnore](/linter/rules/no-ts-ignore/javascript) (inspired) |
 | [ban-types](https://typescript-eslint.io/rules/ban-types) | [noBannedTypes](/linter/rules/no-banned-types/javascript) |
+| [consistent-generic-constructors](https://typescript-eslint.io/rules/consistent-generic-constructors) | [useConsistentGenericConstructors](/linter/rules/use-consistent-generic-constructors/javascript) |
 | [consistent-indexed-object-style](https://typescript-eslint.io/rules/consistent-indexed-object-style) | [useConsistentIndexedObjectStyle](/linter/rules/use-consistent-indexed-object-style/javascript) |
 | [consistent-return](https://typescript-eslint.io/rules/consistent-return) | [noMixedReturns](/linter/rules/no-mixed-returns/javascript) (inspired) |
 | [consistent-type-definitions](https://typescript-eslint.io/rules/consistent-type-definitions) | [useConsistentTypeDefinitions](/linter/rules/use-consistent-type-definitions/javascript) |
@@ -2667,6 +2674,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [no-unnecessary-type-conversion](https://typescript-eslint.io/rules/no-unnecessary-type-conversion) | [noUselessTypeConversion](/linter/rules/no-useless-type-conversion/javascript) |
 | [no-unsafe-declaration-merging](https://typescript-eslint.io/rules/no-unsafe-declaration-merging) | [noUnsafeDeclarationMerging](/linter/rules/no-unsafe-declaration-merging/javascript) |
 | [no-unsafe-function-type](https://typescript-eslint.io/rules/no-unsafe-function-type) | [noBannedTypes](/linter/rules/no-banned-types/javascript) (inspired) |
+| [no-unsafe-member-access](https://typescript-eslint.io/rules/no-unsafe-member-access) | [noUnsafeMemberAccess](/linter/rules/no-unsafe-member-access/javascript) |
 | [no-unsafe-return](https://typescript-eslint.io/rules/no-unsafe-return) | [noUnsafeReturn](/linter/rules/no-unsafe-return/javascript) |
 | [no-unsafe-unary-minus](https://typescript-eslint.io/rules/no-unsafe-unary-minus) | [noUnsafeUnaryMinus](/linter/rules/no-unsafe-unary-minus/javascript) |
 | [no-unused-vars](https://typescript-eslint.io/rules/no-unused-vars) | [noUnusedVariables](/linter/rules/no-unused-variables/javascript) |
