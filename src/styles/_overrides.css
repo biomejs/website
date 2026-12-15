@@ -126,3 +126,7 @@
 		display: none;
 	}
 }
+
+.sl-blog-header-links {
+	display: none !important;
+}
