@@ -24,3 +24,7 @@
   metadata:
     description: Define rules for blank lines between adjacent JavaScript and TypeScript statements and let Biome add or remove them automatically. A Biome alternative to ESLint Stylistic’s @stylistic/padding-line-between-statements.
     repository: https://github.com/Alexandrsv/biome-plugin-padding
+- id: biome-plugin-boundaries
+  metadata:
+    description: Set which folders can import from which, and get an error when a file breaks the rule.
+    repository: https://github.com/bbehjoo/biome-plugin-boundaries
