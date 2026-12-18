@@ -10,7 +10,7 @@ Biome comes with a language server, so editor extensions give you the same diagn
 The Biome team maintains the extensions for VS Code, Zed, and IntelliJ. Helix connects to Biome's language server directly, and extensions for [other editors](#other-editors) are maintained by the community.
 
 :::tip
-If you are migrating from ESLint and Prettier, disable or uninstall their extensions. Two formatters running on save fight over the same file.
+If you are migrating from ESLint and Prettier, disable or uninstall their extensions. Two formatters that run on save make conflicting changes to the same file.
 :::
 
 ## VS Code
@@ -20,7 +20,7 @@ If you are migrating from ESLint and Prettier, disable or uninstall their extens
 Install the [Biome extension](https://marketplace.visualstudio.com/items?itemName=biomejs.biome) from the Visual Studio Marketplace, or install it from your editor:
 
 <Steps>
-  1. Open the Extensions view (View or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>X</kbd>).
+  1. Open the Extensions view (**View** or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>X</kbd>).
   2. Search for **Biome**.
   3. Select **Install**.
 </Steps>
@@ -32,7 +32,7 @@ VSCodium, Cursor, and other derivatives install the extension from the [Open VSX
 To make Biome the default formatter, open a [supported file](/introduction/language-support) and:
 
 <Steps>
-  1. Open the Command Palette (View or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>P</kbd>).
+  1. Open the Command Palette (**View** or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>P</kbd>).
   2. Select **Format Document With...**
   3. Select **Configure Default Formatter**.
   4. Select **Biome**.
@@ -65,7 +65,7 @@ To apply fixes and sort imports when you save a file, add Biome's code actions t
 
 `source.fixAll.biome` applies [safe fixes](/guides/linter#safe-fixes), and `source.organizeImports.biome` sorts imports. You can enable either one on its own.
 
-To apply [unsafe fixes](/guides/linter#unsafe-fixes) on save, [make the code fix of the rule safe](/guides/linter#configure-the-code-fix). To apply a fix manually, select the diagnostic and click **Quick Fix**.
+To apply [unsafe fixes](/guides/linter#unsafe-fixes) on save, [make the code fix of the rule safe](/guides/linter#configure-the-code-fix). To apply a fix manually, select the diagnostic, then select **Quick Fix**.
 
 For every setting of the extension, see the [VS Code extension reference](/reference/vscode).
 
@@ -76,7 +76,7 @@ For every setting of the extension, see the [VS Code extension reference](/refer
 To install the Biome extension:
 
 <Steps>
-  1. Open the Command Palette (View or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>P</kbd>).
+  1. Open the Command Palette (**View** or <kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd title="Shift">⇧</kbd>+<kbd>P</kbd>).
   2. Select **zed: extensions**.
   3. Search for **Biome**.
   4. Select **Install**.
@@ -161,27 +161,27 @@ For every setting of the extension, see the [Zed extension reference](/reference
 
 ## IntelliJ
 
-[IntelliJ IDEA](https://www.jetbrains.com/idea/) is an IDE built by JetBrains. It shares its platform with other JetBrains IDEs such as WebStorm, and the Biome plugin works in all of them.
+[IntelliJ IDEA](https://www.jetbrains.com/idea/) is a code editor built by JetBrains. It shares its platform with other JetBrains editors such as WebStorm, and the Biome plugin works in all of them.
 
-Install the [Biome plugin](https://plugins.jetbrains.com/plugin/22761-biome) from the JetBrains Marketplace, or install it from your IDE:
+Install the [Biome plugin](https://plugins.jetbrains.com/plugin/22761-biome) from the JetBrains Marketplace, or install it from your editor:
 
 <Steps>
   1. Go to **Settings**.
   2. Select **Plugins** from the menu on the left.
   3. Select the **Marketplace** tab.
   4. Search for **Biome** and select **Install**.
-  5. Restart the IDE to activate the plugin.
+  5. Restart the editor to activate the plugin.
 </Steps>
 
 To install the plugin from disk instead:
 
 <Steps>
   1. Download the plugin `.zip` from the **Versions** tab of the plugin page.
-  2. Open the IDE settings, then select **Plugins**.
+  2. Open **Settings**, then select **Plugins**.
   3. Select the settings button, then **Install Plugin from Disk...**
 </Steps>
 
-The plugin's options are on the **Biome** page of the IDE settings. To find it, search for **Biome** in the settings.
+The plugin's options are on the **Biome** page of the settings. To find it, search for **Biome** in the settings.
 
 ### Format files with Biome
 

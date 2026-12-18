@@ -13,9 +13,9 @@ Biome can replace both your formatter and your linter. See how it compares with 
 
 ### Output and compatibility
 
-Biome's formatter matches Prettier's output in 97% of cases. It won the [Prettier challenge](/blog/biome-wins-prettier-challenge/), launched by Christopher Chedeau, one of Prettier's creators.
+Biome's formatter matches Prettier's output in 97% of cases. It won the [Prettier challenge](/blog/biome-wins-prettier-challenge), launched by Christopher Chedeau, one of Prettier's creators.
 
-Some output differences exist, and they are intentional. You can find them in [Formatting differences](#formatting-differences) below.
+Some output differences exist, and they are intentional. You can find them in [Formatting differences](#formatting-differences).
 
 Biome's default options also differ from Prettier's. For example, Biome indents with tabs while Prettier uses spaces.
 
@@ -92,7 +92,7 @@ Biome's parser is stricter than Prettier's. It reports errors that Prettier acce
 When a piece of code contains such an error, Biome leaves it exactly as you wrote it instead of formatting it, because formatting invalid code could change what it means. Prettier formats it as if it were valid, and can silently drop part of it:
 
 ```ts title="example.ts" del={2, 6} ins={3, 7}
-class Foo {
+class User {
   private a = 1; // Prettier
   private public a  = 1; // Biome
 }
@@ -137,7 +137,7 @@ ESLint has an ecosystem of JavaScript plugins that Biome cannot run. Instead, yo
 
 ESLint needs `typescript-eslint` and the TypeScript compiler for type-aware linting. Biome comes with its own set of [type-aware rules](/linter/domains#types) that do not depend on the `typescript` package.
 
-Type-aware rules were added to Biome in the [v2 release](/blog/biome-v2/). The rule count is considerably smaller than `typescript-eslint`'s, but coverage is growing.
+Biome's type-aware rule count is considerably smaller than `typescript-eslint`'s, but coverage is growing.
 
 ## Biome vs Oxc
 
@@ -155,7 +155,7 @@ Biome's tools all come in the same package and share the same configuration file
 
 Both projects are fast. In [Oxc's official benchmark](https://oxc.rs/docs/guide/benchmarks.html), Oxc's parser is 5 times faster than Biome's and Oxfmt is 3 times faster than Biome's formatter. Both projects are many times faster than Prettier and ESLint.
 
-Part of the difference comes from a design choice. Biome's parser produces a [concrete syntax tree](/internals/architecture/#parser-and-cst) and is built to be [resilient and recoverable](/internals/architecture/#resilient-and-recoverable-parser), which costs some speed but lets Biome format and lint your code while it is still malformed, so you get feedback as you type.
+Part of the difference comes from a design choice. Biome's parser produces a [concrete syntax tree](/internals/architecture#parser-and-cst) and is built to be [resilient and recoverable](/internals/architecture#resilient-and-recoverable-parser), which costs some speed but lets Biome format and lint your code while it is still malformed, so you get feedback as you type.
 
 ### Language support
 

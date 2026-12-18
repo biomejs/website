@@ -30,7 +30,7 @@ This page explains how to upgrade Biome in your project, lists the upgrade guide
 
    <PackageManagerBiomeCommand command="migrate --write" />
 
-3. Check the output of the command. The `migrate` command updates your configuration to *mitigate* possible breaking changes, but in some cases you need to perform some manual steps. If so, the command points them out to you.
+3. Check the output of the command. The `migrate` command updates your configuration to mitigate possible breaking changes, but in some cases you need to perform some manual steps. If so, the command points them out to you.
 
 </Steps>
 
@@ -69,11 +69,11 @@ Patch releases include changes such as:
 
 ### Minor release
 
-Minor releases add new features. They increase the middle number of the version, for example from `2.5.3` to `2.6.0`. A minor release can report new lint errors, for example when it adds a recommended rule.
+Minor releases add new features. They increase the middle number of the version, for example from `2.5.3` to `2.6.0`. A minor release can report new diagnostics, for example when it adds a recommended rule.
 
 Minor releases include changes such as:
 
-* Adding new rules, or promoting rules from the *nursery* group to a stable group.
+* Adding new rules, or promoting rules from the `nursery` group to a stable group.
 * Supporting new language features.
 * Adding configuration options that do not change your results by default.
 
@@ -88,5 +88,5 @@ Major releases include changes such as:
 
 ### Why pinning the version is important
 
-Fixes to lint rules and formatting layouts can make your scripts fail, and even patch releases can produce slightly different formatting or linting results. Save the _exact_ version of Biome in your `package.json` instead of using a range operator, so that every team member and your CI environments use the same version, and your scripts do not fail unexpectedly.
+Fixes to lint rules and formatting layouts can make your scripts fail, and even patch releases can produce slightly different formatting or linting results. Save the exact version of Biome in your `package.json` instead of using a range operator, so that every team member and your CI environments use the same version, and your scripts do not fail unexpectedly.
 

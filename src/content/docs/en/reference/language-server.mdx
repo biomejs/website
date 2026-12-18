@@ -3,6 +3,8 @@ title: Language server
 description: The LSP methods and settings of the Biome language server, and the ways to integrate Biome in an editor extension.
 ---
 
+import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
+
 Biome provides first-class support for the [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/). This page lists the methods and settings of the Biome language server, and the ways to integrate Biome in an editor extension.
 
 ## Supported methods
@@ -31,7 +33,7 @@ The Biome language server supports the following methods:
 The Biome language server accepts the following settings, which an extension can expose to users.
 
 :::note[Settings for extension authors]
-These settings are meant for **extension developers**, not for users. An extension can expose them to users with different names or formats.
+These settings are meant for extension developers, not for users. An extension can expose them to users with different names or formats.
 
 For example, the Zed extension maps the [`require_configuration`](#require_configuration) setting to `require_config_file`, which is defined in a JSONC file.
 :::
@@ -42,6 +44,8 @@ For example, the Zed extension maps the [`require_configuration`](#require_confi
 **Default:** `false`
 
 Requires a configuration file before the language server analyzes files. When set to `true`, the language server does not analyze any file (except for parsing) until there is a `biome.json` file in the root of the project.
+
+The following example requires a configuration file:
 
 ```json
 {
@@ -57,6 +61,8 @@ Requires a configuration file before the language server analyzes files. When se
 Path to a custom configuration file. The path can point to a `biome.json` or `biome.jsonc` file, or to the folder that contains it.
 
 The path can be relative or absolute. The language server reads this option only when it is provided. Use this option when the configuration is in a subfolder of your project.
+
+The following example points to a configuration file in the `frontend` folder:
 
 ```json
 {
@@ -94,13 +100,15 @@ For example, to turn off the `noConsole` rule while you develop locally, even th
 
 Enables the LSP's `textDocument/definition` capabilities using the Biome module graph.
 
-Supported:
+It supports the following cases:
+
 - Resolve definitions of variables declared in the same file or in another file for JavaScript, TypeScript, JSX, TSX, and HTML-ish files.
 - Resolve definitions of CSS classes used in JSX/TSX files and HTML-ish files.
 - Resolve definitions of JSX/TSX components.
 - Resolve definitions of HTML-ish components.
 
-Out of scope:
+The following cases are out of scope:
+
 - Resolve variables defined in dependencies.
 - Resolve variables defined in dependencies that are not imported in the project.
 
@@ -123,9 +131,9 @@ If your editor does not support LSP, call the `biome` binary directly through [s
 
 The following commands accept standard input:
 
-- [`format`](/reference/cli/#biome-format)
-- [`lint`](/reference/cli/#biome-lint)
-- [`check`](/reference/cli/#biome-check)
+- [`format`](/reference/cli#biome-format)
+- [`lint`](/reference/cli#biome-lint)
+- [`check`](/reference/cli#biome-check)
 
 Biome writes the new output (or the original output if nothing changed) to [standard output](https://en.wikipedia.org/wiki/Standard_streams#Standard_output_(stdout)) and the diagnostics to [standard error](https://en.wikipedia.org/wiki/Standard_streams#Standard_error_(stderr)).
 
@@ -140,7 +148,7 @@ The editor is responsible for locating the binary and calling it when needed. Bi
 - `@biomejs/cli-win32-arm64`
 - `@biomejs/cli-win32-x64`
 
-The binary is named `biome` or `biome.exe` and sits in the root directory of the package, for example `@biomejs/cli-darwin-arm64/biome` or `@biomejs/cli-win32-x64/biome.exe`.
+The binary is named `biome` or `biome.exe` and sits in the root folder of the package, for example `@biomejs/cli-darwin-arm64/biome` or `@biomejs/cli-win32-x64/biome.exe`.
 
 The language server accepts [settings](#extension-settings) that editor extensions can expose to users.
 
@@ -150,9 +158,7 @@ Calling the binary through the CLI is efficient, but you cannot provide [logs](/
 
 First, start a daemon process with the [`start`](/reference/cli#biome-start) command:
 
-```shell
-biome start
-```
+<PackageManagerBiomeCommand command="start" />
 
 Then pass the `--use-server` option to every command:
 

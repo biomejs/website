@@ -7,7 +7,7 @@ Run `biome ci` in your pipeline to check formatting, linting, and import sorting
 
 ## Choose between `biome check` and `biome ci`
 
-Both commands run every check, but `biome ci` is meant for CI environments. Compared to `biome check`, the `ci` command:
+Both commands run every check, but `biome ci` is meant for continuous integration (CI) environments. Compared to `biome check`, the `ci` command:
 
 - Has no `--write` or `--fix` option.
 - Integrates better with specific runners. For example, on GitHub it prints diagnostics as GitHub annotations.
@@ -61,11 +61,11 @@ If your Biome configuration depends on a package, for example because it extends
 
 ### Check only changed files
 
-With [VCS integration](/configuration/integrate-with-vcs#process-only-changed-files) enabled, `--changed` limits Biome to the files with committed changes compared to your default branch. Staged and unstaged changes are not included.
+With [version control system (VCS) integration](/configuration/integrate-with-vcs#process-only-changed-files) enabled, `--changed` limits Biome to the files with committed changes compared to your default branch. Staged and unstaged changes are not included.
 
 By default, `actions/checkout` fetches only the latest commit, so Biome has no default branch to compare against. Set `fetch-depth: 0` to fetch the full history:
 
-```yaml title=".github/workflows/biome.yml" ins="fetch-depth: 0" ins="--changed"
+```yaml title=".github/workflows/biome.yml" ins={4,9}
 - name: Checkout
   uses: actions/checkout@v5
   with:

@@ -4,6 +4,7 @@ description: Supported configuration options for biome.json and biome.jsonc.
 ---
 
 import { Code } from '@astrojs/starlight/components';
+import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
 import { getLatestVersion } from "@biomejs/version-utils";
 export const version = await getLatestVersion("stable");
 
@@ -13,9 +14,7 @@ This reference covers all supported options in `biome.json`/`biome.jsonc`. For a
 
 To get started, scaffold a minimal `biome.jsonc` file using the `biome init` CLI command:
 
-```sh
-biome init --jsonc
-```
+<PackageManagerBiomeCommand command="init --jsonc" />
 
 :::note
 In option paths, `<ITEM>` represents an array item, while square-bracket placeholders such as `[group]`, `[rule]`, and `[action]` represent a supported name.
@@ -42,7 +41,7 @@ If your editor cannot resolve the local file, use the schema published on the Bi
 }`} />
 
 :::tip
-The version in the `$schema` URL above tracks Biome's latest stable release. If your project uses a different Biome version, replace it with that version to get accurate validation and documentation.
+The version in the published `$schema` URL tracks Biome's latest stable release. If your project uses a different Biome version, replace it with that version to get accurate validation and documentation.
 
 Biome also warns you when your `$schema` URL version does not match the package version.
 :::
@@ -53,7 +52,7 @@ Biome also warns you when your `$schema` URL version does not match the package 
 
 Extends the current configuration with settings from one or more other Biome configurations.
 
-When a subdirectory has its own Biome configuration (a nested configuration), use `"//"` to extend the configuration at the project root without specifying a relative path. This works at any nesting depth:
+When a subfolder has its own Biome configuration (a nested configuration), use `"//"` to extend the configuration at the project root without specifying a relative path. This works at any nesting depth:
 
 ```json title="packages/frontend/biome.json"
 {
@@ -113,7 +112,7 @@ Path to a plugin or the name of an installed package. The path can point to:
 
 - A GritQL plugin, a `.grit` file.
 - A JavaScript plugin, a `.js` or `.ts` file.
-- A directory that contains a [Biome manifest](/guides/publish-packages), `biome-manifest.json` or `biome-manifest.jsonc`.
+- A folder that contains a [Biome manifest](/guides/publish-packages), `biome-manifest.json` or `biome-manifest.jsonc`.
 
 For a package that exports plugins through a Biome manifest, use `<PACKAGE_NAME>/<RULE_NAME>` to load one rule, or `<PACKAGE_NAME>/presets/<PRESET_NAME>` to load a preset. See [Publish packages](/guides/publish-packages).
 
@@ -132,8 +131,8 @@ If omitted, the plugin runs on every file eligible for linting. An empty list (`
 
 Controls where Biome resolves a relative plugin `path` from:
 
-- `"project"`: Resolves the path from the directory containing the configuration file or, in a shared configuration, from the directory containing the configuration that extends it.
-- `"config"`: Resolves the path from the directory containing the configuration file that declares the plugin.
+- `"project"`: resolves the path from the folder containing the configuration file or, in a shared configuration, from the folder containing the configuration that extends it.
+- `"config"`: resolves the path from the folder containing the configuration file that declares the plugin.
 
 Set this option to `"config"` when a shared configuration loaded through [`extends`](#extends) ships its own plugins:
 
@@ -160,7 +159,7 @@ Configures which files Biome can discover and process.
 
 **Type:** `string[]`
 
-A list of [glob patterns](#glob-syntax-reference) selecting which files and directories Biome can process.
+A list of [glob patterns](#glob-syntax-reference) selecting which files and folders Biome can process.
 
 If omitted, this option does not further restrict the supported files Biome can process. An empty list (`[]`) selects no files.
 
@@ -192,19 +191,19 @@ Controls whether Biome suppresses diagnostics for unrecognized file types.
 **Type:** `integer`<br />
 **Default:** `1048576`
 
-Sets the maximum source code file size in bytes. Biome will skip files above this limit for performance reasons and emit a warning diagnostic.
+Sets the maximum source code file size in bytes. Biome skips files above this limit for performance reasons and emits a warning diagnostic.
 
 ### `files.experimentalScannerIgnores`
 
 **Type:** `string[]`
 
+A list of file or folder names that the scanner ignores unconditionally while crawling. Each value matches a complete path component, not a glob.
+
+Ignored files are not added to the module graph, so Biome does not infer types from them.
+
 :::caution[Deprecated]
 This option is deprecated and will be removed in a future release. Use [force-ignore patterns](#glob-syntax-reference) in `files.includes` instead, or run `biome migrate` to update the configuration.
 :::
-
-A list of file or directory names that the scanner ignores unconditionally while crawling. Each value matches a complete path component, not a glob.
-
-Ignored files are not added to the module graph, so Biome does not infer types from them.
 
 ## `vcs`
 
@@ -232,13 +231,13 @@ Selects the version-control client. Only `"git"` is supported.
 
 Controls whether Biome applies patterns from `.gitignore`, Git's local `.git/info/exclude`, and supported `.ignore` files, including nested ignore files.
 
-Patterns in the root ignore file are resolved from `vcs.root` while patterns in nested ignore files are resolved from the directory containing that file.
+Patterns in the root ignore file are resolved from `vcs.root` while patterns in nested ignore files are resolved from the folder containing that file.
 
 ### `vcs.root`
 
 **Type:** `string`
 
-Sets the directory where Biome looks for version-control files. A relative value is resolved from the directory containing the current configuration file, while an absolute path is used directly.
+Sets the folder where Biome looks for version-control files. A relative value is resolved from the folder containing the current configuration file, while an absolute path is used directly.
 
 Set this option when the Biome configuration is not located at the repository root:
 
@@ -253,7 +252,7 @@ Set this option when the Biome configuration is not located at the repository ro
 }
 ```
 
-If omitted, Biome uses the directory containing the current configuration file, falling back to the current working directory when no configuration directory is available. If neither directory is available, Biome disables VCS integration and emits a diagnostic.
+If omitted, Biome uses the folder containing the current configuration file, falling back to the current working directory when no configuration folder is available. If neither folder is available, Biome disables VCS integration and emits a diagnostic.
 
 ### `vcs.defaultBranch`
 
@@ -290,11 +289,11 @@ This option can only narrow the files selected by `files.includes`.
 
 **Type:** `Record<string, "recommended" | "all" | "none">`
 
-Configures rules associated with a framework, library, project-wide analysis, or type analysis. Each key is a [domain name](/linter/domains/) and each value is one of:
+Configures rules associated with a framework, library, project-wide analysis, or type analysis. Each key is a [domain name](/linter/domains) and each value is one of:
 
-- `"recommended"`: Enables the domain's recommended non-nursery rules.
-- `"all"`: Enables all rules in the domain.
-- `"none"`: Disables the domain.
+- `"recommended"`: enables the domain's recommended non-nursery rules.
+- `"all"`: enables all rules in the domain.
+- `"none"`: disables the domain.
 
 Enabling the `project` or `types` domain causes Biome to scan project dependencies. The `types` domain additionally enables type-aware resolution.
 
@@ -316,9 +315,9 @@ This option is deprecated and will be removed in the next major version. Use [`l
 
 Selects the baseline set of lint rules:
 
-- `"recommended"`: Enables Biome's recommended non-nursery rules.
-- `"all"`: Enables all non-nursery rules.
-- `"none"`: Starts with no rules enabled.
+- `"recommended"`: enables Biome's recommended non-nursery rules.
+- `"all"`: enables all non-nursery rules.
+- `"none"`: starts with no rules enabled.
 
 Group-level settings and explicit rule settings override this preset. An explicit rule can therefore be enabled when the preset is `"none"`.
 
@@ -328,22 +327,24 @@ Group-level settings and explicit rule settings override this preset. An explici
 
 Configures all rules in one lint group:
 
-- `a11y`: Detects accessibility problems.
-- `complexity`: Detects unnecessarily complex code.
-- `correctness`: Detects code that is incorrect or has no useful effect.
-- `nursery`: Contains unstable rules that require explicit opt-in.
-- `performance`: Detects code that may be less efficient than an available alternative.
-- `security`: Detects potential security vulnerabilities.
-- `style`: Enforces consistent and idiomatic code.
-- `suspicious`: Detects code that is likely to be incorrect or unintended.
+- `a11y`: detects accessibility problems.
+- `complexity`: detects unnecessarily complex code.
+- `correctness`: detects code that is incorrect or has no useful effect.
+- `nursery`: contains unstable rules that require explicit opt-in.
+- `performance`: detects code that might be less efficient than an available alternative.
+- `security`: detects potential security vulnerabilities.
+- `style`: enforces consistent and idiomatic code.
+- `suspicious`: detects code that is likely to be incorrect or unintended.
 
 A group accepts either a string level or an object. A string applies one level to the group:
 
-- `"off"`: Disables the group.
-- `"on"`: Enables the group using each rule's default severity.
-- `"info"`: Enables the group with [information severity](/reference/diagnostics#information).
-- `"warn"`: Enables the group with [warning severity](/reference/diagnostics#warning).
-- `"error"`: Enables the group with [error severity](/reference/diagnostics#error).
+- `"off"`: disables the group.
+- `"on"`: enables the group using each rule's default severity.
+- `"info"`: enables the group with [information severity](/reference/diagnostics#information).
+- `"warn"`: enables the group with [warning severity](/reference/diagnostics#warning).
+- `"error"`: enables the group with [error severity](/reference/diagnostics#error).
+
+The following example enables the `a11y` group with information severity:
 
 ```json title="biome.json"
 {
@@ -361,9 +362,9 @@ A group accepts either a string level or an object. A string applies one level t
 
 Selects the baseline set of lint rules for one non-nursery group:
 
-- `"recommended"`: Enables the group's recommended rules.
-- `"all"`: Enables all rules in the group.
-- `"none"`: Starts with no rules enabled in the group.
+- `"recommended"`: enables the group's recommended rules.
+- `"all"`: enables all rules in the group.
+- `"none"`: starts with no rules enabled in the group.
 
 Explicit rule settings override this group preset, which in turn overrides `linter.rules.preset` for the group.
 
@@ -383,11 +384,11 @@ Configures an individual lint rule.
 
 A rule accepts either a string level or an object. A string applies one level to the rule:
 
-- `"off"`: Disables the rule.
-- `"on"`: Enables the rule using its default severity.
-- `"info"`: Enables the rule with [information severity](/reference/diagnostics#information).
-- `"warn"`: Enables the rule with [warning severity](/reference/diagnostics#warning).
-- `"error"`: Enables the rule with [error severity](/reference/diagnostics#error).
+- `"off"`: disables the rule.
+- `"on"`: enables the rule using its default severity.
+- `"info"`: enables the rule with [information severity](/reference/diagnostics#information).
+- `"warn"`: enables the rule with [warning severity](/reference/diagnostics#warning).
+- `"error"`: enables the rule with [error severity](/reference/diagnostics#error).
 
 An explicit rule configuration takes precedence over group-level settings and presets.
 
@@ -420,9 +421,9 @@ Run `biome explain <RULE>` to inspect its documentation and default severity.
 
 Overrides how Biome classifies or emits a rule's code fix. Only rules that have a fix accept this property:
 
-- `"none"`: Prevents the rule from emitting a code fix.
-- `"safe"`: Marks the fix as safe. Biome can apply it when writing files.
-- `"unsafe"`: Marks the fix as unsafe. Biome applies it only when unsafe fixes are explicitly enabled.
+- `"none"`: prevents the rule from emitting a code fix.
+- `"safe"`: marks the fix as safe. Biome can apply it when writing files.
+- `"unsafe"`: marks the fix as unsafe. Biome applies it only when unsafe fixes are explicitly enabled.
 
 Changing a fix's classification does not change the fix itself. Review a fix before marking it as safe. See [Configure the code fix](/guides/linter#configure-the-code-fix) for an example and details about safe and unsafe fixes.
 
@@ -467,9 +468,9 @@ Enables Biome's recommended assist actions across all action groups.
 
 Selects the baseline set of assist actions:
 
-- `"recommended"`: Enables Biome's recommended actions.
-- `"all"`: Enables all actions.
-- `"none"`: Starts with no actions enabled.
+- `"recommended"`: enables Biome's recommended actions.
+- `"all"`: enables all actions.
+- `"none"`: starts with no actions enabled.
 
 Group presets and explicit action settings override this preset. An explicit action can therefore be enabled when the preset is `"none"`.
 
@@ -479,7 +480,7 @@ Group presets and explicit action settings override this preset. An explicit act
 
 Configures one group of assist actions:
 
-- `source`: Contains source-level actions such as organizing imports and sorting supported declarations. These actions can be exposed as editor source actions and checked or applied by the CLI.
+- `source`: contains source-level actions such as organizing imports and sorting supported declarations. These actions can be exposed as editor source actions and checked or applied by the CLI.
 
 ### `assist.actions.[group].preset`
 
@@ -487,9 +488,9 @@ Configures one group of assist actions:
 
 Selects the baseline set of assist actions for one group:
 
-- `"recommended"`: Enables the group's recommended actions.
-- `"all"`: Enables all actions in the group.
-- `"none"`: Starts with no actions enabled in the group.
+- `"recommended"`: enables the group's recommended actions.
+- `"all"`: enables all actions in the group.
+- `"none"`: starts with no actions enabled in the group.
 
 Explicit action settings override this group preset, which in turn overrides `assist.actions.preset` for the group.
 
@@ -509,8 +510,8 @@ Configures an individual assist action.
 
 An action accepts either a string level or an object. A string applies one level to the action:
 
-- `"on"`: Enables the action.
-- `"off"`: Disables the action.
+- `"on"`: enables the action.
+- `"off"`: disables the action.
 
 An explicit action configuration takes precedence over group-level settings and presets.
 
@@ -574,8 +575,8 @@ Controls whether Biome formats files that contain syntax errors.
 
 Selects the indentation style:
 
-- `"tab"`: Uses tabs for indentation.
-- `"space"`: Uses spaces for indentation.
+- `"tab"`: uses tabs for indentation.
+- `"space"`: uses spaces for indentation.
 
 ### `formatter.indentWidth`
 
@@ -593,17 +594,17 @@ Accepted values range from `0` through `24`.
 
 Selects the line-ending sequence:
 
-- `"lf"`: Line Feed (`\n`), commonly used on Linux and macOS.
-- `"crlf"`: Carriage Return followed by Line Feed (`\r\n`), commonly used on Windows.
-- `"cr"`: Carriage Return (`\r`), which is rarely used.
-- `"auto"`: Uses CRLF on Windows and LF on other platforms.
+- `"lf"`: line feed (`\n`), commonly used on Linux and macOS.
+- `"crlf"`: carriage return followed by line feed (`\r\n`), commonly used on Windows.
+- `"cr"`: carriage return (`\r`), which is rarely used.
+- `"auto"`: uses CRLF on Windows and LF on other platforms.
 
 ### `formatter.lineWidth`
 
 **Type:** `integer`<br />
 **Default:** `80`
 
-Sets the preferred maximum line width used when deciding where to wrap code. Some content, such as long unbreakable strings, may still exceed this width.
+Sets the preferred maximum line width used when deciding where to wrap code. Some content, such as long unbreakable strings, might still exceed this width.
 
 Accepted values range from `1` through `320`.
 
@@ -614,8 +615,8 @@ Accepted values range from `1` through `320`.
 
 Controls attribute placement in HTML-like languages:
 
-- `"auto"`: Places attributes automatically and wraps them when needed.
-- `"multiline"`: Places each attribute on its own line when an element has multiple attributes.
+- `"auto"`: places attributes automatically and wraps them when needed.
+- `"multiline"`: places each attribute on its own line when an element has multiple attributes.
 
 ### `formatter.bracketSameLine`
 
@@ -651,9 +652,9 @@ Biome does not add spaces before opening delimiters or inside empty delimiters. 
 
 Controls whether arrays and objects are formatted on one line or multiple lines:
 
-- `"auto"`: Formats objects on multiple lines if the first property has a leading newline, and keeps arrays on one line when they fit.
-- `"always"`: Formats arrays and objects on multiple lines.
-- `"never"`: Keeps arrays and objects on one line when they fit.
+- `"auto"`: formats objects on multiple lines if the first property has a leading newline, and keeps arrays on one line when they fit.
+- `"always"`: formats arrays and objects on multiple lines.
+- `"never"`: keeps arrays and objects on one line when they fit.
 
 When formatting `package.json`, Biome uses `"always"` unless expansion is configured explicitly.
 
@@ -665,7 +666,7 @@ When formatting `package.json`, Biome uses `"always"` unless expansion is config
 Controls whether formatted files end with a newline.
 
 :::caution[Keep trailing newlines enabled]
-Setting this option to `false` is strongly discouraged. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
+Do not set this option to `false`. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
 :::
 
 ### `formatter.useEditorconfig`
@@ -681,7 +682,9 @@ Biome loads only one `.editorconfig`. Nested cascading configurations and the Ed
 
 **Type:** `{ attributes?: string[], mergeFunctions?: string[], variantFunctions?: string[], stylesheet?: string }`
 
-Configures where Biome's [Tailwind rules](/linter/domains/#tailwind) look for [Tailwind CSS](https://tailwindcss.com) classes in JavaScript and HTML files, and which stylesheet defines the project's Tailwind CSS configuration.
+Configures where Biome's [Tailwind rules](/linter/domains#tailwind) look for [Tailwind CSS](https://tailwindcss.com) classes in JavaScript and HTML files, and which stylesheet defines the project's Tailwind CSS configuration.
+
+The following example sets the attributes, merge functions, and variant functions that Biome checks:
 
 ```json title="biome.json"
 {
@@ -746,7 +749,9 @@ cva("rounded", {
 
 **Type:** `string`
 
-Sets the CSS file that defines the project's Tailwind CSS configuration, such as `"./src/app.css"`. A relative value is resolved from the directory containing the current configuration file.
+Sets the CSS file that defines the project's Tailwind CSS configuration, such as `"./src/app.css"`. A relative value is resolved from the folder containing the current configuration file.
+
+The following example sets the stylesheet to `./src/app.css`:
 
 ```json title="biome.json"
 {
@@ -757,6 +762,8 @@ Sets the CSS file that defines the project's Tailwind CSS configuration, such as
 ```
 
 Biome reads the `@theme`, `@utility`, and `@custom-variant` rules in this file and in local files it imports with `@import`, so Tailwind rules can recognize custom theme values, utilities, and variants.
+
+The following stylesheet defines custom theme values, a utility, and a variant:
 
 ```css title="src/app.css"
 @import "tailwindcss";
@@ -819,6 +826,8 @@ Configures formatter settings for files selected by this override.
 
 Configures linter settings for files selected by this override.
 
+The following example disables `noDebugger` for files in `lib` and disables the linter for files in `shims`:
+
 ```json title="biome.json"
 {
   "overrides": [
@@ -865,6 +874,8 @@ Adds plugins for files selected by this override. They run in addition to top-le
 **Type:** `{ parser?: object, formatter?: object, linter?: object, assist?: object, resolver?: object, globals?: string[], jsxRuntime?: "transparent" | "reactClassic", experimentalEmbeddedSnippetsEnabled?: boolean }`
 
 Configures JavaScript-specific settings for files selected by this override.
+
+The following example uses single quotes for JavaScript files, except for files in `lib`, which use double quotes:
 
 ```json title="biome.json"
 {
@@ -968,14 +979,14 @@ Options applied to JavaScript, TypeScript, JSX, TSX, and supported languages tha
 **Type:** `boolean`<br />
 **Default:** `false`
 
-Enables parsing decorators on class parameters, such as `method(@Decorator() value)`. This syntax belongs to an old experimental proposal and may change, so enable it only when existing code requires it.
+Enables parsing decorators on class parameters, such as `method(@Decorator() value)`. This syntax belongs to an old experimental proposal and might change, so enable it only when existing code requires it.
 
 ### `javascript.parser.jsxEverywhere`
 
 **Type:** `boolean`<br />
 **Default:** `true`
 
-Controls whether `.js`, `.mjs`, and `.cjs` files may contain JSX syntax. Disabling this option causes JSX in those files to raise a diagnostic.
+Controls whether `.js`, `.mjs`, and `.cjs` files can contain JSX syntax. Disabling this option causes JSX in those files to raise a diagnostic.
 
 ### `javascript.formatter.quoteStyle`
 
@@ -984,10 +995,10 @@ Controls whether `.js`, `.mjs`, and `.cjs` files may contain JSX syntax. Disabli
 
 Selects the preferred quote style for JavaScript and TypeScript string literals:
 
-- `"single"`: Prefers single quotes.
-- `"double"`: Prefers double quotes.
+- `"single"`: prefers single quotes.
+- `"double"`: prefers double quotes.
 
-Biome may use the alternate quote when that avoids additional escaping.
+Biome might use the alternate quote when that avoids additional escaping.
 
 ### `javascript.formatter.jsxQuoteStyle`
 
@@ -996,8 +1007,8 @@ Biome may use the alternate quote when that avoids additional escaping.
 
 Selects the preferred quote style for JSX attribute values:
 
-- `"single"`: Prefers single quotes.
-- `"double"`: Prefers double quotes.
+- `"single"`: prefers single quotes.
+- `"double"`: prefers double quotes.
 
 ### `javascript.formatter.quoteProperties`
 
@@ -1006,8 +1017,8 @@ Selects the preferred quote style for JSX attribute values:
 
 Controls whether quotes around object property names are preserved:
 
-- `"asNeeded"`: Removes quotes when the property name is valid without them.
-- `"preserve"`: Preserves quotes around property names that were quoted in the input.
+- `"asNeeded"`: removes quotes when the property name is valid without them.
+- `"preserve"`: preserves quotes around property names that were quoted in the input.
 
 ### `javascript.formatter.trailingCommas`
 
@@ -1016,9 +1027,9 @@ Controls whether quotes around object property names are preserved:
 
 Controls trailing commas in multiline comma-separated structures:
 
-- `"all"`: Adds trailing commas wherever syntax permits, including function parameters and calls.
-- `"es5"`: Adds them only in constructs supported by ES5, such as array and object literals. It excludes function parameters, function calls, and TypeScript type parameters.
-- `"none"`: Removes trailing commas.
+- `"all"`: adds trailing commas wherever syntax permits, including function parameters and calls.
+- `"es5"`: adds them only in constructs supported by ES5, such as array and object literals. It excludes function parameters, function calls, and TypeScript type parameters.
+- `"none"`: removes trailing commas.
 
 ### `javascript.formatter.semicolons`
 
@@ -1027,8 +1038,8 @@ Controls trailing commas in multiline comma-separated structures:
 
 Controls where the formatter prints semicolons:
 
-- `"always"`: Prints semicolons after statements.
-- `"asNeeded"`: Omits semicolons except where needed to avoid automatic semicolon insertion hazards.
+- `"always"`: prints semicolons after statements.
+- `"asNeeded"`: omits semicolons except where needed to avoid automatic semicolon insertion hazards.
 
 ### `javascript.formatter.arrowParentheses`
 
@@ -1037,8 +1048,8 @@ Controls where the formatter prints semicolons:
 
 Controls parentheses around arrow-function parameters:
 
-- `"always"`: Always prints parentheses.
-- `"asNeeded"`: Omits parentheses when an arrow function has one parameter and the syntax permits it.
+- `"always"`: always prints parentheses.
+- `"asNeeded"`: omits parentheses when an arrow function has one parameter and the syntax permits it.
 
 ### `javascript.formatter.enabled`
 
@@ -1054,8 +1065,8 @@ Enables or disables the formatter for JavaScript and languages that extend it.
 
 Selects the indentation style:
 
-- `"tab"`: Uses tabs for indentation.
-- `"space"`: Uses spaces for indentation.
+- `"tab"`: uses tabs for indentation.
+- `"space"`: uses spaces for indentation.
 
 ### `javascript.formatter.indentWidth`
 
@@ -1071,10 +1082,10 @@ Sets the indentation width, from `0` through `24`.
 
 Selects the line-ending sequence:
 
-- `"lf"`: Line Feed (`\n`), commonly used on Linux and macOS.
-- `"crlf"`: Carriage Return followed by Line Feed (`\r\n`), commonly used on Windows.
-- `"cr"`: Carriage Return (`\r`), which is rarely used.
-- `"auto"`: Uses CRLF on Windows and LF on other platforms.
+- `"lf"`: line feed (`\n`), commonly used on Linux and macOS.
+- `"crlf"`: carriage return followed by line feed (`\r\n`), commonly used on Windows.
+- `"cr"`: carriage return (`\r`), which is rarely used.
+- `"auto"`: uses CRLF on Windows and LF on other platforms.
 
 ### `javascript.formatter.lineWidth`
 
@@ -1121,8 +1132,8 @@ It also controls spacing after logical NOT operators. In a chain of logical NOT 
 
 Controls attribute placement in JSX elements:
 
-- `"auto"`: Places attributes automatically and wraps them when needed.
-- `"multiline"`: Places each attribute on its own line when an element has multiple attributes.
+- `"auto"`: places attributes automatically and wraps them when needed.
+- `"multiline"`: places each attribute on its own line when an element has multiple attributes.
 
 ### `javascript.formatter.expand`
 
@@ -1131,9 +1142,9 @@ Controls attribute placement in JSX elements:
 
 Controls whether arrays and objects are formatted on one line or multiple lines:
 
-- `"auto"`: Formats objects on multiple lines if the first property has a leading newline, and keeps arrays on one line when they fit.
-- `"always"`: Formats arrays and objects on multiple lines.
-- `"never"`: Keeps arrays and objects on one line when they fit.
+- `"auto"`: formats objects on multiple lines if the first property has a leading newline, and keeps arrays on one line when they fit.
+- `"always"`: formats arrays and objects on multiple lines.
+- `"never"`: keeps arrays and objects on one line when they fit.
 
 ### `javascript.formatter.operatorLinebreak`
 
@@ -1142,8 +1153,8 @@ Controls whether arrays and objects are formatted on one line or multiple lines:
 
 Controls operator placement when a binary or logical expression wraps:
 
-- `"after"`: Places the operator at the end of the preceding line.
-- `"before"`: Places the operator at the beginning of the following line.
+- `"after"`: places the operator at the end of the preceding line.
+- `"before"`: places the operator at the beginning of the following line.
 
 ### `javascript.formatter.trailingNewline`
 
@@ -1153,7 +1164,7 @@ Controls operator placement when a binary or logical expression wraps:
 Controls whether formatted files end with a newline.
 
 :::caution[Keep trailing newlines enabled]
-Setting this option to `false` is strongly discouraged. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
+Do not set this option to `false`. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
 :::
 
 ### `javascript.globals`
@@ -1177,10 +1188,10 @@ Use this for globals supplied by a runtime, framework, or external script that a
 **Type:** `"transparent" | "reactClassic"`<br />
 **Default:** `"transparent"`
 
-Configures how Biome's analyzer accounts for imports used by JSX. This option does not transform JSX or select a runtime for your build tool.
+Configures how Biome's analyzer accounts for imports used by JSX. This option does not transform JSX or select a runtime for your build tool. It accepts the following values:
 
-- `"transparent"`: Use for the automatic React JSX transform, native JSX environments, and setups where JSX does not require an in-scope factory import. Biome applies no classic-runtime handling.
-- `"reactClassic"`: Use for the classic React JSX transform. Biome treats the React import, or custom JSX factory imports configured in `tsconfig.json`, as runtime values used by JSX. This corresponds to TypeScript's `"jsx": "react"` mode.
+- `"transparent"`: use for the automatic React JSX transform, native JSX environments, and setups where JSX does not require an in-scope factory import. Biome applies no classic-runtime handling.
+- `"reactClassic"`: use for the classic React JSX transform. Biome treats the React import, or custom JSX factory imports configured in `tsconfig.json`, as runtime values used by JSX. This corresponds to TypeScript's `"jsx": "react"` mode.
 
 See React's [introduction to the new JSX transform](https://legacy.reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html) for background.
 
@@ -1225,7 +1236,6 @@ Options applied to JSON, JSONC, and recognized JSON-based configuration files.
 ### `json.parser.allowComments`
 
 **Type:** `boolean`
-**Default:** `false`
 
 Controls whether comments are allowed in files parsed as JSON.
 
@@ -1234,7 +1244,6 @@ When unset, Biome follows the file type's default behavior. An explicit value ov
 ### `json.parser.allowTrailingCommas`
 
 **Type:** `boolean`
-**Default:** `false`
 
 Controls whether trailing commas are allowed in files parsed as JSON.
 
@@ -1254,8 +1263,8 @@ Enables or disables the formatter for JSON and languages that extend it.
 
 Selects the indentation style:
 
-- `"tab"`: Uses tabs for indentation.
-- `"space"`: Uses spaces for indentation.
+- `"tab"`: uses tabs for indentation.
+- `"space"`: uses spaces for indentation.
 
 ### `json.formatter.indentWidth`
 
@@ -1271,10 +1280,10 @@ Sets the indentation width, from `0` through `24`.
 
 Selects the line-ending sequence:
 
-- `"lf"`: Line Feed (`\n`), commonly used on Linux and macOS.
-- `"crlf"`: Carriage Return followed by Line Feed (`\r\n`), commonly used on Windows.
-- `"cr"`: Carriage Return (`\r`), which is rarely used.
-- `"auto"`: Uses CRLF on Windows and LF on other platforms.
+- `"lf"`: line feed (`\n`), commonly used on Linux and macOS.
+- `"crlf"`: carriage return followed by line feed (`\r\n`), commonly used on Windows.
+- `"cr"`: carriage return (`\r`), which is rarely used.
+- `"auto"`: uses CRLF on Windows and LF on other platforms.
 
 ### `json.formatter.lineWidth`
 
@@ -1290,8 +1299,8 @@ Sets the preferred maximum line width, from `1` through `320`.
 
 Controls trailing commas in multiline JSON arrays and objects:
 
-- `"none"`: Removes trailing commas.
-- `"all"`: Adds trailing commas wherever the JSON formatter supports them.
+- `"none"`: removes trailing commas.
+- `"all"`: adds trailing commas wherever the JSON formatter supports them.
 
 Use `"all"` only for JSON variants that allow trailing commas, and ensure `json.parser.allowTrailingCommas` is enabled or automatically detected for those files.
 
@@ -1320,9 +1329,9 @@ Biome formats `[1, 2, 3]` when disabled and `[ 1, 2, 3 ]` when enabled. Empty ar
 
 Controls whether arrays and objects are formatted on one line or multiple lines:
 
-- `"auto"`: Formats objects on multiple lines if the first property has a leading newline, and keeps arrays on one line when they fit.
-- `"always"`: Formats arrays and objects on multiple lines.
-- `"never"`: Keeps arrays and objects on one line when they fit.
+- `"auto"`: formats objects on multiple lines if the first property has a leading newline, and keeps arrays on one line when they fit.
+- `"always"`: formats arrays and objects on multiple lines.
+- `"never"`: keeps arrays and objects on one line when they fit.
 
 When formatting `package.json`, Biome uses `"always"` unless expansion is configured explicitly.
 
@@ -1334,7 +1343,7 @@ When formatting `package.json`, Biome uses `"always"` unless expansion is config
 Controls whether formatted files end with a newline.
 
 :::caution[Keep trailing newlines enabled]
-Setting this option to `false` is strongly discouraged. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
+Do not set this option to `false`. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
 :::
 
 ### `json.linter.enabled`
@@ -1396,8 +1405,8 @@ Enables or disables the formatter for CSS and languages that extend it.
 
 Selects the indentation style:
 
-- `"tab"`: Uses tabs for indentation.
-- `"space"`: Uses spaces for indentation.
+- `"tab"`: uses tabs for indentation.
+- `"space"`: uses spaces for indentation.
 
 ### `css.formatter.indentWidth`
 
@@ -1413,10 +1422,10 @@ Sets the indentation width, from `0` through `24`.
 
 Selects the line-ending sequence:
 
-- `"lf"`: Line Feed (`\n`), commonly used on Linux and macOS.
-- `"crlf"`: Carriage Return followed by Line Feed (`\r\n`), commonly used on Windows.
-- `"cr"`: Carriage Return (`\r`), which is rarely used.
-- `"auto"`: Uses CRLF on Windows and LF on other platforms.
+- `"lf"`: line feed (`\n`), commonly used on Linux and macOS.
+- `"crlf"`: carriage return followed by line feed (`\r\n`), commonly used on Windows.
+- `"cr"`: carriage return (`\r`), which is rarely used.
+- `"auto"`: uses CRLF on Windows and LF on other platforms.
 
 ### `css.formatter.lineWidth`
 
@@ -1432,10 +1441,10 @@ Sets the preferred maximum line width, from `1` through `320`.
 
 Selects the preferred quote style for CSS strings:
 
-- `"single"`: Prefers single quotes.
-- `"double"`: Prefers double quotes.
+- `"single"`: prefers single quotes.
+- `"double"`: prefers double quotes.
 
-Biome may use the alternate quote when that avoids additional escaping.
+Biome might use the alternate quote when that avoids additional escaping.
 
 Quotes in `@charset` rules are currently preserved.
 
@@ -1456,7 +1465,7 @@ When enabled, `rgb(0, 0, 0)` becomes `rgb( 0, 0, 0 )` and `[data-attr]` becomes 
 Controls whether formatted files end with a newline.
 
 :::caution[Keep trailing newlines enabled]
-Setting this option to `false` is strongly discouraged. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
+Do not set this option to `false`. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
 :::
 
 ### `css.globals`
@@ -1499,8 +1508,8 @@ Enables or disables the formatter for GraphQL.
 
 Selects the indentation style:
 
-- `"tab"`: Uses tabs for indentation.
-- `"space"`: Uses spaces for indentation.
+- `"tab"`: uses tabs for indentation.
+- `"space"`: uses spaces for indentation.
 
 ### `graphql.formatter.indentWidth`
 
@@ -1516,10 +1525,10 @@ Sets the indentation width, from `0` through `24`.
 
 Selects the line-ending sequence:
 
-- `"lf"`: Line Feed (`\n`), commonly used on Linux and macOS.
-- `"crlf"`: Carriage Return followed by Line Feed (`\r\n`), commonly used on Windows.
-- `"cr"`: Carriage Return (`\r`), which is rarely used.
-- `"auto"`: Uses CRLF on Windows and LF on other platforms.
+- `"lf"`: line feed (`\n`), commonly used on Linux and macOS.
+- `"crlf"`: carriage return followed by line feed (`\r\n`), commonly used on Windows.
+- `"cr"`: carriage return (`\r`), which is rarely used.
+- `"auto"`: uses CRLF on Windows and LF on other platforms.
 
 ### `graphql.formatter.lineWidth`
 
@@ -1552,7 +1561,7 @@ Biome formats `{name: "Biome"}` when disabled and `{ name: "Biome" }` when enabl
 Controls whether formatted files end with a newline.
 
 :::caution[Keep trailing newlines enabled]
-Setting this option to `false` is strongly discouraged. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
+Do not set this option to `false`. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
 :::
 
 ### `graphql.linter.enabled`
@@ -1589,8 +1598,8 @@ Enables or disables the formatter for GritQL.
 
 Selects the indentation style:
 
-- `"tab"`: Uses tabs for indentation.
-- `"space"`: Uses spaces for indentation.
+- `"tab"`: uses tabs for indentation.
+- `"space"`: uses spaces for indentation.
 
 ### `grit.formatter.indentWidth`
 
@@ -1606,10 +1615,10 @@ Sets the indentation width, from `0` through `24`.
 
 Selects the line-ending sequence:
 
-- `"lf"`: Line Feed (`\n`), commonly used on Linux and macOS.
-- `"crlf"`: Carriage Return followed by Line Feed (`\r\n`), commonly used on Windows.
-- `"cr"`: Carriage Return (`\r`), which is rarely used.
-- `"auto"`: Uses CRLF on Windows and LF on other platforms.
+- `"lf"`: line feed (`\n`), commonly used on Linux and macOS.
+- `"crlf"`: carriage return followed by line feed (`\r\n`), commonly used on Windows.
+- `"cr"`: carriage return (`\r`), which is rarely used.
+- `"auto"`: uses CRLF on Windows and LF on other platforms.
 
 ### `grit.formatter.lineWidth`
 
@@ -1626,7 +1635,7 @@ Sets the preferred maximum line width, from `1` through `320`.
 Controls whether formatted files end with a newline.
 
 :::caution[Keep trailing newlines enabled]
-Setting this option to `false` is strongly discouraged. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
+Do not set this option to `false`. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
 :::
 
 ### `grit.linter.enabled`
@@ -1650,7 +1659,7 @@ Enables or disables assist actions for GritQL.
 Options applied to HTML and languages that extend it.
 
 :::caution[Experimental HTML support]
-Full HTML support and the HTML formatter are experimental. Biome aims to minimize breaking changes, but bug fixes and new features may change formatting output or diagnostics.
+Full HTML support and the HTML formatter are experimental. Biome aims to minimize breaking changes, but bug fixes and new features might change formatting output or diagnostics.
 :::
 
 ### `html.experimentalFullSupportEnabled`
@@ -1696,8 +1705,8 @@ Enables or disables the formatter for HTML and languages that extend it. The for
 
 Selects the indentation style:
 
-- `"tab"`: Uses tabs for indentation.
-- `"space"`: Uses spaces for indentation.
+- `"tab"`: uses tabs for indentation.
+- `"space"`: uses spaces for indentation.
 
 ### `html.formatter.indentWidth`
 
@@ -1713,10 +1722,10 @@ Sets the indentation width, from `0` through `24`.
 
 Selects the line-ending sequence:
 
-- `"lf"`: Line Feed (`\n`), commonly used on Linux and macOS.
-- `"crlf"`: Carriage Return followed by Line Feed (`\r\n`), commonly used on Windows.
-- `"cr"`: Carriage Return (`\r`), which is rarely used.
-- `"auto"`: Uses CRLF on Windows and LF on other platforms.
+- `"lf"`: line feed (`\n`), commonly used on Linux and macOS.
+- `"crlf"`: carriage return followed by line feed (`\r\n`), commonly used on Windows.
+- `"cr"`: carriage return (`\r`), which is rarely used.
+- `"auto"`: uses CRLF on Windows and LF on other platforms.
 
 ### `html.formatter.lineWidth`
 
@@ -1732,8 +1741,8 @@ Sets the preferred maximum line width, from `1` through `320`.
 
 Controls attribute placement in HTML elements:
 
-- `"auto"`: Places attributes automatically and wraps them when needed.
-- `"multiline"`: Places each attribute on its own line when an element has multiple attributes.
+- `"auto"`: places attributes automatically and wraps them when needed.
+- `"multiline"`: places each attribute on its own line when an element has multiple attributes.
 
 ### `html.formatter.bracketSameLine`
 
@@ -1753,9 +1762,9 @@ This option also affects self-closing HTML elements.
 
 Controls how the formatter treats whitespace around text and child elements in HTML, Vue, Svelte, and Astro markup:
 
-- `"css"`: Treats whitespace as significant for elements that browsers display inline by default.
-- `"strict"`: Treats leading and trailing whitespace as significant for every element. Existing whitespace is preserved as at least one character and absent whitespace is not added.
-- `"ignore"`: Treats whitespace as insignificant, allowing the formatter to add or remove it. Use this only when whitespace cannot affect rendered output.
+- `"css"`: treats whitespace as significant for elements that browsers display inline by default.
+- `"strict"`: treats leading and trailing whitespace as significant for every element. Existing whitespace is preserved as at least one character and absent whitespace is not added.
+- `"ignore"`: treats whitespace as insignificant, allowing the formatter to add or remove it. Use this only when whitespace cannot affect rendered output.
 
 ### `html.formatter.indentScriptAndStyle`
 
@@ -1771,8 +1780,8 @@ Controls whether the content of `<script>` and `<style>` tags is indented by one
 
 Controls whether HTML void elements such as `<img>` and `<input>` include a slash before `>`:
 
-- `"never"`: Removes the slash, for example `<img src="image.png">`.
-- `"always"`: Adds the slash, for example `<img src="image.png" />`.
+- `"never"`: removes the slash, for example `<img src="image.png">`.
+- `"always"`: adds the slash, for example `<img src="image.png" />`.
 
 ### `html.formatter.trailingNewline`
 
@@ -1784,7 +1793,7 @@ Controls whether formatted files end with a newline.
 Unlike other language-specific trailing-newline settings, this option does not inherit `formatter.trailingNewline`.
 
 :::caution[Keep trailing newlines enabled]
-Setting this option to `false` is strongly discouraged. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
+Do not set this option to `false`. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
 :::
 
 ### `html.linter.enabled`
@@ -1803,7 +1812,7 @@ Enables or disables assist actions for HTML and languages that extend it.
 
 ## `markdown`
 
-**Type:** `{ parser?: object, formatter?: object, linter?: object }`
+**Type:** `{ parser?: object, formatter?: object, linter?: object, analyzeEmbeds?: boolean }`
 
 Options applied to Markdown files.
 
@@ -1843,9 +1852,9 @@ Enables GitHub Flavored Markdown (GFM) syntax, which adds task list items, strik
 
 ~~strikethrough~~
 
-| Foo   | Bar   |
-|-------|-------|
-| Lorem | Ipsum |
+| Name  | Language |
+|-------|----------|
+| Biome | Rust     |
 ```
 
 ### `markdown.parser.cjkFriendlyEmphasis`
@@ -1855,15 +1864,15 @@ Enables GitHub Flavored Markdown (GFM) syntax, which adds task list items, strik
 
 Recognizes bold, italic, and strikethrough markers placed directly next to Chinese, Japanese, or Korean text.
 
-Standard Markdown doesn't treat `**テスト。**テスト` as bold text, because the closing `**`
-is between a punctuation mark and a letter with no space around it. Languages that don't
+Standard Markdown does not treat `**テスト。**テスト` as bold text, because the closing `**`
+is between a punctuation mark and a letter with no space around it. Languages that do not
 put spaces between words run into this often. When enabled, Biome follows the
 [CommonMark CJK-friendly amendments](https://github.com/tats-u/markdown-cjk-friendly/blob/main/specification.md)
 and treats such text as bold or italic. The option applies to `*`, `_`, and `~~` markers.
 After a variation selector (an invisible character that picks a glyph style for the
 character before it), Biome classifies a marker by the character before the selector.
 
-The option can also change markers that aren't next to Chinese, Japanese, or Korean text,
+The option can also change markers that are not next to Chinese, Japanese, or Korean text,
 because a marker that can now open or close formatting can take another marker's partner
 in the same paragraph, heading, or table cell. For example, standard Markdown shows
 `**テスト。**テスト a**` with `テスト a` in bold. With the option enabled, `テスト。` is bold
@@ -1889,11 +1898,11 @@ Enables or disables the formatter for Markdown.
 **Default:** `true`
 
 Formats the code inside fenced code blocks, frontmatter, and HTML blocks with the formatter
-of the code's language. Defaults to `true`.
+of the code's language.
 
 A block with a syntax error is formatted verbatim, and Biome still formats the rest of the file.
 
- When this option is `false`, Biome keeps every block as written.
+When this option is `false`, Biome keeps every block as written.
 
 ### `markdown.formatter.indentStyle`
 
@@ -1902,8 +1911,8 @@ A block with a syntax error is formatted verbatim, and Biome still formats the r
 
 Selects the indentation style:
 
-- `"tab"`: Uses tabs for indentation.
-- `"space"`: Uses spaces for indentation.
+- `"tab"`: uses tabs for indentation.
+- `"space"`: uses spaces for indentation.
 
 ### `markdown.formatter.indentWidth`
 
@@ -1919,10 +1928,10 @@ Sets the indentation width, from `0` through `24`.
 
 Selects the line-ending sequence:
 
-- `"lf"`: Line Feed (`\n`), commonly used on Linux and macOS.
-- `"crlf"`: Carriage Return followed by Line Feed (`\r\n`), commonly used on Windows.
-- `"cr"`: Carriage Return (`\r`), which is rarely used.
-- `"auto"`: Uses CRLF on Windows and LF on other platforms.
+- `"lf"`: line feed (`\n`), commonly used on Linux and macOS.
+- `"crlf"`: carriage return followed by line feed (`\r\n`), commonly used on Windows.
+- `"cr"`: carriage return (`\r`), which is rarely used.
+- `"auto"`: uses CRLF on Windows and LF on other platforms.
 
 ### `markdown.formatter.lineWidth`
 
@@ -1938,9 +1947,9 @@ Sets the preferred maximum line width, from `1` through `320`.
 
 Controls how Biome wraps paragraphs:
 
-- `"preserve"`: Keeps the line breaks of each paragraph as written.
-- `"always"`: Wraps each paragraph to fit the configured `lineWidth`.
-- `"never"`: Joins each paragraph into a single line, regardless of the configured `lineWidth`.
+- `"preserve"`: keeps the line breaks of each paragraph as written.
+- `"always"`: wraps each paragraph to fit the configured `lineWidth`.
+- `"never"`: joins each paragraph into a single line, regardless of the configured `lineWidth`.
 
 For example, given the following paragraph:
 
@@ -1971,7 +1980,7 @@ With `"never"`, Biome joins a wrapped paragraph into a single line:
 Controls whether formatted files end with a newline.
 
 :::caution[Keep trailing newlines enabled]
-Setting this option to `false` is strongly discouraged. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
+Do not set this option to `false`. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
 :::
 
 ### `markdown.linter.enabled`
@@ -1990,7 +1999,7 @@ Runs the linter and assist actions on the code inside fenced code blocks, frontm
 
 ## `yaml`
 
-**Type:** `{ formatter?: object }`
+**Type:** `{ formatter?: object, linter?: object }`
 
 Options applied to YAML files.
 
@@ -2015,10 +2024,10 @@ Sets the indentation width, from `0` through `24`.
 
 Selects the line-ending sequence:
 
-- `"lf"`: Line Feed (`\n`), commonly used on Linux and macOS.
-- `"crlf"`: Carriage Return followed by Line Feed (`\r\n`), commonly used on Windows.
-- `"cr"`: Carriage Return (`\r`), which is rarely used.
-- `"auto"`: Uses CRLF on Windows and LF on other platforms.
+- `"lf"`: line feed (`\n`), commonly used on Linux and macOS.
+- `"crlf"`: carriage return followed by line feed (`\r\n`), commonly used on Windows.
+- `"cr"`: carriage return (`\r`), which is rarely used.
+- `"auto"`: uses CRLF on Windows and LF on other platforms.
 
 ### `yaml.formatter.lineWidth`
 
@@ -2034,17 +2043,19 @@ Sets the preferred maximum line width, from `1` through `320`.
 
 Selects the preferred quote style for YAML string literals:
 
-- `"single"`: Prefers single quotes.
-- `"double"`: Prefers double quotes.
+- `"single"`: prefers single quotes.
+- `"double"`: prefers double quotes.
 
-Biome may use the alternate quote when that avoids additional escaping.
+Biome might use the alternate quote when that avoids additional escaping.
 
-### `formatter.bracketSpacing`
+### `yaml.formatter.bracketSpacing`
 
 **Type:** `boolean`<br />
 **Default:** `true`
 
-Controls spaces inside braces in supported single-line structures. The affected structures vary by language.
+Controls spaces inside the braces of single-line YAML flow mappings.
+
+Biome formats `{key: value}` when disabled and `{ key: value }` when enabled.
 
 ### `yaml.formatter.trailingNewline`
 
@@ -2054,7 +2065,7 @@ Controls spaces inside braces in supported single-line structures. The affected 
 Controls whether formatted files end with a newline.
 
 :::caution[Keep trailing newlines enabled]
-Setting this option to `false` is strongly discouraged. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
+Do not set this option to `false`. Files without a final newline can cause [compatibility issues](https://thoughtbot.com/blog/no-newline-at-end-of-file) with [text-processing tools](https://unix.stackexchange.com/questions/345548/how-to-cat-files-together-adding-missing-newlines-at-end-of-some-files) and produce [confusing version-control output](https://callmeryan.medium.com/no-newline-at-end-of-file-navigating-gits-warning-for-android-developers-af14e73dd804).
 :::
 
 ### `yaml.linter.enabled`
@@ -2066,16 +2077,16 @@ Enables or disables the linter for YAML.
 
 ## Glob syntax reference
 
-Biome uses glob patterns to match file and directory paths relative to the configuration directory. Patterns are case-sensitive and use `/` as the path separator.
+Biome uses glob patterns to match file and folder paths relative to the configuration folder. Patterns are case-sensitive and use `/` as the path separator. Biome supports the following syntax:
 
 | Syntax | Meaning | Example |
 | --- | --- | --- |
-| `*` | Matches characters within one path segment | `src/*.js` |
-| `**` | Matches zero or more complete path segments | `**/*.js` |
-| `{a,b}` | Matches either alternative | `**/*.{js,ts}` |
+| `*` | Matches characters within one path segment. | `src/*.js` |
+| `**` | Matches zero or more complete path segments. | `**/*.js` |
+| `{a,b}` | Matches either alternative. | `**/*.{js,ts}` |
 | `\` | Escapes a special character so it is matched literally. Write `\\` in JSON configuration files. | `file\\?.js` |
-| `!pattern` | Excludes matching paths | `!**/*.test.js` |
-| `!!pattern` | Force-ignores matching paths in `files.includes` | `!!**/dist` |
+| `!pattern` | Excludes matching paths. | `!**/*.test.js` |
+| `!!pattern` | Force-ignores matching paths in `files.includes`. | `!!**/dist` |
 
 Patterns are evaluated in order, and the last matching pattern wins. For example, the following patterns include JavaScript files, exclude test files, then include `src/special.test.js` again:
 
@@ -2087,13 +2098,13 @@ Patterns are evaluated in order, and the last matching pattern wins. For example
 Start with a positive pattern because a list containing only exclusions selects no files.
 :::
 
-`files.includes` applies to both files and directories, while other `includes` settings filter files for a specific feature. This changes how directory exclusions are written:
+`files.includes` applies to both files and folders, while other `includes` settings filter files for a specific feature. This changes how folder exclusions are written:
 
 | Goal | `files.includes` | Other `includes` settings |
 | --- | --- | --- |
-| Exclude the root `dist` directory | `!dist` | `!dist/**` |
-| Exclude `dist` directories at any depth | `!**/dist` | `!**/dist/**` |
-| Force-ignore `dist` directories at any depth | `!!**/dist` | Not supported |
+| Exclude the root `dist` folder. | `!dist` | `!dist/**` |
+| Exclude `dist` folders at any depth. | `!**/dist` | `!**/dist/**` |
+| Force-ignore `dist` folders at any depth. | `!!**/dist` | Not supported |
 
 The `!!` prefix creates a force-ignore pattern only in `files.includes`. In other `includes` settings, it behaves like a regular `!` exclusion. See [Exclude files via configuration](/configuration/configure-biome#exclude-files-via-configuration) for details.
 
@@ -2101,14 +2112,14 @@ Biome intentionally has a limited glob syntax, with a few expected features not 
 
 | Syntax | Behavior |
 | --- | --- |
-| `?` | Not supported as a wildcard |
-| `[abc]` and `[0-9]` | Character classes are not supported |
-| `{{a,b},c}` | Nested alternatives are not supported |
-| `a**`, `**a`, and `***` | `**` must occupy an entire path segment |
-| `**/**` | Consecutive globstars are not supported |
+| `?` | Not supported as a wildcard. |
+| `[abc]` and `[0-9]` | Character classes are not supported. |
+| `{{a,b},c}` | Nested alternatives are not supported. |
+| `a**`, `**a`, and `***` | `**` must occupy an entire path segment. |
+| `**/**` | Consecutive globstars are not supported. |
 
 :::caution[CLI globs depend on your shell]
-Biome does not interpret CLI arguments as globs. Unquoted globs may still work because your shell expands them into file paths before Biome runs.
+Biome does not interpret CLI arguments as globs. Unquoted globs might still work because your shell expands them into file paths before Biome runs.
 
 Shell support varies, so prefer an `includes` configuration for glob-based selection.
 :::
