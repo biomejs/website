@@ -4,7 +4,7 @@
 "Lang-Chinese":
   - "https://biomejs.dev/zh-cn/"
 "Lang-English":
-  - "https://biomejs.dev/(?!(zh-cn|ja|pt-br))"
+  - "https://biomejs.dev/(?!(zh-cn|ja|pt-br|ko))"
 "Lang-Japanese":
   - "https://biomejs.dev/ja/"
 "Lang-Portuguese":
@@ -13,3 +13,5 @@
   - "https://biomejs.dev/uk/"
 "Lang-Russian":
   - "https://biomejs.dev/ru/"
+"Lang-Korean":
+  - "https://biomejs.dev/ko/"
