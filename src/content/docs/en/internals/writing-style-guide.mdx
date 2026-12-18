@@ -1,0 +1,326 @@
+---
+title: Writing and style guide
+description: The conventions to follow when writing the Biome documentation, so that every page reads the same way.
+tableOfContents:
+  maxHeadingLevel: 4
+---
+
+Follow these conventions when you write or edit the Biome documentation. If something is not covered here, find a similar page and follow its patterns to keep the content consistent.
+
+## Where information goes
+
+The documentation follows the [Diátaxis](https://diataxis.fr/) framework. Each sidebar section holds one kind of content:
+
+| Section | Kind | Content |
+| --- | --- | --- |
+| Introduction | Explanation | What Biome is, and why it works the way it does. |
+| Installation | How-to guide | Installing, migrating to, and upgrading Biome, alongside the Quick start tutorial. |
+| Configuration | How-to guide | Fitting Biome into a project, an editor, a VCS, or a CI pipeline. |
+| Guides | How-to guide | Using each feature of Biome to get a task done. |
+| Rules and actions | Reference | Auto-generated reference pages for each lint rule and assist action. |
+| Reference | Reference | Every option, command, and API available in Biome. |
+
+When you add information:
+
+- Steps to reach a goal go in a how-to guide. Facts to look up, such as an option and its values, go in the reference. Reasons and trade-offs go in an explanation.
+- Do not mix them. A how-to guide links to the reference for the options, and a reference entry does not walk through a task.
+- Write each fact in one place, and link to it from other pages, to keep a single source of truth.
+- Document Biome, not other tools. Link to their documentation instead.
+
+## Voice and tone
+
+- Be neutral and direct. Do not joke, and avoid metaphors and idioms.
+- Address the reader as "you". Do not use "we", "us", "our", "let's", or "I". When talking about the people building Biome, write "the Biome team".
+- Use the present tense and the active voice (e.g. "The linter reports a diagnostic", not "A diagnostic will be reported").
+- Do not use marketing words, such as "blazing fast", "powerful", or "seamless". Give a number or a fact instead.
+- Do not use "simply", "just", "easy", "obviously", or "of course".
+- Refer to a person as "they", and avoid words like "whitelist" and "blacklist".
+- Do not use exclamation marks.
+
+## Sentences and words
+
+- Keep sentences short, with one idea each. Keep paragraphs to two to four sentences.
+- Start with the goal or the condition (e.g. "To disable a rule, set it to `"off"`").
+- Use "must" for requirements, "can" for options, and "might" for possibilities. Do not use "should" or "may".
+- Do not write "above", "below", or "the previous section".
+- Spell out acronyms the first time they appear on a page (e.g. "version control system (VCS)").
+- Use American English (e.g. "behavior" instead of "behaviour" and "organize" instead of "organise").
+- Use the Oxford comma (e.g. "npm, pnpm, and Yarn").
+- Only mention a version for features added in a minor release of the current major version, in a [caution aside](#asides). Do not write "since v2". Consider the current major version as the status quo.
+
+## Headings
+
+- Use sentence case (e.g. "Configure the formatter").
+- In how-to guides, start with a verb (e.g. "Disable a rule", not "Disabling a rule").
+- In reference and explanation pages, use a noun (e.g. "Rule groups").
+- Do not end with punctuation, except a question mark for a real question, such as "Why Biome?".
+- Start at level 2 (`##`) and do not skip levels.
+- Keep headings short enough to fit on one line in the "On this page" menu.
+- Write at least one sentence between two headings.
+- Avoid renaming headings. Other pages and websites link to them. If you rename one, update the links to it.
+
+## Lists
+
+Use a numbered list when the order matters, and a bulleted list otherwise. Introduce a list with a sentence that ends with a colon, unless the list comes right after its heading.
+
+Write every item of a list in the same form:
+
+```md
+<!-- Full sentences: capital letter and period. -->
+- A pattern with a leading `!` excludes files.
+- A pattern with a trailing `/**` matches every file in a folder.
+
+<!-- Short items, such as file names or values: no punctuation. -->
+1. `biome.json`
+2. `biome.jsonc`
+
+<!-- Terms: code or bold, a colon, then a lowercase description with a period. -->
+- `"error"`: the CLI exits with an error code.
+- `"warn"`: the CLI reports the problem, but still succeeds.
+
+<!-- Bold lead: a short bold sentence, then more sentences. -->
+- **Set clear expectations.** Make the intent of the project known in advance.
+```
+
+Do not nest lists more than one level deep. When an item needs several paragraphs, use a heading instead.
+
+## Tables
+
+- Write the header in sentence case.
+- End description cells with a period, even when they are not full sentences.
+- Do not add punctuation to cells that hold values or names.
+- When a cell needs a code sample or several sentences, use a list or a heading instead.
+
+The following table has a column of values and a column of descriptions:
+
+```md
+| Group | What its rules catch |
+| --- | --- |
+| `a11y` | Accessibility problems. |
+| `security` | Potential security flaws. |
+```
+
+## Instructions
+
+- Start with a verb (e.g. "Run", "Add", "Set").
+- For a task with several steps, use [`<Steps>`](#steps), with one action in each step.
+- After an action, say what happens, so the reader knows it worked.
+- Write "select" for buttons and menus, not "click". Write their names in bold, exactly as they appear (e.g. "Select **Install**").
+- When the reader can choose between options, say how to choose, then which one the example uses (e.g. "The following example uses GitHub Actions").
+
+## Code samples
+
+Many readers skip the text and copy the code, so make code samples complete and correct:
+
+- Introduce every code sample with a sentence that says what it does, ending with a colon. "Like this:" is not enough.
+- Add the file name when the reader copies the code into a file (e.g. `title="biome.json"`).
+- Show only the options that matter for the task, with one value each.
+- Use realistic names, such as `user` or `formatDate`, not `foo` or `bar`.
+- Write placeholders in uppercase between angle brackets, such as `<PACKAGE_NAME>`, and say what replaces them.
+- Do not add comments to `json` samples. If you need comments, use `jsonc` instead.
+- Mark the lines the reader adds with `ins`, removes with `del`, and looks at with `mark`, using line numbers (e.g. `ins={3-5}`).
+- For commands, use [`<PackageManagerBiomeCommand>`](#biome-commands) or [`<PackageManagerCommand>`](#package-manager-commands).
+- Show the output of a command, such as a diagnostic, in its own code sample.
+
+Code samples use Expressive Code. To learn more about its syntax, such as titles and highlight markers, see the [Expressive Code documentation](https://expressive-code.com/).
+
+## Links
+
+- Use link text that describes the target, such as the page title (e.g. "see the [configuration reference](/reference/configuration)"). Never use "here", "this page", or a bare URL.
+- To link to an option, a rule, or a command, use its name in code formatting (e.g. [`noDebugger`](/linter/rules/no-debugger)).
+- Link the first mention of a term on a page, not every mention.
+- Link to the most specific heading, not only the page (e.g. `/guides/linter#configure-rules`).
+- Write internal links from the root, without the language or a trailing slash (e.g. `/guides/linter`, not `/en/guides/linter/`).
+
+## Formatting
+
+- Use code formatting for file and folder names, commands, flags, options, values, rule names, package names, and code (e.g. `biome.json`, `--write`, `formatter.lineWidth`, `"off"`, `noDebugger`, `@biomejs/biome`).
+- Do not use code formatting for product names, such as Biome or VS Code, or for emphasis.
+- Use bold for buttons, menus, and the leads of list items. Rarely use it for emphasis.
+- Do not use italics.
+- Write alternative text for every image. Do not put text or code in images.
+
+## Terms and names
+
+Use the same name for the same thing on every page:
+
+| Use | Do not use |
+| --- | --- |
+| Biome | biome, BiomeJS, Biome.js |
+| assist actions | assists |
+| lint rule | lint, check (to mean a rule) |
+| diagnostic | error, warning (to mean the diagnostic itself) |
+| safe fix, unsafe fix | autofix |
+| configuration file | config, config file |
+| folder | directory (except in "working directory" and "home directory") |
+| editor | IDE |
+
+Write other product names the way their makers do: JavaScript, TypeScript, Node.js, npm, pnpm, Yarn, Bun, Deno, VS Code, GitHub Actions, ESLint, Prettier, and so on.
+
+## Components
+
+Components add what Markdown cannot, such as tabs or steps. Only use the components listed here, and only for their stated purpose.
+
+### Asides
+
+Asides hold information that the reader can skip, so never put a required step in one. They need no import. Choose the type that matches the content:
+
+| Aside | Use it for |
+| --- | --- |
+| `:::note` | Information that is useful but not essential, such as an edge case. |
+| `:::tip` | A shortcut or a better way to do something. |
+| `:::caution` | Something that can cause problems, such as a deprecated option or a minimum version. |
+| `:::danger` | Something that can cause data loss or a security problem. |
+
+Keep asides short and rare:
+
+- Add a short title in square brackets when it helps the reader decide whether to read the aside.
+- Keep asides to one to three sentences.
+- Do not put two asides next to each other, or start a section with one.
+
+For a feature added in a minor release, add a caution aside that names the version that introduced it, as in the following example:
+
+```md
+:::caution[Requires Biome 2.4.0 or later]
+Earlier versions of Biome ignore this setting.
+:::
+```
+
+### Steps
+
+Use [`<Steps>`](https://starlight.astro.build/components/steps/) for a procedure. For an ordered list that is not a procedure, such as the order in which Biome looks for files, use a plain numbered list. Write one numbered list inside `<Steps>`, and indent code samples under their step:
+
+```mdx
+import { Steps } from "@astrojs/starlight/components";
+
+<Steps>
+
+1. Open the Command Palette.
+2. Select **Format Document With...**
+
+</Steps>
+```
+
+### Tabs
+
+Use [`<Tabs>`](https://starlight.astro.build/components/tabs/) for alternatives where each reader needs only one, such as operating systems. Do not hide content that every reader needs in a tab. When the same tabs appear more than once on a page, give them the same `syncKey`:
+
+```mdx
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+<Tabs syncKey="install-script">
+  <TabItem label="bash">...</TabItem>
+  <TabItem label="PowerShell">...</TabItem>
+</Tabs>
+```
+
+For package managers and editors, use the following components instead of writing tabs yourself.
+
+#### Biome commands
+
+Use `<PackageManagerBiomeCommand>` for every command that runs Biome. It shows the command for each package manager and for the standalone executable. Leave out `biome` from the command:
+
+```mdx
+import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
+
+<PackageManagerBiomeCommand command="lint --write" />
+```
+
+If the command needs environment variables or a pipe, use a `shell` code sample instead, without the `$` prompt.
+
+#### Package manager commands
+
+Use `<PackageManagerCommand>` for other commands that differ between package managers, such as installing a package. Pass a list of arguments for each package manager, and a string for the standalone executable. Add `standaloneWindows` if Windows needs a different command:
+
+```mdx
+import PackageManagerCommand from "@/components/PackageManagerCommand.astro";
+
+<PackageManagerCommand
+  npm={["i -D -E @biomejs/biome"]}
+  pnpm={["add -D -E @biomejs/biome"]}
+  yarn={["add -D -E @biomejs/biome"]}
+  bun={["add -D -E @biomejs/biome"]}
+  deno={["add -D npm:@biomejs/biome"]}
+  standalone={"curl -fsSL https://biomejs.dev/install | bash"}
+  standaloneWindows={"irm https://biomejs.dev/install.ps1 | iex"}
+/>
+```
+
+#### Editor settings
+
+Use `<EditorAction>` to show how to run a code action on save. Add `off={true}` to turn the action off instead. It shows the settings for VS Code and Zed, and the action name for other editors:
+
+```mdx
+import EditorAction from "@/components/EditorAction.astro";
+
+<EditorAction action="source.organizeImports.biome" />
+```
+
+Use `<EditorSettings>` for a setting of the Biome extension that has a different name in VS Code and in Zed:
+
+```mdx
+import EditorSettings from "@/components/EditorSettings.astro";
+
+<EditorSettings
+  zed={{ name: "configuration_path", value: "\"./frontend/biome.json\"" }}
+  vsCode={{ name: "configurationPath", value: "\"./frontend/biome.json\"" }}
+/>
+```
+
+### File tree
+
+Use [`<FileTree>`](https://starlight.astro.build/components/file-tree/) to show the structure of a project, such as a monorepo. Write a bulleted list inside it, end folder names with `/`, and show only the files that matter:
+
+```mdx
+import { FileTree } from "@astrojs/starlight/components";
+
+<FileTree>
+- packages/
+  - backend/
+    - biome.json
+- biome.json
+</FileTree>
+```
+
+### Code
+
+Use a Markdown code block for most code samples. Use [`<Code>`](https://starlight.astro.build/components/code/) only when a sample needs a value computed at build time, such as the latest Biome version:
+
+```mdx
+import { Code } from "@astrojs/starlight/components";
+import { getLatestVersion } from "@biomejs/version-utils";
+export const version = await getLatestVersion("stable");
+
+<Code title="biome.json" lang="json" code={`{
+  "$schema": "https://biomejs.dev/schemas/${version}/schema.json"
+}`} />
+```
+
+### Generated values
+
+Do not write values that change with each release. Use a generated component instead:
+
+| Value | Component | Import from |
+| --- | --- | --- |
+| Number of lint rules | `<NumberOfRules />` | `@/components/generated/linter/NumberOfRules.astro` |
+| Number of assist actions | `<NumberOfRules />` | `@/components/generated/assist/NumberOfRules.astro` |
+| Configuration created by `biome init` | `<DefaultConfiguration />` | `@/components/generated/DefaultConfiguration.mdx` |
+
+### Keyboard keys
+
+Write keys with the `<kbd>` element, which needs no import. Join the keys of a shortcut with `+`. When the macOS key is different, add it after a `/`:
+
+```mdx
+<kbd>Ctrl</kbd>/<kbd title="Cmd">⌘</kbd>+<kbd>S</kbd>
+```
+
+## Learn more
+
+Documentation is never done, and neither is learning how to write it. To learn more, read the following:
+
+- [Stop writing docs; Start helping](https://rainsberger.ca/blog/stop-writing-start-helping/) by Sarah Rainsberger: an article on what makes documentation helpful, such as being clear, correct, and easy to navigate.
+- [Docs tips](https://rainsberger.ca/docs-tips/) by Sarah Rainsberger: 50 short tips for writing and reviewing documentation.
+- [Documentation is more than you think](https://yanthomas.dev/articles/documentation-is-more-than-you-think/) by Yan Thomas: an article on everything that goes into good documentation, beyond the writing.
+- [Diátaxis](https://diataxis.fr/): the framework that this documentation uses to decide [where information goes](#where-information-goes).
+- [Google technical writing courses](https://developers.google.com/tech-writing): free courses that teach engineers to write clear technical documentation.
+- [Write the Docs guide](https://www.writethedocs.org/guide/): best practices for software documentation, collected by the Write the Docs community.

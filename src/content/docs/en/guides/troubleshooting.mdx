@@ -5,7 +5,7 @@ description: Find out why Biome is slow, uses a lot of memory, or does not behav
 
 import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
 
-Biome is designed to be fast and to work without much setup. When it does not, the cause is usually a folder it should not be looking at, or a rule that needs more work than the others.
+Biome is designed to be fast and to work without much setup. When it does not, the cause is usually a folder it does not need to look at, or a rule that needs more work than the others.
 
 ## Biome is slow
 
@@ -44,13 +44,17 @@ These rules belong to the [`project`](/linter/domains#project) and [`types`](/li
 
 If this helps, but you want to keep the rules, the slowdown probably comes from scanning your dependencies. As a test, force-ignore `node_modules` with `"!!**/node_modules"` in `files.includes`. 
 
-Type information from your dependencies is then no longer available, so ignore only the dependency that causes the problem. The next sections help you find it.
+Type information from your dependencies is then no longer available, so ignore only the dependency that causes the problem. The [Profile type inference](#profile-type-inference) and [Find the slow files](#find-the-slow-files) sections help you find it.
 
 ### Profile type inference
 
-If the slowdown comes from the [`types`](/linter/domains#types) domain, pass `--profile-type-inference` to `lint` or `check` to see how long Biome spends on type inference. This flag is available since Biome v2.6.
+If the slowdown comes from the [`types`](/linter/domains#types) domain, pass `--profile-type-inference` to `lint` or `check` to see how long Biome spends on type inference:
 
 <PackageManagerBiomeCommand command="lint --profile-type-inference" />
+
+:::caution[Requires Biome 2.6.0 or later]
+Earlier versions of Biome do not have the `--profile-type-inference` flag.
+:::
 
 The report groups the results by file and lists only the most expensive operations in each one. To see every operation, also pass `--verbose`. The output is long, so profile one file at a time:
 
@@ -58,7 +62,7 @@ The report groups the results by file and lists only the most expensive operatio
 
 ### Find the slow files
 
-If the steps above did not help, record a trace to see which files take the longest. Run any command with the following flags:
+If the steps in this section did not help, record a trace to see which files take the longest. Run any command with the following flags:
 
 <PackageManagerBiomeCommand command="lint --log-level=tracing --log-kind=json --log-file=tracing.json" />
 
@@ -108,10 +112,10 @@ If the problem only happens in your editor, look at the logs of the Biome proces
 The Biome daemon, which editor extensions connect to, saves its logs in a folder called `biome-logs`. The location of this folder depends on your operating system:
 
 - Linux: `~/.cache/biome`
-- Windows: `C:\Users\<UserName>\AppData\Local\biomejs\biome\cache`
-- macOS: `/Users/<UserName>/Library/Caches/dev.biomejs.biome`
+- Windows: `C:\Users\<USER_NAME>\AppData\Local\biomejs\biome\cache`
+- macOS: `/Users/<USER_NAME>/Library/Caches/dev.biomejs.biome`
 
-On other operating systems, the folder is in the system's temporary directory. To print the exact path, run:
+In these paths, `<USER_NAME>` is your user name. On other operating systems, the logs are in the system's temporary folder. To print the exact path, run:
 
 <PackageManagerBiomeCommand command="explain daemon-logs" />
 
@@ -119,7 +123,7 @@ Biome rotates the log files every hour. To include these logs in a bug report, a
 
 ### Record the LSP trace in VS Code
 
-When you report an issue with the VS Code extension, the Biome team may ask you for the LSP trace. Set the [`biome.lsp.trace.server`](/reference/vscode#biomelsptraceserver) setting to `verbose` and repeat the action that caused the issue. The trace appears in the [Output](vscode://workbench/panel) panel, under the `Biome LSP trace (xxx)` option.
+When you report an issue with the VS Code extension, the Biome team might ask you for the Language Server Protocol (LSP) trace. Set the [`biome.lsp.trace.server`](/reference/vscode#biomelsptraceserver) setting to `verbose` and repeat the action that caused the issue. The trace appears in the [**Output**](vscode://workbench/panel) panel, under the **Biome LSP trace** option.
 
 ## Report a problem
 
