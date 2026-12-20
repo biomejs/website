@@ -84,6 +84,7 @@ export const collections = {
 				"title.docs": z.string().optional(),
 				"title.enterprise": z.string().optional(),
 				"title.playground": z.string().optional(),
+				"title.blog": z.string().optional(),
 				"users.featured.title": z.string().optional(),
 				"users.featured.description": z.string().optional(),
 				"users.title": z.string().optional(),
