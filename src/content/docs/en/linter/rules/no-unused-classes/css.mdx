@@ -51,9 +51,13 @@ intended to be used by external consumers without explicit imports.
 
 ## SCSS limitations
 
-This rule does not evaluate SCSS. Interpolated class names are ignored, and `@extend`
-references are not treated as class references. Statically named classes inside mixin bodies
-are checked as authored even when the mixin is not included.
+This rule does not evaluate SCSS. A parent selector suffix, such as `&__element` in
+`.block { &__element {} }`, is checked under the class name Sass builds (`block__element`)
+for each parent selector that ends in a class. Interpolated class names are ignored, and so
+are parent selector suffixes whose parent a mixin decides, as in a mixin body or an
+`@include` content block. `@extend` references
+are not treated as class references. Statically named classes inside mixin bodies are
+checked as authored even when the mixin is not included.
 
 ## Examples
 

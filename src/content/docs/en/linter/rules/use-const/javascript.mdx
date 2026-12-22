@@ -107,6 +107,17 @@ a; // the variable is read before its assignment
 a = 0;
 ```
 
+## Svelte
+
+In Svelte components and `.svelte.js` or `.svelte.ts` modules, the rule
+ignores declarations initialized with `$props()`, `$derived()`, or
+`$derived.by()`. `let` is the documented way to declare props, and a
+derived value declared with `let` can be overridden by reassigning it.
+
+In a component script, writes from the template, such as
+`bind:value={name}` or `onclick={() => count++}`, count as
+reassignments.
+
 ## Caveats
 
 Since v2.2, the rule no longer reports variables that are read in an inner function before being written.

@@ -130,24 +130,21 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 [[package]]
 name = "biome_analyze"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze_macros",
  "biome_console",
  "biome_deserialize",
  "biome_deserialize_macros",
  "biome_diagnostics",
- "biome_parser",
  "biome_rowan",
  "biome_string_case",
  "biome_suppression",
  "biome_text_edit",
  "biome_unicode_table",
- "bitvec",
  "camino",
  "either",
  "enumflags2",
- "indexmap",
  "parking_lot 0.13.0",
  "rustc-hash 2.1.3",
  "schemars",
@@ -158,7 +155,7 @@ dependencies = [
 [[package]]
 name = "biome_analyze_macros"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "anyhow",
  "biome_string_case",
@@ -172,7 +169,7 @@ dependencies = [
 [[package]]
 name = "biome_aria"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_aria_metadata",
  "biome_string_case",
@@ -181,7 +178,7 @@ dependencies = [
 [[package]]
 name = "biome_aria_metadata"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_deserialize",
  "biome_deserialize_macros",
@@ -197,7 +194,7 @@ dependencies = [
 [[package]]
 name = "biome_astro_semantic"
 version = "0.1.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_db",
  "biome_html_syntax",
@@ -215,7 +212,7 @@ dependencies = [
 [[package]]
 name = "biome_cli"
 version = "0.0.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "anyhow",
  "biome_analyze",
@@ -289,7 +286,7 @@ dependencies = [
 [[package]]
 name = "biome_configuration"
 version = "0.0.1"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_configuration_macros",
@@ -322,7 +319,7 @@ dependencies = [
 [[package]]
 name = "biome_configuration_macros"
 version = "0.0.1"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_css_analyze",
@@ -348,7 +345,7 @@ dependencies = [
 [[package]]
 name = "biome_console"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_markup",
  "biome_text_size",
@@ -362,7 +359,7 @@ dependencies = [
 [[package]]
 name = "biome_control_flow"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
  "rustc-hash 2.1.3",
@@ -371,7 +368,7 @@ dependencies = [
 [[package]]
 name = "biome_css_analyze"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_analyze_macros",
@@ -402,7 +399,7 @@ dependencies = [
 [[package]]
 name = "biome_css_factory"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_css_syntax",
  "biome_rowan",
@@ -411,7 +408,7 @@ dependencies = [
 [[package]]
 name = "biome_css_formatter"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_css_syntax",
  "biome_diagnostics",
@@ -426,7 +423,7 @@ dependencies = [
 [[package]]
 name = "biome_css_parser"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_css_factory",
@@ -443,7 +440,7 @@ dependencies = [
 [[package]]
 name = "biome_css_semantic"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_css_syntax",
  "biome_db",
@@ -459,7 +456,7 @@ dependencies = [
 [[package]]
 name = "biome_css_syntax"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -475,7 +472,7 @@ dependencies = [
 [[package]]
 name = "biome_db"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "camino",
  "salsa",
@@ -484,7 +481,7 @@ dependencies = [
 [[package]]
 name = "biome_deserialize"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -505,7 +502,7 @@ dependencies = [
 [[package]]
 name = "biome_deserialize_macros"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_string_case",
  "proc-macro-error3",
@@ -517,7 +514,7 @@ dependencies = [
 [[package]]
 name = "biome_diagnostics"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "backtrace",
  "biome_console",
@@ -541,7 +538,7 @@ dependencies = [
 [[package]]
 name = "biome_diagnostics_categories"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "quote",
  "schemars",
@@ -552,7 +549,7 @@ dependencies = [
 [[package]]
 name = "biome_diagnostics_macros"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "proc-macro-error3",
  "proc-macro2",
@@ -563,7 +560,7 @@ dependencies = [
 [[package]]
 name = "biome_embeds"
 version = "0.1.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_astro_semantic",
  "biome_db",
@@ -575,6 +572,7 @@ dependencies = [
  "biome_parser",
  "biome_rowan",
  "biome_semantic",
+ "biome_svelte_semantic",
  "biome_vue_semantic",
  "camino",
  "papaya",
@@ -585,7 +583,7 @@ dependencies = [
 [[package]]
 name = "biome_flags"
 version = "0.0.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
 ]
@@ -593,7 +591,7 @@ dependencies = [
 [[package]]
 name = "biome_formatter"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_deserialize",
@@ -615,7 +613,7 @@ dependencies = [
 [[package]]
 name = "biome_fs"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_diagnostics",
  "camino",
@@ -635,7 +633,7 @@ dependencies = [
 [[package]]
 name = "biome_glob"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_deserialize",
  "biome_deserialize_macros",
@@ -648,7 +646,7 @@ dependencies = [
 [[package]]
 name = "biome_graphql_analyze"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_analyze_macros",
@@ -671,7 +669,7 @@ dependencies = [
 [[package]]
 name = "biome_graphql_factory"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_graphql_syntax",
  "biome_rowan",
@@ -680,7 +678,7 @@ dependencies = [
 [[package]]
 name = "biome_graphql_formatter"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_diagnostics",
  "biome_formatter",
@@ -693,7 +691,7 @@ dependencies = [
 [[package]]
 name = "biome_graphql_parser"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -709,7 +707,7 @@ dependencies = [
 [[package]]
 name = "biome_graphql_syntax"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
  "schemars",
@@ -719,7 +717,7 @@ dependencies = [
 [[package]]
 name = "biome_grit_factory"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_grit_syntax",
  "biome_rowan",
@@ -728,7 +726,7 @@ dependencies = [
 [[package]]
 name = "biome_grit_formatter"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_diagnostics_categories",
  "biome_formatter",
@@ -741,7 +739,7 @@ dependencies = [
 [[package]]
 name = "biome_grit_parser"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -759,7 +757,7 @@ dependencies = [
 [[package]]
 name = "biome_grit_patterns"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_console",
@@ -791,7 +789,7 @@ dependencies = [
 [[package]]
 name = "biome_grit_syntax"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
  "schemars",
@@ -801,7 +799,7 @@ dependencies = [
 [[package]]
 name = "biome_html_analyze"
 version = "0.5.7"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_analyze_macros",
@@ -841,7 +839,7 @@ dependencies = [
 [[package]]
 name = "biome_html_factory"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_html_syntax",
  "biome_rowan",
@@ -850,7 +848,7 @@ dependencies = [
 [[package]]
 name = "biome_html_formatter"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_deserialize",
@@ -872,7 +870,7 @@ dependencies = [
 [[package]]
 name = "biome_html_parser"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -890,12 +888,13 @@ dependencies = [
 [[package]]
 name = "biome_html_syntax"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_aria",
  "biome_parser",
  "biome_rowan",
  "biome_string_case",
+ "biome_unicode_table",
  "camino",
  "schemars",
  "serde",
@@ -904,7 +903,7 @@ dependencies = [
 [[package]]
 name = "biome_js_analyze"
 version = "0.5.7"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_analyze_macros",
@@ -942,6 +941,7 @@ dependencies = [
  "biome_semantic",
  "biome_string_case",
  "biome_suppression",
+ "biome_svelte_semantic",
  "biome_tailwind_logic",
  "biome_tailwind_parser",
  "biome_tailwind_syntax",
@@ -965,7 +965,7 @@ dependencies = [
 [[package]]
 name = "biome_js_control_flow"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_control_flow",
  "biome_db",
@@ -979,7 +979,7 @@ dependencies = [
 [[package]]
 name = "biome_js_extent"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_unicode_table",
  "smallvec",
@@ -988,7 +988,7 @@ dependencies = [
 [[package]]
 name = "biome_js_factory"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_js_syntax",
  "biome_rowan",
@@ -997,7 +997,7 @@ dependencies = [
 [[package]]
 name = "biome_js_formatter"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_deserialize",
  "biome_deserialize_macros",
@@ -1021,7 +1021,7 @@ dependencies = [
 [[package]]
 name = "biome_js_parser"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -1045,7 +1045,7 @@ dependencies = [
 [[package]]
 name = "biome_js_runtime"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_diagnostics",
@@ -1066,7 +1066,7 @@ dependencies = [
 [[package]]
 name = "biome_js_semantic"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_db",
  "biome_formatter",
@@ -1083,7 +1083,7 @@ dependencies = [
 [[package]]
 name = "biome_js_syntax"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_aria",
  "biome_aria_metadata",
@@ -1099,7 +1099,7 @@ dependencies = [
 [[package]]
 name = "biome_js_transform"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_console",
@@ -1113,7 +1113,7 @@ dependencies = [
 [[package]]
 name = "biome_js_type_info"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_db",
  "biome_formatter",
@@ -1131,7 +1131,7 @@ dependencies = [
 [[package]]
 name = "biome_jsdoc_comment"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_formatter",
  "biome_js_parser",
@@ -1142,7 +1142,7 @@ dependencies = [
 [[package]]
 name = "biome_json_analyze"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_analyze_macros",
@@ -1169,7 +1169,7 @@ dependencies = [
 [[package]]
 name = "biome_json_factory"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_json_syntax",
  "biome_rowan",
@@ -1178,7 +1178,7 @@ dependencies = [
 [[package]]
 name = "biome_json_formatter"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_deserialize",
  "biome_deserialize_macros",
@@ -1196,7 +1196,7 @@ dependencies = [
 [[package]]
 name = "biome_json_parser"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -1213,7 +1213,7 @@ dependencies = [
 [[package]]
 name = "biome_json_syntax"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
  "schemars",
@@ -1223,7 +1223,7 @@ dependencies = [
 [[package]]
 name = "biome_json_value"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_deserialize",
  "biome_deserialize_macros",
@@ -1237,7 +1237,7 @@ dependencies = [
 [[package]]
 name = "biome_languages"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_db",
@@ -1256,7 +1256,7 @@ dependencies = [
 [[package]]
 name = "biome_line_index"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_text_size",
  "rustc-hash 2.1.3",
@@ -1265,7 +1265,7 @@ dependencies = [
 [[package]]
 name = "biome_lsp"
 version = "0.0.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "anyhow",
  "biome_analyze",
@@ -1302,7 +1302,7 @@ dependencies = [
 [[package]]
 name = "biome_lsp_converters"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "anyhow",
  "biome_line_index",
@@ -1314,7 +1314,7 @@ dependencies = [
 [[package]]
 name = "biome_manifest"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_deserialize",
@@ -1332,7 +1332,7 @@ dependencies = [
 [[package]]
 name = "biome_markdown_analyze"
 version = "0.1.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_analyze_macros",
@@ -1353,7 +1353,7 @@ dependencies = [
 [[package]]
 name = "biome_markdown_factory"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_markdown_syntax",
  "biome_rowan",
@@ -1362,7 +1362,7 @@ dependencies = [
 [[package]]
 name = "biome_markdown_formatter"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_deserialize",
  "biome_deserialize_macros",
@@ -1383,7 +1383,7 @@ dependencies = [
 [[package]]
 name = "biome_markdown_parser"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -1400,7 +1400,7 @@ dependencies = [
 [[package]]
 name = "biome_markdown_syntax"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
  "htmlize",
@@ -1411,7 +1411,7 @@ dependencies = [
 [[package]]
 name = "biome_markup"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "proc-macro-error3",
  "proc-macro2",
@@ -1421,7 +1421,7 @@ dependencies = [
 [[package]]
 name = "biome_migrate"
 version = "0.0.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_configuration",
@@ -1439,7 +1439,7 @@ dependencies = [
 [[package]]
 name = "biome_module_graph"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_astro_semantic",
  "biome_console",
@@ -1479,7 +1479,7 @@ dependencies = [
 [[package]]
 name = "biome_module_replacements"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "phf 0.14.0",
 ]
@@ -1487,7 +1487,7 @@ dependencies = [
 [[package]]
 name = "biome_package"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_deserialize",
@@ -1512,7 +1512,7 @@ dependencies = [
 [[package]]
 name = "biome_parser"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_db",
@@ -1528,7 +1528,7 @@ dependencies = [
 [[package]]
 name = "biome_plugin_loader"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_console",
@@ -1566,7 +1566,7 @@ dependencies = [
 [[package]]
 name = "biome_project_layout"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_package",
  "biome_parser",
@@ -1579,7 +1579,7 @@ dependencies = [
 [[package]]
 name = "biome_react_compiler"
 version = "0.0.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -1599,7 +1599,7 @@ dependencies = [
 [[package]]
 name = "biome_resolver"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_db",
@@ -1618,7 +1618,7 @@ dependencies = [
 [[package]]
 name = "biome_rowan"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_text_edit",
  "biome_text_size",
@@ -1631,7 +1631,7 @@ dependencies = [
 [[package]]
 name = "biome_rule_options"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_deserialize",
@@ -1657,7 +1657,7 @@ dependencies = [
 [[package]]
 name = "biome_ruledoc"
 version = "0.0.1"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_markdown_parser",
  "biome_markdown_syntax",
@@ -1668,7 +1668,7 @@ dependencies = [
 [[package]]
 name = "biome_ruledoc_utils"
 version = "0.0.1"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "anyhow",
  "biome_analyze",
@@ -1717,7 +1717,7 @@ dependencies = [
 [[package]]
 name = "biome_semantic"
 version = "0.1.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
 ]
@@ -1725,7 +1725,7 @@ dependencies = [
 [[package]]
 name = "biome_service"
 version = "0.0.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_configuration",
@@ -1814,7 +1814,7 @@ dependencies = [
 [[package]]
 name = "biome_string_case"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
  "caseless",
@@ -1823,7 +1823,7 @@ dependencies = [
 [[package]]
 name = "biome_suppression"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -1831,9 +1831,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "biome_svelte_semantic"
+version = "0.1.0"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
+dependencies = [
+ "biome_db",
+ "biome_html_syntax",
+ "biome_js_semantic",
+ "biome_js_syntax",
+ "biome_languages",
+ "biome_parser",
+ "biome_rowan",
+ "biome_semantic",
+ "enumflags2",
+ "rustc-hash 2.1.3",
+ "salsa",
+]
+
+[[package]]
 name = "biome_tailwind_factory"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
  "biome_tailwind_syntax",
@@ -1842,7 +1860,7 @@ dependencies = [
 [[package]]
 name = "biome_tailwind_logic"
 version = "0.1.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_console",
@@ -1870,7 +1888,7 @@ dependencies = [
 [[package]]
 name = "biome_tailwind_parser"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_console",
  "biome_diagnostics",
@@ -1885,7 +1903,7 @@ dependencies = [
 [[package]]
 name = "biome_tailwind_syntax"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
  "serde",
@@ -1894,7 +1912,7 @@ dependencies = [
 [[package]]
 name = "biome_test_utils"
 version = "0.0.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_configuration",
@@ -1934,7 +1952,7 @@ dependencies = [
 [[package]]
 name = "biome_text_edit"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_text_size",
  "schemars",
@@ -1945,7 +1963,7 @@ dependencies = [
 [[package]]
 name = "biome_text_size"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "schemars",
  "serde",
@@ -1954,12 +1972,12 @@ dependencies = [
 [[package]]
 name = "biome_unicode_table"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 
 [[package]]
 name = "biome_vue_semantic"
 version = "0.1.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_db",
@@ -1979,7 +1997,7 @@ dependencies = [
 [[package]]
 name = "biome_yaml_analyze"
 version = "0.1.0"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_analyze",
  "biome_analyze_macros",
@@ -2001,7 +2019,7 @@ dependencies = [
 [[package]]
 name = "biome_yaml_factory"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
  "biome_yaml_syntax",
@@ -2010,7 +2028,7 @@ dependencies = [
 [[package]]
 name = "biome_yaml_formatter"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_deserialize",
  "biome_diagnostics",
@@ -2026,7 +2044,7 @@ dependencies = [
 [[package]]
 name = "biome_yaml_parser"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_diagnostics",
  "biome_parser",
@@ -2039,7 +2057,7 @@ dependencies = [
 [[package]]
 name = "biome_yaml_syntax"
 version = "0.7.3"
-source = "git+https://github.com/biomejs/biome.git?rev=522d2c6b2754ca231033724e250a231de2c1bd87#522d2c6b2754ca231033724e250a231de2c1bd87"
+source = "git+https://github.com/biomejs/biome.git?rev=5a2d371998823ac0d63c4cd1e3799b1254fae643#5a2d371998823ac0d63c4cd1e3799b1254fae643"
 dependencies = [
  "biome_rowan",
  "schemars",
@@ -2057,18 +2075,6 @@ name = "bitflags"
 version = "2.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da"
-
-[[package]]
-name = "bitvec"
-version = "1.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ddcec3d12c579d40898fe0a9a358a803c23e9c52ca3c425707f81c9436211837"
-dependencies = [
- "funty",
- "radium",
- "tap",
- "wyz",
-]
 
 [[package]]
 name = "boa_ast"
@@ -2970,12 +2976,6 @@ name = "fs_extra"
 version = "1.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
-
-[[package]]
-name = "funty"
-version = "2.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e6d5a32815ae3f33302d95fdcb2ce17862f8c65363dcfd29360480ba1001fc9c"
 
 [[package]]
 name = "futures"
@@ -4632,12 +4632,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
-name = "radium"
-version = "0.7.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dc33ff2d4973d518d823d61aa239014831e521c75da58e3df4840d3f47749d09"
-
-[[package]]
 name = "rand"
 version = "0.8.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5332,9 +5326,9 @@ checksum = "d767eb0aabc880b29956c35734170f26ed551a859dbd361d140cdbeca61ab1e2"
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -5351,18 +5345,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -6729,15 +6723,6 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
-
-[[package]]
-name = "wyz"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "05f360fc0b24296329c78fda852a1e9ae82de9cf7b27dae4b7f62f118f77b9ed"
-dependencies = [
- "tap",
-]
 
 [[package]]
 name = "xsum"

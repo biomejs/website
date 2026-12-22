@@ -1,0 +1,87 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: useSvgViewBox (JavaScript)
+description: JavaScript (and super languages) documentation for useSvgViewBox
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"html","label":"HTML","href":"/linter/rules/use-svg-view-box/html/"},{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/use-svg-view-box/javascript/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/useSvgViewBox`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- Sources: 
+  - Inspired from [`@html-eslint/svg-require-viewbox`](https://html-eslint.org/docs/rules/svg-require-viewbox)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"useSvgViewBox": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Require a non-empty `viewBox` attribute on `<svg>` elements.
+
+The [`viewBox` attribute](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/viewBox)
+defines the area of the drawing that fits inside the SVG. Without it, resizing
+the element can crop the drawing or leave extra space around it.
+
+The rule skips custom components and dynamic values. A spread can supply
+or override `viewBox`, so the rule only checks a value after the last spread.
+
+## Examples
+
+### Invalid
+
+```jsx
+<svg width="24" height="24" />
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.jsx:1:2 <a href=\"https://biomejs.dev/linter/rules/use-svg-view-box\">lint/nursery/useSvgViewBox</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This </span><span style=\"color: Orange;\"><strong>&lt;svg&gt;</strong></span><span style=\"color: Orange;\"> element is missing a </span><span style=\"color: Orange;\"><strong>viewBox</strong></span><span style=\"color: Orange;\"> attribute.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>&lt;svg width=&quot;24&quot; height=&quot;24&quot; /&gt;<br />   <strong>   │ </strong> <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Without a viewBox, the drawing may be cropped when the SVG is resized.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Set </span><span style=\"color: lightgreen;\"><strong>viewBox</strong></span><span style=\"color: lightgreen;\"> to the drawing's minimum x and y coordinates, width, and height, for example </span><span style=\"color: lightgreen;\"><strong>viewBox=&quot;0 0 24 24&quot;</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```jsx
+<svg {...props} viewBox="" />
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.jsx:1:17 <a href=\"https://biomejs.dev/linter/rules/use-svg-view-box\">lint/nursery/useSvgViewBox</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This </span><span style=\"color: Orange;\"><strong>viewBox</strong></span><span style=\"color: Orange;\"> attribute is empty.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>&lt;svg &#123;...props&#125; viewBox=&quot;&quot; /&gt;<br />   <strong>   │ </strong>                <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Without a viewBox, the drawing may be cropped when the SVG is resized.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Set </span><span style=\"color: lightgreen;\"><strong>viewBox</strong></span><span style=\"color: lightgreen;\"> to the drawing's minimum x and y coordinates, width, and height, for example </span><span style=\"color: lightgreen;\"><strong>viewBox=&quot;0 0 24 24&quot;</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```jsx
+<>
+    <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+    </svg>
+    <svg viewBox={bounds} />
+    <svg {...props} />
+</>
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/use_svg_view_box.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/useSvgViewBox)
+- <RulePlaygroundLink rule="useSvgViewBox" category="lint" language="jsx" code={"<svg width=\"24\" height=\"24\" />\n"} />
+

@@ -1,0 +1,80 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: useFormMethod (HTML)
+description: HTML documentation for useFormMethod
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="html" languages={[{"id":"html","label":"HTML","href":"/linter/rules/use-form-method/html/"},{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/use-form-method/javascript/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/useFormMethod`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- Sources: 
+  - Same as [`@html-eslint/require-form-method`](https://html-eslint.org/docs/rules/require-form-method)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"useFormMethod": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Require an explicit, valid `method` attribute on every `<form>` element.
+
+When `method` is missing or invalid, browsers default to `get`.
+This puts form data in the URL, where sensitive information can appear
+in browser history and server logs.
+
+## Examples
+
+### Invalid
+
+```html
+<form action="/login"></form>
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.html:1:2 <a href=\"https://biomejs.dev/linter/rules/use-form-method\">lint/nursery/useFormMethod</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This form is missing a </span><span style=\"color: Orange;\"><strong>method</strong></span><span style=\"color: Orange;\"> attribute.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>&lt;form action=&quot;/login&quot;&gt;&lt;/form&gt;<br />   <strong>   │ </strong> <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Browsers default to </span><span style=\"color: lightgreen;\"><strong>get</strong></span><span style=\"color: lightgreen;\">, which can expose form data in the URL.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Set </span><span style=\"color: lightgreen;\"><strong>method</strong></span><span style=\"color: lightgreen;\"> to </span><span style=\"color: lightgreen;\"><strong>get</strong></span><span style=\"color: lightgreen;\">, </span><span style=\"color: lightgreen;\"><strong>post</strong></span><span style=\"color: lightgreen;\">, or </span><span style=\"color: lightgreen;\"><strong>dialog</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+```html
+<form method="put"></form>
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.html:1:7 <a href=\"https://biomejs.dev/linter/rules/use-form-method\">lint/nursery/useFormMethod</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This form has an invalid </span><span style=\"color: Orange;\"><strong>method</strong></span><span style=\"color: Orange;\"> value.</span><br />  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>1 │ </strong>&lt;form method=&quot;put&quot;&gt;&lt;/form&gt;<br />   <strong>   │ </strong>      <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>2 │ </strong><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Browsers default to </span><span style=\"color: lightgreen;\"><strong>get</strong></span><span style=\"color: lightgreen;\">, which can expose form data in the URL.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Set </span><span style=\"color: lightgreen;\"><strong>method</strong></span><span style=\"color: lightgreen;\"> to </span><span style=\"color: lightgreen;\"><strong>get</strong></span><span style=\"color: lightgreen;\">, </span><span style=\"color: lightgreen;\"><strong>post</strong></span><span style=\"color: lightgreen;\">, or </span><span style=\"color: lightgreen;\"><strong>dialog</strong></span><span style=\"color: lightgreen;\">.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```html
+<form action="/search" method="get"></form>
+<form action="/login" method="post"></form>
+<dialog><form method="dialog"></form></dialog>
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_html_analyze/src/lint/nursery/use_form_method.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_html_analyze/tests/specs/nursery/useFormMethod)
+- <RulePlaygroundLink rule="useFormMethod" category="lint" language="html" code={"<form action=\"/login\"></form>\n"} />
+

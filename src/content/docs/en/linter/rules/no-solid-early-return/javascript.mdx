@@ -1,0 +1,87 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: noSolidEarlyReturn (JavaScript)
+description: JavaScript (and super languages) documentation for noSolidEarlyReturn
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="javascript" languages={[{"id":"javascript","label":"JavaScript (and super languages)","href":"/linter/rules/no-solid-early-return/javascript/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/noSolidEarlyReturn`](/reference/diagnostics#diagnostic-category)
+- This rule has an [**unsafe**](/linter/#unsafe-fixes) fix.
+- The default severity of this rule is [**error**](/reference/diagnostics#error).
+- This rule belongs to the following domains:
+  - [`solid`](/linter/domains#solid)
+- Sources: 
+  - Same as [`solid/components-return-once`](https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/components-return-once.md)
+
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noSolidEarlyReturn": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Disallow early returns in Solid components.
+
+Unlike React, Solid components rely on a fine-grained reactivity system where the
+component function body runs only once during initialization. Reactive updates
+happen through signal subscriptions, not by re-executing the entire component.
+
+Early returns prevent Solid from setting up the necessary subscriptions for all
+reactive values, which means parts of your UI won't update when the underlying
+data changes. To preserve reactivity, move conditions inside JSX using Solid's
+`<Show>` or `<Switch>` components, or by using ternary/logical expressions within
+the returned JSX.
+
+## Examples
+
+### Invalid
+
+```jsx
+function Component() {
+  if (condition) {
+    return <div />;
+  }
+  return <span />;
+}
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\">code-block.jsx:2:19 <a href=\"https://biomejs.dev/linter/rules/no-solid-early-return\">lint/nursery/noSolidEarlyReturn</a> ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Tomato;\">✖</span></strong> <span style=\"color: Tomato;\">This early return breaks reactivity.</span><br />  <br />    <strong>1 │ </strong>function Component() &#123;<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>2 │ </strong>  if (condition) &#123;<br />   <strong>   │ </strong>                  <br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>3 │ </strong>    return &lt;div /&gt;;<br />   <strong>   │ </strong>    <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>4 │ </strong>  &#125;<br />    <strong>5 │ </strong>  return &lt;span /&gt;;<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Solid components run once. Skipped branches won't have their reactive subscriptions set up, so affected parts of the UI won't update when data changes.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```jsx
+function Component() {
+  return <div />;
+}
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/src/lint/nursery/no_solid_early_return.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_js_analyze/tests/specs/nursery/noSolidEarlyReturn)
+- <RulePlaygroundLink rule="noSolidEarlyReturn" category="lint" language="jsx" code={"function Component() {\n  if (condition) {\n    return <div />;\n  }\n  return <span />;\n}\n"} />
+
