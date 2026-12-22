@@ -4041,16 +4041,6 @@ export function GET() {
 				],
 			},
 			NoArrayDeleteOptions: { type: "object", additionalProperties: false },
-			NoArrayForEachConfiguration: {
-				oneOf: [
-					{ $ref: "#/$defs/RulePlainConfiguration" },
-					{ $ref: "#/$defs/RuleWithNoArrayForEachOptions" },
-				],
-			},
-			NoArrayForEachOptions: {
-				type: "object",
-				additionalProperties: false,
-			},
 			NoArrayIndexKeyConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -4078,6 +4068,23 @@ export function GET() {
 				],
 			},
 			NoArrayReduceOptions: { type: "object", additionalProperties: false },
+			NoArrayReverseConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithNoArrayReverseOptions" },
+				],
+			},
+			NoArrayReverseOptions: {
+				type: "object",
+				properties: {
+					allowExpressionStatement: {
+						description:
+							"Allow `reverse()` calls whose return value isn't used, such as `array.reverse();`.\nEnabled by default.",
+						type: ["boolean", "null"],
+					},
+				},
+				additionalProperties: false,
+			},
 			NoArraySortForMinMaxConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -4687,6 +4694,16 @@ export function GET() {
 				],
 			},
 			NoDebuggerOptions: { type: "object", additionalProperties: false },
+			NoDeclarationsBeforeEarlyExitConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithNoDeclarationsBeforeEarlyExitOptions" },
+				],
+			},
+			NoDeclarationsBeforeEarlyExitOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
 			NoDefaultExportConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -5082,6 +5099,16 @@ export function GET() {
 				],
 			},
 			NoDuplicateJsxPropsOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
+			NoDuplicateLogicalOperandsConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithNoDuplicateLogicalOperandsOptions" },
+				],
+			},
+			NoDuplicateLogicalOperandsOptions: {
 				type: "object",
 				additionalProperties: false,
 			},
@@ -5497,6 +5524,26 @@ export function GET() {
 						format: "uint8",
 						maximum: 255,
 						minimum: 0,
+					},
+				},
+				additionalProperties: false,
+			},
+			NoExcessiveNestedCallsConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithNoExcessiveNestedCallsOptions" },
+				],
+			},
+			NoExcessiveNestedCallsOptions: {
+				type: "object",
+				properties: {
+					max: {
+						description:
+							"The maximum number of calls that can be nested inside each other's arguments (default: 3).",
+						type: ["integer", "null"],
+						format: "uint8",
+						maximum: 255,
+						minimum: 1,
 					},
 				},
 				additionalProperties: false,
@@ -6423,6 +6470,16 @@ export function GET() {
 				type: "object",
 				additionalProperties: false,
 			},
+			NoMisleadingLineBreaksConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithNoMisleadingLineBreaksOptions" },
+				],
+			},
+			NoMisleadingLineBreaksOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
 			NoMisleadingReturnTypeConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -6430,6 +6487,26 @@ export function GET() {
 				],
 			},
 			NoMisleadingReturnTypeOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
+			NoMismatchedAccessorTypesConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithNoMismatchedAccessorTypesOptions" },
+				],
+			},
+			NoMismatchedAccessorTypesOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
+			NoMismatchedArraySpreadFallbackConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithNoMismatchedArraySpreadFallbackOptions" },
+				],
+			},
+			NoMismatchedArraySpreadFallbackOptions: {
 				type: "object",
 				additionalProperties: false,
 			},
@@ -7670,6 +7747,16 @@ export function GET() {
 				],
 			},
 			NoSolidDestructuredPropsOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
+			NoSolidEarlyReturnConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithNoSolidEarlyReturnOptions" },
+				],
+			},
+			NoSolidEarlyReturnOptions: {
 				type: "object",
 				additionalProperties: false,
 			},
@@ -10353,14 +10440,6 @@ export function GET() {
 							{ type: "null" },
 						],
 					},
-					noArrayForEach: {
-						description:
-							"Disallow the forEach() method in favor of for...of loops.\nSee https://biomejs.dev/linter/rules/no-array-for-each",
-						anyOf: [
-							{ $ref: "#/$defs/NoArrayForEachConfiguration" },
-							{ type: "null" },
-						],
-					},
 					noArrayMethodsOnArguments: {
 						description:
 							"Disallow calling array methods on the arguments object.\nSee https://biomejs.dev/linter/rules/no-array-methods-on-arguments",
@@ -10374,6 +10453,14 @@ export function GET() {
 							"Disallow the reduce() and reduceRight() array methods.\nSee https://biomejs.dev/linter/rules/no-array-reduce",
 						anyOf: [
 							{ $ref: "#/$defs/NoArrayReduceConfiguration" },
+							{ type: "null" },
+						],
+					},
+					noArrayReverse: {
+						description:
+							"Prefer toReversed() over reverse().\nSee https://biomejs.dev/linter/rules/no-array-reverse",
+						anyOf: [
+							{ $ref: "#/$defs/NoArrayReverseConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -10587,6 +10674,14 @@ export function GET() {
 							{ type: "null" },
 						],
 					},
+					noDeclarationsBeforeEarlyExit: {
+						description:
+							"Disallow declaring a variable before an early exit when the variable is only used after it.\nSee https://biomejs.dev/linter/rules/no-declarations-before-early-exit",
+						anyOf: [
+							{ $ref: "#/$defs/NoDeclarationsBeforeEarlyExitConfiguration" },
+							{ type: "null" },
+						],
+					},
 					noDisabledAttribute: {
 						description:
 							"Discourages the disabled attribute on form controls and on elements that act as buttons.\nSee https://biomejs.dev/linter/rules/no-disabled-attribute",
@@ -10626,6 +10721,14 @@ export function GET() {
 							"Disallow two branches next to each other in an if statement from running the same code.\nSee https://biomejs.dev/linter/rules/no-duplicate-if-branches",
 						anyOf: [
 							{ $ref: "#/$defs/NoDuplicateIfBranchesConfiguration" },
+							{ type: "null" },
+						],
+					},
+					noDuplicateLogicalOperands: {
+						description:
+							"Disallow using the same operand on both sides of && or ||.\nSee https://biomejs.dev/linter/rules/no-duplicate-logical-operands",
+						anyOf: [
+							{ $ref: "#/$defs/NoDuplicateLogicalOperandsConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -10682,6 +10785,14 @@ export function GET() {
 							"Enforce a maximum depth that blocks can be nested.\nSee https://biomejs.dev/linter/rules/no-excessive-nested-blocks",
 						anyOf: [
 							{ $ref: "#/$defs/NoExcessiveNestedBlocksConfiguration" },
+							{ type: "null" },
+						],
+					},
+					noExcessiveNestedCalls: {
+						description:
+							"Enforce a maximum depth for calls nested inside the arguments of other calls.\nSee https://biomejs.dev/linter/rules/no-excessive-nested-calls",
+						anyOf: [
+							{ $ref: "#/$defs/NoExcessiveNestedCallsConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -10845,11 +10956,35 @@ export function GET() {
 							{ type: "null" },
 						],
 					},
+					noMisleadingLineBreaks: {
+						description:
+							"Disallow line breaks that look like the end of a statement but aren't.\nSee https://biomejs.dev/linter/rules/no-misleading-line-breaks",
+						anyOf: [
+							{ $ref: "#/$defs/NoMisleadingLineBreaksConfiguration" },
+							{ type: "null" },
+						],
+					},
 					noMisleadingReturnType: {
 						description:
 							"Detect return type annotations that are misleadingly wider than what the implementation actually returns.\nSee https://biomejs.dev/linter/rules/no-misleading-return-type",
 						anyOf: [
 							{ $ref: "#/$defs/NoMisleadingReturnTypeConfiguration" },
+							{ type: "null" },
+						],
+					},
+					noMismatchedAccessorTypes: {
+						description:
+							"Require a getter's return type to be accepted by the setter of the same property.\nSee https://biomejs.dev/linter/rules/no-mismatched-accessor-types",
+						anyOf: [
+							{ $ref: "#/$defs/NoMismatchedAccessorTypesConfiguration" },
+							{ type: "null" },
+						],
+					},
+					noMismatchedArraySpreadFallback: {
+						description:
+							"Use an empty value of the same type as the other branch when spreading a conditional expression into an array.\nSee https://biomejs.dev/linter/rules/no-mismatched-array-spread-fallback",
+						anyOf: [
+							{ $ref: "#/$defs/NoMismatchedArraySpreadFallbackConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -11198,6 +11333,14 @@ export function GET() {
 							"Disallow passing an array with a single element to Promise.all(), Promise.any(), or Promise.race().\nSee https://biomejs.dev/linter/rules/no-single-promise-in-promise-methods",
 						anyOf: [
 							{ $ref: "#/$defs/NoSinglePromiseInPromiseMethodsConfiguration" },
+							{ type: "null" },
+						],
+					},
+					noSolidEarlyReturn: {
+						description:
+							"Disallow early returns in Solid components.\nSee https://biomejs.dev/linter/rules/no-solid-early-return",
+						anyOf: [
+							{ $ref: "#/$defs/NoSolidEarlyReturnConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -12305,6 +12448,14 @@ export function GET() {
 							{ type: "null" },
 						],
 					},
+					useAsyncPromiseFunction: {
+						description:
+							"Require functions that return a Promise to be async.\nSee https://biomejs.dev/linter/rules/use-async-promise-function",
+						anyOf: [
+							{ $ref: "#/$defs/UseAsyncPromiseFunctionConfiguration" },
+							{ type: "null" },
+						],
+					},
 					useAtomicUpdates: {
 						description:
 							"Disallow assignments that can be based on outdated values because of await or yield.\nSee https://biomejs.dev/linter/rules/use-atomic-updates",
@@ -12673,6 +12824,38 @@ export function GET() {
 							{ type: "null" },
 						],
 					},
+					useFormMethod: {
+						description:
+							"Require an explicit, valid method attribute on every \\<form> element.\nSee https://biomejs.dev/linter/rules/use-form-method",
+						anyOf: [
+							{ $ref: "#/$defs/UseFormMethodConfiguration" },
+							{ type: "null" },
+						],
+					},
+					useGithubActionsWorkflowJobName: {
+						description:
+							"Require a name for the jobs of GitHub Actions workflows.\nSee https://biomejs.dev/linter/rules/use-github-actions-workflow-job-name",
+						anyOf: [
+							{ $ref: "#/$defs/UseGithubActionsWorkflowJobNameConfiguration" },
+							{ type: "null" },
+						],
+					},
+					useGithubActionsWorkflowName: {
+						description:
+							"Require a name for GitHub Actions workflows.\nSee https://biomejs.dev/linter/rules/use-github-actions-workflow-name",
+						anyOf: [
+							{ $ref: "#/$defs/UseGithubActionsWorkflowNameConfiguration" },
+							{ type: "null" },
+						],
+					},
+					useGithubActionsWorkflowStepName: {
+						description:
+							"Require a name for the steps of GitHub Actions workflows.\nSee https://biomejs.dev/linter/rules/use-github-actions-workflow-step-name",
+						anyOf: [
+							{ $ref: "#/$defs/UseGithubActionsWorkflowStepNameConfiguration" },
+							{ type: "null" },
+						],
+					},
 					useGlobalRegexInMatchAll: {
 						description:
 							"Require regular expressions passed to matchAll() to have the g flag.\nSee https://biomejs.dev/linter/rules/use-global-regex-in-match-all",
@@ -12854,6 +13037,14 @@ export function GET() {
 							"Require the os field in package.json to be a valid list of operating systems.\nSee https://biomejs.dev/linter/rules/use-package-json-valid-os",
 						anyOf: [
 							{ $ref: "#/$defs/UsePackageJsonValidOsConfiguration" },
+							{ type: "null" },
+						],
+					},
+					usePlaywrightWebFirstAssertions: {
+						description:
+							"Use retrying Playwright assertions to check locator state.\nSee https://biomejs.dev/linter/rules/use-playwright-web-first-assertions",
+						anyOf: [
+							{ $ref: "#/$defs/UsePlaywrightWebFirstAssertionsConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -13042,6 +13233,14 @@ export function GET() {
 							"Require Svelte stores to be created with an initial value.\nSee https://biomejs.dev/linter/rules/use-svelte-store-initial-value",
 						anyOf: [
 							{ $ref: "#/$defs/UseSvelteStoreInitialValueConfiguration" },
+							{ type: "null" },
+						],
+					},
+					useSvgViewBox: {
+						description:
+							"Require a non-empty viewBox attribute on \\<svg> elements.\nSee https://biomejs.dev/linter/rules/use-svg-view-box",
+						anyOf: [
+							{ $ref: "#/$defs/UseSvgViewBoxConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -13324,6 +13523,14 @@ export function GET() {
 							"Require the validator function of a Vue event to return a true value when the event is valid.\nSee https://biomejs.dev/linter/rules/use-vue-emits-validator-return",
 						anyOf: [
 							{ $ref: "#/$defs/UseVueEmitsValidatorReturnConfiguration" },
+							{ type: "null" },
+						],
+					},
+					useVueExpose: {
+						description:
+							"Require Vue components to declare which properties parent components can access.\nSee https://biomejs.dev/linter/rules/use-vue-expose",
+						anyOf: [
+							{ $ref: "#/$defs/UseVueExposeConfiguration" },
 							{ type: "null" },
 						],
 					},
@@ -14654,15 +14861,6 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
-			RuleWithNoArrayForEachOptions: {
-				type: "object",
-				properties: {
-					level: { $ref: "#/$defs/RulePlainConfiguration" },
-					options: { $ref: "#/$defs/NoArrayForEachOptions" },
-				},
-				additionalProperties: false,
-				required: ["level"],
-			},
 			RuleWithNoArrayIndexKeyOptions: {
 				type: "object",
 				properties: {
@@ -14686,6 +14884,20 @@ export function GET() {
 				properties: {
 					level: { $ref: "#/$defs/RulePlainConfiguration" },
 					options: { $ref: "#/$defs/NoArrayReduceOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithNoArrayReverseOptions: {
+				type: "object",
+				properties: {
+					fix: {
+						description:
+							"Controls the applicability of the rule's fix. `none` suppresses the fix, while `safe` and `unsafe` reclassify its applicability. This setting does not change the fix itself.",
+						anyOf: [{ $ref: "#/$defs/FixKind" }, { type: "null" }],
+					},
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/NoArrayReverseOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -15327,6 +15539,20 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
+			RuleWithNoDeclarationsBeforeEarlyExitOptions: {
+				type: "object",
+				properties: {
+					fix: {
+						description:
+							"Controls the applicability of the rule's fix. `none` suppresses the fix, while `safe` and `unsafe` reclassify its applicability. This setting does not change the fix itself.",
+						anyOf: [{ $ref: "#/$defs/FixKind" }, { type: "null" }],
+					},
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/NoDeclarationsBeforeEarlyExitOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
 			RuleWithNoDefaultExportOptions: {
 				type: "object",
 				properties: {
@@ -15665,6 +15891,20 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
+			RuleWithNoDuplicateLogicalOperandsOptions: {
+				type: "object",
+				properties: {
+					fix: {
+						description:
+							"Controls the applicability of the rule's fix. `none` suppresses the fix, while `safe` and `unsafe` reclassify its applicability. This setting does not change the fix itself.",
+						anyOf: [{ $ref: "#/$defs/FixKind" }, { type: "null" }],
+					},
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/NoDuplicateLogicalOperandsOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
 			RuleWithNoDuplicateMapKeysOptions: {
 				type: "object",
 				properties: {
@@ -15966,6 +16206,15 @@ export function GET() {
 				properties: {
 					level: { $ref: "#/$defs/RulePlainConfiguration" },
 					options: { $ref: "#/$defs/NoExcessiveNestedCallbacksOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithNoExcessiveNestedCallsOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/NoExcessiveNestedCallsOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -16769,11 +17018,43 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
+			RuleWithNoMisleadingLineBreaksOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/NoMisleadingLineBreaksOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
 			RuleWithNoMisleadingReturnTypeOptions: {
 				type: "object",
 				properties: {
 					level: { $ref: "#/$defs/RulePlainConfiguration" },
 					options: { $ref: "#/$defs/NoMisleadingReturnTypeOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithNoMismatchedAccessorTypesOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/NoMismatchedAccessorTypesOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithNoMismatchedArraySpreadFallbackOptions: {
+				type: "object",
+				properties: {
+					fix: {
+						description:
+							"Controls the applicability of the rule's fix. `none` suppresses the fix, while `safe` and `unsafe` reclassify its applicability. This setting does not change the fix itself.",
+						anyOf: [{ $ref: "#/$defs/FixKind" }, { type: "null" }],
+					},
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/NoMismatchedArraySpreadFallbackOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -18013,6 +18294,20 @@ export function GET() {
 				properties: {
 					level: { $ref: "#/$defs/RulePlainConfiguration" },
 					options: { $ref: "#/$defs/NoSolidDestructuredPropsOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithNoSolidEarlyReturnOptions: {
+				type: "object",
+				properties: {
+					fix: {
+						description:
+							"Controls the applicability of the rule's fix. `none` suppresses the fix, while `safe` and `unsafe` reclassify its applicability. This setting does not change the fix itself.",
+						anyOf: [{ $ref: "#/$defs/FixKind" }, { type: "null" }],
+					},
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/NoSolidEarlyReturnOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -20565,6 +20860,20 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
+			RuleWithUseAsyncPromiseFunctionOptions: {
+				type: "object",
+				properties: {
+					fix: {
+						description:
+							"Controls the applicability of the rule's fix. `none` suppresses the fix, while `safe` and `unsafe` reclassify its applicability. This setting does not change the fix itself.",
+						anyOf: [{ $ref: "#/$defs/FixKind" }, { type: "null" }],
+					},
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseAsyncPromiseFunctionOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
 			RuleWithUseAtIndexOptions: {
 				type: "object",
 				properties: {
@@ -21628,6 +21937,15 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
+			RuleWithUseFormMethodOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseFormMethodOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
 			RuleWithUseFragmentSyntaxOptions: {
 				type: "object",
 				properties: {
@@ -21656,6 +21974,33 @@ export function GET() {
 				properties: {
 					level: { $ref: "#/$defs/RulePlainConfiguration" },
 					options: { $ref: "#/$defs/UseGetterReturnOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithUseGithubActionsWorkflowJobNameOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseGithubActionsWorkflowJobNameOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithUseGithubActionsWorkflowNameOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseGithubActionsWorkflowNameOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithUseGithubActionsWorkflowStepNameOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseGithubActionsWorkflowStepNameOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -22433,6 +22778,15 @@ export function GET() {
 				additionalProperties: false,
 				required: ["level"],
 			},
+			RuleWithUsePlaywrightWebFirstAssertionsOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UsePlaywrightWebFirstAssertionsOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
 			RuleWithUsePromiseParamNamesOptions: {
 				type: "object",
 				properties: {
@@ -22990,6 +23344,15 @@ export function GET() {
 				properties: {
 					level: { $ref: "#/$defs/RulePlainConfiguration" },
 					options: { $ref: "#/$defs/UseSvelteStoreInitialValueOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithUseSvgViewBoxOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseSvgViewBoxOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -23678,6 +24041,15 @@ export function GET() {
 				properties: {
 					level: { $ref: "#/$defs/RulePlainConfiguration" },
 					options: { $ref: "#/$defs/UseVueEmitsValidatorReturnOptions" },
+				},
+				additionalProperties: false,
+				required: ["level"],
+			},
+			RuleWithUseVueExposeOptions: {
+				type: "object",
+				properties: {
+					level: { $ref: "#/$defs/RulePlainConfiguration" },
+					options: { $ref: "#/$defs/UseVueExposeOptions" },
 				},
 				additionalProperties: false,
 				required: ["level"],
@@ -26985,6 +27357,23 @@ export function GET() {
 				type: "object",
 				additionalProperties: false,
 			},
+			UseAsyncPromiseFunctionConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseAsyncPromiseFunctionOptions" },
+				],
+			},
+			UseAsyncPromiseFunctionOptions: {
+				type: "object",
+				properties: {
+					allowAny: {
+						description:
+							"Allows functions whose return type is `any` or `unknown` to not be\n`async`. When set to `false`, these functions are reported, because\nthey might return a Promise. Enabled by default.",
+						type: ["boolean", "null"],
+					},
+				},
+				additionalProperties: false,
+			},
 			UseAtIndexConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -28280,6 +28669,13 @@ export function GET() {
 				],
 			},
 			UseForOfOptions: { type: "object", additionalProperties: false },
+			UseFormMethodConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseFormMethodOptions" },
+				],
+			},
+			UseFormMethodOptions: { type: "object", additionalProperties: false },
 			UseFragmentSyntaxConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -28307,6 +28703,36 @@ export function GET() {
 				],
 			},
 			UseGetterReturnOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
+			UseGithubActionsWorkflowJobNameConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseGithubActionsWorkflowJobNameOptions" },
+				],
+			},
+			UseGithubActionsWorkflowJobNameOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
+			UseGithubActionsWorkflowNameConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseGithubActionsWorkflowNameOptions" },
+				],
+			},
+			UseGithubActionsWorkflowNameOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
+			UseGithubActionsWorkflowStepNameConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseGithubActionsWorkflowStepNameOptions" },
+				],
+			},
+			UseGithubActionsWorkflowStepNameOptions: {
 				type: "object",
 				additionalProperties: false,
 			},
@@ -29183,6 +29609,16 @@ export function GET() {
 				type: "object",
 				additionalProperties: false,
 			},
+			UsePlaywrightWebFirstAssertionsConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUsePlaywrightWebFirstAssertionsOptions" },
+				],
+			},
+			UsePlaywrightWebFirstAssertionsOptions: {
+				type: "object",
+				additionalProperties: false,
+			},
 			UsePromiseParamNamesConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -29858,6 +30294,13 @@ export function GET() {
 				type: "object",
 				additionalProperties: false,
 			},
+			UseSvgViewBoxConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseSvgViewBoxOptions" },
+				],
+			},
+			UseSvgViewBoxOptions: { type: "object", additionalProperties: false },
 			UseSymbolDescriptionConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
@@ -30659,6 +31102,13 @@ export function GET() {
 				type: "object",
 				additionalProperties: false,
 			},
+			UseVueExposeConfiguration: {
+				oneOf: [
+					{ $ref: "#/$defs/RulePlainConfiguration" },
+					{ $ref: "#/$defs/RuleWithUseVueExposeOptions" },
+				],
+			},
+			UseVueExposeOptions: { type: "object", additionalProperties: false },
 			UseVueHyphenatedAttributesConfiguration: {
 				oneOf: [
 					{ $ref: "#/$defs/RulePlainConfiguration" },
