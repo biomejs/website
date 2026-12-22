@@ -3195,7 +3195,7 @@ export function GET() {
           },
           "useFormMethod": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "useFormMethod",
             "link": "https://biomejs.dev/linter/rules/use-form-method/html",
             "recommended": false,
@@ -3246,7 +3246,7 @@ export function GET() {
           },
           "useSvgViewBox": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "useSvgViewBox",
             "link": "https://biomejs.dev/linter/rules/use-svg-view-box/html",
             "recommended": false,
@@ -5957,7 +5957,7 @@ export function GET() {
           },
           "noArrayReverse": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "noArrayReverse",
             "link": "https://biomejs.dev/linter/rules/no-array-reverse/javascript",
             "recommended": false,
@@ -6380,7 +6380,7 @@ export function GET() {
           },
           "noDeclarationsBeforeEarlyExit": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "noDeclarationsBeforeEarlyExit",
             "link": "https://biomejs.dev/linter/rules/no-declarations-before-early-exit/javascript",
             "recommended": false,
@@ -6463,7 +6463,7 @@ export function GET() {
           },
           "noDuplicateLogicalOperands": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "noDuplicateLogicalOperands",
             "link": "https://biomejs.dev/linter/rules/no-duplicate-logical-operands/javascript",
             "recommended": true,
@@ -6577,7 +6577,7 @@ export function GET() {
           },
           "noExcessiveNestedCalls": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "noExcessiveNestedCalls",
             "link": "https://biomejs.dev/linter/rules/no-excessive-nested-calls/javascript",
             "recommended": false,
@@ -6861,7 +6861,7 @@ export function GET() {
           },
           "noMisleadingLineBreaks": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "noMisleadingLineBreaks",
             "link": "https://biomejs.dev/linter/rules/no-misleading-line-breaks/javascript",
             "recommended": false,
@@ -6878,7 +6878,7 @@ export function GET() {
           },
           "noMismatchedArraySpreadFallback": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "noMismatchedArraySpreadFallback",
             "link": "https://biomejs.dev/linter/rules/no-mismatched-array-spread-fallback/javascript",
             "recommended": false,
@@ -7499,7 +7499,7 @@ export function GET() {
           },
           "noSolidEarlyReturn": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "noSolidEarlyReturn",
             "link": "https://biomejs.dev/linter/rules/no-solid-early-return/javascript",
             "recommended": true,
@@ -9750,7 +9750,7 @@ export function GET() {
           },
           "usePlaywrightWebFirstAssertions": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "usePlaywrightWebFirstAssertions",
             "link": "https://biomejs.dev/linter/rules/use-playwright-web-first-assertions/javascript",
             "recommended": false,
@@ -10513,7 +10513,7 @@ export function GET() {
           },
           "useVueExpose": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "useVueExpose",
             "link": "https://biomejs.dev/linter/rules/use-vue-expose/javascript",
             "recommended": false,
@@ -16278,7 +16278,7 @@ export function GET() {
           },
           "useFormMethod": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "useFormMethod",
             "link": "https://biomejs.dev/linter/rules/use-form-method/javascript",
             "recommended": false,
@@ -16376,7 +16376,7 @@ export function GET() {
           },
           "useSvgViewBox": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "useSvgViewBox",
             "link": "https://biomejs.dev/linter/rules/use-svg-view-box/javascript",
             "recommended": false,
@@ -17115,7 +17115,7 @@ export function GET() {
           },
           "noMismatchedAccessorTypes": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "noMismatchedAccessorTypes",
             "link": "https://biomejs.dev/linter/rules/no-mismatched-accessor-types/javascript",
             "recommended": false,
@@ -17277,7 +17277,7 @@ export function GET() {
           },
           "useAsyncPromiseFunction": {
             "deprecated": false,
-            "version": "next",
+            "version": "2.6.12",
             "name": "useAsyncPromiseFunction",
             "link": "https://biomejs.dev/linter/rules/use-async-promise-function/javascript",
             "recommended": false,
