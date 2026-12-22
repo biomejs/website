@@ -16977,6 +16977,124 @@ export function GET() {
           }
         }
       },
+      "md": {
+        "nursery": {
+          "useConsistentHeadingLevel": {
+            "deprecated": false,
+            "version": "2.5.8",
+            "name": "useConsistentHeadingLevel",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-heading-level/markdown",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "markdownLint": [
+                    "md001",
+                    "heading-increment"
+                  ]
+                }
+              }
+            ],
+            "docs": " Enforce that all heading levels are consistent and ordered.\n\n In a Markdown document, the level of the headings should be consistent and grow only\n by one level at a time.\n\n This rule catches cases where a heading skips one or more levels.\n\n ## Examples\n\n ### Invalid\n\n ````md,expect_diagnostic\n # Header 1\n\n ### Header 3\n ````\n\n ### Valid\n\n ````md\n # Header 1\n\n ## Header 2\n ````\n\n"
+          },
+          "useConsistentUnicodeBom": {
+            "deprecated": false,
+            "version": "2.6.3",
+            "name": "useConsistentUnicodeBom",
+            "link": "https://biomejs.dev/linter/rules/use-consistent-unicode-bom/markdown",
+            "recommended": false,
+            "fixKind": "safe",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslint": "unicode-bom"
+                }
+              }
+            ],
+            "docs": " Require or disallow a Unicode byte order mark at the beginning of a file.\n\n A byte order mark (BOM) is the invisible U+FEFF character at the start of a file.\n UTF-8 does not need a BOM, so this rule disallows it by default.\n Set `bom` to `\"always\"` if your tools require one.\n U+FEFF characters elsewhere in the file are not checked by this rule.\n\n ## Examples\n\n ### Invalid\n\n The following example starts with an invisible U+FEFF character.\n\n ```md,expect_diagnostic\n ﻿# Heading\n ```\n\n ### Valid\n\n ```md\n # Heading\n ```\n\n ## Options\n\n ### `bom`\n\n Type: `\"always\" | \"never\"`\n\n Default: `\"never\"`\n\n Whether files must start with a BOM.\n Use `\"always\"` to require a BOM, including in empty files.\n\n ```json,options\n { \"options\": { \"bom\": \"always\" } }\n ```\n\n #### Invalid\n\n ```md,expect_diagnostic,use_options\n # Heading\n ```\n\n #### Valid\n\n The following example starts with an invisible U+FEFF character.\n\n ```md,use_options\n ﻿# Heading\n ```\n\n"
+          },
+          "useFencedCodeLanguage": {
+            "deprecated": false,
+            "version": "2.5.14",
+            "name": "useFencedCodeLanguage",
+            "link": "https://biomejs.dev/linter/rules/use-fenced-code-language/markdown",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "markdownLint": [
+                    "md040",
+                    "fenced-code-language"
+                  ]
+                }
+              }
+            ],
+            "docs": " Enforce that fenced code blocks specify a code tag (language).\n\n Renderers can use a code tag to select syntax highlighting when they support the language.\n Use `text` for snippets when syntax highlighting is unwanted or unsupported.\n\n ## Examples\n\n ### Invalid\n\n ````md,expect_diagnostic\n ```\n console.log(1)\n ```\n ````\n\n ### Valid\n\n ````md\n ```js\n console.log(1)\n ```\n ````\n\n ## Options\n\n The following options are available.\n\n ### `allowedLanguages`\n\n A list of language tags fenced code blocks are allowed to declare. When empty (the\n default), any language tag is accepted. Language tags are matched case-sensitively.\n\n Default: `[]`\n\n ```json,options\n {\n     \"options\": {\n         \"allowedLanguages\": [\"js\", \"ts\"]\n     }\n }\n ```\n\n ````md,expect_diagnostic,use_options\n ```python\n print(1)\n ```\n ````\n\n ### `languageOnly`\n\n When `true`, requires the info string to contain exactly the language tag, without\n metadata or other non-whitespace content.\n\n Default: `false`\n\n ```json,options\n {\n     \"options\": {\n         \"languageOnly\": true\n     }\n }\n ```\n\n ````md,expect_diagnostic,use_options\n ```js startLine=3\n console.log(1)\n ```\n ````\n\n"
+          },
+          "useSingleTopLevelHeading": {
+            "deprecated": false,
+            "version": "2.5.12",
+            "name": "useSingleTopLevelHeading",
+            "link": "https://biomejs.dev/linter/rules/use-single-top-level-heading/markdown",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "inspired",
+                "source": {
+                  "markdownLint": [
+                    "md025",
+                    "single-title"
+                  ]
+                }
+              },
+              {
+                "kind": "inspired",
+                "source": {
+                  "eslintMarkdown": "no-multiple-h1"
+                }
+              }
+            ],
+            "docs": " Enforce that a Markdown document has a single top-level heading.\n\n A Markdown document should have a single top-level heading that\n acts as the document's title. By default, level 1. Subsequent headings should use lower levels (h2, h3, etc).\n\n The rule reports a document only when it follows this convention, so it stays silent\n when:\n\n - the document starts with a front matter block (only parsed when\n   `markdown.parser.frontmatter` is enabled): the front matter may already carry the\n   document title, so a heading in the body isn't necessarily a duplicate;\n - the heading isn't a direct child of the document: a heading nested in a blockquote or\n   in a list item never counts as the title, and is never reported as an extra top-level\n   heading;\n - the first heading at the configured level isn't the document's title, because it is\n   preceded by something other than blank lines and HTML comments, such as a heading at\n   another level or a paragraph.\n\n ## Examples\n\n ### Invalid\n\n ```md,expect_diagnostic\n Title\n =====\n\n Another top-level heading\n =========================\n ```\n\n ### Valid\n\n ```md\n Title\n =====\n\n ## Heading\n\n ## Another heading\n ```\n\n ```md\n # Title\n\n > # Quoted heading\n ```\n\n ## Options\n\n ### `level`\n\n Use the `level` option to change which heading level is treated as the top-level one.\n This is useful when an external tool (a static site generator, for example) already\n injects an `h1` for the page title, so the Markdown source is expected to start at `h2`.\n The value must be between `1` and `6`.\n\n Default: `1`.\n\n ```json,options\n {\n     \"options\": {\n         \"level\": 2\n     }\n }\n ```\n\n ```md,use_options,expect_diagnostic\n ## Section\n\n ## Another top-level section\n ```\n\n"
+          },
+          "useTopLevelHeading": {
+            "deprecated": false,
+            "version": "2.5.8",
+            "name": "useTopLevelHeading",
+            "link": "https://biomejs.dev/linter/rules/use-top-level-heading/markdown",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "markdownLint": [
+                    "md041",
+                    "first-line-heading"
+                  ]
+                }
+              }
+            ],
+            "docs": " Require Markdown documents to start with a top-level heading.\n\n Requires the first block in the document to be a level-1 heading,\n either ATX (`# Heading`) or setext (`Heading` followed by `===`).\n\n Leading HTML comments used as file preamble are ignored when determining\n the first block.\n\n The rule does not report when the first block is an HTML block or a thematic break.\n HTML blocks are permitted because some projects use HTML markup for their heading, especially in READMEs.\n\n ## Examples\n\n ### Invalid\n\n ```md,expect_diagnostic\n Some text\n\n # Heading\n ```\n\n ### Valid\n\n ```md\n # Heading\n\n Some text\n ```\n\n ```md\n ---\n title: Example\n ---\n\n ## Section\n ```\n\n ```md\n <div>Intro</div>\n\n ## Section\n ```\n\n"
+          }
+        },
+        "suspicious": {
+          "noEmptySource": {
+            "deprecated": false,
+            "version": "2.6.0",
+            "name": "noEmptySource",
+            "link": "https://biomejs.dev/linter/rules/no-empty-source/markdown",
+            "recommended": false,
+            "fixKind": "none",
+            "docs": " Disallow empty sources.\n\n A Markdown file is empty when it contains nothing but blank lines and HTML comments\n (such as `<!-- TODO -->`). A file that only has front matter is not empty.\n\n By default, whitespace and comments do not count as content.\n\n ## Examples\n\n ### Invalid\n\n ```md,expect_diagnostic\n\n ```\n\n ```md,expect_diagnostic\n <!-- Only comments -->\n ```\n\n ### Valid\n\n ```md\n # Title\n ```\n\n ## Options\n\n ### `allowComments`\n\n Default: `false`\n\n Treats comments as meaningful content when set to `true`, so a comments-only file is valid.\n An entirely empty file remains invalid.\n\n ```json,options\n {\n   \"options\": {\n     \"allowComments\": true\n   }\n }\n ```\n\n #### Invalid\n\n ```md,expect_diagnostic,use_options\n\n ```\n\n #### Valid\n\n ```md,use_options\n <!-- Only comments -->\n ```\n\n"
+          }
+        }
+      },
       "ts": {
         "complexity": {
           "noBannedTypes": {
@@ -17984,9 +18102,136 @@ export function GET() {
             "docs": " Require using the `namespace` keyword over the `module` keyword to declare TypeScript namespaces.\n\n TypeScript historically allowed a code organization called _namespace_.\n [_ECMAScript modules_ are preferred](https://www.typescriptlang.org/docs/handbook/2/modules.html#typescript-namespaces) (`import` / `export`).\n\n For projects still using _namespaces_, it's preferred to use the `namespace` keyword instead of the `module` keyword.\n The `module` keyword is deprecated to avoid any confusion with the _ECMAScript modules_ which are often called _modules_.\n\n Note that TypeScript `module` declarations to describe external APIs (`declare module \"foo\" {}`) are still allowed.\n\n See also: https://www.typescriptlang.org/docs/handbook/namespaces-and-modules.html\n\n ## Examples\n\n ### Invalid\n\n ```ts,expect_diagnostic\n module Example {}\n ```\n\n ### Valid\n\n ```ts\n namespace Example {}\n ```\n\n ```ts\n declare module \"foo\" {}\n ```\n\n"
           }
         }
+      },
+      "yaml": {
+        "nursery": {
+          "noDuplicateMapKeys": {
+            "deprecated": false,
+            "version": "2.6.0",
+            "name": "noDuplicateMapKeys",
+            "link": "https://biomejs.dev/linter/rules/no-duplicate-map-keys/yaml",
+            "recommended": true,
+            "fixKind": "none",
+            "docs": " Disallow two keys with the same name inside YAML maps.\n\n The YAML specification requires mapping keys to be unique. When a key is\n repeated, the document becomes ambiguous: tooling disagree on which value\n wins, with some keeping the first entry, some the last, and others\n rejecting the document entirely. Duplicate keys are therefore usually a\n mistake, such as a copy-paste error or an unintended override.\n\n Keys are compared by their resolved scalar value, so quoted and unquoted\n forms of the same key are treated as duplicates.\n\n ## Examples\n\n ### Invalid\n\n ```yaml,expect_diagnostic\n person:\n   name: John Doe\n   'name': Jane Doe\n   \"name\": John Smith\n ```\n\n ```yaml,expect_diagnostic\n person: { name: John Doe, name: Jane Doe }\n ```\n\n ### Valid\n\n ```yaml\n person:\n   name: John Doe\n ```\n\n ```yaml\n person: { name: John Doe }\n ```\n\n"
+          },
+          "noYamlBooleanKeys": {
+            "deprecated": false,
+            "version": "2.6.4",
+            "name": "noYamlBooleanKeys",
+            "link": "https://biomejs.dev/linter/rules/no-yaml-boolean-keys/yaml",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintYml": "no-boolean-key"
+                }
+              }
+            ],
+            "docs": " Disallow boolean values as keys in YAML.\n\n YAML reads some unquoted words as boolean values (true or false) instead of text.\n A key written as one of these words is a boolean, which is rarely intended.\n Tools that read the file can reject boolean keys, or convert them to text\n that differs from what is written in the file.\n\n Which words are booleans depends on the YAML version of the document:\n\n - YAML 1.2, the default: `true`, `True`, `TRUE`, `false`, `False`, and `FALSE`.\n - YAML 1.1: the words above, and also `y`, `Y`, `yes`, `Yes`, `YES`, `n`, `N`, `no`, `No`, `NO`,\n   `on`, `On`, `ON`, `off`, `Off`, and `OFF`.\n\n A document uses YAML 1.1 when a `%YAML 1.1` line comes before its `---` line.\n A document that has no lines starting with `%` uses the same version as the document before it.\n\n This rule also reports keys marked as booleans with the `!!bool` tag,\n and keys that are aliases (such as `*flag`) to a boolean value.\n\n ## Examples\n\n ### Invalid\n\n ```yaml,expect_diagnostic\n true: enabled\n ```\n\n ```yaml,expect_diagnostic\n %YAML 1.1\n ---\n no: Norway\n ```\n\n ```yaml,expect_diagnostic\n !!bool \"true\": enabled\n ```\n\n ```yaml,expect_diagnostic\n default: &flag true\n labels: { *flag : enabled }\n ```\n\n ### Valid\n\n ```yaml\n \"true\": enabled\n !!str false: disabled\n # Without a `%YAML 1.1` line, `no` is text.\n no: Norway\n ```\n\n"
+          },
+          "noYamlEmptyMapKeys": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noYamlEmptyMapKeys",
+            "link": "https://biomejs.dev/linter/rules/no-yaml-empty-map-keys/yaml",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintYml": "no-empty-key"
+                }
+              }
+            ],
+            "docs": " Disallow empty keys in YAML maps.\n\n A key is empty when a map entry has no key, as in `: value`.\n A key is also empty when it has only a tag (a type marker that starts with `!`, such as `!!str`)\n or an anchor (a name that starts with `&`, used to reuse a value elsewhere), as in `&name : value`.\n\n An empty key is usually a mistake, such as a key name that was deleted or forgotten.\n Tools that read the file can reject an empty key, or read it as null or as empty text.\n\n Keys written as empty quoted text, such as `\"\"`, are not reported.\n\n ## Examples\n\n ### Invalid\n\n ```yaml,expect_diagnostic\n : value\n ```\n\n ```yaml,expect_diagnostic\n ?\n : value\n ```\n\n ```yaml,expect_diagnostic\n settings: { : value }\n ```\n\n ```yaml,expect_diagnostic\n !!str : value\n ```\n\n ### Valid\n\n ```yaml\n name: value\n \"\": empty text\n ? key\n : value\n settings: { name: value }\n ```\n\n"
+          },
+          "noYamlEmptyMapValues": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noYamlEmptyMapValues",
+            "link": "https://biomejs.dev/linter/rules/no-yaml-empty-map-values/yaml",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintYml": "no-empty-mapping-value"
+                }
+              }
+            ],
+            "docs": " Disallow keys without a value in YAML maps.\n\n When a key in a map has nothing after it, YAML reads its value as `null`.\n This is usually a mistake, such as a value that was forgotten or deleted by accident.\n\n This rule also reports values that only have a tag (such as `!!str`) or an anchor (such as `&name`),\n because these values are empty too.\n\n If the value is meant to be empty, write it out, for example as `null`, so the intent is clear.\n\n ## Examples\n\n ### Invalid\n\n ```yaml,expect_diagnostic\n name:\n ```\n\n ```yaml,expect_diagnostic\n person: { name: }\n ```\n\n ```yaml,expect_diagnostic\n ? name\n ```\n\n ```yaml,expect_diagnostic\n name: !!str\n ```\n\n ### Valid\n\n ```yaml\n name: John Doe\n nickname: null\n title: \"\"\n person: { name: John Doe }\n ```\n\n"
+          },
+          "noYamlEmptySequenceEntries": {
+            "deprecated": false,
+            "version": "2.6.8",
+            "name": "noYamlEmptySequenceEntries",
+            "link": "https://biomejs.dev/linter/rules/no-yaml-empty-sequence-entries/yaml",
+            "recommended": true,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintYml": "no-empty-sequence-entry"
+                }
+              }
+            ],
+            "docs": " Disallow empty items in YAML lists.\n\n In YAML, each item of a list written on separate lines starts with a `-`.\n A `-` with nothing after it adds an item with no value, which YAML reads as `null`.\n This usually happens by mistake, when a value is forgotten or a `-` is left behind.\n\n An item that has only a tag (such as `!!str`) or an anchor (such as `&name`), and no value, is also empty.\n\n If the item is meant to have no value, write `null` or `~` to make that clear.\n\n ## Examples\n\n ### Invalid\n\n ```yaml,expect_diagnostic\n fruits:\n   - apple\n   -\n   - banana\n ```\n\n ```yaml,expect_diagnostic\n - &item\n ```\n\n ### Valid\n\n ```yaml\n fruits:\n   - apple\n   - banana\n   - null\n   - ~\n empty: []\n ```\n\n"
+          },
+          "useGithubActionsWorkflowJobName": {
+            "deprecated": false,
+            "version": "2.6.12",
+            "name": "useGithubActionsWorkflowJobName",
+            "link": "https://biomejs.dev/linter/rules/use-github-actions-workflow-job-name/yaml",
+            "recommended": false,
+            "fixKind": "none",
+            "docs": " Require a `name` for the jobs of GitHub Actions workflows.\n\n GitHub shows the `name` of a job in the workflow run, in pull request checks, and in\n notifications. When a job has no `name`, GitHub shows its job ID instead, for example\n `build`. A descriptive name makes the job easier to understand, and lets the ID stay short\n and stable for use in `needs`.\n\n ## Examples\n\n ### Invalid\n\n ```yaml,file=.github/workflows/ci.yml,expect_diagnostic\n name: CI\n on: push\n jobs:\n   build:\n     runs-on: ubuntu-latest\n     steps:\n       - run: echo \"Hello\"\n ```\n\n ### Valid\n\n ```yaml,file=.github/workflows/ci.yml\n name: CI\n on: push\n jobs:\n   build:\n     name: Build\n     runs-on: ubuntu-latest\n     steps:\n       - run: echo \"Hello\"\n ```\n\n"
+          },
+          "useGithubActionsWorkflowName": {
+            "deprecated": false,
+            "version": "2.6.12",
+            "name": "useGithubActionsWorkflowName",
+            "link": "https://biomejs.dev/linter/rules/use-github-actions-workflow-name/yaml",
+            "recommended": false,
+            "fixKind": "none",
+            "docs": " Require a `name` for GitHub Actions workflows.\n\n GitHub shows the `name` of a workflow in the Actions tab, in pull request checks, and in\n notifications. When a workflow has no `name`, GitHub shows the path of the file instead,\n for example `.github/workflows/ci.yml`. A short, descriptive name makes the workflow easier\n to find and to tell apart from the other workflows of the repository.\n\n ## Examples\n\n ### Invalid\n\n ```yaml,file=.github/workflows/ci.yml,expect_diagnostic\n on: push\n jobs:\n   build:\n     runs-on: ubuntu-latest\n     steps:\n       - run: echo \"Hello\"\n ```\n\n ### Valid\n\n ```yaml,file=.github/workflows/ci.yml\n name: CI\n on: push\n jobs:\n   build:\n     runs-on: ubuntu-latest\n     steps:\n       - run: echo \"Hello\"\n ```\n\n"
+          },
+          "useGithubActionsWorkflowStepName": {
+            "deprecated": false,
+            "version": "2.6.12",
+            "name": "useGithubActionsWorkflowStepName",
+            "link": "https://biomejs.dev/linter/rules/use-github-actions-workflow-step-name/yaml",
+            "recommended": false,
+            "fixKind": "none",
+            "docs": " Require a `name` for the steps of GitHub Actions workflows.\n\n GitHub shows the `name` of a step in the log of a job. When a step has no `name`, GitHub\n shows the action it uses or the command it runs instead, for example\n `Run actions/checkout@v4`. A descriptive name makes the log easier to read, and makes it\n clear what a step is for without reading its command.\n\n ## Examples\n\n ### Invalid\n\n ```yaml,file=.github/workflows/ci.yml,expect_diagnostic\n name: CI\n on: push\n jobs:\n   build:\n     name: Build\n     runs-on: ubuntu-latest\n     steps:\n       - uses: actions/checkout@v4\n ```\n\n ### Valid\n\n ```yaml,file=.github/workflows/ci.yml\n name: CI\n on: push\n jobs:\n   build:\n     name: Build\n     runs-on: ubuntu-latest\n     steps:\n       - name: Check out the repository\n         uses: actions/checkout@v4\n ```\n\n"
+          }
+        },
+        "suspicious": {
+          "noEmptySource": {
+            "deprecated": false,
+            "version": "2.6.0",
+            "name": "noEmptySource",
+            "link": "https://biomejs.dev/linter/rules/no-empty-source/yaml",
+            "recommended": false,
+            "fixKind": "none",
+            "sources": [
+              {
+                "kind": "sameLogic",
+                "source": {
+                  "eslintYml": "no-empty-document"
+                }
+              }
+            ],
+            "docs": " Disallow empty sources.\n\n A YAML file can hold several documents, separated by `---` lines.\n This rule reports each document that has no content, and files that contain no documents at all.\n A document that only has a tag (such as `!!map`) or an anchor (such as `&config`) also counts as empty,\n because it still holds no value.\n\n Empty documents and files are usually leftovers from editing, and tools that read the file\n get an empty value (`null`) for them.\n\n By default, whitespace and comments do not count as content.\n\n ## Examples\n\n ### Invalid\n\n ```yaml,expect_diagnostic\n\n ```\n\n ```yaml,expect_diagnostic\n # Only comments\n ```\n\n ```yaml,expect_diagnostic\n name: foo\n ---\n ```\n\n ```yaml,expect_diagnostic\n --- !!map\n ```\n\n ### Valid\n\n ```yaml\n name: foo\n ---\n name: bar\n ```\n\n ## Options\n\n ### `allowComments`\n\n Default: `false`\n\n Treats comments as meaningful content when set to `true`, so a file or document that only\n contains comments is valid.\n An entirely empty file or document remains invalid.\n\n ```json,options\n {\n   \"options\": {\n     \"allowComments\": true\n   }\n }\n ```\n\n #### Invalid\n\n ```yaml,expect_diagnostic,use_options\n name: foo\n ---\n ```\n\n #### Valid\n\n ```yaml,use_options\n name: foo\n ---\n # Only comments\n ```\n\n"
+          }
+        }
       }
     },
-    "numberOrRules": 975
+    "numberOrRules": 990
   },
   "syntax": {
     "languages": {

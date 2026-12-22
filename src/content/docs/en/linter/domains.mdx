@@ -195,6 +195,48 @@ Rules that belong to the domain:
 - [noDrizzleDbObjectInsideTransaction](/linter/rules/no-drizzle-db-object-inside-transaction/javascript) [(nursery)](/linter/#nursery)
 - [noDrizzleDeleteWithoutWhere](/linter/rules/no-drizzle-delete-without-where/javascript) (recommended)
 - [noDrizzleUpdateWithoutWhere](/linter/rules/no-drizzle-update-without-where/javascript) (recommended)
+## Github
+Use this domain with GitHub actions.
+### Github activation
+Enable the **recommended, non-nursery** rules of the domain:
+```json title="biome.json" ins={3-5}
+{
+	"linter": {
+		"domains": {
+			"github": "recommended"
+		}
+	}
+}
+```
+
+:::note[No recommended rules]
+Since all rules in this domain are nursery rules, no rules will be activated when enabling the domain. You need to enable the single rules.
+:::
+Enabled the **all** rules of the domain:
+```json title="biome.json" ins={3-5}
+{
+	"linter": {
+		"domains": {
+			"github": "all"
+		}
+	}
+}
+```
+**Disable** all rules of the domain:
+```json title="biome.json" ins={3-5}
+{
+	"linter": {
+		"domains": {
+			"github": "none"
+		}
+	}
+}
+```
+### Github rules
+Rules that belong to the domain:
+- [useGithubActionsWorkflowJobName](/linter/rules/use-github-actions-workflow-job-name/yaml) [(nursery)](/linter/#nursery)
+- [useGithubActionsWorkflowName](/linter/rules/use-github-actions-workflow-name/yaml) [(nursery)](/linter/#nursery)
+- [useGithubActionsWorkflowStepName](/linter/rules/use-github-actions-workflow-step-name/yaml) [(nursery)](/linter/#nursery)
 ## Next
 Use this domain inside Next.js projects.
 ### Next activation
