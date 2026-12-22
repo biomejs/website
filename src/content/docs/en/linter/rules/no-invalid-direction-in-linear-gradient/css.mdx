@@ -41,6 +41,10 @@ A gradient direction must be either an angle with a unit, such as `45deg`, or a 
 corner preceded by `to`, such as `to top` or `to bottom right`. Writing only `top` or a
 unitless number uses invalid or outdated syntax.
 
+A direction that contains a function call, such as `var(--direction)`, a Sass variable, an
+interpolation or a module member, such as `math.$pi`, isn't checked, because Biome doesn't
+evaluate it.
+
 ## Examples
 
 ### Invalid

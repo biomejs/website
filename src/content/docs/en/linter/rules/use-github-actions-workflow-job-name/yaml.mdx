@@ -1,0 +1,85 @@
+---
+# Don't modify this file manually. This file is auto generated from source, and you will lose your changes next time the website is built.
+# Head to the `biomejs/biome` repository, and modify the source code in there.
+editUrl: false
+
+title: useGithubActionsWorkflowJobName (YAML)
+description: YAML documentation for useGithubActionsWorkflowJobName
+localized: false
+---
+import RuleLanguageLinks from "@/components/RuleLanguageLinks.astro";
+import RulePlaygroundLink from "@/components/RulePlaygroundLink.astro";
+
+<RuleLanguageLinks current="yaml" languages={[{"id":"yaml","label":"YAML","href":"/linter/rules/use-github-actions-workflow-job-name/yaml/"}]} />
+
+:::note
+This rule has been implemented but not released yet. It will be available in the next release.
+:::
+:::caution
+This rule is part of the [nursery](/linter/#nursery) group. This means that it is experimental and the behavior can change at any time.
+:::
+## Summary
+- Diagnostic Category: [`lint/nursery/useGithubActionsWorkflowJobName`](/reference/diagnostics#diagnostic-category)
+- This rule doesn't have a fix.
+- The default severity of this rule is [**warning**](/reference/diagnostics#warning).
+- This rule belongs to the following domains:
+  - [`github`](/linter/domains#github)
+## How to configure
+```json title="biome.json"
+{
+	"linter": {
+		"rules": {
+			"nursery": {
+				"useGithubActionsWorkflowJobName": "error"
+			}
+		}
+	}
+}
+
+```
+## Description
+Require a `name` for the jobs of GitHub Actions workflows.
+
+GitHub shows the `name` of a job in the workflow run, in pull request checks, and in
+notifications. When a job has no `name`, GitHub shows its job ID instead, for example
+`build`. A descriptive name makes the job easier to understand, and lets the ID stay short
+and stable for use in `needs`.
+
+## Examples
+
+### Invalid
+
+```yaml title='.github/workflows/ci.yml'
+name: CI
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Hello"
+```
+
+<Fragment set:html={"<pre class=\"language-text\"><code class=\"language-text\"><a href=\"file:///.github/workflows/ci.yml\">/.github/workflows/ci.yml</a>:4:3 <a href=\"https://biomejs.dev/linter/rules/use-github-actions-workflow-job-name\">lint/nursery/useGithubActionsWorkflowJobName</a> ━━━━━━━━━━━━━━━━━━━━━━━━━<br /><br />  <strong><span style=\"color: Orange;\">⚠</span></strong> <span style=\"color: Orange;\">This GitHub Actions workflow job doesn't have a valid </span><span style=\"color: Orange;\"><strong>name</strong></span><span style=\"color: Orange;\">.</span><br />  <br />    <strong>2 │ </strong>on: push<br />    <strong>3 │ </strong>jobs:<br />  <strong><span style=\"color: Tomato;\">&gt;</span></strong> <strong>4 │ </strong>  build:<br />   <strong>   │ </strong>  <strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><strong><span style=\"color: Tomato;\">^</span></strong><br />    <strong>5 │ </strong>    runs-on: ubuntu-latest<br />    <strong>6 │ </strong>    steps:<br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Without a name, GitHub shows the job ID in the workflow run and in pull request checks, which makes jobs harder to understand.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">Set a non-empty </span><span style=\"color: lightgreen;\"><strong>name</strong></span><span style=\"color: lightgreen;\"> that describes what the workflow job does.</span><br />  <br />  <strong><span style=\"color: lightgreen;\">ℹ</span></strong> <span style=\"color: lightgreen;\">This rule belongs to the nursery group, which means it is not yet stable and may change in the future. Visit </span><span style=\"color: lightgreen;\"><a href=\"https://biomejs.dev/linter/#nursery\">https://biomejs.dev/linter/#nursery</a></span><span style=\"color: lightgreen;\"> for more information.</span><br />  <br /></code></pre>"} />
+
+### Valid
+
+```yaml title='.github/workflows/ci.yml'
+name: CI
+on: push
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Hello"
+```
+
+## Related links
+
+- [Disable a rule](/linter/#disable-a-rule)
+- [Configure the code fix](/linter#configure-the-code-fix)
+- [Rule options](/linter/#rule-options)
+- [Source Code (Edit this Page)](https://github.com/biomejs/biome/blob/main/crates/biome_yaml_analyze/src/lint/nursery/use_github_actions_workflow_job_name.rs)
+- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/biome_yaml_analyze/tests/specs/nursery/useGithubActionsWorkflowJobName)
+- <RulePlaygroundLink rule="useGithubActionsWorkflowJobName" category="lint" language="yaml" code={"name: CI\non: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"Hello\"\n"} />
+

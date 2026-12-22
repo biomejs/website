@@ -55,6 +55,11 @@ attributes by this rule.
 
 Dynamic arguments such as `:[foo]` or `v-bind:[foo]` are ignored.
 
+## Svelte components
+
+For Svelte components (`.svelte` files), `on:` directives are ignored. An element can have
+several handlers for the same event, such as `on:click={save} on:click={close}`.
+
 ## Examples
 
 ### Invalid
