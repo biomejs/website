@@ -11,6 +11,7 @@ use biome_json_syntax::JsonLanguage;
 use biome_markdown_syntax::MarkdownLanguage;
 use biome_rowan::Language;
 use biome_string_case::Case;
+use biome_yaml_syntax::YamlLanguage;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::fs;
@@ -96,6 +97,15 @@ impl RegistryVisitor<MarkdownLanguage> for Redirects {
     }
 }
 
+impl RegistryVisitor<YamlLanguage> for Redirects {
+    fn record_rule<R>(&mut self)
+    where
+        R: Rule<Query: Queryable<Language = YamlLanguage, Output: Clone>> + 'static,
+    {
+        self.push_redirect::<R, YamlLanguage>();
+    }
+}
+
 pub fn generate_redirects() -> Result<()> {
     let mut redirects = Redirects::default();
 
@@ -105,6 +115,7 @@ pub fn generate_redirects() -> Result<()> {
     biome_graphql_analyze::visit_registry(&mut redirects);
     biome_html_analyze::visit_registry(&mut redirects);
     biome_markdown_analyze::visit_registry(&mut redirects);
+    biome_yaml_analyze::visit_registry(&mut redirects);
 
     // Keep the target language of pre-migration URLs stable.
     for &(path_prefix, rule_name, rule_slug, language) in LEGACY_RULE_ROUTES {

@@ -26,6 +26,8 @@ pub fn generate_domains() -> anyhow::Result<()> {
     biome_css_analyze::visit_registry(&mut visitor);
     biome_graphql_analyze::visit_registry(&mut visitor);
     biome_html_analyze::visit_registry(&mut visitor);
+    biome_markdown_analyze::visit_registry(&mut visitor);
+    biome_yaml_analyze::visit_registry(&mut visitor);
     let crate::lintdoc::RulesVisitor { lints, .. } = visitor;
     let domains = lints.domains_to_document;
     let mut buffer = Vec::new();

@@ -11,8 +11,10 @@ use biome_js_syntax::JsLanguage;
 use biome_json_formatter::context::JsonFormatOptions;
 use biome_json_parser::{JsonParserOptions, parse_json};
 use biome_json_syntax::JsonLanguage;
+use biome_markdown_syntax::MarkdownLanguage;
 use biome_rowan::Language;
 use biome_string_case::Case;
+use biome_yaml_syntax::YamlLanguage;
 use schemars::{JsonSchema, schema_for};
 use serde::Serialize;
 use serde_json::to_string;
@@ -263,6 +265,40 @@ impl RegistryVisitor<HtmlLanguage> for Metadata {
     }
 }
 
+impl RegistryVisitor<MarkdownLanguage> for Metadata {
+    fn record_category<C: GroupCategory<Language = MarkdownLanguage>>(&mut self) {
+        self.current_category = Some(C::CATEGORY);
+        C::record_groups(self);
+    }
+    fn record_group<G: RuleGroup<Language = MarkdownLanguage>>(&mut self) {
+        self.current_group = Some(G::NAME.to_string());
+        G::record_rules(self);
+    }
+    fn record_rule<R>(&mut self)
+    where
+        R: Rule<Query: Queryable<Language = MarkdownLanguage, Output: Clone>> + 'static,
+    {
+        self.register_rule::<R, MarkdownLanguage>();
+    }
+}
+
+impl RegistryVisitor<YamlLanguage> for Metadata {
+    fn record_category<C: GroupCategory<Language = YamlLanguage>>(&mut self) {
+        self.current_category = Some(C::CATEGORY);
+        C::record_groups(self);
+    }
+    fn record_group<G: RuleGroup<Language = YamlLanguage>>(&mut self) {
+        self.current_group = Some(G::NAME.to_string());
+        G::record_rules(self);
+    }
+    fn record_rule<R>(&mut self)
+    where
+        R: Rule<Query: Queryable<Language = YamlLanguage, Output: Clone>> + 'static,
+    {
+        self.register_rule::<R, YamlLanguage>();
+    }
+}
+
 pub fn generate_json_metadata() -> anyhow::Result<()> {
     println!("Project root {}", project_root().display());
     let metadata_file = project_root().join("src/pages/metadata/rules.json.js");
@@ -277,6 +313,8 @@ pub fn generate_json_metadata() -> anyhow::Result<()> {
     biome_css_analyze::visit_registry(&mut visitor);
     biome_graphql_analyze::visit_registry(&mut visitor);
     biome_html_analyze::visit_registry(&mut visitor);
+    biome_markdown_analyze::visit_registry(&mut visitor);
+    biome_yaml_analyze::visit_registry(&mut visitor);
 
     let content = serde_json::to_string_pretty(&visitor)?;
 
@@ -390,6 +428,24 @@ impl RegistryVisitor<HtmlLanguage> for RuleNames {
     }
 }
 
+impl RegistryVisitor<MarkdownLanguage> for RuleNames {
+    fn record_rule<R>(&mut self)
+    where
+        R: Rule<Query: Queryable<Language = MarkdownLanguage, Output: Clone>> + 'static,
+    {
+        self.register_rule::<R, MarkdownLanguage>();
+    }
+}
+
+impl RegistryVisitor<YamlLanguage> for RuleNames {
+    fn record_rule<R>(&mut self)
+    where
+        R: Rule<Query: Queryable<Language = YamlLanguage, Output: Clone>> + 'static,
+    {
+        self.register_rule::<R, YamlLanguage>();
+    }
+}
+
 pub fn generate_playground_rules() -> anyhow::Result<()> {
     let mut visitor = RuleNames::default();
     biome_js_analyze::visit_registry(&mut visitor);
@@ -397,6 +453,8 @@ pub fn generate_playground_rules() -> anyhow::Result<()> {
     biome_css_analyze::visit_registry(&mut visitor);
     biome_graphql_analyze::visit_registry(&mut visitor);
     biome_html_analyze::visit_registry(&mut visitor);
+    biome_markdown_analyze::visit_registry(&mut visitor);
+    biome_yaml_analyze::visit_registry(&mut visitor);
 
     for (filename, constant, names) in [
         ("lintRules.ts", "LINT_RULES", visitor.lints),
