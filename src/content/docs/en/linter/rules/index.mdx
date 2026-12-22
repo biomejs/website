@@ -215,7 +215,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [noArrayDelete](/linter/rules/no-array-delete/javascript) | Disallow using the `delete` operator on array elements. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noArrayMethodsOnArguments](/linter/rules/no-array-methods-on-arguments/javascript) | Disallow calling array methods on the `arguments` object. |  |
 | [noArrayReduce](/linter/rules/no-array-reduce/javascript) | Disallow the `reduce()` and `reduceRight()` array methods. |  |
-| [noArrayReverse](/linter/rules/no-array-reverse/javascript) | Prefer `toReversed()` over `reverse()`. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span><span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [noArrayReverse](/linter/rules/no-array-reverse/javascript) | Prefer `toReversed()` over `reverse()`. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noArraySortForMinMax](/linter/rules/no-array-sort-for-min-max/javascript) | Disallow sorting an array only to read its smallest or largest value. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noAstroComponentDefaultExport](/linter/rules/no-astro-component-default-export/javascript) | Disallow runtime default exports in Astro component frontmatter. |  |
 | [noAstroConflictingSetDirectives](/linter/rules/no-astro-conflicting-set-directives/javascript) | Disallow conflicting content sources on Astro elements. |  |
@@ -242,20 +242,20 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [noConvexTopOfHourCrons](/linter/rules/no-convex-top-of-hour-crons/javascript) | Disallow scheduling Convex cron jobs at the start of the hour. |  |
 | [noConvexWrongRuntimeImports](/linter/rules/no-convex-wrong-runtime-imports/javascript) | Disallow importing Node.js runtime files from Convex runtime files. |  |
 | [noDanglingUnderscore](/linter/rules/no-dangling-underscore/javascript) | Disallow names that start or end with an underscore. |  |
-| [noDeclarationsBeforeEarlyExit](/linter/rules/no-declarations-before-early-exit/javascript) | Disallow declaring a variable before an early exit when the variable is only used after it. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span><span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [noDeclarationsBeforeEarlyExit](/linter/rules/no-declarations-before-early-exit/javascript) | Disallow declaring a variable before an early exit when the variable is only used after it. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noDisabledAttribute](/linter/rules/no-disabled-attribute/javascript) | Discourages the `disabled` attribute on form controls and on elements that act as buttons. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noDoubleComparison](/linter/rules/no-double-comparison/javascript) | Disallow two comparisons of the same values that can be combined into one. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noDrizzleDbObjectInsideTransaction](/linter/rules/no-drizzle-db-object-inside-transaction/javascript) | Disallow using a Drizzle ORM instance inside its own transaction callback. |  |
 | [noDuplicateExports](/linter/rules/no-duplicate-exports/javascript) | Disallow exporting the same name more than once. |  |
 | [noDuplicateIfBranches](/linter/rules/no-duplicate-if-branches/javascript) | Disallow two branches next to each other in an `if` statement from running the same code. |  |
-| [noDuplicateLogicalOperands](/linter/rules/no-duplicate-logical-operands/javascript) | Disallow using the same operand on both sides of `&&` or `||`. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span><span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [noDuplicateLogicalOperands](/linter/rules/no-duplicate-logical-operands/javascript) | Disallow using the same operand on both sides of `&&` or `||`. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
 | [noDuplicateTypeConstituents](/linter/rules/no-duplicate-type-constituents/javascript) | Disallow duplicate types in union and intersection types. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
 | [noDynamicDelete](/linter/rules/no-dynamic-delete/javascript) | Disallow using the `delete` operator with a property name that is computed at runtime. |  |
 | [noDynamicRequire](/linter/rules/no-dynamic-require/javascript) | Disallow `require()` calls whose module name isn't a fixed string. |  |
 | [noEagerArrayMethodsInLoops](/linter/rules/no-eager-array-methods-in-loops/javascript) | Disallow `.map()` and `.filter()` calls in the header of `for...of` loops. |  |
 | [noErasingOperation](/linter/rules/no-erasing-operation/javascript) | Disallow operations with zero that always result in zero. |  |
 | [noExcessiveNestedBlocks](/linter/rules/no-excessive-nested-blocks/javascript) | Enforce a maximum depth that blocks can be nested. |  |
-| [noExcessiveNestedCalls](/linter/rules/no-excessive-nested-calls/javascript) | Enforce a maximum depth for calls nested inside the arguments of other calls. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [noExcessiveNestedCalls](/linter/rules/no-excessive-nested-calls/javascript) | Enforce a maximum depth for calls nested inside the arguments of other calls. |  |
 | [noExcessiveStatementsPerFunction](/linter/rules/no-excessive-statements-per-function/javascript) | Enforce a maximum number of statements allowed in a function. |  |
 | [noExpectToHaveBeenCalledOnce](/linter/rules/no-expect-to-have-been-called-once/javascript) | Disallow `toHaveBeenCalledOnce()` in favor of `toHaveBeenCalledTimes(1)`. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
 | [noExtendNative](/linter/rules/no-extend-native/javascript) | Disallow extending the prototype of built-in objects. |  |
@@ -273,10 +273,10 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [noMagicArrayFlatDepth](/linter/rules/no-magic-array-flat-depth/javascript) | Disallow unexplained numbers as the depth argument of `Array.prototype.flat()`. |  |
 | [noMapSpread](/linter/rules/no-map-spread/javascript) | Disallow spreading objects or arrays in the values returned by `map()` and `flatMap()` callbacks. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noMeaninglessVoidOperator](/linter/rules/no-meaningless-void-operator/javascript) | Disallow `void` when it does not discard a call's return value or a thenable. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
-| [noMisleadingLineBreaks](/linter/rules/no-misleading-line-breaks/javascript) | Disallow line breaks that look like the end of a statement but aren't. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [noMisleadingLineBreaks](/linter/rules/no-misleading-line-breaks/javascript) | Disallow line breaks that look like the end of a statement but aren't. |  |
 | [noMisleadingReturnType](/linter/rules/no-misleading-return-type/javascript) | Detect return type annotations that are misleadingly wider than what |  |
-| [noMismatchedAccessorTypes](/linter/rules/no-mismatched-accessor-types/javascript) | Require a getter's return type to be accepted by the setter of the same property. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
-| [noMismatchedArraySpreadFallback](/linter/rules/no-mismatched-array-spread-fallback/javascript) | Use an empty value of the same type as the other branch when spreading a conditional expression into an array. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span><span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [noMismatchedAccessorTypes](/linter/rules/no-mismatched-accessor-types/javascript) | Require a getter's return type to be accepted by the setter of the same property. |  |
+| [noMismatchedArraySpreadFallback](/linter/rules/no-mismatched-array-spread-fallback/javascript) | Use an empty value of the same type as the other branch when spreading a conditional expression into an array. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noMismatchedMapKey](/linter/rules/no-mismatched-map-key/javascript) | Disallow checking a map for one key and then using a different key. |  |
 | [noMisplacedListElements](/linter/rules/no-misplaced-list-elements/javascript) | Require `<li>` elements with an HTML element parent to be children of `<ul>`, `<ol>`, or `<menu>`. |  |
 | [noMissingThrow](/linter/rules/no-missing-throw/javascript) | Disallow creating an error with `new` without throwing it. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
@@ -315,7 +315,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [noSelfImport](/linter/rules/no-self-import/javascript) | Forbid a module from importing itself. |  |
 | [noSharedBranchCode](/linter/rules/no-shared-branch-code/javascript) | Disallow the same code at the start or end of every branch of an `if` statement. |  |
 | [noSinglePromiseInPromiseMethods](/linter/rules/no-single-promise-in-promise-methods/javascript) | Disallow passing an array with a single element to `Promise.all()`, `Promise.any()`, or `Promise.race()`. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
-| [noSolidEarlyReturn](/linter/rules/no-solid-early-return/javascript) | Disallow early returns in Solid components. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span><span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [noSolidEarlyReturn](/linter/rules/no-solid-early-return/javascript) | Disallow early returns in Solid components. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noSubtractionComparison](/linter/rules/no-subtraction-comparison/javascript) | Disallow subtracting two values only to compare the result with `0`. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noSvelteAddEventListener](/linter/rules/no-svelte-add-event-listener/javascript) | Disallow `addEventListener` in Svelte files. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noSvelteAsyncStore](/linter/rules/no-svelte-async-store/javascript) | Disallow passing async functions to Svelte stores. |  |
@@ -412,7 +412,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [noXorAsExponentiation](/linter/rules/no-xor-as-exponentiation/javascript) | Disallow the bitwise XOR operator where exponentiation was likely intended. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [noZeroFractions](/linter/rules/no-zero-fractions/javascript) | Disallow number literals with zero fractions or dangling dots. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
 | [useAccessorPairs](/linter/rules/use-accessor-pairs/javascript) | Require a getter for every setter in objects and classes. |  |
-| [useAsyncPromiseFunction](/linter/rules/use-async-promise-function/javascript) | Require functions that return a Promise to be `async`. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span><span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useAsyncPromiseFunction](/linter/rules/use-async-promise-function/javascript) | Require functions that return a Promise to be `async`. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useAtomicUpdates](/linter/rules/use-atomic-updates/javascript) | Disallow assignments that can be based on outdated values because of `await` or `yield`. |  |
 | [useAwaitInsteadOfThen](/linter/rules/use-await-instead-of-then/javascript) | Require `await` instead of `.then()`, `.catch()`, and `.finally()` to read promise results. |  |
 | [useAwaitThenable](/linter/rules/use-await-thenable/javascript) | Enforce that `await` is only used on `Promise` values. |  |
@@ -453,7 +453,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [useExplicitReturnType](/linter/rules/use-explicit-return-type/javascript) | Require explicit return types on functions and class methods. |  |
 | [useExplicitType](/linter/rules/use-explicit-type/javascript) | Enforce types in functions, methods, variables, and parameters. |  |
 | [useFlatMathMinMax](/linter/rules/use-flat-math-min-max/javascript) | Prefer flat `Math.min()` and `Math.max()` calls over nested calls of the same method. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
-| [useFormMethod](/linter/rules/use-form-method/javascript) | Require an explicit, valid `method` attribute on every `<form>` element. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useFormMethod](/linter/rules/use-form-method/javascript) | Require an explicit, valid `method` attribute on every `<form>` element. |  |
 | [useGlobalRegexInMatchAll](/linter/rules/use-global-regex-in-match-all/javascript) | Require regular expressions passed to `matchAll()` to have the `g` flag. |  |
 | [useGlobalRegexInReplaceAll](/linter/rules/use-global-regex-in-replace-all/javascript) | Require regular expressions passed to `replaceAll()` to use the global flag. |  |
 | [useIncludes](/linter/rules/use-includes/javascript) | Prefer `Array#includes()` over `Array#indexOf()`, `Array#lastIndexOf()`, and `Array#some()` when checking for existence or non-existence. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
@@ -468,7 +468,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [useNextScriptForGoogleAnalytics](/linter/rules/use-next-script-for-google-analytics/javascript) | Enforce the use of the `@next/third-parties/google` components to load Google Analytics and Google Tag Manager. |  |
 | [useNullishCoalescing](/linter/rules/use-nullish-coalescing/javascript) | Enforce using the nullish coalescing operator (`??`) instead of logical or (`||`). | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
 | [useObjectFromEntries](/linter/rules/use-object-from-entries/javascript) | Enforce using `Object.fromEntries()` to build an object from a list of key-value pairs. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
-| [usePlaywrightWebFirstAssertions](/linter/rules/use-playwright-web-first-assertions/javascript) | Use retrying Playwright assertions to check locator state. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [usePlaywrightWebFirstAssertions](/linter/rules/use-playwright-web-first-assertions/javascript) | Use retrying Playwright assertions to check locator state. |  |
 | [usePromiseParamNames](/linter/rules/use-promise-param-names/javascript) | Enforce standard names for the parameters of the function passed to `new Promise()`. |  |
 | [usePromiseRejectErrors](/linter/rules/use-promise-reject-errors/javascript) | Require Error objects as Promise rejection reasons. |  |
 | [useReactCompiler](/linter/rules/use-react-compiler/javascript) | Validate files with React Compiler. |  |
@@ -490,7 +490,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [useSvelteReactiveClasses](/linter/rules/use-svelte-reactive-classes/javascript) | Require the reactive classes from `svelte/reactivity` instead of built-in objects that are |  |
 | [useSvelteRequireEachKey](/linter/rules/use-svelte-require-each-key/javascript) | Require keyed `{#each}` blocks in Svelte templates. |  |
 | [useSvelteStoreInitialValue](/linter/rules/use-svelte-store-initial-value/javascript) | Require Svelte stores to be created with an initial value. |  |
-| [useSvgViewBox](/linter/rules/use-svg-view-box/javascript) | Require a non-empty `viewBox` attribute on `<svg>` elements. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useSvgViewBox](/linter/rules/use-svg-view-box/javascript) | Require a non-empty `viewBox` attribute on `<svg>` elements. |  |
 | [useTailwindShorthandClasses](/linter/rules/use-tailwind-shorthand-classes/javascript) | Enforce using fewer Tailwind utilities instead of multiple utilities that are functionally the same. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useTailwindSortedClasses](/linter/rules/use-tailwind-sorted-classes/javascript) | Enforce the sorting of Tailwind CSS classes. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useTailwindStaticClassStrings](/linter/rules/use-tailwind-static-class-strings/javascript) | Require complete, statically written class names. |  |
@@ -518,7 +518,7 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [useVueDefinePropsDestructuring](/linter/rules/use-vue-define-props-destructuring/javascript) | Require destructuring the props returned by Vue's `defineProps` macro. |  |
 | [useVueEmitValidator](/linter/rules/use-vue-emit-validator/javascript) | Require a validator function for each event declared in the `emits` option or in `defineEmits()`. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useVueEmitsValidatorReturn](/linter/rules/use-vue-emits-validator-return/javascript) | Require the validator function of a Vue event to return a true value when the event is valid. |  |
-| [useVueExpose](/linter/rules/use-vue-expose/javascript) | Require Vue components to declare which properties parent components can access. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useVueExpose](/linter/rules/use-vue-expose/javascript) | Require Vue components to declare which properties parent components can access. |  |
 | [useVueMacroVariableName](/linter/rules/use-vue-macro-variable-name/javascript) | Require specific variable names for the results of `defineProps()`, `defineEmits()`, `defineSlots()`, `useSlots()` and `useAttrs()`. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useVueMatchingComponentFileName](/linter/rules/use-vue-matching-component-file-name/javascript) | Enforce that the name of a Vue component matches its file name. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useVueOneComponentPerFile](/linter/rules/use-vue-one-component-per-file/javascript) | Enforce that each file defines at most one Vue component. |  |
@@ -1129,10 +1129,10 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [useConsistentBlockLang](/linter/rules/use-consistent-block-lang/html) | Enforce which languages the top-level blocks of Vue and Svelte components use. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useConsistentUnicodeBom](/linter/rules/use-consistent-unicode-bom/html) | Require or disallow a Unicode byte order mark at the beginning of a file. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
 | [useControlLabel](/linter/rules/use-control-label/html) | Enforce that interactive control elements have an accessible label. |  |
-| [useFormMethod](/linter/rules/use-form-method/html) | Require an explicit, valid `method` attribute on every `<form>` element. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useFormMethod](/linter/rules/use-form-method/html) | Require an explicit, valid `method` attribute on every `<form>` element. |  |
 | [useSvelteKitResolve](/linter/rules/use-svelte-kit-resolve/html) | Require internal navigation in SvelteKit apps to use paths built with `resolve()`. |  |
 | [useSvelteShorthandDirective](/linter/rules/use-svelte-shorthand-directive/html) | Enforce the shorthand syntax for Svelte `bind:`, `class:`, and `style:` directives. | <span class='inline-icon' title='The rule has a safe fix.'><Icon name="seti:config" label="The rule has a safe fix" size="1.2rem" color="var(--sl-color-blue-high)" /></span> |
-| [useSvgViewBox](/linter/rules/use-svg-view-box/html) | Require a non-empty `viewBox` attribute on `<svg>` elements. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useSvgViewBox](/linter/rules/use-svg-view-box/html) | Require a non-empty `viewBox` attribute on `<svg>` elements. |  |
 | [useTailwindShorthandClasses](/linter/rules/use-tailwind-shorthand-classes/html) | Enforce using fewer Tailwind utilities instead of multiple utilities that are functionally the same. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useTailwindSortedClasses](/linter/rules/use-tailwind-sorted-classes/html) | Enforce the sorting of Tailwind CSS classes. | <span class='inline-icon' title="The rule has an unsafe fix" ><Icon name="warning" label="The rule has an unsafe fix" size="1.2rem" color="var(--sl-color-orange-high)" /></span> |
 | [useTailwindStaticClassStrings](/linter/rules/use-tailwind-static-class-strings/html) | Require complete, statically written class names. |  |
@@ -1227,9 +1227,9 @@ This page lists every lint rule in Biome, grouped by language and then by [group
 | [noYamlEmptyMapKeys](/linter/rules/no-yaml-empty-map-keys/yaml) | Disallow empty keys in YAML maps. |  |
 | [noYamlEmptyMapValues](/linter/rules/no-yaml-empty-map-values/yaml) | Disallow keys without a value in YAML maps. |  |
 | [noYamlEmptySequenceEntries](/linter/rules/no-yaml-empty-sequence-entries/yaml) | Disallow empty items in YAML lists. |  |
-| [useGithubActionsWorkflowJobName](/linter/rules/use-github-actions-workflow-job-name/yaml) | Require a `name` for the jobs of GitHub Actions workflows. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
-| [useGithubActionsWorkflowName](/linter/rules/use-github-actions-workflow-name/yaml) | Require a `name` for GitHub Actions workflows. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
-| [useGithubActionsWorkflowStepName](/linter/rules/use-github-actions-workflow-step-name/yaml) | Require a `name` for the steps of GitHub Actions workflows. | <span class='inline-icon' title="This rule is not released yet"><Icon name="moon" label="This rule is not released yet" size="1.2rem" color="var(--sl-color-purple-high)" /></span> |
+| [useGithubActionsWorkflowJobName](/linter/rules/use-github-actions-workflow-job-name/yaml) | Require a `name` for the jobs of GitHub Actions workflows. |  |
+| [useGithubActionsWorkflowName](/linter/rules/use-github-actions-workflow-name/yaml) | Require a `name` for GitHub Actions workflows. |  |
+| [useGithubActionsWorkflowStepName](/linter/rules/use-github-actions-workflow-step-name/yaml) | Require a `name` for the steps of GitHub Actions workflows. |  |
 
 <RuleLegend />
 
@@ -1296,6 +1296,9 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 - [useBiomeTopLevelTypes](/linter/rules/use-biome-top-level-types/javascript)
 - [useConsistentBooleanProps](/linter/rules/use-consistent-boolean-props/javascript)
 - [useDisposables](/linter/rules/use-disposables/javascript)
+- [useGithubActionsWorkflowJobName](/linter/rules/use-github-actions-workflow-job-name/yaml)
+- [useGithubActionsWorkflowName](/linter/rules/use-github-actions-workflow-name/yaml)
+- [useGithubActionsWorkflowStepName](/linter/rules/use-github-actions-workflow-step-name/yaml)
 - [useIframeSandbox](/linter/rules/use-iframe-sandbox/html)
 - [useJsonImportAttributes](/linter/rules/use-json-import-attributes/javascript)
 - [useNodeAssertStrict](/linter/rules/use-node-assert-strict/javascript)
@@ -1418,10 +1421,12 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [no-redundant-role](https://html-eslint.org/docs/rules/no-redundant-role) | [noRedundantRoles](/linter/rules/no-redundant-roles/javascript) (inspired) |
 | [no-target-blank](https://html-eslint.org/docs/rules/no-target-blank) | [noBlankTarget](/linter/rules/no-blank-target/javascript) |
 | [require-button-type](https://html-eslint.org/docs/rules/require-button-type) | [useButtonType](/linter/rules/use-button-type/javascript) (inspired) |
+| [require-form-method](https://html-eslint.org/docs/rules/require-form-method) | [useFormMethod](/linter/rules/use-form-method/javascript) (inspired) |
 | [require-frame-title](https://html-eslint.org/docs/rules/require-frame-title) | [useIframeTitle](/linter/rules/use-iframe-title/javascript) (inspired) |
 | [require-img-alt](https://html-eslint.org/docs/rules/require-img-alt) | [useAltText](/linter/rules/use-alt-text/javascript) (inspired) |
 | [require-lang](https://html-eslint.org/docs/rules/require-lang) | [useHtmlLang](/linter/rules/use-html-lang/javascript) (inspired) |
 | [require-li-container](https://html-eslint.org/docs/rules/require-li-container) | [noMisplacedListElements](/linter/rules/no-misplaced-list-elements/javascript) (inspired) |
+| [svg-require-viewbox](https://html-eslint.org/docs/rules/svg-require-viewbox) | [useSvgViewBox](/linter/rules/use-svg-view-box/javascript) (inspired) |
 | [use-baseline](https://html-eslint.org/docs/rules/use-baseline) | [useBaseline](/linter/rules/use-baseline/css) (inspired) |
 
 ### @mysticatea/eslint-plugin
@@ -1696,6 +1701,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [no-undef](https://eslint.org/docs/latest/rules/no-undef) | [noUndeclaredVariables](/linter/rules/no-undeclared-variables/javascript) |
 | [no-undef-init](https://eslint.org/docs/latest/rules/no-undef-init) | [noUselessUndefinedInitialization](/linter/rules/no-useless-undefined-initialization/javascript) |
 | [no-underscore-dangle](https://eslint.org/docs/latest/rules/no-underscore-dangle) | [noDanglingUnderscore](/linter/rules/no-dangling-underscore/javascript) (inspired) |
+| [no-unexpected-multiline](https://eslint.org/docs/latest/rules/no-unexpected-multiline) | [noMisleadingLineBreaks](/linter/rules/no-misleading-line-breaks/javascript) |
 | [no-unmodified-loop-condition](https://eslint.org/docs/latest/rules/no-unmodified-loop-condition) | [noUnmodifiedLoopCondition](/linter/rules/no-unmodified-loop-condition/javascript) |
 | [no-unneeded-ternary](https://eslint.org/docs/latest/rules/no-unneeded-ternary) | [noUselessTernary](/linter/rules/no-useless-ternary/javascript) |
 | [no-unreachable](https://eslint.org/docs/latest/rules/no-unreachable) | [noUnreachable](/linter/rules/no-unreachable/javascript) |
@@ -2086,6 +2092,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [prefer-strict-equal](https://github.com/playwright-community/eslint-plugin-playwright/blob/main/docs/rules/prefer-strict-equal.md) | [useExpectToStrictEqual](/linter/rules/use-expect-to-strict-equal/javascript) |
 | [prefer-to-contain](https://github.com/playwright-community/eslint-plugin-playwright/blob/main/docs/rules/prefer-to-contain.md) | [useExpectToContain](/linter/rules/use-expect-to-contain/javascript) |
 | [prefer-to-have-length](https://github.com/playwright-community/eslint-plugin-playwright/blob/main/docs/rules/prefer-to-have-length.md) | [useExpectToHaveLength](/linter/rules/use-expect-to-have-length/javascript) |
+| [prefer-web-first-assertions](https://github.com/playwright-community/eslint-plugin-playwright/blob/main/docs/rules/prefer-web-first-assertions.md) | [usePlaywrightWebFirstAssertions](/linter/rules/use-playwright-web-first-assertions/javascript) (inspired) |
 | [require-top-level-describe](https://github.com/playwright-community/eslint-plugin-playwright/blob/main/docs/rules/require-top-level-describe.md) | [useTopLevelDescribe](/linter/rules/use-top-level-describe/javascript) |
 | [valid-describe-callback](https://github.com/playwright-community/eslint-plugin-playwright/blob/main/docs/rules/valid-describe-callback.md) | [usePlaywrightValidDescribeCallback](/linter/rules/use-playwright-valid-describe-callback/javascript) |
 
@@ -2239,6 +2246,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 
 | eslint-plugin-solid rule | Biome rule |
 | --- | --- |
+| [components-return-once](https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/components-return-once.md) | [noSolidEarlyReturn](/linter/rules/no-solid-early-return/javascript) |
 | [jsx-no-script-url](https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/jsx-no-script-url.md) | [noScriptUrl](/linter/rules/no-script-url/javascript) |
 | [no-destructure](https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-destructure.md) | [noSolidDestructuredProps](/linter/rules/no-solid-destructured-props/javascript) (inspired) |
 | [no-react-specific-props](https://github.com/solidjs-community/eslint-plugin-solid/blob/main/packages/eslint-plugin-solid/docs/no-react-specific-props.md) | [noReactSpecificProps](/linter/rules/no-react-specific-props/javascript) |
@@ -2306,6 +2314,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [catch-error-name](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/catch-error-name.md) | [useCatchErrorName](/linter/rules/use-catch-error-name/javascript) |
 | [consistent-boolean-name](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/consistent-boolean-name.md) | [useConsistentBooleanName](/linter/rules/use-consistent-boolean-name/javascript) (inspired) |
 | [consistent-date-clone](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/consistent-date-clone.md) | [noUselessDateGetTime](/linter/rules/no-useless-date-get-time/javascript) |
+| [consistent-empty-array-spread](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/consistent-empty-array-spread.md) | [noMismatchedArraySpreadFallback](/linter/rules/no-mismatched-array-spread-fallback/javascript) |
 | [consistent-existence-index-check](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/consistent-existence-index-check.md) | [useConsistentExistenceIndexCheck](/linter/rules/use-consistent-existence-index-check/javascript) |
 | [consistent-json-file-read](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/consistent-json-file-read.md) | [useConsistentJsonFileRead](/linter/rules/use-consistent-json-file-read/javascript) |
 | [consistent-tuple-labels](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/consistent-tuple-labels.md) | [useConsistentTupleLabels](/linter/rules/use-consistent-tuple-labels/javascript) |
@@ -2315,10 +2324,12 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [explicit-length-check](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/explicit-length-check.md) | [useExplicitLengthCheck](/linter/rules/use-explicit-length-check/javascript) (inspired) |
 | [filename-case](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/filename-case.md) | [useFilenamingConvention](/linter/rules/use-filenaming-convention/javascript) (inspired) |
 | [isolated-functions](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/isolated-functions.md) | [noOuterScopeInIsolatedFunctions](/linter/rules/no-outer-scope-in-isolated-functions/javascript) (inspired) |
+| [max-nested-calls](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/max-nested-calls.md) | [noExcessiveNestedCalls](/linter/rules/no-excessive-nested-calls/javascript) (inspired) |
 | [new-for-builtins](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/new-for-builtins.md) | [noInvalidBuiltinInstantiation](/linter/rules/no-invalid-builtin-instantiation/javascript) |
 | [no-accidental-bitwise-operator](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-accidental-bitwise-operator.md) | [noAccidentalBitwiseOperators](/linter/rules/no-accidental-bitwise-operators/javascript) |
 | [no-array-for-each](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-array-for-each.md) | [noForEach](/linter/rules/no-for-each/javascript) (inspired) |
 | [no-array-reduce](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-array-reduce.md) | [noArrayReduce](/linter/rules/no-array-reduce/javascript) |
+| [no-array-reverse](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-array-reverse.md) | [noArrayReverse](/linter/rules/no-array-reverse/javascript) |
 | [no-array-sort-for-min-max](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-array-sort-for-min-max.md) | [noArraySortForMinMax](/linter/rules/no-array-sort-for-min-max/javascript) |
 | [no-async-promise-finally](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-async-promise-finally.md) | [noAsyncPromiseFinally](/linter/rules/no-async-promise-finally/javascript) |
 | [no-await-in-promise-methods](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-await-in-promise-methods.md) | [noAwaitInPromiseMethods](/linter/rules/no-await-in-promise-methods/javascript) |
@@ -2329,9 +2340,11 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [no-confusing-array-splice](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-confusing-array-splice.md) | [noConfusingArraySplice](/linter/rules/no-confusing-array-splice/javascript) |
 | [no-console-spaces](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-console-spaces.md) | [noConsoleSpaces](/linter/rules/no-console-spaces/javascript) |
 | [no-constant-zero-expression](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-constant-zero-expression.md) | [noErasingOperation](/linter/rules/no-erasing-operation/javascript) (inspired) |
+| [no-declarations-before-early-exit](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-declarations-before-early-exit.md) | [noDeclarationsBeforeEarlyExit](/linter/rules/no-declarations-before-early-exit/javascript) |
 | [no-document-cookie](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-document-cookie.md) | [noDocumentCookie](/linter/rules/no-document-cookie/javascript) |
 | [no-double-comparison](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-double-comparison.md) | [noDoubleComparison](/linter/rules/no-double-comparison/javascript) |
 | [no-duplicate-if-branches](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-duplicate-if-branches.md) | [noDuplicateIfBranches](/linter/rules/no-duplicate-if-branches/javascript) (inspired) |
+| [no-duplicate-logical-operands](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-duplicate-logical-operands.md) | [noDuplicateLogicalOperands](/linter/rules/no-duplicate-logical-operands/javascript) |
 | [no-duplicate-loops](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-duplicate-loops.md) | [noEagerArrayMethodsInLoops](/linter/rules/no-eager-array-methods-in-loops/javascript) |
 | [no-empty-file](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-empty-file.md) | [noEmptySource](/linter/rules/no-empty-source/javascript) |
 | [no-for-each](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-for-each.md) | [noForEach](/linter/rules/no-for-each/javascript) (inspired) |
@@ -2547,6 +2560,7 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [require-emit-validator](https://eslint.vuejs.org/rules/require-emit-validator) | [useVueEmitValidator](/linter/rules/use-vue-emit-validator/javascript) (inspired) |
 | [require-explicit-emits](https://eslint.vuejs.org/rules/require-explicit-emits) | [noVueUndeclaredEmits](/linter/rules/no-vue-undeclared-emits/javascript) |
 | [require-explicit-slots](https://eslint.vuejs.org/rules/require-explicit-slots) | [noVueUndeclaredSlots](/linter/rules/no-vue-undeclared-slots/html) (inspired) |
+| [require-expose](https://eslint.vuejs.org/rules/require-expose) | [useVueExpose](/linter/rules/use-vue-expose/javascript) |
 | [require-macro-variable-name](https://eslint.vuejs.org/rules/require-macro-variable-name) | [useVueMacroVariableName](/linter/rules/use-vue-macro-variable-name/javascript) |
 | [require-prop-type-constructor](https://eslint.vuejs.org/rules/require-prop-type-constructor) | [useVuePropTypeConstructor](/linter/rules/use-vue-prop-type-constructor/javascript) |
 | [require-prop-types](https://eslint.vuejs.org/rules/require-prop-types) | [useVueTypedProps](/linter/rules/use-vue-typed-props/javascript) |
@@ -2721,6 +2735,8 @@ A rule marked as **inspired** is not a direct port of the original rule, so its 
 | [prefer-reduce-type-parameter](https://typescript-eslint.io/rules/prefer-reduce-type-parameter) | [useReduceTypeParameter](/linter/rules/use-reduce-type-parameter/javascript) (inspired) |
 | [prefer-regexp-exec](https://typescript-eslint.io/rules/prefer-regexp-exec) | [useRegexpExec](/linter/rules/use-regexp-exec/javascript) |
 | [prefer-string-starts-ends-with](https://typescript-eslint.io/rules/prefer-string-starts-ends-with) | [useStringStartsEndsWith](/linter/rules/use-string-starts-ends-with/javascript) (inspired) |
+| [promise-function-async](https://typescript-eslint.io/rules/promise-function-async) | [useAsyncPromiseFunction](/linter/rules/use-async-promise-function/javascript) (inspired) |
+| [related-getter-setter-pairs](https://typescript-eslint.io/rules/related-getter-setter-pairs) | [noMismatchedAccessorTypes](/linter/rules/no-mismatched-accessor-types/javascript) (inspired) |
 | [require-array-sort-compare](https://typescript-eslint.io/rules/require-array-sort-compare) | [useArraySortCompare](/linter/rules/use-array-sort-compare/javascript) |
 | [require-await](https://typescript-eslint.io/rules/require-await) | [useAwait](/linter/rules/use-await/javascript) |
 | [restrict-plus-operands](https://typescript-eslint.io/rules/restrict-plus-operands) | [noUnsafePlusOperands](/linter/rules/no-unsafe-plus-operands/javascript) |
