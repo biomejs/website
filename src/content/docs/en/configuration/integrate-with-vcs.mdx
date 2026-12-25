@@ -14,7 +14,7 @@ export const preCommitConfig = `repos:
     hooks:
       - id: biome-check`;
 
-The VCS (Version Control System) integration gives Biome **additional** features that only a VCS can provide, such as reading your ignore files and finding the files you changed. Biome supports only Git, and the integration is **opt-in**.
+The version control system (VCS) integration gives Biome additional features that only a VCS can provide, such as reading your ignore files and finding the files you changed. Biome supports only Git, and the integration is opt-in.
 
 To enable the integration, set [`vcs.enabled`](/reference/configuration#vcsenabled) and [`vcs.clientKind`](/reference/configuration#vcsclientkind) in the Biome configuration file:
 
@@ -27,13 +27,15 @@ To enable the integration, set [`vcs.enabled`](/reference/configuration#vcsenabl
 }
 ```
 
-This configuration does not change **anything on its own**. Opt in to the features you want, as described in the following sections.
+This configuration does not change anything on its own. Opt in to the features you want, as described in the following sections.
 
 ## Use the ignore file
 
-Enable `vcs.useIgnoreFile` to make Biome ignore all the files and directories listed in the project's VCS ignore files, as well as in `.ignore` files.
+Enable `vcs.useIgnoreFile` to make Biome ignore all the files and folders listed in the project's VCS ignore files, as well as in `.ignore` files.
 
 For Git repositories, Biome reads `.gitignore` files and Git's local exclude file at `.git/info/exclude`. In linked worktrees, Biome reads `.git/info/exclude` from the common Git directory, matching Git's own behavior.
+
+The following configuration enables `vcs.useIgnoreFile`:
 
 ```json title="biome.json" ins={5}
 {
@@ -47,7 +49,7 @@ For Git repositories, Biome reads `.gitignore` files and Git's local exclude fil
 
 ## Process only changed files
 
-The `--changed` option processes **only** the files that have **changed** from one revision to another. It is available only in the CLI.
+The `--changed` option processes only the files that have changed from one revision to another. It is available only in the CLI.
 
 First, set the default branch in the `vcs.defaultBranch` field of your configuration file:
 
@@ -66,15 +68,15 @@ Then, add the `--changed` option to your command. Biome asks the VCS which files
 
 <PackageManagerBiomeCommand command="check --changed" />
 
-`--changed` compares only committed changes. It does not include staged or unstaged changes, so it is intended for CI. To check your changes locally before you commit them, [process only staged files](#process-only-staged-files) instead.
+`--changed` compares only committed changes. It does not include staged or unstaged changes, so it is intended for continuous integration (CI). To check your changes locally before you commit them, [process only staged files](#process-only-staged-files) instead.
 
 :::caution
 Biome does not check what actually changed in the code, so even adding spaces or newlines to a file marks it as "changed".
-
-`--changed` applies to both the formatter and the linter. Biome processes only the files that have diffs, and does not check downstream files that import from them. If you change an exported type in one file, you might still need to run a full lint to catch related errors in other files.
 :::
 
-To compare against another branch, use the `--since` option. It **takes precedence** over `vcs.defaultBranch`. For example, to check your changes against the `next` branch:
+`--changed` applies to both the formatter and the linter. Biome processes only the files that have diffs, and does not check downstream files that import from them. If you change an exported type in one file, you might still need to run a full lint to catch related errors in other files.
+
+To compare against another branch, use the `--since` option. It takes precedence over `vcs.defaultBranch`. For example, to check your changes against the `next` branch:
 
 <PackageManagerBiomeCommand command="check --changed --since=next" />
 
@@ -153,7 +155,7 @@ This hook fails if a staged file also has unstaged changes, because `git update-
 
 To format, lint, and apply safe fixes before every commit, add `--write`. Then, `stage_fixed: true` adds the fixed files back to the staging area:
 
-```yaml title="lefthook.yml" ins="--write" ins={5}
+```yaml title="lefthook.yml" ins={4,5}
 pre-commit:
   commands:
     check:

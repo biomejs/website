@@ -58,7 +58,11 @@ Codegen and playground updates use separate workflows:
 Keep the workflows separate so a codegen failure does not block a playground
 update.
 
-## Internationalisation
+## Documentation
+
+Before writing or changing a docs page, read the [writing and style guide](https://biomejs.dev/internals/writing-style-guide). It explains where to put new information, how to structure a page, and how to write for Biome's readers.
+
+## Internationalization
 
 We welcome any kind contribution that could help translating Biome documentation, and reach out more developers!
 

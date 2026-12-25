@@ -6,7 +6,7 @@ description: See which languages Biome parses, formats, and lints, and how to co
 import LanguageSupportLegend from "@/components/LanguageSupportLegend.astro";
 import LanguageSupportStatus from "@/components/LanguageSupportStatus.astro";
 
-Biome aims to support every major language used in web projects, and support for each one comes in stages. The table below shows where each language stands today.
+Biome aims to support every major language used in web projects, and support for each one comes in stages. The following table shows where each language stands today:
 
 | Language                                          | Parsing                                         | Formatting                                      | Linting                                         | GritQL plugins                                | JavaScript plugins                            |
 |---------------------------------------------------|-------------------------------------------------|-------------------------------------------------|-------------------------------------------------|-----------------------------------------------|-----------------------------------------------|
@@ -31,16 +31,16 @@ Biome aims to support every major language used in web projects, and support for
 
 <LanguageSupportLegend />
 
-*\* Formatting requires an [explicit opt-in](#html-support).*
+\* Formatting requires an [explicit opt-in](#html-support).
 
 ## JavaScript support
 
 Biome supports the ES2024 version of the language.
 
-Biome supports only the official syntax. The team starts development of the new syntax when a proposal reaches
+Biome supports only the official syntax. The Biome team starts development of the new syntax when a proposal reaches
 [Stage 3](https://github.com/tc39/proposals#stage-3).
 
-### Embedded languages support (experimental)
+### Embedded languages support
 
 Biome supports the following languages embedded in template literals in JavaScript:
 
@@ -65,10 +65,10 @@ Apps Script is plain JavaScript that runs in Google's runtime. It has no module 
 
 Biome also recognizes the built-in service globals provided by Apps Script's core, including `SpreadsheetApp`, `DriveApp`, and `Logger`. As a result:
 
-- [noUndeclaredVariables](/linter/rules/no-undeclared-variables/) does not report these names as undeclared.
-- [noGlobalAssign](/linter/rules/no-global-assign/) reports attempts to reassign them.
+- [`noUndeclaredVariables`](/linter/rules/no-undeclared-variables) does not report these names as undeclared.
+- [`noGlobalAssign`](/linter/rules/no-global-assign) reports attempts to reassign them.
 
-Only core built-in services are recognized by default. If your project uses [advanced services](https://developers.google.com/apps-script/guides/services/advanced) or other project-specific globals, declare them with the [`javascript.globals`](/reference/configuration/#javascriptglobals) option:
+Only core built-in services are recognized by default. If your project uses [advanced services](https://developers.google.com/apps-script/guides/services/advanced) or other project-specific globals, declare them with the [`javascript.globals`](/reference/configuration#javascriptglobals) option:
 
 ```json title=biome.json
 {
@@ -108,7 +108,7 @@ The HTML formatter is experimental and disabled by default. To format HTML files
 
 Biome supports Vue, Svelte, and Astro files: it formats and lints their HTML, CSS, and JavaScript parts.
 
-This **support is experimental**. Biome understands the syntax of each language, but newer features, rare syntax, and edge cases might not work yet. Some formatting and lint rules still need adjusting, and rules that work across embedded languages can report false positives.
+This support is experimental. Biome understands the syntax of each language, but newer features, rare syntax, and edge cases might not work yet. Some formatting and lint rules still need adjusting, and rules that work across embedded languages can report false positives.
 
 For Svelte, Biome understands syntax such as control-flow blocks (`{#if}{/if}`), which covers most Svelte 5 projects. Svelte 4 and earlier versions are not supported.
 
@@ -125,7 +125,7 @@ Because full support is experimental, you must enable it explicitly. The HTML fo
 }
 ```
 
-If you keep full support disabled and still **lint** `.svelte`, `.astro`, or `.vue` files, Biome only partially understands them, so some rules report false positives. Turn these rules off for those files with `overrides`:
+If you keep full support disabled and still lint `.svelte`, `.astro`, or `.vue` files, Biome only partially understands them, so some rules report false positives. Turn these rules off for those files with `overrides`:
 
 ```json title=biome.json
 {
@@ -155,6 +155,8 @@ Biome supports the [CommonMark](https://commonmark.org/) specification plus [Git
 
 Biome treats the info string of a fenced code block as a file extension and formats the block's content accordingly. If Biome does not recognize the info string, it leaves the code block unchanged.
 
+In the following example, Biome formats the content of a `js` code block:
+
 ````diff title="file.md" ins="js"
 ```js
 -function name () {
@@ -170,7 +172,7 @@ Biome deliberately leaves fenced code blocks inside block quotes unchanged:
 
 ```md
 > ```js
-> const foo = "bar";
+> const user = "Alice";
 > ```
 ```
 
@@ -196,7 +198,7 @@ For example, with full HTML support enabled, the following configuration formats
 }
 ```
 
-How Biome should handle this is still an open question. To share your use case, join the [GitHub discussion](https://github.com/biomejs/biome/discussions/7754).
+The right way for Biome to handle this is still an open question. To share your use case, join the [GitHub discussion](https://github.com/biomejs/biome/discussions/7754).
 
 :::note
 This behavior changes often, so this section might get out of date. To check the current behavior, try your configuration in the [playground](/playground).

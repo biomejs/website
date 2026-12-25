@@ -23,11 +23,11 @@ export const disabledTools = `{
   }
 }`;
 
-Biome works without configuration, but most projects add a `biome.json` file to adjust the defaults and share them with the team. This page explains how the file is structured, how Biome finds it, and how to choose which files it processes. For every option, see the [configuration reference](/reference/configuration/).
+Biome works without configuration, but most projects add a `biome.json` file to adjust the defaults and share them with the team. This page explains how the file is structured, how Biome finds it, and how to choose which files it processes. For every option, see the [configuration reference](/reference/configuration).
 
 ## Configuration file structure
 
-Because Biome is a toolchain, its configuration is organized around the tools it provides: the formatter, the linter, and the assist. All of them are enabled by default. To disable one or more of them, set the `<tool>.enabled` field to `false`:
+Because Biome is a toolchain, its configuration is organized around the tools it provides: the formatter, the linter, and the assist. All of them are enabled by default. To disable one or more of them, set the `<TOOL>.enabled` field to `false`:
 
 <Code title="biome.json" lang="json" code={disabledTools} />
 
@@ -37,7 +37,7 @@ A language can also override the general options of a tool, or turn the tool off
 
 :::note
 Biome refers to all variants of the JavaScript language as `javascript`.
-This includes TypeScript, JSX and TSX.
+This includes TypeScript, JSX, and TSX.
 :::
 
 ## How Biome finds the configuration file
@@ -79,6 +79,8 @@ For example, take the following project:
     - biome.json
 </FileTree>
 
+In this project, Biome uses the following configuration files:
+
 - Biome commands that run in `app/backend/` use the configuration file `app/backend/biome.json`.
 - Biome commands that run in `app/frontend/legacy/` and `app/frontend/new/` use the configuration file `app/frontend/biome.json`.
 
@@ -88,7 +90,7 @@ Biome supports nested `biome.json` files. For more information, see [Use in big 
 
 ## Choose which files Biome processes
 
-You can choose which files and folders Biome processes on the command line, in the configuration file, and through your VCS.
+You can choose which files and folders Biome processes on the command line, in the configuration file, and through your version control system (VCS).
 
 :::note[Protected files]
 Biome always ignores some files, called **protected files**, and never emits diagnostics for them. The protected files are:
@@ -112,13 +114,13 @@ Biome does not interpret glob patterns that you use on the command line. If you 
 
 ### Include files via configuration
 
-To choose which files Biome processes, list them in [the `files.includes` field](/reference/configuration/#filesincludes). `files.includes` accepts [glob patterns](/reference/configuration/#glob-syntax-reference) such as `src/**/*.js`. Negated patterns, which start with `!`, exclude files.
+To choose which files Biome processes, list them in [the `files.includes` field](/reference/configuration#filesincludes). `files.includes` accepts [glob patterns](/reference/configuration#glob-syntax-reference) such as `src/**/*.js`. Negated patterns, which start with `!`, exclude files.
 
-Paths and globs inside Biome's configuration file are resolved from the directory containing that file. When another configuration file [extends](/reference/configuration/#extends) it, they are resolved from the directory containing the extending configuration instead.
+Paths and globs inside Biome's configuration file are resolved from the folder containing that file. When another configuration file [extends](/reference/configuration#extends) it, they are resolved from the folder containing the extending configuration instead.
 
 Plugins can opt out of this rule. See [Load a plugin from a shared configuration](/guides/plugins#load-a-plugin-from-a-shared-configuration).
 
-`files.includes` applies to all of Biome's tools: the linter, the formatter, and the assist process the files it matches, unless you configure them otherwise. To refine the matching files for a single tool, use `<tool>.includes`.
+`files.includes` applies to all of Biome's tools: the linter, the formatter, and the assist process the files it matches, unless you configure them otherwise. To refine the matching files for a single tool, use `<TOOL>.includes`.
 
 The following configuration includes only the JavaScript files (`.js`) inside the `src/` and `test/` folders, ignores the files that have `.min.js` in their name, and excludes the `test/` folder from the linter:
 
@@ -144,7 +146,7 @@ The following command lints no files, because the configuration excludes the `te
 <PackageManagerBiomeCommand command="lint test/" />
 
 :::caution
-The global `files.includes` has slightly different semantics than the more specific `<tool>.includes` fields. No tool processes a file or folder that does not match `files.includes`, so a tool-specific `includes` field can never match a file that `files.includes` does not also match.
+The global `files.includes` has slightly different semantics than the more specific `<TOOL>.includes` fields. No tool processes a file or folder that does not match `files.includes`, so a tool-specific `includes` field can never match a file that `files.includes` does not also match.
 :::
 
 ### Exclude files via configuration
@@ -156,12 +158,12 @@ To exclude files and folders, add negated patterns to `files.includes`:
 
 Project-related operations are:
 
-- Building the internal module graph, so that [some project rules](/linter/domains/#project) can resolve information from imports and exports.
+- Building the internal module graph, so that [some project rules](/linter/domains#project) can resolve information from imports and exports.
 - Inferring types, so that type-aware lint rules can infer types correctly.
 
 A file that Biome considers for project-related operations is **indexed**.
 
-The negated globs **must come after the `**` pattern**.
+The negated globs must come after the `**` pattern.
 
 The following configuration includes all files, except:
 

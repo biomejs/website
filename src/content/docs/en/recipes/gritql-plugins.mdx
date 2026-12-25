@@ -10,11 +10,11 @@ description: Ban, require, and limit code patterns in JavaScript, CSS, and JSON 
 
 These [GritQL](/reference/gritql) plugins solve common linting problems, and each one demonstrates a GritQL feature. For an introduction to GritQL syntax and the plugin system, read the [Plugins](/guides/plugins) guide and the [GritQL reference](/reference/gritql) first.
 
-To use an example, save the GritQL snippet to a `.grit` file in your project and register it in your configuration:
+To use an example, save the GritQL snippet to a `.grit` file in your project and register it in your configuration. Replace `<RULE_NAME>` with the name of the plugin file:
 
 ```json title="biome.json"
 {
-  "plugins": ["./plugins/your-rule.grit"]
+  "plugins": ["./plugins/<RULE_NAME>.grit"]
 }
 ```
 
@@ -22,13 +22,15 @@ Each example also links to the playground, where you can try it.
 
 ## JavaScript and TypeScript
 
+The following examples lint JavaScript, TypeScript, and JSX code.
+
 ### Require strict equality except against `null`
 
-GritQL patterns can have **conditions** in a `where` clause. Inside a `where` block, the **match operator** `<:` tests whether a variable matches a pattern, and the **`not`** keyword negates the test. Every condition in a comma-separated list must be true for the pattern to match.
+GritQL patterns can have conditions in a `where` clause. Inside a `where` block, the match operator `<:` tests whether a variable matches a pattern, and the `not` keyword negates the test. Every condition in a comma-separated list must be true for the pattern to match.
 
 This pattern matches any `==` comparison, and uses two `not` conditions to skip the comparisons where either operand is the literal `null`, since `== null` is the one idiomatic use of loose equality:
 
-```grit ins="where" ins="not" ins="<:"
+```grit title="plugins/require-strict-equality.grit" mark={1-3}
 `$left == $right` where {
     $right <: not `null`,
     $left <: not `null`,
@@ -62,11 +64,11 @@ if (null == x) {
 
 ### Ban `forEach`
 
-The **spread metavariable** `$...` matches zero or more arguments or list elements without binding them. The **`as`** keyword binds the whole matched node to a variable, so you can reference it later, typically as the diagnostic `span`.
+The spread metavariable `$...` matches zero or more arguments or list elements without binding them. The `as` keyword binds the whole matched node to a variable, so you can reference it later, typically as the diagnostic `span`.
 
 This pattern uses `$...` to match `.forEach()` calls with any number of arguments, and `as $call` to report the whole expression with a suggestion to use `for...of` instead:
 
-```grit ins="$..." ins="as $call"
+```grit title="plugins/ban-foreach.grit" mark={1}
 `$collection.forEach($...)` as $call where {
     register_diagnostic(
         span = $call,
@@ -75,7 +77,9 @@ This pattern uses `$...` to match `.forEach()` calls with any number of argument
 }
 ```
 
-```js ins={2} ins={3-5} mark=".forEach"
+The pattern matches the highlighted lines of the following code:
+
+```js mark={2-5} mark=".forEach"
 const items = [1, 2, 3];
 items.forEach((item) => console.log(item));
 items.forEach((item, index) => {
@@ -92,11 +96,11 @@ Both `.forEach()` calls are matched (lines 2 and 3). The `for...of` loop on line
 
 ### Ban specific packages
 
-The **`or`** operator matches if any of its child patterns match, which lets you list several banned package names. The **anonymous metavariable** `$_` matches any node without creating a named binding, which is useful when you do not need the value.
+The `or` operator matches if any of its child patterns match, which lets you list several banned package names. The anonymous metavariable `$_` matches any node without creating a named binding, which is useful when you do not need the value.
 
 This pattern matches any `import` statement, ignores the imported bindings with `$_`, and checks whether the source string matches one of the banned packages:
 
-```grit ins=" or " ins="$_"
+```grit title="plugins/ban-packages.grit" mark={1-2}
 `import $_ from $source` where {
     $source <: or { `'lodash'`, `'underscore'`, `'moment'` },
     register_diagnostic(
@@ -106,7 +110,9 @@ This pattern matches any `import` statement, ignores the imported bindings with 
 }
 ```
 
-```js ins={1} ins={3} ins={4} mark='"lodash"' mark='"moment"' mark='"underscore"'
+The pattern matches the highlighted lines of the following code:
+
+```js mark={1,3-4} mark='"lodash"' mark='"moment"' mark='"underscore"'
 import _ from "lodash";
 import dayjs from "dayjs";
 import moment from "moment";
@@ -117,9 +123,9 @@ Lines 1, 3, and 4 are matched. Line 2 (`dayjs`) is not in the banned list.
 
 [Try this example in the playground](/playground?tab=syntax&pane=GritQL&code=aQBtAHAAbwByAHQAIABfACAAZgByAG8AbQAgACIAbABvAGQAYQBzAGgAIgA7AAoAaQBtAHAAbwByAHQAIABkAGEAeQBqAHMAIABmAHIAbwBtACAAIgBkAGEAeQBqAHMAIgA7AAoAaQBtAHAAbwByAHQAIABtAG8AbQBlAG4AdAAgAGYAcgBvAG0AIAAiAG0AbwBtAGUAbgB0ACIAOwAKAGkAbQBwAG8AcgB0ACAAewAgAG0AZQByAGcAZQAgAH0AIABmAHIAbwBtACAAIgB1AG4AZABlAHIAcwBjAG8AcgBlACIAOwA%3D&gritQuery=%60import+%24_+from+%24source%60+where+%7B%0A++++%24source+%3C%3A+or+%7B+%60%22lodash%22%60%2C+%60%22underscore%22%60%2C+%60%22moment%22%60+%7D%0A%7D)
 
-To also catch `require()` calls, match both import styles with a **top-level `or`**:
+To also catch `require()` calls, match both import styles with a top-level `or`:
 
-```grit ins={1} ins={3}
+```grit title="plugins/ban-packages.grit" mark={1,3}
 or {
     `import $_ from $source`,
     `require($source)`
@@ -132,7 +138,9 @@ or {
 }
 ```
 
-```js ins={1} ins={3} ins={4} mark='"lodash"' mark='"moment"'
+The pattern matches the highlighted lines of the following code:
+
+```js mark={1,3-4} mark='"lodash"' mark='"moment"'
 import _ from "lodash";
 import dayjs from "dayjs";
 const moment = require("moment");
@@ -145,11 +153,11 @@ The banned packages are matched in both the `import` and the `require()` form. `
 
 ### Ban `new Date()` with arguments
 
-When `$...` is the only argument in a code snippet, it matches **zero or more arguments**. When you add a named metavariable before it, as in `$first, $...`, the pattern requires **at least one argument**, because `$first` must bind to something.
+When `$...` is the only argument in a code snippet, it matches zero or more arguments. When you add a named metavariable before it, as in `$first, $...`, the pattern requires at least one argument, because `$first` must bind to something.
 
 This pattern allows `new Date()`, which returns the current date, and flags `new Date("2024-01-15")` and other calls that pass a date, so that your project uses its own date utility instead:
 
-```grit ins="$first" ins="$..."
+```grit title="plugins/ban-new-date-arguments.grit" mark={1}
 `new Date($first, $...)` as $expr where {
     register_diagnostic(
         span = $expr,
@@ -158,7 +166,9 @@ This pattern allows `new Date()`, which returns the current date, and flags `new
 }
 ```
 
-```js ins={2} ins={3} ins={4} mark='new Date("2024-01-15")' mark="new Date(2024, 0, 15)" mark="new Date(1705276800000)"
+The pattern matches the highlighted lines of the following code:
+
+```js mark={2-4} mark='new Date("2024-01-15")' mark="new Date(2024, 0, 15)" mark="new Date(1705276800000)"
 const now = new Date();
 const parsed = new Date("2024-01-15");
 const custom = new Date(2024, 0, 15);
@@ -171,11 +181,11 @@ Line 1 (`new Date()` without arguments) is not matched. Lines 2-4 have at least 
 
 ### Ban `eval()` and the `Function` constructor
 
-A **top-level `or`** combines unrelated syntax patterns into a single plugin rule. Bind each arm with `as $match` to **give every arm the same variable name**, so that the shared `where` clause can reference it even though the arms match different syntax.
+A top-level `or` combines unrelated syntax patterns into a single plugin rule. Bind each arm with `as $match` to give every arm the same variable name, so that the shared `where` clause can reference it even though the arms match different syntax.
 
 This pattern combines `eval()` calls and `new Function()` constructors into one rule:
 
-```grit ins={1} ins="as $match"
+```grit title="plugins/ban-eval.grit" mark={1-3}
 or {
     `eval($code)` as $match,
     `new Function($...)` as $match
@@ -187,7 +197,9 @@ or {
 }
 ```
 
-```js ins={1} ins={2} mark='eval("alert(1)")' mark='new Function("a", "b", "return a + b")'
+The pattern matches the highlighted lines of the following code:
+
+```js mark={1-2} mark='eval("alert(1)")' mark='new Function("a", "b", "return a + b")'
 eval("alert(1)");
 const fn = new Function("a", "b", "return a + b");
 const safe = JSON.parse(data);
@@ -199,11 +211,11 @@ Lines 1 and 2 are matched. Line 3 calls `JSON.parse`, which neither arm matches.
 
 ### Ban nested ternaries
 
-Instead of matching code snippets, you can match **Biome's concrete syntax tree (CST) nodes** directly. Each node type has a unique `PascalCase` name, such as `JsConditionalExpression`. The **`contains`** modifier searches the whole subtree of a matched node, so it finds nested structures at any depth.
+Instead of matching code snippets, you can match Biome's concrete syntax tree (CST) nodes directly. Each node type has a unique `PascalCase` name, such as `JsConditionalExpression`. The `contains` modifier searches the whole subtree of a matched node, so it finds nested structures at any depth.
 
 This pattern finds any ternary that contains another ternary:
 
-```grit ins="JsConditionalExpression()" ins="contains"
+```grit title="plugins/ban-nested-ternaries.grit" mark={4-5}
 engine biome(1.0)
 language js(typescript, jsx)
 
@@ -216,7 +228,9 @@ JsConditionalExpression() as $outer where {
 }
 ```
 
-```js ins={2} ins={3} mark="y ? 1 : 2" mark="y ? 2 : 3"
+The pattern matches the highlighted lines of the following code:
+
+```js mark={2-3} mark="y ? 1 : 2" mark="y ? 2 : 3"
 const a = x ? 1 : 0;
 const b = x ? (y ? 1 : 2) : 0;
 const c = x ? 1 : y ? 2 : 3;
@@ -232,9 +246,9 @@ CST node names such as `JsConditionalExpression` are specific to Biome's parser.
 
 ### Limit the number of function parameters
 
-This pattern matches **`JsParameters()`** and uses a **regex** to check whether the parameter list contains three or more commas, which means four or more parameters:
+This pattern matches `JsParameters()` and uses a regex to check whether the parameter list contains three or more commas, which means four or more parameters:
 
-```grit ins={4} ins={5}
+```grit title="plugins/limit-function-parameters.grit" mark={4-5}
 engine biome(1.0)
 language js(typescript, jsx)
 
@@ -248,7 +262,9 @@ JsParameters() as $params where {
 }
 ```
 
-```js ins={2} ins={3} mark="(a, b, c, d)" mark="(a, b, c, d, e)"
+The pattern matches the highlighted lines of the following code:
+
+```js mark={2-3} mark="(a, b, c, d)" mark="(a, b, c, d, e)"
 function ok(a, b, c) {}
 function tooMany(a, b, c, d) {}
 const arrow = (a, b, c, d, e) => {};
@@ -260,9 +276,9 @@ const arrow = (a, b, c, d, e) => {};
 
 ### Ban empty catch blocks
 
-CST nodes can be **nested** in a pattern to express structural constraints. This pattern matches a `JsCatchClause` whose `body` field is a `JsBlockStatement` with an empty `statements` list (`[]`). It reads almost like a type assertion: "a catch clause containing a block with no statements."
+CST nodes can be nested in a pattern to express structural constraints. The following pattern reads almost like a type assertion: "a catch clause containing a block with no statements." It matches a `JsCatchClause` whose `body` field is a `JsBlockStatement` with an empty `statements` list (`[]`):
 
-```grit ins="body = JsBlockStatement(statements = [])"
+```grit title="plugins/ban-empty-catch.grit" mark={4}
 engine biome(1.0)
 language js(typescript, jsx)
 
@@ -274,7 +290,9 @@ JsCatchClause(body = JsBlockStatement(statements = [])) as $catch where {
 }
 ```
 
-```js ins={3} mark="catch (e) {}"
+The pattern matches the highlighted lines of the following code:
+
+```js mark={3} mark="catch (e) {}"
 try {
   riskyOperation();
 } catch (e) {}
@@ -292,9 +310,11 @@ The first `catch` block, on line 3, is empty and matched. The second one contain
 
 ### Ban the `any` type
 
-Some CST nodes are specific to **TypeScript**. The `TsAnyType` node represents the `any` keyword wherever it appears as a type annotation. Matching this node finds every occurrence: in variable declarations, function parameters, return types, and generic arguments.
+Some CST nodes are specific to TypeScript. The `TsAnyType` node represents the `any` keyword wherever it appears as a type annotation. Matching this node finds every occurrence: in variable declarations, function parameters, return types, and generic arguments.
 
-```grit ins="TsAnyType()"
+The following pattern reports every `any` type:
+
+```grit title="plugins/ban-any.grit" mark={4}
 engine biome(1.0)
 language js(typescript)
 
@@ -307,9 +327,11 @@ TsAnyType() as $any where {
 }
 ```
 
-```ts ins={1} ins={2} ins={5} mark="any"
+The pattern matches the highlighted lines of the following code:
+
+```ts mark={1-2,5} mark="any"
 let x: any = 1;
-function foo(x: any): any {
+function parse(x: any): any {
   return x;
 }
 const arr: Array<any> = [];
@@ -322,9 +344,9 @@ Every `any` annotation on lines 1, 2, and 5 is matched. The `unknown` on line 6 
 
 ### Require `const` instead of `let`
 
-`let` is a keyword, not a syntax node, so this pattern matches **`JsVariableStatement()`** and uses a **regex** to select only the statements whose text starts with `let`:
+`let` is a keyword, not a syntax node, so this pattern matches `JsVariableStatement()` and uses a regex to select only the statements whose text starts with `let`:
 
-```grit ins={4} ins={5} ins={8}
+```grit title="plugins/require-const.grit" mark={4-5,8}
 engine biome(1.0)
 language js(typescript, jsx)
 
@@ -338,7 +360,9 @@ JsVariableStatement() as $stmt where {
 }
 ```
 
-```js ins={1} ins={2} mark="let x = 1;" mark='let y = "hello";'
+The pattern matches the highlighted lines of the following code:
+
+```js mark={1-2} mark="let x = 1;" mark='let y = "hello";'
 let x = 1;
 let y = "hello";
 const z = true;
@@ -352,7 +376,7 @@ Both `let` statements (lines 1 and 2) are matched. The `const` statement on line
 
 GritQL snippet patterns also work in JSX. This pattern matches the `dangerouslySetInnerHTML` prop on any element and with any value:
 
-```grit ins="dangerouslySetInnerHTML=$value"
+```grit title="plugins/ban-dangerously-set-inner-html.grit" mark={1}
 `dangerouslySetInnerHTML=$value` as $attr where {
     register_diagnostic(
         span = $attr,
@@ -380,7 +404,7 @@ Not matched, because the element does not use `dangerouslySetInnerHTML`:
 
 The same approach bans inline `style` props, so that your project uses CSS classes or CSS-in-JS instead:
 
-```grit ins="style=$value"
+```grit title="plugins/ban-inline-styles.grit" mark={1}
 `style=$value` as $attr where {
     register_diagnostic(
         span = $attr,
@@ -407,11 +431,13 @@ Not matched, because the element uses `className`:
 
 ## CSS
 
+The following examples lint CSS declarations and their values.
+
 ### Ban `!important`
 
-By default, GritQL patterns target JavaScript. The **`language css`** directive at the top of a `.grit` file switches to CSS, and the **`engine biome(1.0)`** directive tells GritQL to use Biome's syntax tree, where the node names in this pattern come from. The `!important` modifier is a **`CssDeclarationImportant()`** node, so this pattern uses **`contains`** to find any declaration that includes it:
+By default, GritQL patterns target JavaScript. The `language css` directive at the top of a `.grit` file switches to CSS, and the `engine biome(1.0)` directive tells GritQL to use Biome's syntax tree, where the node names in this pattern come from. The `!important` modifier is a `CssDeclarationImportant()` node, so this pattern uses `contains` to find any declaration that includes it:
 
-```grit ins={2} ins={5}
+```grit title="plugins/ban-important.grit" mark={2,5}
 engine biome(1.0)
 language css
 
@@ -424,7 +450,9 @@ CssDeclarationWithSemicolon() as $decl where {
 }
 ```
 
-```css ins={2} ins={6} mark="!important"
+The pattern matches the highlighted lines of the following code:
+
+```css mark={2,6} mark="!important"
 .button {
   color: red !important;
   display: flex;
@@ -440,11 +468,11 @@ Lines 2 and 6 contain `!important` declarations and are matched.
 
 ### Ban hardcoded colors
 
-**Regex patterns** use the `r"..."` syntax. They match the text content of a node rather than its syntactic structure, which is useful for values such as hex color codes that have no dedicated syntax node. This pattern and the next ones use only code snippets, so they need only the `language css` directive.
+Regex patterns use the `r"..."` syntax. They match the text content of a node rather than its syntactic structure, which is useful for values such as hex color codes that have no dedicated syntax node. This pattern and the following ones use only code snippets, so they need only the `language css` directive.
 
 This pattern uses a regex to match any hex color in `color` declarations, so that your project uses CSS custom properties instead:
 
-```grit ins={4}
+```grit title="plugins/ban-hardcoded-colors.grit" mark={4}
 language css;
 
 `color: $value` as $decl where {
@@ -457,7 +485,9 @@ language css;
 }
 ```
 
-```css ins={2} ins={6} mark="#ff0000" mark="#1a2b3c"
+The pattern matches the highlighted lines of the following code:
+
+```css mark={2,6} mark="#ff0000" mark="#1a2b3c"
 .header {
   color: #ff0000;
   background: var(--bg-primary);
@@ -474,7 +504,7 @@ Lines 2 and 6 use hardcoded hex colors and are matched. The `var()` reference on
 To also catch `rgb()` and `hsl()` functions, combine multiple regex patterns
 with `or`:
 
-```grit
+```grit title="plugins/ban-hardcoded-colors.grit"
 language css;
 
 `color: $value` as $decl where {
@@ -493,7 +523,7 @@ language css;
 
 Matched, because the values are hex, `rgb()`, and `hsl()` colors:
 
-```css ins={2} ins={6} ins={9} mark="#ff0000" mark="rgb(255, 0, 0)" mark="hsl(200, 50%, 50%)"
+```css mark={2,6,9} mark="#ff0000" mark="rgb(255, 0, 0)" mark="hsl(200, 50%, 50%)"
 .header {
   color: #ff0000;
   background: var(--bg-primary);
@@ -515,9 +545,9 @@ The `var()` references on lines 3 and 12 do not match any of the regex patterns.
 
 ### Ban specific CSS properties
 
-A top-level **`or`** lists alternative snippet patterns. Each arm matches independently, so you can ban several CSS properties by listing them:
+A top-level `or` lists alternative snippet patterns. Each arm matches independently, so you can ban several CSS properties by listing them:
 
-```grit ins={3} ins={4} ins={5} ins={6}
+```grit title="plugins/ban-css-properties.grit" mark={3-6}
 language css;
 
 or {
@@ -531,7 +561,9 @@ or {
 }
 ```
 
-```css ins={2} ins={6} mark="float: left" mark="clear: both"
+The pattern matches the highlighted lines of the following code:
+
+```css mark={2,6} mark="float: left" mark="clear: both"
 .sidebar {
   float: left;
   width: 200px;
@@ -550,13 +582,15 @@ or {
 
 ## JSON
 
+The following example lints the keys of JSON files.
+
 ### Require camelCase JSON keys
 
-The **`language json`** directive, used with `engine biome(1.0)`, targets JSON files. JSON snippets with metavariables are not supported, so use the CST node **`JsonMemberName()`** to match any key. Combine it with a **regex** and **`or`** to enforce a naming convention.
+The `language json` directive, used with `engine biome(1.0)`, targets JSON files. JSON snippets with metavariables are not supported, so use the CST node `JsonMemberName()` to match any key. Combine it with a regex and `or` to enforce a naming convention.
 
 This pattern flags any key that contains an underscore or starts with an uppercase letter, since neither is camelCase:
 
-```grit ins={2} ins={5}
+```grit title="plugins/require-camel-case-keys.grit" mark={2,5}
 engine biome(1.0)
 language json
 
@@ -570,7 +604,9 @@ JsonMemberName() as $name where {
 }
 ```
 
-```json ins={3} ins={4} mark="user_name" mark="UserAge"
+The pattern matches the highlighted lines of the following code:
+
+```json mark={3-4} mark="user_name" mark="UserAge"
 {
   "userName": "alice",
   "user_name": "bob",
@@ -589,11 +625,13 @@ The regex matches the full node text, which includes the surrounding quotes, for
 
 ## Advanced patterns
 
+The following examples limit a rule to part of a file, and group several rules in one file.
+
 ### Ban logging in specific lines
 
-To apply a rule to only part of a file, filter its matches by position with [`range()`](/reference/gritql#match-source-ranges). This rule bans `console.log()` calls that lie entirely within lines 2 and 3, and skips the calls before and after that range. A call that spans several lines matches only if the whole call is inside the range.
+To apply a rule to only part of a file, filter its matches by position with [`range()`](/reference/gritql#match-source-ranges). A call that spans several lines matches only if the whole call is inside the range. This rule bans `console.log()` calls that lie entirely within lines 2 and 3, and skips the calls before and after that range:
 
-```grit ins="range"
+```grit title="plugins/ban-logging-in-lines.grit" mark={2}
 `console.log($...)` as $call where {
     $call <: range(start_line=2, end_line=3),
     register_diagnostic(
@@ -604,7 +642,9 @@ To apply a rule to only part of a file, filter its matches by position with [`ra
 }
 ```
 
-```js ins={2-3}
+The pattern matches the highlighted lines of the following code:
+
+```js mark={2-3}
 console.log("before");
 console.log("selected");
 console.log("also selected");
@@ -617,11 +657,11 @@ Lines 2 and 3 are matched. Lines 1 and 4 are outside the range.
 
 ### Combine several rules in one file
 
-A top-level `or` can also group **several independent rules** in a single `.grit` file. Each arm has its own pattern, conditions, and diagnostic. Put a `where` clause inside each arm to give each rule its own severity and message.
+A top-level `or` can also group several independent rules in a single `.grit` file. Each arm has its own pattern, conditions, and diagnostic. Put a `where` clause inside each arm to give each rule its own severity and message.
 
 This plugin combines three checks for debugging code:
 
-```grit ins={1} ins={7} ins={13}
+```grit title="plugins/ban-debugging-code.grit" mark={1-2,8,14}
 or {
     `debugger` as $match where {
         register_diagnostic(
@@ -646,7 +686,9 @@ or {
 }
 ```
 
-```js ins={1} ins={2} ins={3} ins={5} mark="debugger" mark='alert("test")' mark='console.log("debug info")' mark='console.debug("trace")'
+The pattern matches the highlighted lines of the following code:
+
+```js mark={1-3,5} mark="debugger" mark='alert("test")' mark='console.log("debug info")' mark='console.debug("trace")'
 debugger;
 alert("test");
 console.log("debug info");
@@ -660,4 +702,4 @@ Lines 1, 2, 3, and 5 are matched by different arms of the `or`. Line 4 (`console
 
 ## Find node names
 
-Several examples above match Biome's syntax nodes, such as `JsConditionalExpression` or `TsAnyType`, and start with the `engine biome(1.0)` directive. To find the right node name for the code you want to match, see [Find node names](/reference/gritql#find-node-names) in the GritQL reference.
+Several examples on this page match Biome's syntax nodes, such as `JsConditionalExpression` or `TsAnyType`, and start with the `engine biome(1.0)` directive. To find the right node name for the code you want to match, see [Find node names](/reference/gritql#find-node-names) in the GritQL reference.

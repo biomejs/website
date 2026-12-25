@@ -5,7 +5,7 @@ description: Commands, arguments, and flags available in the Biome CLI.
 
 import { TabItem, Tabs } from "@astrojs/starlight/components";
 
-Use the command-line interface (CLI) to check, format, lint, and manage Biome from your terminal or CI environment.
+Use the command-line interface (CLI) to check, format, lint, and manage Biome from your terminal or continuous integration (CI) environment.
 
 The Biome CLI can be run with your project's package manager or as a [standalone native executable](/guides/manual-installation) that does not require Node.js.
 
@@ -76,8 +76,8 @@ Upgrades Biome to the latest stable version.
 
 This command upgrades the current Biome binary based on how it was installed:
 
-- **Standalone**: Upgrades a standalone binary in place to the latest stable version.
-- **Homebrew**: If Biome was installed with Homebrew, this command runs `brew upgrade biome`.
+- **Standalone**: upgrades a standalone binary in place to the latest stable version.
+- **Homebrew**: if Biome was installed with Homebrew, this command runs `brew upgrade biome`.
 
 Set `BIOME_DISTRIBUTION` to `npm`, `homebrew`, or `standalone` to override automatic detection.
 
@@ -119,7 +119,9 @@ Stops the Biome daemon server if it is running.
 
 Checks the specified files for formatting, linting, and assist actions.
 
-The optional `PATH` arguments accept one or more paths to files or directories. If omitted, Biome checks files in the current working directory.
+The optional `PATH` arguments accept one or more paths to files or folders. If omitted, Biome checks files in the current working directory.
+
+The following command checks the files in `./src`:
 
 ```shell
 biome check ./src
@@ -141,6 +143,8 @@ Allows `--write` or `--fix` to apply unsafe fixes and assist actions.
 
 Enables or disables formatting checks for this command.
 
+The following command disables formatting checks:
+
 ```shell
 biome check --formatter-enabled=false
 ```
@@ -148,6 +152,8 @@ biome check --formatter-enabled=false
 #### `--linter-enabled=<true|false>`
 
 Enables or disables linting checks for this command.
+
+The following command enables linting checks:
 
 ```shell
 biome check --linter-enabled=true
@@ -157,6 +163,8 @@ biome check --linter-enabled=true
 
 Enables or disables assist actions for this command.
 
+The following command enables assist actions:
+
 ```shell
 biome check --assist-enabled=true
 ```
@@ -164,6 +172,8 @@ biome check --assist-enabled=true
 #### `--enforce-assist=<true|false>`
 
 Enforces assist actions and causes the command to fail if required actions are not applied. Defaults to `true`.
+
+The following command does not enforce assist actions:
 
 ```shell
 biome check --enforce-assist=false
@@ -177,7 +187,9 @@ Reports how long each rule takes to run. It excludes the time spent preparing th
 
 Reads code from standard input and writes the processed code to standard output.
 
-Biome uses `PATH` to select settings and determine the input type from its extension. Virtual paths don't need to exist or belong to the project. They bypass `files.includes` and VCS ignore checks.
+Biome uses `PATH` to select settings and determine the input type from its extension. Virtual paths do not need to exist or belong to the project. They bypass `files.includes` and version control system (VCS) ignore checks.
+
+The following command checks and fixes code from standard input as a JavaScript file:
 
 ```shell
 echo 'let a;' | biome check --stdin-file-path=file.js --write
@@ -195,6 +207,8 @@ Checks only files with committed changes compared to the configured `vcs.default
 
 Sets the base reference used by `--changed`, overriding `vcs.defaultBranch`. Requires `--changed`.
 
+The following command checks the files changed compared to `main`:
+
 ```shell
 biome check --changed --since=main
 ```
@@ -203,6 +217,8 @@ biome check --changed --since=main
 
 Runs only the given lint rule, assist action, group of rules and actions, or domain. If a selected rule's severity is `off`, Biome sets it to `error` for a recommended rule or `warn` otherwise. The `plugin` group runs only analyzer plugins.
 
+The following command runs only the `noUnusedVariables` rule, the `suspicious` group, the `test` domain, and plugins:
+
 ```shell
 biome check --only=correctness/noUnusedVariables --only=suspicious --only=test --only=plugin
 ```
@@ -210,6 +226,8 @@ biome check --only=correctness/noUnusedVariables --only=suspicious --only=test -
 #### `--skip=<GROUP|RULE|DOMAIN|ACTION|PLUGIN>`
 
 Skips the given lint rule, assist action, group of rules and actions, or domain. Matching lint rules are set to `off`. This option takes precedence over `--only`. The `plugin` group skips analyzer plugins.
+
+The following command skips the `noUnusedVariables` rule, the `suspicious` group, the `project` domain, and plugins:
 
 ```shell
 biome check --skip=correctness/noUnusedVariables --skip=suspicious --skip=project --skip=plugin
@@ -223,7 +241,9 @@ After the initial run, watches the selected paths and reprocesses files modified
 
 Runs the linter on the specified files.
 
-The optional `PATH` arguments accept one or more paths to files or directories. If omitted, Biome lints files in the current working directory.
+The optional `PATH` arguments accept one or more paths to files or folders. If omitted, Biome lints files in the current working directory.
+
+The following command lints the files in `./src`:
 
 ```shell
 biome lint ./src
@@ -249,6 +269,8 @@ Writes comment suppressions for lint rule violations instead of applying rule fi
 
 Adds an explanation to suppressions created by `--suppress`. This flag requires `--suppress`.
 
+The following command adds suppressions with an explanation:
+
 ```shell
 biome lint --suppress --reason="explanation"
 ```
@@ -256,6 +278,8 @@ biome lint --suppress --reason="explanation"
 #### `--only=<GROUP|RULE|DOMAIN|PLUGIN>`
 
 Runs only the given lint rule, rule group, or domain. If a rule's severity is `off`, Biome sets it to `error` for a recommended rule or `warn` otherwise. The `plugin` group runs only analyzer plugins.
+
+The following command runs only the `noUnusedVariables` rule, the `suspicious` group, the `test` domain, and plugins:
 
 ```shell
 biome lint --only=correctness/noUnusedVariables --only=suspicious --only=test --only=plugin
@@ -265,6 +289,8 @@ biome lint --only=correctness/noUnusedVariables --only=suspicious --only=test --
 
 Skips the given lint rule, rule group, or domain by setting the affected rules to `off`. This option takes precedence over `--only`. The `plugin` group skips analyzer plugins.
 
+The following command skips the `noUnusedVariables` rule, the `suspicious` group, the `project` domain, and plugins:
+
 ```shell
 biome lint --skip=correctness/noUnusedVariables --skip=suspicious --skip=project --skip=plugin
 ```
@@ -273,7 +299,9 @@ biome lint --skip=correctness/noUnusedVariables --skip=suspicious --skip=project
 
 Reads code from standard input and writes the processed code to standard output.
 
-Biome uses `PATH` to select settings and determine the input type from its extension. Virtual paths don't need to exist or belong to the project. They bypass `files.includes` and VCS ignore checks.
+Biome uses `PATH` to select settings and determine the input type from its extension. Virtual paths do not need to exist or belong to the project. They bypass `files.includes` and VCS ignore checks.
+
+The following command lints and fixes code from standard input as a JavaScript file:
 
 ```shell
 echo 'let a;' | biome lint --stdin-file-path=file.js --write
@@ -291,6 +319,8 @@ Lints only files with committed changes compared to the configured `vcs.defaultB
 
 Sets the base reference used by `--changed`, overriding `vcs.defaultBranch`. Requires `--changed`.
 
+The following command lints the files changed compared to `main`:
+
 ```shell
 biome lint --changed --since=main
 ```
@@ -307,7 +337,9 @@ After the initial run, watches the selected paths and reprocesses files modified
 
 Formats the specified files.
 
-The optional `PATH` arguments accept one or more paths to files or directories. If omitted, Biome formats files in the current working directory.
+The optional `PATH` arguments accept one or more paths to files or folders. If omitted, Biome formats files in the current working directory.
+
+The following command formats the files in `./src`:
 
 ```shell
 biome format ./src
@@ -321,7 +353,9 @@ This command also accepts [global flags](#global-flags), the relevant [shared fl
 
 Reads code from standard input and writes the processed code to standard output.
 
-Biome uses `PATH` to select settings and determine the input type from its extension. Virtual paths don't need to exist or belong to the project. They bypass `files.includes` and VCS ignore checks.
+Biome uses `PATH` to select settings and determine the input type from its extension. Virtual paths do not need to exist or belong to the project. They bypass `files.includes` and VCS ignore checks.
+
+The following command formats code from standard input as a JavaScript file:
 
 ```shell
 echo 'let a;' | biome format --stdin-file-path=file.js
@@ -343,6 +377,8 @@ Formats only files with committed changes compared to the configured `vcs.defaul
 
 Sets the base reference used by `--changed`, overriding `vcs.defaultBranch`. Requires `--changed`.
 
+The following command formats the files changed compared to `main`:
+
 ```shell
 biome format --changed --since=main
 ```
@@ -355,7 +391,9 @@ After the initial run, watches the selected paths and reprocesses files modified
 
 Runs formatting checks, linting checks, and assist actions in CI without modifying files.
 
-The optional `PATH` arguments accept one or more paths to files or directories. If omitted, Biome checks files in the current working directory.
+The optional `PATH` arguments accept one or more paths to files or folders. If omitted, Biome checks files in the current working directory.
+
+The following command checks the files in `./src`:
 
 ```shell
 biome ci ./src
@@ -369,6 +407,8 @@ This command also accepts [global flags](#global-flags), the relevant [shared fl
 
 Enables or disables formatting checks for this command.
 
+The following command disables formatting checks:
+
 ```shell
 biome ci --formatter-enabled=false
 ```
@@ -376,6 +416,8 @@ biome ci --formatter-enabled=false
 #### `--linter-enabled=<true|false>`
 
 Enables or disables linting checks for this command.
+
+The following command enables linting checks:
 
 ```shell
 biome ci --linter-enabled=true
@@ -385,6 +427,8 @@ biome ci --linter-enabled=true
 
 Enables or disables assist actions for this command.
 
+The following command enables assist actions:
+
 ```shell
 biome ci --assist-enabled=true
 ```
@@ -392,6 +436,8 @@ biome ci --assist-enabled=true
 #### `--enforce-assist=<true|false>`
 
 Enforces assist actions and causes the command to fail if required actions are not applied. Defaults to `true`.
+
+The following command does not enforce assist actions:
 
 ```shell
 biome ci --enforce-assist=false
@@ -405,6 +451,8 @@ Checks only files with committed changes compared to the configured `vcs.default
 
 Sets the base reference used by `--changed`, overriding `vcs.defaultBranch`. Requires `--changed`.
 
+The following command checks the files changed compared to `main`:
+
 ```shell
 biome ci --changed --since=main
 ```
@@ -412,6 +460,8 @@ biome ci --changed --since=main
 #### `--threads=NUMBER`
 
 Sets the number of threads to use. This is useful in environments with limited resources, such as CI.
+
+The following command runs with four threads:
 
 ```shell
 biome ci --threads=4
@@ -423,6 +473,8 @@ Uses the **`BIOME_THREADS`** environment variable.
 
 Runs only the given lint rule, assist action, group of rules and actions, or domain. If a selected rule's severity is `off`, Biome sets it to `error` for a recommended rule or `warn` otherwise. The `plugin` group runs only analyzer plugins.
 
+The following command runs only the `noUnusedVariables` rule, the `suspicious` group, the `test` domain, and plugins:
+
 ```shell
 biome ci --only=correctness/noUnusedVariables --only=suspicious --only=test --only=plugin
 ```
@@ -430,6 +482,8 @@ biome ci --only=correctness/noUnusedVariables --only=suspicious --only=test --on
 #### `--skip=<GROUP|RULE|DOMAIN|ACTION|PLUGIN>`
 
 Skips the given lint rule, assist action, group of rules and actions, or domain. Matching lint rules are set to `off`. This option takes precedence over `--only`. The `plugin` group skips analyzer plugins.
+
+The following command skips the `noUnusedVariables` rule, the `suspicious` group, the `project` domain, and plugins:
 
 ```shell
 biome ci --skip=correctness/noUnusedVariables --skip=suspicious --skip=project --skip=plugin
@@ -457,13 +511,15 @@ This command also accepts [global flags](#global-flags) and requires one of the 
 
 Lists the plugin rules enabled by the configuration, grouped by plugin.
 
-Each rule shows whether the configuration lists it directly or through a preset. Rules that apply only to some files are listed separately with their `includes` globs. Biome locates the plugin files but doesn't compile or run them, so this command doesn't report syntax errors or runtime failures.
+Each rule shows whether the configuration lists it directly or through a preset. Rules that apply only to some files are listed separately with their `includes` globs. Biome locates the plugin files but does not compile or run them, so this command does not report syntax errors or runtime failures.
 
 ##### Flags
 
 ###### `--path=PATH`
 
 Lists only the rules that apply to `PATH`, based on `overrides` and plugin `includes`. Nested configuration files and ignore files are not considered.
+
+The following command lists the rules that apply to `src/app.ts`:
 
 ```shell
 biome inspect plugins --path=src/app.ts
@@ -474,6 +530,8 @@ biome inspect plugins --path=src/app.ts
 Shows the final, resolved configuration, including `extends` and matching `overrides`.
 
 Without `KEY`, this command prints the entire configuration. Provide a dotted configuration key to inspect a specific value or object.
+
+The following commands print the entire configuration, then specific values:
 
 ```shell
 biome inspect config
@@ -494,6 +552,8 @@ An optional dotted configuration key, such as `formatter.lineWidth`. Use a numbe
 
 Evaluates matching overrides for `PATH`.
 
+The following command evaluates the overrides that match `src/app.test.ts`:
+
 ```shell
 biome inspect config --path=src/app.test.ts
 ```
@@ -503,6 +563,8 @@ biome inspect config --path=src/app.test.ts
 Provides development information about a file. By default, it prints the concrete syntax tree (CST).
 
 `PATH` is required and must point to the file to inspect.
+
+The following command prints the CST of `path/to/file.ts`:
 
 ```shell
 biome inspect file path/to/file.ts
@@ -582,15 +644,15 @@ Includes nursery rules in the migration.
 
 ## `biome search`
 
-EXPERIMENTAL: Finds code that matches a [GritQL pattern](https://docs.grit.io/language/patterns), optionally limited to specific files or directories.
+EXPERIMENTAL: Finds code that matches a [GritQL pattern](https://docs.grit.io/language/patterns), optionally limited to specific files or folders.
 
-The required `PATTERN` argument is the GritQL query to find. Rewrite queries aren't supported because `biome search` is read-only.
+The required `PATTERN` argument is the GritQL query to find. Rewrite queries are not supported because `biome search` is read-only.
 
 :::tip
 Put the query inside single quotes when the shell supports them. This prevents the shell from interpreting GritQL's backticks as commands.
 :::
 
-The optional `PATH` arguments limit the search to one or more files or directories. Without a path, Biome searches files in the current working directory.
+The optional `PATH` arguments limit the search to one or more files or folders. Without a path, Biome searches files in the current working directory.
 
 The following command finds `console.log` invocations in `./src`:
 
@@ -610,15 +672,19 @@ GritQL patterns are specific to their target grammar, so a search cannot target 
 
 Defaults to `javascript`.
 
+The following command searches JavaScript code:
+
 ```shell
 biome search --language=javascript '`console.log($message)`'
 ```
 
 ## `biome explain`
 
-Prints documentation for a lint rule or the path to the daemon server log directory.
+Prints documentation for a lint rule or the path to the daemon server log folder.
 
 `NAME` is a lint rule name or `daemon-logs`.
+
+The following commands print the documentation of `noDebugger`, then the path to the log folder:
 
 ```shell
 biome explain noDebugger
@@ -657,7 +723,7 @@ Shows additional diagnostic details and lists the files that were processed or m
 
 #### `--config-path=PATH`
 
-Sets the path to the configuration file or the directory where Biome should search for `biome.json` or `biome.jsonc`. This option disables the default configuration file resolution.
+Sets the path to the configuration file or the folder where Biome searches for `biome.json` or `biome.jsonc`. This option disables the default configuration file resolution.
 
 Uses the **`BIOME_CONFIG_PATH`** environment variable.
 
@@ -693,9 +759,13 @@ Changes how diagnostics and the run summary are written.
 
 Defaults to `default`.
 
+The following command uses the `github` reporter:
+
 ```shell
 biome ci --reporter=github
 ```
+
+The `--reporter` flag accepts the following values:
 
 | Value | Output |
 | --- | --- |
@@ -712,12 +782,14 @@ biome ci --reporter=github
 | `sarif` | [SARIF](https://sarifweb.azurewebsites.net/) for static analysis integrations. |
 
 :::caution
-The `json` and `json-pretty` reporters are experimental and may change in patch releases.
+The `json` and `json-pretty` reporters are experimental and might change in patch releases.
 :::
 
 #### `--reporter-file=PATH`
 
 Writes the associated reporter's output to `PATH`. Without `--reporter`, it writes the default reporter's output.
+
+The following command writes a JUnit report to `report.xml`:
 
 ```shell
 biome ci --reporter=junit --reporter-file=report.xml
@@ -765,7 +837,7 @@ Allows parsing trailing commas in `.json` files.
 
 #### `--vcs-enabled=<true|false>`
 
-Whether Biome should integrate with the version control client.
+Whether Biome integrates with the version control client.
 
 #### `--vcs-client-kind=<git>`
 
@@ -777,11 +849,11 @@ When `true`, Biome ignores files listed in `.gitignore`, `.ignore`, and Git's lo
 
 #### `--vcs-root=PATH`
 
-Sets the directory where Biome checks for version control files.
+Sets the folder where Biome checks for version control files.
 
-Defaults to the directory containing `biome.json` or `biome.jsonc`. If no configuration is found, Biome uses the current working directory.
+Defaults to the folder containing `biome.json` or `biome.jsonc`. If no configuration is found, Biome uses the current working directory.
 
-If neither directory is available, Biome disables version control integration and emits a diagnostic.
+If neither folder is available, Biome disables version control integration and emits a diagnostic.
 
 #### `--vcs-default-branch=BRANCH`
 
@@ -829,17 +901,17 @@ Whether to insert spaces inside braces in object literals. Defaults to `true`.
 
 #### `--delimiter-spacing=<true|false>`
 
-Controls spaces immediately inside supported delimiters when their content fits on one line. It doesn't add spaces before opening delimiters or inside empty delimiters.
+Controls spaces immediately inside supported delimiters when their content fits on one line. It does not add spaces before opening delimiters or inside empty delimiters.
 
 The affected delimiters vary by language. Defaults to `false`.
 
 #### `--expand=<auto|always|never>`
 
-Controls whether arrays and objects are formatted on one line or multiple lines.
+Controls whether arrays and objects are formatted on one line or multiple lines. It accepts the following values:
 
-- `auto`: Formats objects on multiple lines if the first property has a newline, and arrays on one line if they fit.
-- `always`: Formats arrays and objects on multiple lines.
-- `never`: Formats arrays and objects on one line if they fit.
+- `auto`: formats objects on multiple lines if the first property has a newline, and arrays on one line if they fit.
+- `always`: formats arrays and objects on multiple lines.
+- `never`: formats arrays and objects on one line if they fit.
 
 Defaults to `auto`.
 
@@ -859,7 +931,7 @@ Uses `.editorconfig` files to configure the formatter. Settings in `biome.json` 
 
 #### `--jsx-everywhere=<true|false>`
 
-When enabled, files such as `.js`, `.mjs`, and `.cjs` may contain JSX syntax. Defaults to `true`.
+When enabled, files such as `.js`, `.mjs`, and `.cjs` can contain JSX syntax. Defaults to `true`.
 
 #### `--javascript-formatter-enabled=<true|false>`
 
@@ -915,7 +987,7 @@ Whether to insert spaces inside braces in object literals. If unset, inherits th
 
 #### `--javascript-formatter-delimiter-spacing=<true|false>`
 
-Controls spaces immediately inside supported JavaScript and TypeScript delimiters when their content fits on one line. It doesn't add spaces before opening delimiters or inside empty delimiters.
+Controls spaces immediately inside supported JavaScript and TypeScript delimiters when their content fits on one line. It does not add spaces before opening delimiters or inside empty delimiters.
 
 It affects parentheses, square brackets, template interpolations, TypeScript angle brackets, JSX expression braces, and logical NOT. In operator chains, only the final operator receives a following space.
 
@@ -1007,7 +1079,7 @@ Controls assist actions for JSON and languages that extend it.
 
 #### `--css-parse-css-modules=<true|false>`
 
-Enables parsing of CSS Modules-specific features. Enable this feature only when your files don't end in `.module.css`.
+Enables parsing of CSS Modules-specific features. Enable this feature only when your files do not end in `.module.css`.
 
 #### `--css-parse-tailwind-directives=<true|false>`
 
@@ -1209,11 +1281,11 @@ Defaults to `server.log`.
 
 #### `--log-path=PATH`
 
-When starting the daemon server, sets the directory where log files are stored.
+When starting the daemon server, sets the folder where log files are stored.
 
 Uses the **`BIOME_LOG_PATH`** environment variable.
 
-Defaults to the `biome-logs` directory inside Biome's platform-specific cache directory.
+Defaults to the `biome-logs` folder inside Biome's platform-specific cache folder.
 
 #### `--log-level=<none|tracing|debug|info|warn|error>`
 
