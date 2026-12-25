@@ -215,8 +215,8 @@ importers:
         specifier: 0.4.0
         version: 0.4.0
       '@biomejs/wasm-web':
-        specifier: https://pkg.pr.new/@biomejs/wasm-web@691c068
-        version: https://pkg.pr.new/@biomejs/wasm-web@691c068
+        specifier: https://pkg.pr.new/@biomejs/wasm-web@1d7f6a4
+        version: https://pkg.pr.new/@biomejs/wasm-web@1d7f6a4
       '@codemirror/lang-css':
         specifier: 6.3.1
         version: 6.3.1
@@ -756,9 +756,9 @@ packages:
   '@biomejs/wasm-nodejs@2.5.15':
     resolution: {integrity: sha512-ZoGV6LQzBW7CbsZJWjlnTL6t4LgBOKuoTb18RsMyEpkd5IwoesWIimjw/EE7NatQJus5CPq4HgxlGheMHY6EEw==}
 
-  '@biomejs/wasm-web@https://pkg.pr.new/@biomejs/wasm-web@691c068':
-    resolution: {integrity: sha512-6WZG2mPnyQ3182TQJc2ojaYBm85ZDxQgM+eDv6151fT2e/KIK3hlinPgfRnol26TqI1Z6H0i1tRLd963bbdNoA==, tarball: https://pkg.pr.new/@biomejs/wasm-web@691c068}
-    version: 0.0.0-rev.691c06857888c5107cf320e5441cf38f5b6ec0dc
+  '@biomejs/wasm-web@https://pkg.pr.new/@biomejs/wasm-web@1d7f6a4':
+    resolution: {integrity: sha512-FexUodBdMxBIlD3+wBzEUs7bKjXkTofPzdXEngDjw/87IBNJJeC+/oAgYaUD7sZ/aLnfNIlgsSR4sp/2IUQImw==, tarball: https://pkg.pr.new/@biomejs/wasm-web@1d7f6a4}
+    version: 0.0.0-rev.1d7f6a4f8d978fd8961b4d864591e61181a985e4
 
   '@braintree/sanitize-url@7.1.2':
     resolution: {integrity: sha512-jigsZK+sMF/cuiB7sERuo9V7N9jx+dhmHHnQyDSVdpZwVutaBu7WvNYqMDLSgFgfB30n452TP3vjDAvFC973mA==}
@@ -7176,7 +7176,7 @@ snapshots:
 
   '@biomejs/wasm-nodejs@2.5.15': {}
 
-  '@biomejs/wasm-web@https://pkg.pr.new/@biomejs/wasm-web@691c068': {}
+  '@biomejs/wasm-web@https://pkg.pr.new/@biomejs/wasm-web@1d7f6a4': {}
 
   '@braintree/sanitize-url@7.1.2': {}
 
