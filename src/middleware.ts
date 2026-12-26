@@ -8,7 +8,7 @@ export const onRequest = defineMiddleware((context, next) => {
 	return next();
 });
 
-const locales = ["es", "fr", "ja", "zh-cn", "pl", "pt-br", "uk", "ru"];
+const locales = ["es", "fr", "ja", "zh-cn", "pl", "pt-br", "uk", "ru", "ko"];
 
 const englishOnlyPrefixes = [
 	"/internals/",
