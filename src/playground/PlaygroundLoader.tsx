@@ -8,6 +8,7 @@ import {
 	useState,
 } from "react";
 import Playground from "@/playground/Playground";
+import { SERVER_PREVIEW, useServer } from "@/playground/server.ts";
 import {
 	type ArrowParentheses,
 	type AssistAction,
@@ -20,7 +21,6 @@ import {
 	LANGUAGE,
 	type Language,
 	type LintRule,
-	LoadingState,
 	type OperatorLinebreak,
 	type PlaygroundFixMode,
 	PlaygroundProblemsTab,
@@ -55,14 +55,12 @@ function throttle(callback: () => void, delay = 100): () => void {
 }
 
 function PlaygroundLoader() {
-	const [loadingState, setLoadingState] = useState<LoadingState>(
-		LoadingState.Loading,
-	);
+	const [prettierReady, setPrettierReady] = useState(false);
 	const [loadRequested, setLoadRequested] = useState(false);
 	const [state, setPlaygroundState, resetPlaygroundState] =
 		usePlaygroundState();
-	const workerRef = useRef<Worker | null>(null);
 	const prettierWorkerRef = useRef<Worker | null>(null);
+	const server = useServer(state, setPlaygroundState);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: dependencies mismatch
 	useEffect(() => {
@@ -70,73 +68,18 @@ function PlaygroundLoader() {
 			return;
 		}
 
-		workerRef.current = new Worker(
-			new URL("./workers/biomeWorker", import.meta.url),
-			{ type: "module" },
-		);
 		prettierWorkerRef.current = new Worker(
 			new URL("./workers/prettierWorker", import.meta.url),
 			{ type: "module" },
 		);
 
-		workerRef.current.addEventListener("message", (event) => {
-			switch (event.data.type) {
-				case "init": {
-					const loadingState = event.data.loadingState as LoadingState;
-					setLoadingState(loadingState);
-					break;
-				}
-
-				case "updated": {
-					const { filename, biomeOutput } = event.data;
-					setPlaygroundState((state) =>
-						state.files[filename] === undefined
-							? state
-							: {
-									...state,
-									files: {
-										...state.files,
-										[filename]: {
-											...getFileState(state, filename),
-											biome: biomeOutput,
-										},
-									},
-								},
-					);
-					break;
-				}
-
-				case "log": {
-					const { level, message } = event.data as {
-						level: "log" | "info" | "warn" | "error";
-						message: unknown[];
-					};
-					switch (level) {
-						case "log":
-							console.log("[Biome worker]", ...message);
-							break;
-						case "info":
-							console.info("[Biome worker]", ...message);
-							break;
-						case "warn":
-							console.warn("[Biome worker]", ...message);
-							break;
-						case "error":
-							console.error("[Biome worker]", ...message);
-							break;
-						default:
-							console.log("[Biome worker]", ...message);
-					}
-					break;
-				}
-
-				default:
-					console.error(`Unknown message ${event.data.type}`);
-			}
-		});
-
 		prettierWorkerRef.current.addEventListener("message", (event) => {
 			switch (event.data.type) {
+				case "ready": {
+					setPrettierReady(true);
+					break;
+				}
+
 				case "formatted": {
 					const { filename, prettierOutput } = event.data;
 					setPlaygroundState((state) =>
@@ -185,12 +128,7 @@ function PlaygroundLoader() {
 			}
 		});
 
-		workerRef.current?.postMessage({
-			type: "init",
-		});
-
 		return () => {
-			workerRef.current?.terminate();
 			prettierWorkerRef.current?.terminate();
 		};
 	}, [loadRequested]);
@@ -198,25 +136,11 @@ function PlaygroundLoader() {
 	// Dispatch updated settings
 	// biome-ignore lint/correctness/useExhaustiveDependencies: dependencies mismatch
 	useEffect(() => {
-		if (loadingState !== LoadingState.Success) {
+		if (!prettierReady) {
 			return;
 		}
 
 		return throttle(() => {
-			workerRef.current?.postMessage({
-				type: "updateSettings",
-				settings: state.settings,
-				shouldFormat: state.shouldFormat,
-				fixMode: state.fixMode,
-			});
-
-			workerRef.current?.postMessage({
-				type: "update",
-				cursorPosition: state.cursorPosition,
-				filename: state.currentFile,
-				code: getCurrentCode(state),
-			});
-
 			prettierWorkerRef.current?.postMessage({
 				type: "updateSettings",
 				settings: state.settings,
@@ -228,30 +152,12 @@ function PlaygroundLoader() {
 				code: getCurrentCode(state),
 			});
 		});
-	}, [loadingState, state.settings, state.shouldFormat, state.fixMode]);
-
-	// Dispatch updated files
-	// biome-ignore lint/correctness/useExhaustiveDependencies: dependencies mismatch
-	useEffect(() => {
-		if (loadingState !== LoadingState.Success) {
-			return;
-		}
-
-		return throttle(() => {
-			workerRef.current?.postMessage({
-				type: "updateFiles",
-				files: Object.entries(state.files).map(([filename, file]) => ({
-					filename,
-					code: file?.content ?? "",
-				})),
-			});
-		});
-	}, [loadingState, Object.keys(state.files).join("\0")]);
+	}, [prettierReady, state.settings]);
 
 	// Dispatch updated code to Prettier
 	// biome-ignore lint/correctness/useExhaustiveDependencies: dependencies mismatch
 	useEffect(() => {
-		if (loadingState !== LoadingState.Success) {
+		if (!prettierReady) {
 			return;
 		}
 
@@ -261,26 +167,8 @@ function PlaygroundLoader() {
 				filename: state.currentFile,
 				code: getCurrentCode(state),
 			});
-
-			const file = getFileState(state, state.currentFile);
-
-			workerRef.current?.postMessage({
-				type: "update",
-				cursorPosition: state.cursorPosition,
-				filename: state.currentFile,
-				code: getCurrentCode(state),
-				gritQuery: file?.gritQuery,
-				defaultLanguage: state.settings.searchLanguage,
-			});
 		});
-	}, [
-		loadingState,
-		state.currentFile,
-		state.cursorPosition,
-		state.settings.searchLanguage,
-		getCurrentCode(state),
-		getFileState(state, state.currentFile)?.gritQuery,
-	]);
+	}, [prettierReady, state.currentFile, getCurrentCode(state)]);
 
 	const loadPlayground = useCallback(() => {
 		setLoadRequested(true);
@@ -294,14 +182,12 @@ function PlaygroundLoader() {
 				playgroundState={state}
 				onEditorFocus={loadPlayground}
 			/>
-			{loadRequested && loadingState === LoadingState.Loading && (
-				<div className="playground-load-status" role="status">
-					Loading Biome…
-				</div>
-			)}
-			{loadingState === LoadingState.Error && (
+			{server.error !== undefined && (
 				<div className="playground-load-status error" role="alert">
-					Error loading Biome. Please refresh.
+					Biome couldn't run: {server.error}{" "}
+					<button type="button" onClick={server.retry}>
+						Retry
+					</button>
 				</div>
 			)}
 		</>
@@ -382,6 +268,10 @@ function buildLocation(state: PlaygroundState): string {
 			queryStringObj[`ruleDomains.${key}`] = value;
 			lastSearchStringObj[`ruleDomains.${key}`] = value;
 		}
+	}
+
+	if (SERVER_PREVIEW !== undefined) {
+		queryStringObj.server = SERVER_PREVIEW;
 	}
 
 	const queryString = new URLSearchParams(queryStringObj).toString();

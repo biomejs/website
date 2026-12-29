@@ -158,6 +158,9 @@ self.addEventListener("message", async (e) => {
 	}
 });
 
+// Messages that arrive before the listener is added are lost.
+self.postMessage({ type: "ready" });
+
 async function formatWithPrettier(
 	code: string,
 	options: {

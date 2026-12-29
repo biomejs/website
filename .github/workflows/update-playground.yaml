@@ -10,6 +10,7 @@ on:
     types: [biome-push-on-main-event, biome-release-cli-event]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -49,6 +50,10 @@ jobs:
       - name: Update playground
         run: ./scripts/update-playground.sh "$COMMIT_ID"
 
+      # GitHub doesn't run workflows on pull requests that are created with GITHUB_TOKEN.
+      - name: Test playground server
+        run: pnpm --filter playground-server test
+
       - name: Create pull request
         id: create-pull-request
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
@@ -63,5 +68,12 @@ jobs:
       - name: Auto merge
         if: ${{ steps.create-pull-request.outputs.pull-request-operation != 'closed' && steps.create-pull-request.outputs.pull-request-number != '' }}
         run: gh pr merge --squash --auto --delete-branch ${{ steps.create-pull-request.outputs.pull-request-number }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # For the same reason, merging the pull request doesn't deploy the server.
+      - name: Deploy playground server
+        if: ${{ steps.create-pull-request.outputs.pull-request-operation != 'closed' && steps.create-pull-request.outputs.pull-request-number != '' }}
+        run: gh workflow run playground-server.yaml --ref main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

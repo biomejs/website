@@ -69,10 +69,19 @@ export default defineConfig({
 	],
 
 	/* Run your local dev server before starting the tests */
-	webServer: {
-		command: process.env.CI ? "pnpm preview" : "pnpm dev",
-		port: 4321,
-		timeout: 5 * 60 * 1000,
-		reuseExistingServer: !process.env.CI,
-	},
+	webServer: [
+		{
+			command: process.env.CI ? "pnpm preview" : "pnpm dev:website",
+			port: 4321,
+			timeout: 5 * 60 * 1000,
+			reuseExistingServer: !process.env.CI,
+		},
+		{
+			command: "pnpm --filter playground-server dev",
+			port: 5173,
+			// `cf dev` runs the server in another process, which would keep running.
+			gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
+			reuseExistingServer: !process.env.CI,
+		},
+	],
 });

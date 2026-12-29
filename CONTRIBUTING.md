@@ -8,10 +8,12 @@ You may use AI for coding tasks, which must be disclosed when opening a PR.
 
 ## Install tools
 
-Website is divided into two projects:
+Website is divided into four projects:
 
 - the website itself inside `src/`
 - the codegen created using Rust, inside `codegen/`
+- the GritQL highlighter in `packages/codemirror-lang-gritql`
+- the playground server in `packages/playground-server`
 
 ### Website
 
@@ -42,6 +44,12 @@ environment variable:
 BIOME_VERSION=2.0.0 pnpm codegen all
 ```
 
+### Playground
+
+The playground is a SPA built with React. The Biome WASM is a deployed into a Cloudflare worker and the SPA sends requests to it.
+
+The playground worker accepts requests only from the `biomejs.dev` and ` https://deploy-preview-<number>--biomejs.netlify.app` domains (other than localhost).
+
 ## Synchronization workflows
 
 Codegen and playground updates use separate workflows:
@@ -52,11 +60,20 @@ Codegen and playground updates use separate workflows:
   `scripts/update-revision.sh`.
 - **Update playground** (`.github/workflows/update-playground.yaml`) listens for
   repository dispatches from `biomejs/biome` after it builds the WASM package.
-  It updates `@biomejs/wasm-web` and the pnpm lockfile using
+  It updates `@biomejs/wasm-web`, the pnpm `catalog:` in `pnpm-workspace.yaml`, and the pnpm lockfile using
   `scripts/update-playground.sh`.
+- **Playground server** (`.github/workflows/playground-server.yaml`) runs when
+  `packages/playground-server/`, `pnpm-workspace.yaml` or the workflow itself
+  changes, and can also be started manually. It builds and tests the server,
+  and on `main` deploys it to `https://biome-wasm.biomejsdev.workers.dev/`.
 
 Keep the workflows separate so a codegen failure does not block a playground
 update.
+
+### Preview Workers
+
+When a PR changes the playground server, a preview of the server is deployed, named `pr-<number>`. To use it from the pull request's deploy
+preview, add `?server=pr-<number>` to the playground URL. The workflow will add a comment with the correct URL.
 
 ## Internationalisation
 

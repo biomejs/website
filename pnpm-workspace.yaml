@@ -3,6 +3,9 @@ allowBuilds:
   esbuild: false
   sharp: false
   tombi: false
+  workerd: false
+catalog:
+  "@biomejs/wasm-web": https://pkg.pr.new/@biomejs/wasm-web@9d40061
 linkWorkspacePackages: true
 minimumReleaseAgeExclude:
   - "@astrojs/mdx@7.0.3"

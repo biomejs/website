@@ -2,6 +2,10 @@
 command = "rm -rf node_modules && pnpm i --frozen-lockfile && pnpm build:netlify"
 publish = "dist/"
 
+[build.environment]
+# The Cloudflare Worker that runs Biome for the playground, in `packages/playground-server`
+PUBLIC_PLAYGROUND_SERVER = "https://biome-wasm.biomejsdev.workers.dev/"
+
 [[headers]]
 for = "/assets/*"
 

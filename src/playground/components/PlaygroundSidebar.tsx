@@ -330,6 +330,9 @@ function EditorOptions({ state, setPlaygroundState }: Props) {
 			<p className="playground-editor-note">
 				These controls only affect this playground file.
 			</p>
+			<p className="playground-editor-note">
+				Your code is sent to a server to run Biome. It isn't stored.
+			</p>
 		</div>
 	);
 }

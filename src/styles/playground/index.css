@@ -42,6 +42,10 @@ body {
 .playground-load-status.error {
 	border-color: var(--sl-color-red-high);
 	color: var(--sl-color-red-high);
+
+	button {
+		pointer-events: auto;
+	}
 }
 
 body {

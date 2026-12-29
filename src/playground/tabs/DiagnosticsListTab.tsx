@@ -1,6 +1,6 @@
-import type { Diagnostic } from "@biomejs/wasm-web";
 import { EditorSelection } from "@codemirror/state";
 import type { ReactCodeMirrorRef } from "@uiw/react-codemirror";
+import type { ListedDiagnostic } from "playground-server";
 import type { JSX, RefObject } from "react";
 import errorIcon from "@/assets/svg/error.svg";
 import errorDarkIcon from "@/assets/svg/error_dark.svg";
@@ -12,11 +12,11 @@ import { spanInBytesToSpanInCodeUnits } from "@/playground/utils";
 
 interface Props {
 	editorRef: RefObject<ReactCodeMirrorRef | null>;
-	diagnostics: Diagnostic[];
+	diagnostics: ListedDiagnostic[];
 	code: string;
 }
 
-function renderDiagnosticMessage(diagnostic: Diagnostic) {
+function renderDiagnosticMessage(diagnostic: ListedDiagnostic) {
 	const parts: JSX.Element[] = [];
 
 	for (let i = 0; i < diagnostic.message.length; i++) {
@@ -47,7 +47,11 @@ function renderDiagnosticMessage(diagnostic: Diagnostic) {
 	return parts;
 }
 
-function DiagnosticIcon({ severity }: { severity: Diagnostic["severity"] }) {
+function DiagnosticIcon({
+	severity,
+}: {
+	severity: ListedDiagnostic["severity"];
+}) {
 	switch (severity) {
 		case "information":
 			return (
@@ -89,7 +93,7 @@ function DiagnosticListItem({
 	diagnostic,
 	code,
 }: {
-	diagnostic: Diagnostic;
+	diagnostic: ListedDiagnostic;
 	editorRef: RefObject<ReactCodeMirrorRef | null>;
 	code: string;
 }) {

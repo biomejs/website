@@ -1,4 +1,3 @@
-import type { Diagnostic as BiomeDiagnostic } from "@biomejs/wasm-web";
 import type { Diagnostic as CodeMirrorDiagnostic } from "@codemirror/lint";
 import { lintGutter, setDiagnostics } from "@codemirror/lint";
 import type { Extension } from "@codemirror/state";
@@ -9,6 +8,7 @@ import type {
 	ReactCodeMirrorRef,
 } from "@uiw/react-codemirror";
 import RealCodeMirror from "@uiw/react-codemirror";
+import type { ListedDiagnostic } from "playground-server";
 import { forwardRef, useEffect, useMemo, useState } from "react";
 
 import { spanInBytesToSpanInCodeUnits, useTheme } from "./utils";
@@ -57,11 +57,11 @@ const gritQueryMatchesField = StateField.define<DecorationSet>({
 });
 
 interface Props extends ReactCodeMirrorProps {
-	diagnostics?: BiomeDiagnostic[];
+	diagnostics?: ListedDiagnostic[];
 	gritQueryMatches?: [number, number][];
 }
 
-function getDiagnosticMessage(diagnostic: BiomeDiagnostic): string {
+function getDiagnosticMessage(diagnostic: ListedDiagnostic): string {
 	let buf = "";
 	for (const elem of diagnostic.message) {
 		buf += elem.content;
@@ -70,7 +70,7 @@ function getDiagnosticMessage(diagnostic: BiomeDiagnostic): string {
 }
 
 function biomeDiagnosticsToCodeMirror(
-	biome: BiomeDiagnostic[],
+	biome: ListedDiagnostic[],
 	doc: string,
 ): CodeMirrorDiagnostic[] {
 	const codeMirror: CodeMirrorDiagnostic[] = [];
