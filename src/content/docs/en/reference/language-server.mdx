@@ -3,8 +3,6 @@ title: Language server
 description: The LSP methods and settings of the Biome language server, and the ways to integrate Biome in an editor extension.
 ---
 
-import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
-
 Biome provides first-class support for the [Language Server Protocol (LSP)](https://microsoft.github.io/language-server-protocol/). This page lists the methods and settings of the Biome language server, and the ways to integrate Biome in an editor extension.
 
 ## Supported methods
@@ -158,7 +156,9 @@ Calling the binary through the CLI is efficient, but you cannot provide [logs](/
 
 First, start a daemon process with the [`start`](/reference/cli#biome-start) command:
 
-<PackageManagerBiomeCommand command="start" />
+```shell
+biome start
+```
 
 Then pass the `--use-server` option to every command:
 

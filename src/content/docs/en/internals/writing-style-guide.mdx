@@ -51,10 +51,10 @@ When you add information:
 ## Headings
 
 - Use sentence case (e.g. "Configure the formatter").
-- In how-to guides, start with a verb (e.g. "Disable a rule", not "Disabling a rule").
-- In reference and explanation pages, use a noun (e.g. "Rule groups").
+- In how-to guides, start with an imperative verb (e.g. "Disable a rule", not "Disabling a rule").
+- In reference and explanation pages, use a noun (e.g. "Rule groups", not "Configure rule groups").
 - Do not end with punctuation, except a question mark for a real question, such as "Why Biome?".
-- Start at level 2 (`##`) and do not skip levels.
+- Do not skip heading levels. In Starlight, start at level 2 (`##`).
 - Keep headings short enough to fit on one line in the "On this page" menu.
 - Write at least one sentence between two headings.
 - Avoid renaming headings. Other pages and websites link to them. If you rename one, update the links to it.
@@ -153,7 +153,7 @@ Use the same name for the same thing on every page:
 | safe fix, unsafe fix | autofix |
 | configuration file | config, config file |
 | folder | directory (except in "working directory" and "home directory") |
-| editor | IDE |
+| editor | IDE (except when the difference matters) |
 
 Write other product names the way their makers do: JavaScript, TypeScript, Node.js, npm, pnpm, Yarn, Bun, Deno, VS Code, GitHub Actions, ESLint, Prettier, and so on.
 
@@ -262,7 +262,7 @@ Use `<EditorSettings>` for a setting of the Biome extension that has a different
 import EditorSettings from "@/components/EditorSettings.astro";
 
 <EditorSettings
-  zed={{ name: "configuration_path", value: "\"./frontend/biome.json\"" }}
+  zed={{ name: "config_path", value: "\"./frontend/biome.json\"" }}
   vsCode={{ name: "configurationPath", value: "\"./frontend/biome.json\"" }}
 />
 ```
