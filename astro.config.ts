@@ -561,9 +561,9 @@ export default defineConfig({
 
 	...(process.env?.E2E !== "true"
 		? {
-				adapter: netlify({
-					imageCDN: false,
-				}),
+				// adapter: netlify({
+				// 	imageCDN: false,
+				// }),
 			}
 		: {}),
 

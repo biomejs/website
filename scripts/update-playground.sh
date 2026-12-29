@@ -12,8 +12,10 @@ fi
 new_rev=$1
 short_rev=$(echo "$new_rev" | cut -c 1-7)
 
-# Update the @biomejs/wasm-web dependency in package.json
-jq ".devDependencies[\"@biomejs/wasm-web\"] = \"https://pkg.pr.new/@biomejs/wasm-web@$short_rev\"" package.json > package.json.tmp && mv package.json.tmp package.json
+# Update the @biomejs/wasm-web version that the website and the playground server share
+wasm_url="https://pkg.pr.new/@biomejs/wasm-web@$short_rev"
+sed -E "s|^(  \"@biomejs/wasm-web\": ).*$|\1$wasm_url|" pnpm-workspace.yaml > pnpm-workspace.yaml.tmp && mv pnpm-workspace.yaml.tmp pnpm-workspace.yaml
+grep -qF "$wasm_url" pnpm-workspace.yaml
 
 # Install dependencies
 pnpm install --no-frozen-lockfile

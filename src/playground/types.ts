@@ -1,10 +1,10 @@
 import type {
-	Diagnostic,
 	FixFileMode,
 	RuleDomains,
 	SearchLanguage,
 } from "@biomejs/wasm-web";
 import type { parser } from "codemirror-lang-rome-ast";
+import type { ListedDiagnostic } from "playground-server";
 import type { Dispatch, SetStateAction } from "react";
 import { ASSIST_ACTIONS } from "@/playground/generated/assistActions.ts";
 import { LINT_RULES } from "@/playground/generated/lintRules.ts";
@@ -66,13 +66,6 @@ export const TrailingCommas = {
 } as const;
 export type TrailingCommas =
 	(typeof TrailingCommas)[keyof typeof TrailingCommas];
-
-export const LoadingState = {
-	Loading: 0,
-	Success: 1,
-	Error: 2,
-} as const;
-export type LoadingState = (typeof LoadingState)[keyof typeof LoadingState];
 
 export const Semicolons = {
 	Always: "always",
@@ -147,7 +140,7 @@ export interface BiomeOutput {
 	};
 	diagnostics: {
 		console: string;
-		list: Diagnostic[];
+		list: ListedDiagnostic[];
 	};
 	formatter: {
 		code: string;

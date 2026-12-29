@@ -6,11 +6,9 @@ function encodeCode(code: string): string {
 	return Buffer.from(code, "utf16le").toString("base64");
 }
 
+/** Focusing the editor loads Prettier. */
 async function activatePlayground(page: Page) {
 	await page.getByTestId("editor").getByRole("textbox").focus();
-	const loadStatus = page.locator(".playground-load-status");
-	await expect(loadStatus).toHaveText("Loading Biome…");
-	await expect(loadStatus).toHaveCount(0, { timeout: 30_000 });
 }
 
 /** Toggles a view from the toolbar, expanding the "Internals" group first if needed. */
@@ -25,28 +23,6 @@ async function toggleView(
 	}
 	await button.click(options.additive ? { modifiers: ["Shift"] } : {});
 }
-
-test("loads the Biome WASM after editor focus", async ({ page }) => {
-	const wasmRequests: string[] = [];
-	page.on("request", (request) => {
-		const url = request.url();
-		if (url.includes("biome_wasm_bg") && url.includes(".wasm")) {
-			wasmRequests.push(url);
-		}
-	});
-
-	await page.goto("/playground");
-	await page.waitForLoadState("networkidle");
-	await expect(
-		page.getByTestId("editor").getByRole("textbox"),
-	).not.toBeFocused();
-	expect(wasmRequests).toEqual([]);
-
-	await activatePlayground(page);
-	await expect
-		.poll(() => wasmRequests.length, { timeout: 30_000 })
-		.toBeGreaterThan(0);
-});
 
 test.describe("playground should format code", () => {
 	test.describe("on navigation", () => {
