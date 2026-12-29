@@ -590,7 +590,6 @@ fn generate_rule(payload: GenRule, path_prefix: &str, rule_category: RuleCategor
                 rule_name: payload.rule_name,
                 is_nursery: payload.is_nursery,
                 meta,
-                path_prefix,
                 rule_category,
             });
 
@@ -758,7 +757,6 @@ struct RuleContent<'a> {
     rule_name: &'static str,
     is_nursery: bool,
     meta: &'a RuleMetadata,
-    path_prefix: &'a str,
     rule_category: RuleCategory,
 }
 
@@ -769,7 +767,6 @@ fn generate_rule_content(rule_content: RuleContent) -> Result<Vec<u8>> {
         rule_name,
         is_nursery,
         meta,
-        path_prefix,
         rule_category,
     } = rule_content;
     let is_recommended = !is_nursery && meta.recommended;
@@ -798,7 +795,7 @@ fn generate_rule_content(rule_content: RuleContent) -> Result<Vec<u8>> {
         writeln!(content, ":::caution")?;
         writeln!(
             content,
-            "This rule is part of the [nursery](/{path_prefix}/#nursery) group. This means that it is experimental and the behavior can change at any time."
+            "This rule is part of the [nursery](/guides/linter#nursery) group. This means that it is experimental and the behavior can change at any time."
         )?;
         writeln!(content, ":::")?;
     }
@@ -955,22 +952,31 @@ fn generate_rule_content(rule_content: RuleContent) -> Result<Vec<u8>> {
     if matches!(rule_category, RuleCategory::Lint | RuleCategory::Action) {
         writeln!(content, "## Related links")?;
         writeln!(content)?;
+
+        if rule_category == RuleCategory::Lint {
+            writeln!(content, "- [Disable a rule](/guides/linter#disable-a-rule)")?;
+            writeln!(
+                content,
+                "- [Configure the code fix](/guides/linter#configure-the-code-fix)"
+            )?;
+            writeln!(content, "- [Rule options](/guides/linter#rule-options)")?;
+        } else {
+            writeln!(
+                content,
+                "- [Disable an action](/guides/assist#disable-an-action)"
+            )?;
+            writeln!(
+                content,
+                "- [Set action options](/guides/assist#set-action-options)"
+            )?;
+        }
         writeln!(
             content,
-            "- [Disable a rule](/{path_prefix}/#disable-a-rule)"
+            "- [Source code (edit this page)]({source_code_url})"
         )?;
         writeln!(
             content,
-            "- [Configure the code fix](/{path_prefix}#configure-the-code-fix)"
-        )?;
-        writeln!(content, "- [Rule options](/{path_prefix}/#rule-options)")?;
-        writeln!(
-            content,
-            "- [Source Code (Edit this Page)]({source_code_url})"
-        )?;
-        writeln!(
-            content,
-            "- [Test Cases](https://github.com/biomejs/biome/blob/main/crates/{test_cases_file_path})"
+            "- [Test cases](https://github.com/biomejs/biome/blob/main/crates/{test_cases_file_path})"
         )?;
         if let Some((test, code)) = playground_example {
             writeln!(
