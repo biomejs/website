@@ -24,7 +24,9 @@ jobs:
           node-version-file: ".node-version"
 
       - name: Update contributors
-        run: node scripts/update-contributors.js --token=${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/update-contributors.js
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create pull request
         id: create-pull-request

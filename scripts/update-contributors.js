@@ -235,7 +235,7 @@ async function main() {
 		args: process.argv.slice(2),
 	});
 
-	const token = parsedResult.values.token;
+	const token = parsedResult.values.token ?? process.env.GH_TOKEN;
 	const contributors = await getAllContributors(
 		typeof token === "string" ? token : undefined,
 	);
