@@ -5,7 +5,7 @@ allowBuilds:
   tombi: false
   workerd: false
 catalog:
-  "@biomejs/wasm-web": https://pkg.pr.new/@biomejs/wasm-web@9a347f2
+  "@biomejs/wasm-web": https://pkg.pr.new/@biomejs/wasm-web@55e266c
 linkWorkspacePackages: true
 minimumReleaseAgeExclude:
   - "@astrojs/mdx@7.0.3"
