@@ -73,7 +73,11 @@ test("uses the preview server of a pull request", async ({ page }) => {
 	const requests: string[] = [];
 	await page.route(preview, async (route) => {
 		requests.push(route.request().method());
-		await route.fulfill({ response: await route.fetch({ url: SERVER }) });
+		// Firefox passes on the `Host` header, which the server would reject.
+		const { host: _, ...headers } = route.request().headers();
+		await route.fulfill({
+			response: await route.fetch({ url: SERVER, headers }),
+		});
 	});
 	await openPlayground(page, "foo()", "?server=pr-12");
 
