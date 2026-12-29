@@ -50,7 +50,6 @@ The playground is a SPA built with React. The Biome WASM is a deployed into a Cl
 
 The playground worker accepts requests only from the `biomejs.dev` and ` https://deploy-preview-<number>--biomejs.netlify.app` domains (other than localhost).
 
-
 ## Synchronization workflows
 
 Codegen and playground updates use separate workflows:

@@ -1,5 +1,4 @@
 import { satteri } from "@astrojs/markdown-satteri";
-import netlify from "@astrojs/netlify";
 import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import type { AstroIntegration } from "astro";
