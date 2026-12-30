@@ -32,7 +32,7 @@ GritQL plugins are written in [GritQL](/reference/gritql), a pattern language fo
 
 <Steps>
 
-1. **Write the plugin**. Create a file with the `.grit` extension anywhere in your project. This one reports every call to `Object.assign()`:
+1. **Write the plugin.** Create a file with the `.grit` extension anywhere in your project. This one reports every call to `Object.assign()`:
 
     ```grit title="no-object-assign.grit"
     `$fn($args)` where {
@@ -46,7 +46,7 @@ GritQL plugins are written in [GritQL](/reference/gritql), a pattern language fo
 
     The pattern between backticks matches code that looks like it, and `$fn` and `$args` capture whatever is in their place.
 
-2. **Enable it in your configuration**. Add the path of the file to the top-level `plugins` list in your `biome.json` file:
+2. **Enable it in your configuration.** Add the path of the file to the top-level `plugins` list in your `biome.json` file:
 
     ```json title="biome.json"
     {
@@ -54,7 +54,7 @@ GritQL plugins are written in [GritQL](/reference/gritql), a pattern language fo
     }
     ```
 
-3. **Run the linter**. Plugins run as part of `biome lint` and `biome check`, and their diagnostics look like any other:
+3. **Run the linter.** Plugins run as part of `biome lint` and `biome check`, and their diagnostics look like any other:
 
     ```text
     src/config.ts:12:17 plugin ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -127,15 +127,15 @@ For more examples, such as banning `forEach` or hardcoded colors, see the [GritQ
 
 ## Create a JavaScript plugin
 
-:::caution
-JavaScript plugins are in the **Developer Preview** stage. Breaking changes can happen in patch releases, and some features are missing. Share your feedback in the [JavaScript plugins tracking issue](https://github.com/biomejs/biome/issues/11420).
-:::
-
 JavaScript plugins are JavaScript or TypeScript modules that export lint rules. They work for JavaScript, TypeScript, and their variants, such as JSX.
+
+:::caution
+JavaScript plugins are in the Developer Preview stage. Breaking changes can happen in patch releases, and some features are missing. Share your feedback in the [JavaScript plugins tracking issue](https://github.com/biomejs/biome/issues/11420).
+:::
 
 <Steps>
 
-1. **Write the plugin**. Create a file with the `.js` or `.ts` extension anywhere in your project. If you write it in TypeScript, install the `@biomejs/runtime` package, which provides the types. This one reports every call to `Object.assign()`:
+1. **Write the plugin.** Create a file with the `.js` or `.ts` extension anywhere in your project. If you write it in TypeScript, install the `@biomejs/runtime` package, which provides the types. This one reports every call to `Object.assign()`:
 
     ```ts title="no-object-assign.ts"
     import { ast, defineRule, registerDiagnostic } from "@biomejs/runtime/plugin";
@@ -151,9 +151,9 @@ JavaScript plugins are JavaScript or TypeScript modules that export lint rules. 
     });
     ```
 
-    `defineRule()` creates a rule from a `query`, which selects the syntax nodes to inspect, and a `run` function, which Biome calls for each of them. To find the name of a syntax node, such as `JS_CALL_EXPRESSION`, run [`biome inspect file`](/reference/cli#biome-inspect-file) or open the syntax view of the [playground](/playground/).
+    `defineRule()` creates a rule from a `query`, which selects the syntax nodes to inspect, and a `run` function, which Biome calls for each of them. To find the name of a syntax node, such as `JS_CALL_EXPRESSION`, run [`biome inspect file`](/reference/cli#biome-inspect-file) or open the syntax view of the [playground](/playground).
 
-2. **Enable it in your configuration**. Add the path of the file to the top-level `plugins` list in your `biome.json` file:
+2. **Enable it in your configuration.** Add the path of the file to the top-level `plugins` list in your `biome.json` file:
 
     ```json title="biome.json"
     {
@@ -161,7 +161,7 @@ JavaScript plugins are JavaScript or TypeScript modules that export lint rules. 
     }
     ```
 
-3. **Run the linter**. Plugins run as part of `biome lint` and `biome check`, and their diagnostics look like any other:
+3. **Run the linter.** Plugins run as part of `biome lint` and `biome check`, and their diagnostics look like any other:
 
     ```text
     src/config.ts:12:18 plugin ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -185,7 +185,7 @@ The [JavaScript plugin API](/reference/javascript-plugins) reference lists the q
 - The node to highlight, or a token or a [trivia](/reference/javascript-plugins#trivia-apis) piece to highlight only that part.
 - The severity, such as `"information"`, `"warning"`, or `"error"`.
 - The message to show.
-- An optional fix, described in the next section.
+- An optional fix, described in [Suggest a fix](#suggest-a-fix-1).
 
 ### Suggest a fix
 
@@ -233,7 +233,7 @@ In this example, the first plugin only runs on files in `src/components/`, and t
 
 ## Load a plugin from a shared configuration
 
-When a configuration [extends](/reference/configuration#extends) a shared configuration, Biome resolves the plugin paths of the shared configuration from the directory of the configuration that extends it. To load a plugin that ships with the shared configuration instead, set `resolutionKind` to `"config"`:
+When a configuration [extends](/reference/configuration#extends) a shared configuration, Biome resolves the plugin paths of the shared configuration from the folder of the configuration that extends it. To load a plugin that ships with the shared configuration instead, set `resolutionKind` to `"config"`:
 
 ```json title="biome.shared.jsonc"
 {
@@ -254,7 +254,7 @@ Then extend the shared configuration:
 }
 ```
 
-Biome now resolves the plugin path from the directory of `biome.shared.jsonc`. The `includes` globs are still resolved from the directory of `biome.json`. See [`plugins.<ITEM>.resolutionKind`](/reference/configuration#pluginsitemresolutionkind) for details.
+Biome now resolves the plugin path from the folder of `biome.shared.jsonc`. The `includes` globs are still resolved from the folder of `biome.json`. See [`plugins.<ITEM>.resolutionKind`](/reference/configuration#pluginsitemresolutionkind) for details.
 
 To share plugins and configurations as npm packages, see [Publish packages](/guides/publish-packages).
 

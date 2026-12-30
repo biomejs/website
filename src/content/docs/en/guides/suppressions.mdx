@@ -29,7 +29,9 @@ Comments use the syntax of each language, such as `/* biome-ignore ... */` in CS
 
 ## Choose what to cover
 
-### The next line
+The form of the comment decides how much code it covers: the next line, a whole file, or a range of lines.
+
+### Ignore the next line
 
 `biome-ignore` covers the code that comes right after the comment. In the following example, only the first `debugger` statement is ignored:
 
@@ -39,7 +41,7 @@ debugger;
 debugger;
 ```
 
-### A whole file
+### Ignore a whole file
 
 `biome-ignore-all` covers the whole file, which makes it useful for generated code. Place it **at the top of the file**:
 
@@ -51,7 +53,7 @@ debugger;
 
 If a `biome-ignore-all` comment is anywhere else, Biome reports it as unused.
 
-### A range of lines
+### Ignore a range of lines
 
 `biome-ignore-start` and `biome-ignore-end` cover everything in between. Every start comment needs a matching end comment:
 
@@ -71,15 +73,15 @@ After `biome-ignore`, write the category of the tool you want to silence. Add a 
 
 | Comment | What it ignores |
 | --- | --- |
-| `biome-ignore lint: <reason>` | Every lint rule |
-| `biome-ignore lint/suspicious: <reason>` | Every rule in the `suspicious` group |
-| `biome-ignore lint/suspicious/noDebugger: <reason>` | Only the `noDebugger` rule |
-| `biome-ignore assist/source/useSortedKeys: <reason>` | Only the [`useSortedKeys`](/assist/actions/use-sorted-keys) assist action |
-| `biome-ignore format: <reason>` | The formatter |
-| `biome-ignore syntax: <reason>` | Syntax diagnostics |
-| `biome-ignore lint/plugin: <reason>` | Every [plugin](/guides/plugins) |
-| `biome-ignore lint/plugin/myPlugin: <reason>` | Only the `myPlugin.grit` GritQL plugin |
-| `biome-ignore lint/plugin/myRule: <reason>` | Only the `myRule` rule exported by a JavaScript plugin |
+| `biome-ignore lint: <REASON>` | Every lint rule. |
+| `biome-ignore lint/suspicious: <REASON>` | Every rule in the `suspicious` group. |
+| `biome-ignore lint/suspicious/noDebugger: <REASON>` | Only the `noDebugger` rule. |
+| `biome-ignore assist/source/useSortedKeys: <REASON>` | Only the [`useSortedKeys`](/assist/actions/use-sorted-keys) assist action. |
+| `biome-ignore format: <REASON>` | The formatter. |
+| `biome-ignore syntax: <REASON>` | Syntax diagnostics. |
+| `biome-ignore lint/plugin: <REASON>` | Every [plugin](/guides/plugins). |
+| `biome-ignore lint/plugin/myPlugin: <REASON>` | Only the `myPlugin.grit` GritQL plugin. |
+| `biome-ignore lint/plugin/myRule: <REASON>` | Only the `myRule` rule exported by a JavaScript plugin. |
 
 Prefer the most specific form, so that you do not hide other problems by accident. If you are not sure what to write, copy the **diagnostic category** shown on the rule's documentation page or in the diagnostic itself.
 
@@ -93,7 +95,7 @@ If you never want to see these actions, you can turn them off. Use `source.suppr
 
 <EditorAction action="source.suppressRule.inline.biome" off={true} />
 
-And `source.suppressRule.topLevel.biome` for the whole-file suppression:
+Use `source.suppressRule.topLevel.biome` for the whole-file suppression:
 
 <EditorAction action="source.suppressRule.topLevel.biome" off={true} />
 

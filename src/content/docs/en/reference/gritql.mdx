@@ -5,21 +5,21 @@ description: The GritQL syntax that Biome supports, for writing plugins and sear
 
 GritQL is an [open-source](https://github.com/getgrit/gritql/) query language by [Grit.io](https://grit.io/) that searches code by its structure, so it ignores details such as whitespace or the type of quotes in strings.
 
-Biome uses GritQL in [plugins](/guides/plugins) and in the [`biome search`](/reference/cli/#biome-search) command. To write your first plugin, see [Create a GritQL plugin](/guides/plugins#create-a-gritql-plugin).
+Biome uses GritQL in [plugins](/guides/plugins) and in the [`biome search`](/reference/cli#biome-search) command. To write your first plugin, see [Create a GritQL plugin](/guides/plugins#create-a-gritql-plugin).
 
 ## Supported languages
 
 GritQL in Biome supports the following target languages:
 
-- **JavaScript/TypeScript**: `language js` (with optional flavors: `typescript`, `jsx`)
-- **CSS**: `language css`
-- **JSON**: `language json`
+- **JavaScript/TypeScript**: `language js` (with optional flavors: `typescript`, `jsx`).
+- **CSS**: `language css`.
+- **JSON**: `language json`.
 
 In plugins, patterns can also include rewrites (`=>`) to provide fixable diagnostics. See [Suggest a fix](/guides/plugins#suggest-a-fix) for safe and unsafe fixes and `fix_kind`.
 
 ## Patterns
 
-GritQL queries work through _patterns_. The most common pattern is the code snippet, which looks like ordinary source code wrapped in backticks:
+GritQL queries work through patterns. The most common pattern is the code snippet, which looks like ordinary source code wrapped in backticks:
 
 ```grit
 `console.log('Hello, world!')`
@@ -40,7 +40,7 @@ console.log("Hello, world!")
 ```
 
 :::note[Quote queries in the shell]
-Most shells interpret backticks as command invocations, which conflicts with GritQL's code snippets. When you use the `biome search` command, put _single quotes_ around your query:
+Most shells interpret backticks as command invocations, which conflicts with GritQL's code snippets. When you use the `biome search` command, put single quotes around your query:
 
 ```shell
 biome search '`console.log($message)`' # find all `console.log` invocations
@@ -49,7 +49,7 @@ biome search '`console.log($message)`' # find all `console.log` invocations
 
 ## Variables
 
-GritQL queries can also have _variables_. The following pattern matches any call to `console.log()`, regardless of the message:
+GritQL queries can also have variables. The following pattern matches any call to `console.log()`, regardless of the message:
 
 ```grit
 `console.log($message)`
@@ -67,11 +67,11 @@ The same variable name can occur multiple times in a single snippet:
 `$fn && $fn()`
 ```
 
-This pattern matches `foo && foo()` and `foo.bar && foo.bar()`, but not `foo && bar()`.
+This pattern matches `callback && callback()` and `options.onChange && options.onChange()`, but not `callback && onChange()`.
 
 ## Conditions
 
-Add conditions to patterns with the `where` operator. It is commonly used together with the _match operator_, `<:`:
+Add conditions to patterns with the `where` operator. It is commonly used together with the match operator, `<:`:
 
 ```grit
 `console.$method($message)` where {
@@ -79,7 +79,7 @@ Add conditions to patterns with the `where` operator. It is commonly used togeth
 }
 ```
 
-This query is identical to the `console.log($message)` pattern above. Other operators make conditions more expressive:
+This query is identical to the `console.log($message)` pattern in [Variables](#variables). Other operators make conditions more expressive:
 
 ```grit
 `console.$method($message)` where {
@@ -120,40 +120,40 @@ The `engine biome(1.0)` directive tells GritQL to use Biome's syntax tree, and t
 
 ### Find node names
 
-To find the name of a node, explore the syntax tree of your code in the [Biome Playground](/playground/):
+To find the name of a node, explore the syntax tree of your code in the [Biome Playground](/playground):
 
 1. Paste the code you want to match.
 2. Switch to the **Syntax** tab in the output panel.
 3. Expand the nodes to see their names, children, and fields.
 4. Use the name in your pattern: `NodeName()` matches any instance, and `NodeName(field = ...)` matches specific children.
 
-The `.ungram` files in the [`xtask/codegen`](https://github.com/biomejs/biome/tree/main/xtask/codegen) directory of the Biome repository list every node and its fields.
+The `.ungram` files in the [`xtask/codegen`](https://github.com/biomejs/biome/tree/main/xtask/codegen) folder of the Biome repository list every node and its fields.
 
 ### Common node names
 
 These node names are frequently useful for JavaScript and TypeScript:
 
-| Node name                   | Matches                         |
-| --------------------------- | ------------------------------- |
-| `JsIfStatement`             | `if (...) { ... }`              |
-| `JsConditionalExpression`   | `a ? b : c`                     |
-| `JsForStatement`            | `for (...; ...; ...) { ... }`   |
-| `JsForOfStatement`          | `for (... of ...) { ... }`      |
-| `JsCallExpression`          | `fn()`, `obj.method()`          |
-| `JsNewExpression`           | `new Foo()`                     |
-| `JsArrowFunctionExpression` | `() => { ... }`                 |
-| `JsFunctionDeclaration`     | `function foo() { ... }`        |
-| `JsCatchClause`             | `catch (e) { ... }`             |
-| `JsBlockStatement`          | `{ ... }` (block of statements) |
-| `JsFormalParameter`         | A single function parameter     |
-| `JsParameters`              | The parameter list `(a, b, c)`  |
-| `JsVariableDeclaration`     | `const x = 1`, `let y = 2`      |
-| `TsAnyType`                 | `: any` type annotation         |
-| `TsTypeAlias`               | `type Foo = ...`                |
-| `TsInterfaceDeclaration`    | `interface Foo { ... }`         |
-| `JsxElement`                | `<div>...</div>`                |
-| `JsxSelfClosingElement`     | `<img />`                       |
-| `JsxAttribute`              | `className="test"`, `disabled`  |
+| Node name                   | Matches                          |
+| --------------------------- | -------------------------------- |
+| `JsIfStatement`             | `if (...) { ... }`               |
+| `JsConditionalExpression`   | `a ? b : c`                      |
+| `JsForStatement`            | `for (...; ...; ...) { ... }`    |
+| `JsForOfStatement`          | `for (... of ...) { ... }`       |
+| `JsCallExpression`          | `fn()`, `obj.method()`           |
+| `JsNewExpression`           | `new User()`                     |
+| `JsArrowFunctionExpression` | `() => { ... }`                  |
+| `JsFunctionDeclaration`     | `function formatDate() { ... }`  |
+| `JsCatchClause`             | `catch (e) { ... }`              |
+| `JsBlockStatement`          | `{ ... }` (block of statements). |
+| `JsFormalParameter`         | A single function parameter.     |
+| `JsParameters`              | The parameter list `(a, b, c)`.  |
+| `JsVariableDeclaration`     | `const x = 1`, `let y = 2`       |
+| `TsAnyType`                 | `: any` type annotation.         |
+| `TsTypeAlias`               | `type User = ...`                |
+| `TsInterfaceDeclaration`    | `interface User { ... }`         |
+| `JsxElement`                | `<div>...</div>`                 |
+| `JsxSelfClosingElement`     | `<img />`                        |
+| `JsxAttribute`              | `className="test"`, `disabled`   |
 
 For CSS:
 
@@ -178,7 +178,7 @@ range(start_line=2, end_line=2) as $call where {
 
 Given this source, it matches only `second()`:
 
-```js {2}
+```js mark={2}
 first();
 second();
 third();
@@ -193,11 +193,11 @@ third();
 | `end_line` | The node must end on or before this line. |
 | `end_column` | If the node ends on `end_line`, its end position must be at or before this column. Requires `end_line`. |
 
-Arguments must be unsigned integer literals from `0` to `4294967295`. Source lines and columns start at **1**. Columns count Unicode scalar values, so `é` counts as one column, and a tab also counts as one column.
+Arguments must be unsigned integer literals from `0` to `4294967295`. Source lines and columns start at `1`. Columns count Unicode scalar values, so `é` counts as one column, and a tab also counts as one column.
 
 Omitting `start_line` leaves the start unbounded; omitting `end_line` leaves the end unbounded. An omitted column imposes no column restriction on its boundary line. For example, `range(start_line=2)` matches nodes starting on line 2 or later, and `range(end_line=2)` matches nodes ending on line 2 or earlier. `range()` with no arguments matches any binding that has a source position.
 
-The entire node must fit within the range, including every line of a multiline node. Leading and trailing whitespace and comments attached to the node do not count toward its range. The node's end position is immediately after its last character, and it may equal the specified end bound.
+The entire node must fit within the range, including every line of a multiline node. Leading and trailing whitespace and comments attached to the node do not count toward its range. The node's end position is immediately after its last character, and it can equal the specified end bound.
 
 For example, add column limits to select one call from a line with multiple calls:
 
@@ -207,7 +207,9 @@ call_expression() as $call where {
 }
 ```
 
-```js {2}
+This query runs on the following source:
+
+```js mark={2}
 first();
   second(); third();
 fourth(
@@ -226,10 +228,10 @@ GritQL can match patterns in JSON files, which is useful for searching and trans
 ```grit
 language json
 
-`"foo": $value`
+`"version": $value`
 ```
 
-This pattern matches any JSON member with the key `"foo"`.
+This pattern matches any JSON member with the key `"version"`.
 
 For more precise matching, use Biome's JSON syntax nodes directly:
 
@@ -239,9 +241,9 @@ language json
 JsonMember(name = JsonMemberName(value = `"version"`))
 ```
 
-JSON GritQL also supports TreeSitter-compatible node aliases for compatibility with existing Grit patterns:
+JSON GritQL also supports Tree-sitter-compatible node aliases for compatibility with existing Grit patterns:
 
-| Biome AST | TreeSitter alias |
+| Biome AST | Tree-sitter alias |
 |-----------|------------------|
 | `JsonMember` | `pair` |
 | `JsonObjectValue` | `object` |

@@ -11,23 +11,23 @@ To install the extension and set up formatting and fixes on save, see [Set up yo
 
 ## Biome binary
 
-The extension requires Zed **v0.131.0** or later. It runs the Biome binary and looks for a Biome installation in the following order:
+The extension requires Zed v0.131.0 or later. It runs the Biome binary and looks for a Biome installation in the following order:
 
-1. The path specified in Zed's configuration, for example:
-  ```json5 title=".zed/settings.json"
-  {
-    "lsp": {
-      "biome": {
-       "binary": {
-          "path": "/path/to/biome",
-          "arguments": [
-            "lsp-proxy"
-         ]
-        }
-      }
-    }
-  }
-  ```
+1. The path specified in Zed's configuration, where `<PATH_TO_BIOME>` is the path to the Biome binary:
+   ```json5 title=".zed/settings.json"
+   {
+     "lsp": {
+       "biome": {
+         "binary": {
+           "path": "<PATH_TO_BIOME>",
+           "arguments": [
+             "lsp-proxy"
+           ]
+         }
+       }
+     }
+   }
+   ```
 2. Biome installed locally through `package.json`.
 3. Biome installed system-wide in `PATH`.
 
@@ -48,12 +48,14 @@ You can add these settings to Zed project settings (`.zed/settings.json`) at the
 
 Path to a custom configuration file. If unset, Biome uses the default configuration file.
 
+The following example sets a custom configuration file, where `<PATH>` is the folder that contains it:
+
 ```json5 title=".zed/settings.json"
 {
   "lsp": {
     "biome": {
       "settings": {
-        "config_path": "<path>/biome.json"
+        "config_path": "<PATH>/biome.json"
       }
     }
   }
@@ -66,6 +68,8 @@ Path to a custom configuration file. If unset, Biome uses the default configurat
 **Default:** `false`
 
 Requires a configuration file before the extension enables Biome. When set to `true`, the extension enables Biome only if a `biome.json` file is present in the project.
+
+The following example requires a configuration file:
 
 ```json5 title=".zed/settings.json"
 {
@@ -114,6 +118,8 @@ For example, to turn off the `noConsole` rule while you develop locally, even th
 **Default:** `false`
 
 Enables the [go-to definition](/reference/language-server#go_to_definition) feature in the editor.
+
+The following example enables go-to definition:
 
 ```json5 title=".zed/settings.json"
 {

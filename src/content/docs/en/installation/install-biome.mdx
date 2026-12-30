@@ -54,7 +54,7 @@ Use the Linux variant inside Windows Subsystem for Linux (WSL).
 
 ### Install script
 
-The install script downloads the latest stable binary and adds it to your `PATH`. Run it with the **macOS / Linux** or **Windows** tab of the [install command](#_top) at the top of this page. It installs to `${XDG_BIN_HOME:-$HOME/.local/bin}` on macOS and Linux, and to `%LOCALAPPDATA%\Biome\bin` on Windows.
+The install script downloads the latest stable binary and adds it to your `PATH`. Run it with the **macOS / Linux** or **Windows** tab of the [install command](#_top). It installs to `${XDG_BIN_HOME:-$HOME/.local/bin}` on macOS and Linux, and to `%LOCALAPPDATA%\Biome\bin` on Windows.
 
 :::tip
 You might need to restart your shell after installation before you can run `biome`.
@@ -75,9 +75,9 @@ The installer also accepts these options:
 
 | Goal | bash | PowerShell |
 | --- | --- | --- |
-| Override the installation directory | `BIOME_INSTALL_DIR` environment variable | `BIOME_INSTALL_DIR` environment variable |
-| Leave your shell configuration or `PATH` unchanged | `--no-modify-path` | `-NoModifyPath` |
-| Reinstall a version that is already installed | `--force` | `-Force` |
+| Override the installation folder. | `BIOME_INSTALL_DIR` environment variable | `BIOME_INSTALL_DIR` environment variable |
+| Leave your shell configuration or `PATH` unchanged. | `--no-modify-path` | `-NoModifyPath` |
+| Reinstall a version that is already installed. | `--force` | `-Force` |
 
 ### Homebrew
 
@@ -115,9 +115,9 @@ Include = /etc/pacman.d/mirrorlist
 Biome publishes [official Docker images](https://github.com/biomejs/docker/pkgs/container/biome) for the `amd64` (`x64`) and `arm64` architectures. Tags are available for every major, minor, and patch version:
 
 ```text
-ghcr.io/biomejs/biome:{major}
-ghcr.io/biomejs/biome:{major}.{minor}
-ghcr.io/biomejs/biome:{major}.{minor}.{patch}
+ghcr.io/biomejs/biome:<MAJOR>
+ghcr.io/biomejs/biome:<MAJOR>.<MINOR>
+ghcr.io/biomejs/biome:<MAJOR>.<MINOR>.<PATCH>
 ```
 
 The image's working directory is `/code`. Mount your project there and pass any Biome command:
@@ -144,7 +144,7 @@ chmod +x biome
 Invoke-WebRequest -Uri "https://github.com/biomejs/biome/releases/download/@biomejs/biome@${version}/biome-win32-x64.exe" -OutFile "biome.exe"
 `} />
 
-Run it as `./biome`, or move it to a directory on your `PATH` to run it as `biome`.
+Run it as `./biome`, or move it to a folder on your `PATH` to run it as `biome`.
 
 ## Upgrade Biome
 

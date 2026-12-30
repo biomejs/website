@@ -32,7 +32,7 @@ In your editor, you can apply safe fixes every time you save a file. See [Set up
 
 ### Unsafe fixes
 
-An unsafe fix might change what your code does, so you should review it before keeping it. Apply both safe and unsafe fixes with `--write --unsafe`:
+An unsafe fix might change what your code does, so review it before you keep it. Apply both safe and unsafe fixes with `--write --unsafe`:
 
 <PackageManagerBiomeCommand command="lint --write --unsafe" />
 
@@ -40,9 +40,9 @@ Editors never apply unsafe fixes on save, but they offer them as quick fixes tha
 
 :::note[Why is this fix unsafe?]
 A fix can be marked unsafe even when it looks harmless. Usually, the fix can change the behavior of some programs, the rule is still being refined, or the fix would get in your way while you type. For example, the fix for [`noUnusedVariables`](/linter/rules/no-unused-variables) renames a variable you might be about to use.
-
-If you think a fix should be safe, [open an issue](https://github.com/biomejs/biome/issues/new/choose). You can also [change how a fix is applied](#configure-the-code-fix) in your project.
 :::
+
+If you think a fix is safe, [open an issue](https://github.com/biomejs/biome/issues/new/choose). You can also [change how a fix is applied](#configure-the-code-fix) in your project.
 
 ## Rule groups
 
@@ -140,6 +140,8 @@ Instead of `"on"`, you can choose the severity of a rule's diagnostics. The seve
 - `"warn"`: the CLI reports the problem but still succeeds, unless you pass `--error-on-warnings`.
 - `"info"`: the CLI reports the problem and always succeeds, even with `--error-on-warnings`.
 
+The following example reports `noExplicitAny` as a warning:
+
 ```json title="biome.json" ins="\"warn\""
 {
   "linter": {
@@ -185,7 +187,9 @@ For rules that have a fix, you can change how it is applied with the `fix` field
 - `"unsafe"`: treat the fix as unsafe, so it only applies with `--write --unsafe`.
 - `"none"`: do not offer a fix.
 
-```json title="biome.jsonc"
+The following example removes the fix of `noUnusedVariables`, and makes the fix of `useTemplate` safe:
+
+```jsonc title="biome.jsonc"
 {
   "linter": {
     "rules": {
@@ -231,15 +235,11 @@ To configure rules differently for some files, use [`overrides`](/configuration/
 
 To focus on specific problems, pass `--only` to run nothing but the given rules, groups, or domains:
 
-```shell
-biome lint --only=suspicious/noDebugger --only=a11y
-```
+<PackageManagerBiomeCommand command="lint --only=suspicious/noDebugger --only=a11y" />
 
 Or pass `--skip` to run everything except them:
 
-```shell
-biome lint --skip=style --skip=suspicious/noExplicitAny
-```
+<PackageManagerBiomeCommand command="lint --skip=style --skip=suspicious/noExplicitAny" />
 
 If a rule you pass to `--only` is disabled in your configuration, Biome runs it anyway.
 
@@ -307,6 +307,6 @@ debugger;
 
 The [Suppressions](/guides/suppressions) guide covers every way to write these comments.
 
-## Coming from ESLint
+## Migrate from ESLint
 
 Most Biome rules are based on ESLint rules and popular ESLint plugins. To convert your ESLint configuration, follow the [migration guide](/installation/migrate-from-other-tools#migrate-from-eslint). To adopt Biome step by step, [suppress the existing violations](/guides/suppressions#suppress-every-existing-violation) and fix them over time. To find the Biome equivalent of a rule, check the [rule sources](/linter/rules#rule-sources).
