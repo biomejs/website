@@ -6,7 +6,7 @@ description: The JavaScript API that Biome provides for writing plugins.
 JavaScript plugins are JavaScript or TypeScript modules that export lint rules. This page covers the API that Biome provides to them: rules, queries, diagnostics and fixes, and helpers to navigate the syntax tree. To write your first JavaScript plugin, see [Create a JavaScript plugin](/guides/plugins#create-a-javascript-plugin).
 
 :::caution[Developer preview]
-JavaScript plugins are in the **Developer Preview** stage. Breaking changes can happen in patch releases, and some features are missing. Share your feedback in the [JavaScript plugins tracking issue](https://github.com/biomejs/biome/issues/11420).
+JavaScript plugins are in the Developer Preview stage. Breaking changes can happen in patch releases, and some features are missing. Share your feedback in the [JavaScript plugins tracking issue](https://github.com/biomejs/biome/issues/11420).
 :::
 
 ## Supported languages
@@ -14,6 +14,8 @@ JavaScript plugins are in the **Developer Preview** stage. Breaking changes can 
 JavaScript plugins support JavaScript, TypeScript, and their variants, such as JSX. To lint other languages, use a [GritQL plugin](/guides/plugins#lint-other-languages).
 
 ## Rules
+
+A plugin exports one or more rules, each created with `defineRule`.
 
 ### `defineRule`
 
@@ -40,9 +42,9 @@ You use `query` to tell the plugin which nodes to inspect. You can select nodes 
 
 ### Find node names
 
-To find the syntax kind of a node, use the command [`biome inspect file`](/reference/cli#biome-inspect-file) or the playground. Each node has a name assigned by the Biome grammar, usually in all caps. For example, the name associated with the [`debugger` statement](https://biomejs.dev/playground/?lintRules=all&view=syntax&ruleDomains.project=all#code=ZABlAGIAdQBnAGcAZQByAA%3D%3D) is `JS_DEBUGGER_STATEMENT`, so you can import its interface called `JsDebuggerStatement` and use the `kind` field:
+To find the syntax kind of a node, use the command [`biome inspect file`](/reference/cli#biome-inspect-file) or the playground. Each node has a name assigned by the Biome grammar, usually in all caps. For example, the name associated with the [`debugger` statement](/playground?lintRules=all&view=syntax&ruleDomains.project=all#code=ZABlAGIAdQBnAGcAZQByAA%3D%3D) is `JS_DEBUGGER_STATEMENT`, so you can import its interface called `JsDebuggerStatement` and use the `kind` field:
 
-```ts title="plugin.ts" ins='JsDebuggerStatement' ins='.kind'
+```ts title="plugin.ts" mark={1,4}
 import { defineRule, ast, JsDebuggerStatement } from "@biomejs/runtime/plugin"
 
 export const noAssign = defineRule({
@@ -54,9 +56,11 @@ export const noAssign = defineRule({
 
 **Type:** `string | ...string`, and an optional `{ semantic?: boolean }` options object
 
-Selects nodes by one or more syntax kinds. Pass `{ semantic: true }` as the last argument to make the **semantic model** of the current file available via [`ctx.model`](#ctxmodel).
+Selects nodes by one or more syntax kinds. Pass `{ semantic: true }` as the last argument to make the semantic model of the current file available through [`ctx.model`](#ctxmodel).
 
-```ts title="plugin.ts" ins='ast'
+The following rule selects nodes of two syntax kinds:
+
+```ts title="plugin.ts" mark={1,4}
 import { defineRule, ast, registerDiagnostic } from "@biomejs/runtime/plugin"
 
 export const noAssign = defineRule({
@@ -67,7 +71,9 @@ export const noAssign = defineRule({
 })
 ```
 
-```ts title="plugin.ts" ins='semantic: true' ins='ctx.model'
+The following rule also makes the semantic model available:
+
+```ts title="plugin.ts" mark={4,6}
 import { defineRule, ast, registerDiagnostic } from "@biomejs/runtime/plugin"
 
 export const noAssign = defineRule({
@@ -83,9 +89,11 @@ export const noAssign = defineRule({
 
 **Type:** `string`, and an optional `{ semantic?: boolean }` options object
 
-Selects the nodes and tokens that a [GritQL pattern](/reference/gritql/) matches, instead of selecting them by syntax kind. This is useful when matching a snippet requires inspecting the shape of several AST nodes, which would otherwise take several checks in `run`.
+Selects the nodes and tokens that a [GritQL pattern](/reference/gritql) matches, instead of selecting them by syntax kind. This is useful when matching a snippet requires inspecting the shape of several AST nodes, which would otherwise take several checks in `run`.
 
-```ts title="plugin.ts" ins='grit'
+The following rule reports calls to `console.log`:
+
+```ts title="plugin.ts" mark={1,4}
 import { defineRule, grit, registerDiagnostic } from "@biomejs/runtime/plugin"
 
 export const noConsole = defineRule({
@@ -96,13 +104,13 @@ export const noConsole = defineRule({
 })
 ```
 
-The pattern is executed against the analyzed file, and `run` is called once for each match. When a pattern matches a sequence of nodes, such as several sibling statements, `run` is called for each node in the sequence. The sequence must match exactly, so `` `foo(); bar()` `` does not match a list that also contains `baz();`:
+The pattern is executed against the analyzed file, and `run` is called once for each match. When a pattern matches a sequence of nodes, such as several sibling statements, `run` is called for each node in the sequence. The sequence must match exactly, so `` `connect(); disconnect()` `` does not match a list that also contains `retry();`:
 
-```ts title="plugin.ts" ins='grit'
-export const noFooThenBar = defineRule({
-    query: grit("`foo(); bar()`"),
+```ts title="plugin.ts" mark={2}
+export const noConnectThenDisconnect = defineRule({
+    query: grit("`connect(); disconnect()`"),
     run(node) {
-      registerDiagnostic(node, "error", "Don't call foo() immediately before bar().")
+      registerDiagnostic(node, "error", "Don't call connect() immediately before disconnect().")
     }
 })
 ```
@@ -111,7 +119,7 @@ A `grit` query cannot contain a rewrite (`=>`), because the query only selects n
 
 By default, `run` does not receive the semantic model. If your rule needs to inspect bindings or scopes, pass `{ semantic: true }` as the second argument to make [`ctx.model`](#ctxmodel) available, like an [`ast`](#ast-query) query:
 
-```ts title="plugin.ts" ins='grit'
+```ts title="plugin.ts" mark={2}
 export const noConsole = defineRule({
     query: grit("`console.log($args)`", { semantic: true }),
     run(node, { model }) {
@@ -398,11 +406,15 @@ Returns the identifier node whose name could not be resolved.
 
 ## Diagnostics and fixes
 
+A rule reports problems as diagnostics, and can attach a code fix that edits the source.
+
 ### `registerDiagnostic`
 
 **Type:** `(element: JsAstNode | JsAstToken | TriviaPiece, severity: Severity, message: string, fix?: CodeFix) => void`
 
 Reports a diagnostic. Biome highlights `element` and shows `message` with the given severity: `"hint"`, `"information"`, `"warning"`, `"error"`, or `"fatal"`. Nodes and tokens are highlighted without their leading and trailing trivia. To suggest a change, pass a [`CodeFix`](#codefix) as `fix`.
+
+The following call reports a warning on `declaration`:
 
 ```ts title="plugin.ts"
 registerDiagnostic(declaration, "warning", "Use let or const instead of var.");
@@ -425,6 +437,8 @@ A suggested edit attached to a diagnostic:
 **Type:** `(node: AnyJsAstNode) => JsMutation`
 
 Creates a mutation that collects the edits of one code fix, for the source that `node` comes from. Adding edits does not change the source or the nodes you already have. To apply the edits as a fix, pass the mutation to [`registerDiagnostic`](#registerdiagnostic) as part of a [`CodeFix`](#codefix).
+
+The following example creates a mutation that removes `statement`:
 
 ```ts title="plugin.ts"
 const mutation = createMutation(statement);
@@ -481,6 +495,8 @@ Removes a node or a token and its leading and trailing comments and whitespace. 
 
 Creates a token to use as a replacement in a code fix. Keywords and punctuation have a fixed spelling, so you can leave out `text`. For identifiers and literals, pass the text, including the quotes of a string literal. Biome uses the text as written, without adding spaces or comments.
 
+The following example creates a keyword token, an identifier token, and a string literal token:
+
 ```ts title="plugin.ts"
 const keyword = factory.token("LET_KW");
 const name = factory.token("IDENT", "newName");
@@ -497,7 +513,7 @@ if (node.kind === "JS_CALL_EXPRESSION" || node.kind === "JS_NEW_EXPRESSION") { .
 
 A kind set checks for any number of kinds in constant time. Build each set once at module scope, then reuse it in every `run()` call:
 
-```ts title="plugin.ts" ins='nodeKinds' ins='tokenKinds' ins='.has'
+```ts title="plugin.ts" mark={1,3-4,11,15}
 import { ast, defineRule, nodeKinds, registerDiagnostic, tokenKinds } from "@biomejs/runtime/plugin"
 
 const CALLS = nodeKinds("JS_CALL_EXPRESSION", "JS_NEW_EXPRESSION");
@@ -564,7 +580,7 @@ In TypeScript, a `true` result narrows `element` to a token with one of the set'
 
 Returns a new set with the kinds of both sets. Neither set changes, so you can share a base set and extend it in several places:
 
-```ts title="plugin.ts" ins='.union'
+```ts title="plugin.ts" mark={4}
 import { nodeKinds } from "@biomejs/runtime/plugin"
 
 const CALLS = nodeKinds("JS_CALL_EXPRESSION", "JS_NEW_EXPRESSION");
@@ -587,7 +603,9 @@ In TypeScript, the result's type has the kinds of both sets, so `has()` on it na
 
 Returns a new set with the kinds of both sets. Neither set changes.
 
-```ts title="plugin.ts" ins='.union'
+The following example extends a set of equality operators with comparison operators:
+
+```ts title="plugin.ts" mark={4}
 import { tokenKinds } from "@biomejs/runtime/plugin"
 
 const EQUALITY = tokenKinds("EQ2", "EQ3", "NEQ", "NEQ2");
@@ -646,7 +664,7 @@ export const calls = defineRule({
 
 With `descendants()`, the helper goes away:
 
-```js title="plugin.js" ins='nodeKinds' ins='.descendants'
+```js title="plugin.js" mark={1,3,8}
 import { ast, defineRule, nodeKinds, registerDiagnostic } from "@biomejs/runtime/plugin"
 
 const CALLS = nodeKinds("JS_CALL_EXPRESSION");
@@ -685,7 +703,7 @@ Visits the nodes inside `node` whose kind is in `kinds`, in source order. Biome 
 
 Use `walk()` instead of `descendants()` when you need to know how matches nest, for example to keep a stack of the enclosing functions or JSX elements. This rule reports each call along with the function it is in:
 
-```js title="plugin.js" ins='.walk'
+```js title="plugin.js" mark={9}
 import { ast, defineRule, nodeKinds, registerDiagnostic } from "@biomejs/runtime/plugin"
 
 const FUNCTIONS_AND_CALLS = nodeKinds("JS_FUNCTION_DECLARATION", "JS_FUNCTION_EXPRESSION", "JS_ARROW_FUNCTION_EXPRESSION", "JS_CALL_EXPRESSION");
@@ -716,7 +734,7 @@ export const enclosingFunctions = defineRule({
 })
 ```
 
-If `enter` returns exactly `false`, Biome skips the nodes inside that match and does not call `exit` for it. In the example above, calls inside a function named `skipped` are not reported. Any other return value, including `undefined`, `null`, and `0`, continues the walk.
+If `enter` returns exactly `false`, Biome skips the nodes inside that match and does not call `exit` for it. In the `enclosingFunctions` rule, calls inside a function named `skipped` are not reported. Any other return value, including `undefined`, `null`, and `0`, continues the walk.
 
 If `enter` or `exit` throws, the walk stops and the exception propagates to your code.
 
@@ -726,7 +744,7 @@ In TypeScript, `enter` and `exit` receive the node types in the set.
 
 ## Trivia APIs
 
-Comments, whitespace, and line breaks are called _trivia_: text that does not affect how a program runs. In Biome, trivia is attached to individual tokens:
+Comments, whitespace, and line breaks are called trivia: text that does not affect how a program runs. In Biome, trivia is attached to individual tokens:
 
 - A token's **leading trivia** is everything between the previous token's trailing trivia and the token.
 - A token's **trailing trivia** is everything after the token, up to but not including the next line break. Line breaks inside a block comment do not count, so a block comment that starts on the token's line is trailing trivia even if it spans several lines.
@@ -746,7 +764,7 @@ Here, `// Adds two numbers.` is leading trivia of the `export` keyword, and `// 
 
 This rule reports every `export` statement that is not preceded by a JSDoc comment:
 
-```js title="plugin.js" ins='.leadingComments'
+```js title="plugin.js" mark={8}
 import { ast, defineRule, registerDiagnostic } from "@biomejs/runtime/plugin"
 
 export const requireJsdoc = defineRule({
@@ -797,7 +815,7 @@ Returns a new array with the comments in the leading trivia of `token`, in sourc
 
 This rule reports `TODO` comments right before the `var`, `let`, or `const` keyword of a variable statement:
 
-```js title="plugin.js" ins='.leadingComments'
+```js title="plugin.js" mark={7}
 import { ast, defineRule, registerDiagnostic } from "@biomejs/runtime/plugin"
 
 export const noTodo = defineRule({
@@ -849,7 +867,7 @@ In files with syntax errors, the text that the parser skipped is not included in
 
 `registerDiagnostic` also accepts a token or a trivia piece in place of a node. Biome then highlights only that token or piece, instead of the whole node. This rule highlights `TODO` comments after the semicolon of a variable statement, instead of the whole statement:
 
-```js title="plugin.js" ins='registerDiagnostic(comment'
+```js title="plugin.js" mark={9}
 import { ast, defineRule, registerDiagnostic } from "@biomejs/runtime/plugin"
 
 export const noTrailingTodo = defineRule({

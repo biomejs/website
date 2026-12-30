@@ -11,9 +11,9 @@ Biome has a scanner that crawls the file system to extract important metadata
 about projects. Biome uses the scanner in three ways:
 
 - To discover nested `biome.json`/`biome.jsonc` files in monorepos.
-- To discover nested `.gitignore` files if the [`vcs.useIgnoreFile`](/reference/configuration/#vcsuseignorefile) setting is enabled.
+- To discover nested `.gitignore` files if the [`vcs.useIgnoreFile`](/reference/configuration#vcsuseignorefile) setting is enabled.
 - To index `package.json` manifests as well as source files in a project if any
-  rules from the [project domain](/linter/domains/#project) are enabled.
+  rules from the [project domain](/linter/domains#project) are enabled.
 
 ### Scanner targeting
 
@@ -21,26 +21,26 @@ If project rules are not enabled, the scanner automatically targets only the
 folders that are relevant for a given session.
 
 For example, if you have a large monorepo and you run `biome check` from
-inside the `packages/foo/` folder, the scanner targets that folder. It scans
+inside the `packages/web/` folder, the scanner targets that folder. It scans
 the following folders for nested configuration files and nested ignore files:
 
 - The root folder of the repository.
 - The `packages/` folder.
-- The `packages/foo/` folder.
-- Any folders under `packages/foo/`, except `node_modules/` and
+- The `packages/web/` folder.
+- Any folders under `packages/web/`, except `node_modules/` and
   those that your configuration excludes (see
-  [below](#configuring-the-scanner)).
+  [Configuring the scanner](#configuring-the-scanner)).
 
-The scanner skips other folders next to `packages/` or `packages/foo/`.
+The scanner skips other folders next to `packages/` or `packages/web/`.
 
-Similarly, if you run `biome format packages/bar/src/index.ts` from the root
-of the repository, the scanner targets the `packages/bar/src/` folder.
+Similarly, if you run `biome format packages/api/src/index.ts` from the root
+of the repository, the scanner targets the `packages/api/src/` folder.
 
 If project rules are enabled, these optimizations do not apply.
 
 ### Configuring the scanner
 
-The scanner can be configured through the
+You can configure the scanner through the
 [`files.includes`](/configuration/configure-biome#exclude-files-via-configuration) setting.
 
 ## Parser and CST
@@ -48,7 +48,7 @@ The scanner can be configured through the
 The architecture of the parser is backed by an internal fork of [rowan], a library
 that implements the [Green and Red tree] pattern.
 
-The CST (Concrete Syntax Tree) is a data structure very similar to an AST (Abstract Syntax Tree) that keeps track of all the information of a program, trivia included.
+The concrete syntax tree (CST) is a data structure very similar to an abstract syntax tree (AST) that keeps track of all the information of a program, trivia included.
 
 **Trivia** is all the information that is not important for a program to run:
 
@@ -66,9 +66,9 @@ Biome categorizes leading trivia and trailing trivia as follows:
 In the following JavaScript snippet, `// comment 1` is trailing trivia of the token `;`, and `// comment 2` is leading trivia of the keyword `const`. After the snippet is a minimized version of the CST that Biome builds for it:
 
 ```js
-const a = "foo"; // comment 1
+const a = "web"; // comment 1
 // comment 2
-const b = "bar";
+const b = "api";
 ```
 
 ```
@@ -87,8 +87,8 @@ By design, the CST is never directly accessible. Developers read its information
 
 To build a CST, a parser needs to be error-resilient and recoverable:
 
-- Resilient: the parser can resume parsing after it encounters syntax errors that belong to the language.
-- Recoverable: the parser can **understand** where an error occurred, and resume parsing by creating **correct** information.
+- **Resilient**: the parser can resume parsing after it encounters syntax errors that belong to the language.
+- **Recoverable**: the parser can understand where an error occurred, and resume parsing by creating correct information.
 
 The recoverable part of the parser is not a science, and no rules are set in stone. Depending on what the parser was parsing and where an error occurred, the parser might be able to recover in an expected way.
 

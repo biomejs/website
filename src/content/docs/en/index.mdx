@@ -10,7 +10,7 @@ next: false
 
 banner:
     content: |
-      <a href="/blog/biome-v2-6/"><b>Biome v2.6</b></a> brings Markdown, SCSS, and YAML support, JavaScript plugins, and better Tailwind integration.
+      <a href="/blog/biome-v2-6"><b>Biome v2.6</b></a> brings Markdown, SCSS, and YAML support, JavaScript plugins, and better Tailwind integration.
 
 hero:
   title: One toolchain for your web project
@@ -21,7 +21,7 @@ hero:
     light: "@/assets/svg/slogan-light-transparent.svg"
   actions:
     - text: Get started
-      link: /installation/quick-start/
+      link: /installation/quick-start
       icon: right-arrow
       variant: primary
     - text: View on GitHub
@@ -46,6 +46,7 @@ import LinterExample from "@/components/linter/example.md";
 import NumberOfRules from "@/components/generated/linter/NumberOfRules.astro";
 import FeaturedUsers from "@/components/FeaturedUsers.astro"
 import PackageManagerCommand from "@/components/PackageManagerCommand.astro";
+import PackageManagerBiomeCommand from "@/components/PackageManagerBiomeCommand.astro";
 import PromoVideo from "@/components/PromoVideo.astro";
 
 <div class="gradient"></div>
@@ -65,11 +66,11 @@ import PromoVideo from "@/components/PromoVideo.astro";
 <div class="hero-code">
     <h2 class="head">Format code like Prettier, save time</h2>
 
-    **Biome is a [fast formatter](https://github.com/biomejs/benchmark#formatting)** for _JavaScript_,
-    _TypeScript_, _JSX_, _TSX_, _JSON_, _HTML_, _CSS_, _SCSS_, _GraphQL_, _YAML_ and _Markdown_ that scores **[97% compatibility with
-    _Prettier_](https://console.algora.io/challenges/prettier)** (see [known limitations](/introduction/comparison-with-other-tools#formatting-differences)), **saving CI and developer time**.
+    **Biome is a [fast formatter](https://github.com/biomejs/benchmark#formatting)** for JavaScript,
+    TypeScript, JSX, TSX, JSON, HTML, CSS, SCSS, GraphQL, YAML, and Markdown that scores **[97% compatibility with
+    Prettier](https://console.algora.io/challenges/prettier)** (see [known limitations](/introduction/comparison-with-other-tools#formatting-differences)), **saving CI and developer time**.
 
-    Biome can even **format malformed code** as you write it in [your favorite editor](/configuration/editors/).
+    Biome can even **format malformed code** as you write it in [your favorite editor](/configuration/editors).
 
     <div class="linter format">
         <div class="inp">
@@ -106,24 +107,17 @@ import PromoVideo from "@/components/PromoVideo.astro";
         </div>
     </div>
 
-    Try the Biome formatter on the [playground](/playground/) or directly on your project:
+    Try the Biome formatter on the [playground](/playground) or directly on your project:
 
-  <PackageManagerCommand
-    npm={["@biomejs/biome format"]}
-    pnpm={["@biomejs/biome format"]}
-    yarn={["@biomejs/biome format"]}
-    bun={["@biomejs/biome format"]}
-    deno={["@biomejs/biome format"]}
-    standalone={"biome format"}
-  />
+  <PackageManagerBiomeCommand command="format" />
 </div>
 
 
 <div class="hero-code">
     <h2 class="head">Fix problems, learn best practice</h2>
 
-    **Biome is a [performant linter](https://github.com/biomejs/benchmark#linting)** for _JavaScript_,
-    _TypeScript_, _JSX_, _JSON_, _HTML_, _CSS_, _SCSS_, _GraphQL_, _YAML_ and _Markdown_ that features **[<NumberOfRules/> rules](/guides/linter)** from ESLint,
+    **Biome is a [performant linter](https://github.com/biomejs/benchmark#linting)** for JavaScript,
+    TypeScript, JSX, JSON, HTML, CSS, SCSS, GraphQL, YAML, and Markdown that features **[<NumberOfRules/> rules](/guides/linter)** from ESLint,
     TypeScript ESLint, and [other sources](/linter/rules#rule-sources).
 
     **Biome outputs detailed, contextual diagnostics** that explain each problem and how to fix it, so you learn the
@@ -131,16 +125,9 @@ import PromoVideo from "@/components/PromoVideo.astro";
 
     <LinterExample/>
 
-    Try the Biome linter on the [playground](/playground/) or directly on your project:
+    Try the Biome linter on the [playground](/playground) or directly on your project:
 
-  <PackageManagerCommand
-    npm={["@biomejs/biome lint --write"]}
-    pnpm={["@biomejs/biome lint --write"]}
-    yarn={["@biomejs/biome lint --write"]}
-    bun={["@biomejs/biome lint --write"]}
-    deno={["@biomejs/biome lint --write"]}
-    standalone={"biome lint --write"}
-  />
+  <PackageManagerBiomeCommand command="lint --write" />
 
 </div>
 
@@ -154,14 +141,7 @@ import PromoVideo from "@/components/PromoVideo.astro";
 
     Run all tools with the `check` command:
 
-    <PackageManagerCommand
-      npm={["@biomejs/biome check --write"]}
-      pnpm={["@biomejs/biome check --write"]}
-      yarn={["@biomejs/biome check --write"]}
-      bun={["@biomejs/biome check --write"]}
-      deno={["@biomejs/biome check --write"]}
-      standalone={"biome check --write"}
-    />
+    <PackageManagerBiomeCommand command="check --write" />
 
 </div>
 
@@ -190,7 +170,7 @@ import PromoVideo from "@/components/PromoVideo.astro";
             first-class support for TypeScript and JSX.
         </Card>
         <Card title="Enterprise support" icon="phone">
-            <a href="/enterprise/">Commercial support</a> is available to organizations
+            <a href="/enterprise">Commercial support</a> is available to organizations
             that need it, through the Biome community of contributors.
         </Card>
     </CardGrid>
@@ -202,12 +182,12 @@ import PromoVideo from "@/components/PromoVideo.astro";
             <div class="installation-description">
                 Install Biome with your preferred package manager and integrate it in your editor.
             </div>
-            <a class="installation-biome" href="/installation/install-biome/">
+            <a class="installation-biome" href="/installation/install-biome">
                 Install with package manager
                 <Image src={arrow} alt="arrow"/>
             </a>
             <a
-                href="/configuration/editors/"
+                href="/configuration/editors"
                 class="installation-extension"
             >
                 Integrate Biome in your editor
@@ -239,7 +219,7 @@ import PromoVideo from "@/components/PromoVideo.astro";
             </a>
             <a href="https://bsky.app/profile/biomejs.dev" class="blueSky">
                 <Icon name="blueSky" />
-                <p>BlueSky</p>
+                <p>Bluesky</p>
             </a>
             <a href="https://fosstodon.org/@biomejs" class="mastodon">
                 <Icon name="mastodon"/>

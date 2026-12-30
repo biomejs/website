@@ -30,23 +30,31 @@ A diagnostic's severity determines how Biome reports it and can also affect the 
 
 Fatal diagnostics use red text and indicate that an unexpected error occurred inside Biome. Unlike error diagnostics, they include the [fatal tag](#diagnostic-tags).
 
+The following example shows a fatal diagnostic:
+
 <DiagnosticFatal />
 
 ### Error
 
-Error diagnostics use red text and should generally be addressed. The CLI will fail and exit when raised.
+Error diagnostics use red text and usually indicate a problem to fix. The CLI fails and exits when it reports one.
+
+The following example shows an error diagnostic:
 
 <DiagnosticError />
 
 ### Warning
 
-Warning diagnostics use yellow text and should generally be addressed. By default, they do not cause the CLI to fail.
+Warning diagnostics use yellow text and usually indicate a problem to fix. By default, they do not cause the CLI to fail.
+
+The following example shows a warning diagnostic:
 
 <DiagnosticWarning />
 
 ### Information
 
 Information diagnostics use green text. They provide useful context and do not cause the CLI to fail.
+
+The following example shows an information diagnostic:
 
 <DiagnosticInformation />
 
@@ -58,11 +66,15 @@ Tags are metadata attached to a diagnostic. They can change how clients display 
 
 Verbose diagnostics are hidden by default. To display them in the CLI, pass the [`--verbose`](/reference/cli#--verbose) option.
 
+The following example shows a verbose diagnostic:
+
 <DiagnosticVerbose />
 
 ### Internal
 
 Internal diagnostics indicate that an unexpected error occurred inside Biome. If you encounter one, please [file a bug report on GitHub](https://github.com/biomejs/biome/issues/new?template=03_bug.yml).
+
+The following example shows an internal diagnostic:
 
 <DiagnosticInternal />
 
@@ -70,17 +82,23 @@ Internal diagnostics indicate that an unexpected error occurred inside Biome. If
 
 Fixable diagnostics indicate that a fix is available. They are commonly used for lint diagnostics that offer a code action the user can review and apply.
 
+The following example shows a fixable diagnostic:
+
 <DiagnosticFixable />
 
 ### Deprecated
 
-Deprecated diagnostics identify code or configuration that is obsolete and should no longer be used.
+Deprecated diagnostics identify obsolete code or configuration.
+
+The following example shows a deprecated diagnostic:
 
 <DiagnosticDeprecated />
 
 ## Diagnostic category
 
 A diagnostic category is an identifier for the type of issue being reported. It appears in the diagnostic header and can identify a command, subsystem, or rule.
+
+The following example shows a diagnostic with the `check` category:
 
 <DiagnosticCategorySimple />
 
@@ -104,12 +122,14 @@ When all three parts are available, Biome adds the line and column where the hig
 
 <DiagnosticLocAll />
 
-A highlighted range can cover multiple lines. In terminals embedded in many IDEs, you can click a location such as `path/to/file.js:2:2` to open the file and place the cursor at the beginning of that range:
+A highlighted range can cover multiple lines. In terminals embedded in many editors, you can click a location such as `path/to/file.js:2:2` to open the file and place the cursor at the beginning of that range:
 
 <DiagnosticLocMultiline />
 
 ## Diagnostic advice
 
 Diagnostics can include advice after the primary message. Advice can take several forms and is displayed by default. Verbose advice is displayed only when you pass the `--verbose` option.
+
+The following example shows a diagnostic with advice:
 
 <DiagnosticWithAdvice />

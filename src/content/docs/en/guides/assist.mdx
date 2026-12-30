@@ -38,6 +38,8 @@ The most common assist action is [`organizeImports`](/assist/actions/organize-im
 - Merges imports from the same module.
 - Sorts the names inside each import.
 
+The following example shows imports before and after sorting:
+
 ```ts title="example.ts"
 // Before
 import { b, a } from "./utils";
@@ -89,7 +91,7 @@ Set an action to `"off"` to disable it:
 }
 ```
 
-### Action options
+### Set action options
 
 Some actions accept options. To set them, replace `"on"` with an object that has a `level` and an `options` field:
 
@@ -163,7 +165,7 @@ Biome then stops applying assist actions, both in the CLI and in your editor, wh
 
 ## Skip an action in part of a file
 
-If an action should not apply to some code, such as an object whose keys are in a meaningful order, add a suppression comment above it:
+To keep an action from changing some code, such as an object whose keys are in a meaningful order, add a suppression comment above it:
 
 ```js title="example.js" ins={1}
 // biome-ignore assist/source/useSortedKeys: keys follow the visual order
@@ -172,7 +174,7 @@ const layout = { top: 0, right: 0, bottom: 0, left: 0 };
 
 The [Suppressions](/guides/suppressions) guide covers every way to write these comments.
 
-## Coming from other tools
+## Migrate from other tools
 
 Assist actions replace the rules that sort code in other tools, such as ESLint's `sort-imports` and `sort-keys`, or the import ordering rules of `eslint-plugin-import` and `eslint-plugin-perfectionist`. To find the action that replaces a rule you use, check the [action sources](/assist/actions#action-sources).
 

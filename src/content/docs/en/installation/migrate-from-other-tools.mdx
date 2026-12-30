@@ -272,6 +272,6 @@ Even with inspired rules, the result does not behave exactly like Stylelint, bec
 
 Prettier skips the files in your `.gitignore` by default. Biome does so only when its VCS integration is enabled, so [enable it](/configuration/integrate-with-vcs) to keep the same set of files ignored.
 
-ESLint and Stylelint do not read `.gitignore` by default. They use their own ignore patterns and files, such as `.eslintignore` and `.stylelintignore`, which the commands above migrate.
+ESLint and Stylelint do not read `.gitignore` by default. They use their own ignore patterns and files, such as `.eslintignore` and `.stylelintignore`, which the `biome migrate` commands migrate.
 
 Once you are satisfied with the result, remove ESLint, Prettier, Stylelint, and their plugins from your dependencies, and replace their [editor extensions](/configuration/editors) with Biome's.

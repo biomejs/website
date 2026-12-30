@@ -22,7 +22,7 @@ You can pass files and folders to format only part of your project, such as `bio
 To format, lint, and sort imports in a single pass, use [`biome check`](/reference/cli#biome-check) instead.
 
 :::tip[Format on save]
-Most of the time, you will not run the formatter by hand. [Set up your editor](/configuration/editors) to format files when you save them, and [run Biome in CI](/configuration/continuous-integration) to catch anything that slips through.
+Most of the time, you do not run the formatter by hand. [Set up your editor](/configuration/editors) to format files when you save them, and [run Biome in CI](/configuration/continuous-integration) to catch anything that slips through.
 :::
 
 See the [CLI reference](/reference/cli#biome-format) for every option of the `format` command.
@@ -147,7 +147,7 @@ const matrix =
   ];
 ```
 
-To skip a whole file, put `// biome-ignore-all format: <reason>` at the very top of it. The [Suppressions](/guides/suppressions) guide covers every way to write these comments.
+To skip a whole file, put `// biome-ignore-all format: <REASON>` at the very top of it. The [Suppressions](/guides/suppressions) guide covers every way to write these comments.
 
 ## Why Biome has few options
 
@@ -159,6 +159,6 @@ Some options, such as `bracketSameLine` and `arrowParentheses`, exist only to ma
 
 The formatting style itself can still improve over time, but changes apply to everyone rather than becoming new options.
 
-## Coming from Prettier
+## Migrate from Prettier
 
 Biome's formatter matches Prettier's output in about 97% of cases, and the remaining differences are intentional. To convert your Prettier configuration file into a `biome.json` file, follow the [migration guide](/installation/migrate-from-other-tools#migrate-from-prettier). To see what output differs and why, read the [formatting differences](/introduction/comparison-with-other-tools#formatting-differences).

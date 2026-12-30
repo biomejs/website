@@ -6,10 +6,8 @@ import { Steps } from '@astrojs/starlight/components';
 
 When several projects use the same plugins or the same configuration, you can publish them once as an npm package and install it everywhere. Your package lists the [plugin rules](#publish-plugin-rules), [rule presets](#group-rules-into-presets), and [configurations](#publish-configurations) it exports in a manifest named `biome-manifest.json` or `biome-manifest.jsonc`, and Biome loads them from `node_modules/`.
 
-Manifests require Biome v2.6 or later. To share a configuration with projects that use an earlier version, see [Support Biome versions before v2.6](#support-biome-versions-before-v26).
-
-:::tip[Editor support]
-Add `"$schema": "./node_modules/@biomejs/biome/manifest_schema.json"` to your manifest to get autocompletion and validation in your editor.
+:::caution[Requires Biome 2.6.0 or later]
+Earlier versions of Biome do not support manifests. To share a configuration with projects that use an earlier version, see [Support Biome versions before v2.6](#support-biome-versions-before-v26).
 :::
 
 ## Publish plugin rules
@@ -29,6 +27,10 @@ Add `"$schema": "./node_modules/@biomejs/biome/manifest_schema.json"` to your ma
      ```
 
      A rule file can be a [GritQL plugin](/guides/plugins) or a [JavaScript plugin](/guides/plugins#create-a-javascript-plugin).
+
+     :::tip[Editor support]
+     Add `"$schema": "./node_modules/@biomejs/biome/manifest_schema.json"` to your manifest to get autocompletion and validation in your editor.
+     :::
 
   2. In `package.json`, add the manifest and the rule files to `files`, and map the `biome` entry of `exports` to the manifest:
 
@@ -225,7 +227,7 @@ Biome versions before v2.6 do not read manifests, but they can extend a configur
      ```
 </Steps>
 
-Biome resolves `@org/shared-configs` from the working directory. For CLI commands, this is the directory where you run the command, usually the one that contains `package.json`. For the language server, it is the project root.
+Biome resolves `@org/shared-configs` from the working directory. For CLI commands, this is the folder where you run the command, usually the one that contains `package.json`. For the language server, it is the project root.
 
 :::caution
 Biome treats paths that start with `.` or end with `.json` or `.jsonc` as relative paths, and does not look for them in `node_modules/`.
