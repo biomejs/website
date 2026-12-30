@@ -158,16 +158,7 @@ self.addEventListener("message", async (e) => {
 				.map((file) => file.filename)
 				.filter((filename) => isPluginFile(filename))
 				.map((filename) => `/${filename}`);
-			updateWorkspaceSettings();
-
-			// TODO: Handle diagnostics
-			workspace.scanProject({
-				projectKey,
-				scanKind: "project",
-				force: true,
-				watch: false,
-				verbose: false,
-			});
+			updateWorkspaceSettings({ force: true });
 
 			break;
 		}
@@ -452,25 +443,45 @@ function isPluginFile(filename: string): boolean {
 	);
 }
 
-function updateWorkspaceSettings(): void {
+/**
+ * Applies the current configuration to the project and scans its files.
+ *
+ * Each call replaces the configuration of the previous one. The scan kind
+ * also decides how the module graph resolves: `typeAware` resolves modules
+ * and types, which type-aware rules and the types views need. A call with any
+ * other scan kind would lower it.
+ */
+function updateWorkspaceSettings({ force = false } = {}): void {
 	if (!workspace || projectKey == null) {
 		return;
 	}
 
 	const currentConfiguration = getCurrentConfiguration();
-	workspace.updateSettings({
+	const { configurationApplied, diagnostics } = workspace.scanProject({
 		projectKey,
 		configuration: {
-			...currentConfiguration,
-			plugins: [
-				...(currentConfiguration?.plugins ?? []),
-				...virtualPlugins.filter(
-					(plugin) => !currentConfiguration?.plugins?.includes(plugin),
-				),
-			],
+			inline: {
+				...currentConfiguration,
+				plugins: [
+					...(currentConfiguration?.plugins ?? []),
+					...virtualPlugins.filter(
+						(plugin) => !currentConfiguration?.plugins?.includes(plugin),
+					),
+				],
+			},
 		},
-		moduleGraphResolutionKind: "modulesAndTypes",
+		scanKind: "typeAware",
+		force,
+		watch: false,
+		verbose: false,
 	});
+
+	if (!configurationApplied) {
+		console.warn(
+			"Biome rejected the configuration and kept the previous one.",
+			diagnostics.map((diagnostic) => diagnostic.description),
+		);
+	}
 }
 
 function parseFileConfiguration(code: string): Configuration | undefined {
