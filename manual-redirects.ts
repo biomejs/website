@@ -3,6 +3,7 @@ const localePrefixes = [
 	"/es",
 	"/fr",
 	"/ja",
+	"/ko",
 	"/pl",
 	"/pt-br",
 	"/ru",

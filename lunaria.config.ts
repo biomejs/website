@@ -43,6 +43,10 @@ export default defineConfig({
 			label: "Русский",
 			lang: "ru",
 		},
+		{
+			label: "한국어",
+			lang: "ko",
+		},
 	],
 	files: [
 		{
